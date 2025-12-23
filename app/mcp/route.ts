@@ -15,22 +15,31 @@ async function verifyToken(
   _req: Request,
   bearerToken?: string
 ): Promise<AuthInfo | undefined> {
+  console.log("[verifyToken] bearerToken received:", bearerToken ? `${bearerToken.slice(0, 8)}...` : "undefined");
+  console.log("[verifyToken] MCP_WRITE_TOKEN exists:", !!process.env.MCP_WRITE_TOKEN);
+  
   if (!bearerToken) return undefined;
 
   const writeToken = process.env.MCP_WRITE_TOKEN;
   if (!writeToken) {
+    console.log("[verifyToken] No MCP_WRITE_TOKEN env var set");
     return undefined;
   }
 
   const tokenBuffer = Buffer.from(bearerToken);
   const writeTokenBuffer = Buffer.from(writeToken);
 
+  console.log("[verifyToken] Token lengths:", tokenBuffer.length, writeTokenBuffer.length);
+
   if (tokenBuffer.length !== writeTokenBuffer.length) {
+    console.log("[verifyToken] Token length mismatch");
     return undefined;
   }
 
   const crypto = await import("crypto");
   const isValid = crypto.timingSafeEqual(tokenBuffer, writeTokenBuffer);
+
+  console.log("[verifyToken] Token valid:", isValid);
 
   if (!isValid) return undefined;
 
