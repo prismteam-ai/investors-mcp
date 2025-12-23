@@ -1,5 +1,4 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { z } from "zod";
 import { embedQuery } from "@/lib/ai/embeddings";
@@ -12,7 +11,10 @@ import { putBlobJson, deleteBlobJson } from "@/lib/blob/putBlobJson";
  * Verify bearer token for write operations.
  * Returns AuthInfo with write:investors scope if token matches MCP_WRITE_TOKEN.
  */
-async function verifyToken(bearerToken?: string): Promise<AuthInfo | undefined> {
+async function verifyToken(
+  _req: Request,
+  bearerToken?: string
+): Promise<AuthInfo | undefined> {
   if (!bearerToken) return undefined;
 
   const writeToken = process.env.MCP_WRITE_TOKEN;
@@ -39,355 +41,282 @@ async function verifyToken(bearerToken?: string): Promise<AuthInfo | undefined> 
   };
 }
 
-// Create MCP server instance
-let mcpServer: McpServer | null = null;
-
-function getOrCreateServer(): McpServer {
-  if (mcpServer) return mcpServer;
-
-  const server = new McpServer(
-    {
-      name: "investors-mcp",
-      version: "1.0.0",
-    },
-    {
-      capabilities: {
-        tools: {},
+// StreamableHttp server
+const handler = createMcpHandler(
+  (server) => {
+    // Original echo tool
+    server.registerTool(
+      "echo",
+      {
+        description: "Echo a message back to the user",
+        inputSchema: { message: z.string() },
       },
-    }
-  );
-
-  // Original echo tool
-  server.registerTool(
-    "echo",
-    {
-      description: "Echo a message back to the user",
-      inputSchema: { message: z.string() },
-    },
-    async ({ message }) => {
-      return {
-        content: [{ type: "text", text: `Tool echo: ${message}` }],
-      };
-    }
-  );
-
-  // Investor content query tool
-  server.registerTool(
-    "queryInvestorContent",
-    {
-      description: "Query relevant investor content using semantic search. Returns matching documents from the knowledge base with their full content from blob storage.",
-      inputSchema: {
-        query: z.string().min(1).describe("The search query to find relevant investor content"),
-        author: z.string().optional().describe("Optional author name to filter results (e.g., 'Paul Graham')"),
-        topK: z.number().int().min(1).max(20).optional().describe("Number of results to return (1-20, default: 5)"),
-      },
-    },
-    async ({ query, author, topK: topKInput }) => {
-      const topK = topKInput ?? 5;
-
-      try {
-        // Normalize author if provided
-        const authorNormalized = author ? normalizeAuthor(author) : undefined;
-
-        // Generate embedding for the query
-        const embedding = await embedQuery(query);
-
-        // Query Upstash Vector
-        const vectorResults = await queryInvestorVector({
-          embedding,
-          authorNormalized,
-          topK,
-        });
-
-        // Fetch blob content for each result
-        const matches = await Promise.all(
-          vectorResults.map(async (result) => {
-            const blobKey = result.metadata.blobKey;
-
-            let blob: unknown = null;
-            let blobError: string | undefined;
-
-            try {
-              blob = await getBlobJson(blobKey);
-            } catch (error) {
-              blobError =
-                error instanceof Error ? error.message : "Failed to fetch blob content";
-            }
-
-            const match: Record<string, unknown> = {
-              id: result.id,
-              score: result.score,
-              key: blobKey,
-              metadata: result.metadata,
-              blob,
-            };
-
-            if (blobError) {
-              match.blobError = blobError;
-            }
-
-            return match;
-          })
-        );
-
-        // Build response
-        const response: Record<string, unknown> = {
-          query,
-          topK,
-          matchCount: matches.length,
-          matches,
-        };
-
-        if (author) {
-          response.author = author;
-        }
-        if (authorNormalized) {
-          response.authorNormalized = authorNormalized;
-        }
-
+      async ({ message }) => {
         return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(response, null, 2),
-            },
-          ],
-        };
-      } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : "Unknown error occurred";
-
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  error: errorMessage,
-                  query,
-                  author,
-                },
-                null,
-                2
-              ),
-            },
-          ],
-          isError: true,
+          content: [{ type: "text", text: `Tool echo: ${message}` }],
         };
       }
-    }
-  );
+    );
 
-  // Add investor paragraph tool (requires write:investors scope)
-  server.registerTool(
-    "addInvestorParagraph",
-    {
-      description: "Add a new investor paragraph to the knowledge base. Requires authentication with write:investors scope. Stores the paragraph in Vercel Blob and indexes it in Upstash Vector for semantic search.",
-      inputSchema: {
-        content: z
-          .string()
-          .min(10)
-          .max(10000)
-          .describe("The paragraph text content (10-10000 characters)"),
-        author: z
-          .string()
-          .min(1)
-          .max(200)
-          .describe("The primary author name (e.g., 'Paul Graham')"),
-        title: z
-          .string()
-          .max(500)
-          .optional()
-          .describe("Optional title or context for the paragraph"),
-        authors: z
-          .array(z.string())
-          .optional()
-          .describe("Optional list of all authors if multiple"),
-        sourceUri: z
-          .string()
-          .url()
-          .optional()
-          .describe("Optional source URL where the content was originally published"),
+    // Investor content query tool
+    server.registerTool(
+      "queryInvestorContent",
+      {
+        description: "Query relevant investor content using semantic search. Returns matching documents from the knowledge base with their full content from blob storage.",
+        inputSchema: {
+          query: z.string().min(1).describe("The search query to find relevant investor content"),
+          author: z.string().optional().describe("Optional author name to filter results (e.g., 'Paul Graham')"),
+          topK: z.number().int().min(1).max(20).optional().describe("Number of results to return (1-20, default: 5)"),
+        },
       },
-    },
-    async ({ content, author, title, authors, sourceUri }, extra) => {
-      const authInfo = extra.authInfo as AuthInfo | undefined;
-      if (!authInfo?.scopes?.includes("write:investors")) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  error: "Unauthorized",
-                  message:
-                    "This tool requires authentication with write:investors scope. Please provide a valid Authorization header with Bearer token.",
-                },
-                null,
-                2
-              ),
-            },
-          ],
-          isError: true,
-        };
-      }
-
-      try {
-        const authorNormalized = normalizeAuthor(author);
-
-        const textToEmbed = title ? `${title}\n\n${content}` : content;
-        const embedding = await embedQuery(textToEmbed);
-
-        const blobContent = {
-          content,
-          author,
-          title,
-          authors,
-          sourceUri,
-          createdAt: new Date().toISOString(),
-        };
-
-        const blobPath = `investors/${authorNormalized}/paragraph`;
-        const blobResult = await putBlobJson(blobPath, blobContent);
+      async ({ query, author, topK: topKInput }) => {
+        const topK = topKInput ?? 5;
 
         try {
-          await upsertInvestorVector({
-            id: blobResult.pathname,
+          // Normalize author if provided
+          const authorNormalized = author ? normalizeAuthor(author) : undefined;
+
+          // Generate embedding for the query
+          const embedding = await embedQuery(query);
+
+          // Query Upstash Vector
+          const vectorResults = await queryInvestorVector({
             embedding,
-            metadata: {
-              blobKey: blobResult.pathname,
-              authorNormalized,
-              title,
-              sourceUri,
-              createdAt: blobContent.createdAt,
-              kind: "paragraph",
-            },
+            authorNormalized,
+            topK,
           });
-        } catch (vectorError) {
-          try {
-            await deleteBlobJson(blobResult.url);
-          } catch {
-            console.error("Failed to cleanup blob after vector upsert failure");
+
+          // Fetch blob content for each result
+          const matches = await Promise.all(
+            vectorResults.map(async (result) => {
+              const blobKey = result.metadata.blobKey;
+
+              let blob: unknown = null;
+              let blobError: string | undefined;
+
+              try {
+                blob = await getBlobJson(blobKey);
+              } catch (error) {
+                blobError =
+                  error instanceof Error ? error.message : "Failed to fetch blob content";
+              }
+
+              const match: Record<string, unknown> = {
+                id: result.id,
+                score: result.score,
+                key: blobKey,
+                metadata: result.metadata,
+                blob,
+              };
+
+              if (blobError) {
+                match.blobError = blobError;
+              }
+
+              return match;
+            })
+          );
+
+          // Build response
+          const response: Record<string, unknown> = {
+            query,
+            topK,
+            matchCount: matches.length,
+            matches,
+          };
+
+          if (author) {
+            response.author = author;
           }
-          throw vectorError;
+          if (authorNormalized) {
+            response.authorNormalized = authorNormalized;
+          }
+
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(response, null, 2),
+              },
+            ],
+          };
+        } catch (error) {
+          const errorMessage =
+            error instanceof Error ? error.message : "Unknown error occurred";
+
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    error: errorMessage,
+                    query,
+                    author,
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+            isError: true,
+          };
+        }
+      }
+    );
+
+    // Add investor paragraph tool (requires write:investors scope)
+    server.registerTool(
+      "addInvestorParagraph",
+      {
+        description: "Add a new investor paragraph to the knowledge base. Requires authentication with write:investors scope. Stores the paragraph in Vercel Blob and indexes it in Upstash Vector for semantic search.",
+        inputSchema: {
+          content: z
+            .string()
+            .min(10)
+            .max(10000)
+            .describe("The paragraph text content (10-10000 characters)"),
+          author: z
+            .string()
+            .min(1)
+            .max(200)
+            .describe("The primary author name (e.g., 'Paul Graham')"),
+          title: z
+            .string()
+            .max(500)
+            .optional()
+            .describe("Optional title or context for the paragraph"),
+          authors: z
+            .array(z.string())
+            .optional()
+            .describe("Optional list of all authors if multiple"),
+          sourceUri: z
+            .string()
+            .url()
+            .optional()
+            .describe("Optional source URL where the content was originally published"),
+        },
+      },
+      async ({ content, author, title, authors, sourceUri }, extra) => {
+        const authInfo = extra.authInfo as AuthInfo | undefined;
+        if (!authInfo?.scopes?.includes("write:investors")) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    error: "Unauthorized",
+                    message:
+                      "This tool requires authentication with write:investors scope. Please provide a valid Authorization header with Bearer token.",
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+            isError: true,
+          };
         }
 
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  success: true,
-                  vectorId: blobResult.pathname,
-                  blobKey: blobResult.pathname,
-                  blobUrl: blobResult.url,
-                  authorNormalized,
-                  createdAt: blobContent.createdAt,
-                },
-                null,
-                2
-              ),
-            },
-          ],
-        };
-      } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : "Unknown error occurred";
+        try {
+          const authorNormalized = normalizeAuthor(author);
 
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(
-                {
-                  error: errorMessage,
-                  author,
-                  title,
-                },
-                null,
-                2
-              ),
-            },
-          ],
-          isError: true,
-        };
+          const textToEmbed = title ? `${title}\n\n${content}` : content;
+          const embedding = await embedQuery(textToEmbed);
+
+          const blobContent = {
+            content,
+            author,
+            title,
+            authors,
+            sourceUri,
+            createdAt: new Date().toISOString(),
+          };
+
+          const blobPath = `investors/${authorNormalized}/paragraph`;
+          const blobResult = await putBlobJson(blobPath, blobContent);
+
+          try {
+            await upsertInvestorVector({
+              id: blobResult.pathname,
+              embedding,
+              metadata: {
+                blobKey: blobResult.pathname,
+                authorNormalized,
+                title,
+                sourceUri,
+                createdAt: blobContent.createdAt,
+                kind: "paragraph",
+              },
+            });
+          } catch (vectorError) {
+            try {
+              await deleteBlobJson(blobResult.url);
+            } catch {
+              console.error("Failed to cleanup blob after vector upsert failure");
+            }
+            throw vectorError;
+          }
+
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    success: true,
+                    vectorId: blobResult.pathname,
+                    blobKey: blobResult.pathname,
+                    blobUrl: blobResult.url,
+                    authorNormalized,
+                    createdAt: blobContent.createdAt,
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+          };
+        } catch (error) {
+          const errorMessage =
+            error instanceof Error ? error.message : "Unknown error occurred";
+
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    error: errorMessage,
+                    author,
+                    title,
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+            isError: true,
+          };
+        }
       }
-    }
-  );
+    );
+  },
+  {
+    capabilities: {
+      tools: {},
+    },
+  },
+  {
+    basePath: "",
+    verboseLogs: true,
+    maxDuration: 60,
+  }
+);
 
-  mcpServer = server;
-  return server;
-}
-
-// Create stateless transport for web standard environments
-const transport = new WebStandardStreamableHTTPServerTransport({
-  sessionIdGenerator: undefined, // Stateless mode
+const authHandler = withMcpAuth(handler, verifyToken, {
+  required: false,
 });
 
-// Track if server is connected
-let isConnected = false;
-
-async function ensureConnected() {
-  if (!isConnected) {
-    const server = getOrCreateServer();
-    await server.connect(transport);
-    isConnected = true;
-  }
-}
-
-export async function GET() {
-  // GET is used for SSE connections - return 405 for stateless mode
-  return new Response(
-    JSON.stringify({
-      jsonrpc: "2.0",
-      error: {
-        code: -32000,
-        message: "Method not allowed.",
-      },
-      id: null,
-    }),
-    {
-      status: 405,
-      headers: {
-        "Content-Type": "application/json",
-        Allow: "POST",
-      },
-    }
-  );
-}
-
-export async function POST(request: Request) {
-  await ensureConnected();
-
-  // Extract auth token
-  const authHeader = request.headers.get("Authorization");
-  const bearerToken = authHeader?.startsWith("Bearer ")
-    ? authHeader.slice(7)
-    : undefined;
-  const authInfo = await verifyToken(bearerToken);
-
-  // Handle the request with the transport
-  return transport.handleRequest(request, { authInfo });
-}
-
-export async function DELETE() {
-  // DELETE is used for session termination - return 405 for stateless mode
-  return new Response(
-    JSON.stringify({
-      jsonrpc: "2.0",
-      error: {
-        code: -32000,
-        message: "Method not allowed.",
-      },
-      id: null,
-    }),
-    {
-      status: 405,
-      headers: {
-        "Content-Type": "application/json",
-        Allow: "POST",
-      },
-    }
-  );
-}
+export { authHandler as GET, authHandler as POST, authHandler as DELETE };
