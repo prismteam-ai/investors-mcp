@@ -12,9 +12,11 @@ import { putBlobJson, deleteBlobJson } from "@/lib/blob/putBlobJson";
  * Returns AuthInfo with write:investors scope if token matches MCP_WRITE_TOKEN.
  */
 async function verifyToken(
-  _req: Request,
+  req: Request,
   bearerToken?: string
 ): Promise<AuthInfo | undefined> {
+  const authHeader = req.headers.get("authorization");
+  console.log("[verifyToken] Raw Authorization header:", authHeader ? `${authHeader.slice(0, 20)}...` : "undefined");
   console.log("[verifyToken] bearerToken received:", bearerToken ? `${bearerToken.slice(0, 8)}...` : "undefined");
   console.log("[verifyToken] MCP_WRITE_TOKEN exists:", !!process.env.MCP_WRITE_TOKEN);
   
