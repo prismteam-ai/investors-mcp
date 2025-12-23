@@ -312,7 +312,6 @@ const handler = createMcpHandler(
     basePath: "",
     verboseLogs: true,
     maxDuration: 60,
-    disableSse: true,
   }
 );
 
