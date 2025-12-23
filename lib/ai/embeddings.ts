@@ -17,7 +17,7 @@ export async function embedQuery(query: string): Promise<number[]> {
   }
 
   const { embedding } = await embed({
-    model: gateway.textEmbeddingModel(EMBEDDING_MODEL),
+    model: gateway.embeddingModel(EMBEDDING_MODEL),
     value: query,
   });
 

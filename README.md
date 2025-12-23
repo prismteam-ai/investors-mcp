@@ -7,6 +7,7 @@ A Next.js-based MCP (Model Context Protocol) server that provides semantic searc
 ## Features
 
 - **Semantic Search**: Query investor content using natural language via `queryInvestorContent` tool
+- **Content Ingestion**: Add new paragraphs via `addInvestorParagraph` tool (authenticated)
 - **Author Filtering**: Optionally filter results by investor/author name
 - **RAG-Ready**: Returns full document content from Vercel Blob for retrieval-augmented generation
 - **Streamable HTTP Transport**: Built for modern MCP clients
@@ -44,6 +45,21 @@ A Next.js-based MCP (Model Context Protocol) server that provides semantic searc
 | `UPSTASH_VECTOR_REST_URL` | Vercel Marketplace (auto) | Upstash Vector endpoint |
 | `UPSTASH_VECTOR_REST_TOKEN` | Vercel Marketplace (auto) | Upstash Vector auth token |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Storage (auto) | Vercel Blob access token |
+| `MCP_WRITE_TOKEN` | Self-generated | Optional. Bearer token for write operations (`addInvestorParagraph`) |
+
+### Generating MCP_WRITE_TOKEN
+
+To enable write operations, generate a secure random token:
+
+```bash
+# Linux/macOS
+openssl rand -hex 32
+
+# Or with Node.js
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Add the generated token as `MCP_WRITE_TOKEN` in your Vercel Environment Variables. Clients must include this token in the `Authorization: Bearer <token>` header when calling write tools.
 
 ### Index Requirements
 
@@ -89,6 +105,49 @@ Query relevant investor content using semantic search.
       }
     }
   ]
+}
+```
+
+### `addInvestorParagraph`
+Add a new investor paragraph to the knowledge base. **Requires authentication** with `write:investors` scope.
+
+**Authentication:**
+Include `Authorization: Bearer <MCP_WRITE_TOKEN>` header in your MCP client request.
+
+**Parameters:**
+- `content` (string, required): The paragraph text content (10-10000 characters)
+- `author` (string, required): The primary author name (e.g., "Paul Graham")
+- `title` (string, optional): Title or context for the paragraph
+- `authors` (string[], optional): List of all authors if multiple
+- `sourceUri` (string, optional): Source URL where the content was originally published
+
+**Request Example:**
+```json
+{
+  "content": "The best startup ideas are often ones that the founders themselves want...",
+  "author": "Paul Graham",
+  "title": "How to Get Startup Ideas",
+  "sourceUri": "https://paulgraham.com/startupideas.html"
+}
+```
+
+**Response Structure:**
+```json
+{
+  "success": true,
+  "vectorId": "investors/paulgraham/paragraph-abc123.json",
+  "blobKey": "investors/paulgraham/paragraph-abc123.json",
+  "blobUrl": "https://xyz.public.blob.vercel-storage.com/investors/paulgraham/paragraph-abc123.json",
+  "authorNormalized": "paulgraham",
+  "createdAt": "2024-01-15T10:30:00.000Z"
+}
+```
+
+**Error Response (Unauthorized):**
+```json
+{
+  "error": "Unauthorized",
+  "message": "This tool requires authentication with write:investors scope. Please provide a valid Authorization header with Bearer token."
 }
 ```
 

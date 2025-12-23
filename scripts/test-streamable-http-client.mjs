@@ -2,9 +2,24 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 const origin = process.argv[2] || "http://localhost:3000";
+// For write operations, set MCP_WRITE_TOKEN environment variable
+const writeToken = process.env.MCP_WRITE_TOKEN;
 
 async function main() {
-  const transport = new StreamableHTTPClientTransport(new URL(`${origin}/mcp`));
+  // Create transport with optional auth header for write operations
+  const transportOptions = {};
+  if (writeToken) {
+    transportOptions.requestInit = {
+      headers: {
+        Authorization: `Bearer ${writeToken}`,
+      },
+    };
+  }
+
+  const transport = new StreamableHTTPClientTransport(
+    new URL(`${origin}/mcp`),
+    transportOptions
+  );
 
   const client = new Client(
     {
@@ -21,6 +36,11 @@ async function main() {
   );
 
   console.log("Connecting to", origin);
+  if (writeToken) {
+    console.log("Write token configured - write operations enabled");
+  } else {
+    console.log("No write token - write operations will fail (read-only mode)");
+  }
   await client.connect(transport);
 
   console.log("Connected!", client.getServerCapabilities());
@@ -73,6 +93,24 @@ async function main() {
     );
   } catch (error) {
     console.error("Query with author tool error:", error.message);
+  }
+
+  // Test addInvestorParagraph tool (requires MCP_WRITE_TOKEN)
+  console.log("\n--- Testing addInvestorParagraph (requires auth) ---");
+  try {
+    const addResult = await client.callTool({
+      name: "addInvestorParagraph",
+      arguments: {
+        content:
+          "The best startup ideas are often ones that the founders themselves want. That's probably the single most important piece of advice for starting a startup: build something you want.",
+        author: "Paul Graham",
+        title: "How to Get Startup Ideas",
+        sourceUri: "https://paulgraham.com/startupideas.html",
+      },
+    });
+    console.log("Add paragraph result:", JSON.stringify(addResult, null, 2));
+  } catch (error) {
+    console.error("Add paragraph tool error:", error.message);
   }
 
   console.log("\n--- Tests complete ---");

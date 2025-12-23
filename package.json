@@ -24,6 +24,7 @@
   "devDependencies": {
     "@eslint/compat": "^2.0.0",
     "@eslint/eslintrc": "^3.3.3",
+    "@modelcontextprotocol/sdk": "^1.25.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "eslint": "^9",

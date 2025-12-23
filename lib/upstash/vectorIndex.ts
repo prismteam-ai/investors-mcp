@@ -3,6 +3,10 @@ import { Index } from "@upstash/vector";
 export interface VectorMetadata {
   blobKey: string;
   authorNormalized?: string;
+  title?: string;
+  sourceUri?: string;
+  createdAt?: string;
+  kind?: string;
   [key: string]: unknown;
 }
 
@@ -16,6 +20,23 @@ export interface QueryInvestorVectorParams {
   embedding: number[];
   authorNormalized?: string;
   topK?: number;
+}
+
+export interface UpsertInvestorVectorParams {
+  /** Unique identifier for the vector (typically the blob pathname) */
+  id: string;
+  /** The embedding vector (3072 dimensions for text-embedding-3-large) */
+  embedding: number[];
+  /** Metadata to store with the vector */
+  metadata: VectorMetadata;
+}
+
+/**
+ * Escape single quotes in a string for use in Upstash Vector filter expressions.
+ * Prevents filter injection and malformed filter syntax.
+ */
+function escapeFilterValue(value: string): string {
+  return value.replace(/'/g, "\\'");
 }
 
 let indexInstance: Index | null = null;
@@ -69,10 +90,8 @@ export async function queryInvestorVector({
     includeMetadata: true,
   };
 
-  // Add filter if author is specified
-  // Upstash Vector uses a filter string syntax: "field = 'value'"
   if (authorNormalized) {
-    queryOptions.filter = `authorNormalized = '${authorNormalized}'`;
+    queryOptions.filter = `authorNormalized = '${escapeFilterValue(authorNormalized)}'`;
   }
 
   const results = await index.query(queryOptions);
@@ -85,5 +104,41 @@ export async function queryInvestorVector({
       score: result.score,
       metadata: result.metadata as VectorMetadata,
     }));
+}
+
+/**
+ * Upsert a vector record into the Upstash Vector index.
+ *
+ * @param params.id - Unique identifier for the vector (typically the blob pathname)
+ * @param params.embedding - The embedding vector (3072 dimensions for text-embedding-3-large)
+ * @param params.metadata - Metadata to store with the vector (must include blobKey)
+ * @returns The result of the upsert operation
+ *
+ * @example
+ * await upsertInvestorVector({
+ *   id: "investors/paulgraham/paragraph-abc123.json",
+ *   embedding: [...], // 3072-dimensional vector
+ *   metadata: {
+ *     blobKey: "investors/paulgraham/paragraph-abc123.json",
+ *     authorNormalized: "paulgraham",
+ *     title: "How to Get Startup Ideas",
+ *     kind: "paragraph",
+ *   },
+ * });
+ */
+export async function upsertInvestorVector({
+  id,
+  embedding,
+  metadata,
+}: UpsertInvestorVectorParams): Promise<string> {
+  const index = getIndex();
+
+  const result = await index.upsert({
+    id,
+    vector: embedding,
+    metadata,
+  });
+
+  return result;
 }
 

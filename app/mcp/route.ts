@@ -1,38 +1,75 @@
-import { createMcpHandler } from "mcp-handler";
+import { createMcpHandler, withMcpAuth } from "mcp-handler";
+import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { z } from "zod";
 import { embedQuery } from "@/lib/ai/embeddings";
 import { normalizeAuthor } from "@/lib/investors/normalizeAuthor";
-import { queryInvestorVector } from "@/lib/upstash/vectorIndex";
+import { queryInvestorVector, upsertInvestorVector } from "@/lib/upstash/vectorIndex";
 import { getBlobJson } from "@/lib/blob/getBlobJson";
+import { putBlobJson, deleteBlobJson } from "@/lib/blob/putBlobJson";
+
+/**
+ * Verify bearer token for write operations.
+ * Returns AuthInfo with write:investors scope if token matches MCP_WRITE_TOKEN.
+ */
+async function verifyToken(
+  _req: Request,
+  bearerToken?: string
+): Promise<AuthInfo | undefined> {
+  if (!bearerToken) return undefined;
+
+  const writeToken = process.env.MCP_WRITE_TOKEN;
+  if (!writeToken) {
+    return undefined;
+  }
+
+  const tokenBuffer = Buffer.from(bearerToken);
+  const writeTokenBuffer = Buffer.from(writeToken);
+
+  if (tokenBuffer.length !== writeTokenBuffer.length) {
+    return undefined;
+  }
+
+  const crypto = await import("crypto");
+  const isValid = crypto.timingSafeEqual(tokenBuffer, writeTokenBuffer);
+
+  if (!isValid) return undefined;
+
+  return {
+    token: bearerToken,
+    scopes: ["write:investors"],
+    clientId: "write-client",
+  };
+}
 
 // StreamableHttp server
 const handler = createMcpHandler(
   (server) => {
     // Original echo tool
-    // @ts-expect-error - mcp-handler types cause deep instantiation issues with TypeScript
-    server.tool("echo", "Echo a message back to the user", { message: z.string() }, async (args) => {
-      const { message } = args as { message: string };
-      return {
-        content: [{ type: "text", text: `Tool echo: ${message}` }],
-      };
-    });
+    server.registerTool(
+      "echo",
+      {
+        description: "Echo a message back to the user",
+        inputSchema: { message: z.string() },
+      },
+      async ({ message }) => {
+        return {
+          content: [{ type: "text", text: `Tool echo: ${message}` }],
+        };
+      }
+    );
 
     // Investor content query tool
-    // @ts-expect-error - mcp-handler types cause deep instantiation issues with TypeScript
-    server.tool(
+    server.registerTool(
       "queryInvestorContent",
-      "Query relevant investor content using semantic search. Returns matching documents from the knowledge base with their full content from blob storage.",
       {
-        query: z.string().min(1).describe("The search query to find relevant investor content"),
-        author: z.string().optional().describe("Optional author name to filter results (e.g., 'Paul Graham')"),
-        topK: z.number().int().min(1).max(20).optional().describe("Number of results to return (1-20, default: 5)"),
+        description: "Query relevant investor content using semantic search. Returns matching documents from the knowledge base with their full content from blob storage.",
+        inputSchema: {
+          query: z.string().min(1).describe("The search query to find relevant investor content"),
+          author: z.string().optional().describe("Optional author name to filter results (e.g., 'Paul Graham')"),
+          topK: z.number().int().min(1).max(20).optional().describe("Number of results to return (1-20, default: 5)"),
+        },
       },
-      async (args) => {
-        const { query, author, topK: topKInput } = args as {
-          query: string;
-          author?: string;
-          topK?: number;
-        };
+      async ({ query, author, topK: topKInput }) => {
         const topK = topKInput ?? 5;
 
         try {
@@ -127,18 +164,148 @@ const handler = createMcpHandler(
         }
       }
     );
+
+    // Add investor paragraph tool (requires write:investors scope)
+    server.registerTool(
+      "addInvestorParagraph",
+      {
+        description: "Add a new investor paragraph to the knowledge base. Requires authentication with write:investors scope. Stores the paragraph in Vercel Blob and indexes it in Upstash Vector for semantic search.",
+        inputSchema: {
+          content: z
+            .string()
+            .min(10)
+            .max(10000)
+            .describe("The paragraph text content (10-10000 characters)"),
+          author: z
+            .string()
+            .min(1)
+            .max(200)
+            .describe("The primary author name (e.g., 'Paul Graham')"),
+          title: z
+            .string()
+            .max(500)
+            .optional()
+            .describe("Optional title or context for the paragraph"),
+          authors: z
+            .array(z.string())
+            .optional()
+            .describe("Optional list of all authors if multiple"),
+          sourceUri: z
+            .string()
+            .url()
+            .optional()
+            .describe("Optional source URL where the content was originally published"),
+        },
+      },
+      async ({ content, author, title, authors, sourceUri }, extra) => {
+        const authInfo = extra.authInfo as AuthInfo | undefined;
+        if (!authInfo?.scopes?.includes("write:investors")) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    error: "Unauthorized",
+                    message:
+                      "This tool requires authentication with write:investors scope. Please provide a valid Authorization header with Bearer token.",
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+            isError: true,
+          };
+        }
+
+        try {
+          const authorNormalized = normalizeAuthor(author);
+
+          const textToEmbed = title ? `${title}\n\n${content}` : content;
+          const embedding = await embedQuery(textToEmbed);
+
+          const blobContent = {
+            content,
+            author,
+            title,
+            authors,
+            sourceUri,
+            createdAt: new Date().toISOString(),
+          };
+
+          const blobPath = `investors/${authorNormalized}/paragraph`;
+          const blobResult = await putBlobJson(blobPath, blobContent);
+
+          try {
+            await upsertInvestorVector({
+              id: blobResult.pathname,
+              embedding,
+              metadata: {
+                blobKey: blobResult.pathname,
+                authorNormalized,
+                title,
+                sourceUri,
+                createdAt: blobContent.createdAt,
+                kind: "paragraph",
+              },
+            });
+          } catch (vectorError) {
+            try {
+              await deleteBlobJson(blobResult.url);
+            } catch {
+              console.error("Failed to cleanup blob after vector upsert failure");
+            }
+            throw vectorError;
+          }
+
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    success: true,
+                    vectorId: blobResult.pathname,
+                    blobKey: blobResult.pathname,
+                    blobUrl: blobResult.url,
+                    authorNormalized,
+                    createdAt: blobContent.createdAt,
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+          };
+        } catch (error) {
+          const errorMessage =
+            error instanceof Error ? error.message : "Unknown error occurred";
+
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    error: errorMessage,
+                    author,
+                    title,
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+            isError: true,
+          };
+        }
+      }
+    );
   },
   {
     capabilities: {
-      tools: {
-        echo: {
-          description: "Echo a message",
-        },
-        queryInvestorContent: {
-          description:
-            "Query relevant investor content using semantic search with optional author filtering. Returns matching documents with full blob content.",
-        },
-      },
+      tools: {},
     },
   },
   {
@@ -149,4 +316,8 @@ const handler = createMcpHandler(
   }
 );
 
-export { handler as GET, handler as POST, handler as DELETE };
+const authHandler = withMcpAuth(handler, verifyToken, {
+  required: false,
+});
+
+export { authHandler as GET, authHandler as POST, authHandler as DELETE };
