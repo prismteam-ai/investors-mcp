@@ -3,6 +3,7 @@ import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { z } from "zod";
 import { embedQuery } from "@/lib/ai/embeddings";
 import { normalizeAuthor } from "@/lib/investors/normalizeAuthor";
+import { authorProfiles } from "@/lib/investors/authorProfiles";
 import { queryInvestorVector, upsertInvestorVector } from "@/lib/upstash/vectorIndex";
 import { getBlobJson } from "@/lib/blob/getBlobJson";
 import { putBlobJson, deleteBlobJson } from "@/lib/blob/putBlobJson";
@@ -117,6 +118,26 @@ const handler = createMcpHandler(
             })
           );
 
+          // Collect relevant author keys for profile lookup
+          const relevantAuthors = new Set<string>();
+          if (authorNormalized) {
+            relevantAuthors.add(authorNormalized);
+          }
+          for (const result of vectorResults) {
+            const matchAuthor = result.metadata?.authorNormalized;
+            if (matchAuthor) {
+              relevantAuthors.add(matchAuthor);
+            }
+          }
+
+          // Build authorProfiles map for relevant authors
+          const matchedProfiles: Record<string, string> = {};
+          for (const key of relevantAuthors) {
+            if (authorProfiles[key]) {
+              matchedProfiles[key] = authorProfiles[key];
+            }
+          }
+
           // Build response
           const response: Record<string, unknown> = {
             query,
@@ -130,6 +151,9 @@ const handler = createMcpHandler(
           }
           if (authorNormalized) {
             response.authorNormalized = authorNormalized;
+          }
+          if (Object.keys(matchedProfiles).length > 0) {
+            response.authorProfiles = matchedProfiles;
           }
 
           return {
