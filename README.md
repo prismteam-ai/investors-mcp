@@ -1,24 +1,161 @@
-# Example Next.js MCP Server
+# Investors MCP Server
+
+A Next.js-based MCP (Model Context Protocol) server that provides semantic search over investor content using Upstash Vector and Vercel Blob storage.
 
 **Uses `mcp-handler`**
 
-## Usage
+## Features
 
-This sample app uses the [Vercel MCP Adapter](https://www.npmjs.com/package/mcp-handler) that allows you to drop in an MCP server on a group of routes in any Next.js project.
+- **Semantic Search**: Query investor content using natural language via `queryInvestorContent` tool
+- **Author Filtering**: Optionally filter results by investor/author name
+- **RAG-Ready**: Returns full document content from Vercel Blob for retrieval-augmented generation
+- **Streamable HTTP Transport**: Built for modern MCP clients
 
-Update `app/[transport]/route.ts` with your tools, prompts, and resources following the [MCP TypeScript SDK documentation](https://github.com/modelcontextprotocol/typescript-sdk/tree/main?tab=readme-ov-file#server).
+## Deploy to Vercel
 
-## Notes for running on Vercel
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/YOUR_USERNAME/investors-mcp)
 
-- To use the SSE transport, requires a Redis attached to the project under `process.env.REDIS_URL` and toggling the `disableSse` flag to `false` in `app/mcp/route.ts`
-- Make sure you have [Fluid compute](https://vercel.com/docs/functions/fluid-compute) enabled for efficient execution
-- After enabling Fluid compute, open `app/route.ts` and adjust `maxDuration` to 800 if you using a Vercel Pro or Enterprise account
-- [Deploy the Next.js MCP template](https://vercel.com/templates/next.js/model-context-protocol-mcp-with-next-js)
+### Quick Deploy Steps
 
-## Sample Client
+1. **Deploy the project** to Vercel via the button above or by connecting your repo
 
-`script/test-client.mjs` contains a sample client to try invocations.
+2. **Add Upstash Vector** from Vercel Marketplace:
+   - Go to your project's **Storage** tab in Vercel dashboard
+   - Click **Connect Store** → **Create New** → **Upstash Vector**
+   - **Important**: Create an index with **3072 dimensions** (for `text-embedding-3-large`)
+   - This automatically sets `UPSTASH_VECTOR_REST_URL` and `UPSTASH_VECTOR_REST_TOKEN`
 
-```sh
-node scripts/test-client.mjs https://mcp-for-next-js.vercel.app
+3. **Add Vercel Blob** storage:
+   - In the **Storage** tab, click **Connect Store** → **Create New** → **Blob**
+   - This automatically sets `BLOB_READ_WRITE_TOKEN`
+
+4. **Add AI Gateway API Key**:
+   - Go to [Vercel AI Gateway](https://vercel.com/dashboard/ai/api-keys) and create an API key
+   - In your project's **Settings** → **Environment Variables**, add:
+     - `AI_GATEWAY_API_KEY` = your API key
+
+5. **Redeploy** to pick up the new environment variables
+
+## Environment Variables
+
+| Variable | Source | Description |
+|----------|--------|-------------|
+| `AI_GATEWAY_API_KEY` | [Vercel AI Gateway](https://vercel.com/dashboard/ai/api-keys) | Required for embeddings |
+| `UPSTASH_VECTOR_REST_URL` | Vercel Marketplace (auto) | Upstash Vector endpoint |
+| `UPSTASH_VECTOR_REST_TOKEN` | Vercel Marketplace (auto) | Upstash Vector auth token |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Storage (auto) | Vercel Blob access token |
+
+### Index Requirements
+
+Your Upstash Vector index **must be 3072 dimensions** to match `openai/text-embedding-3-large` embeddings.
+
+## Available Tools
+
+### `echo`
+Simple echo tool for testing connectivity.
+
+**Parameters:**
+- `message` (string, required): Message to echo back
+
+### `queryInvestorContent`
+Query relevant investor content using semantic search.
+
+**Parameters:**
+- `query` (string, required): The search query to find relevant investor content
+- `author` (string, optional): Author name to filter results (e.g., "Paul Graham", "Marc Andreessen")
+- `topK` (number, optional): Number of results to return (1-20, default: 5)
+
+**Response Structure:**
+```json
+{
+  "query": "what makes a good startup idea?",
+  "author": "Paul Graham",
+  "authorNormalized": "paulgraham",
+  "topK": 5,
+  "matchCount": 3,
+  "matches": [
+    {
+      "id": "essay-123",
+      "score": 0.89,
+      "key": "investors/paulgraham/essay-123.json",
+      "metadata": {
+        "blobKey": "investors/paulgraham/essay-123.json",
+        "authorNormalized": "paulgraham"
+      },
+      "blob": {
+        "title": "How to Get Startup Ideas",
+        "content": "...",
+        "author": "Paul Graham"
+      }
+    }
+  ]
+}
 ```
+
+## Data Schema
+
+### Upstash Vector Metadata
+
+Each vector record should have metadata with:
+- `blobKey` (string, required): Key/URL to retrieve full content from Vercel Blob
+- `authorNormalized` (string, optional): Normalized author name for filtering (lowercase, no spaces)
+
+### Vercel Blob Content
+
+Store your content as JSON in Vercel Blob. The full JSON object is returned in the `blob` field of each match.
+
+## Local Development
+
+```bash
+# Install dependencies
+pnpm install
+
+# Copy environment variables
+cp .env.example .env.local
+# Then fill in your values in .env.local
+
+# Start development server
+pnpm dev
+```
+
+### Sample MCP Client
+
+```bash
+# Test with Streamable HTTP transport
+node scripts/test-streamable-http-client.mjs http://localhost:3000
+
+# Test with SSE transport (requires Redis - see below)
+node scripts/test-client.mjs http://localhost:3000
+```
+
+## Notes for Production on Vercel
+
+- **Fluid Compute**: Enable [Fluid compute](https://vercel.com/docs/functions/fluid-compute) for efficient execution
+- **Max Duration**: With Vercel Pro/Enterprise, you can increase `maxDuration` to 800 in `vercel.json`
+- **SSE Transport**: Requires Redis. Add Upstash Redis from Vercel Marketplace and set `disableSse: false` in `app/mcp/route.ts`
+
+## Architecture
+
+```
+┌─────────────┐     ┌──────────────────┐     ┌─────────────────┐
+│ MCP Client  │────▶│ app/mcp/route.ts │────▶│ Vercel AI       │
+│             │     │                  │     │ Gateway         │
+└─────────────┘     └──────────────────┘     │ (embeddings)    │
+                            │                └─────────────────┘
+                            │
+                            ▼
+                    ┌──────────────────┐
+                    │ Upstash Vector   │
+                    │ (semantic search)│
+                    └──────────────────┘
+                            │
+                            ▼
+                    ┌──────────────────┐
+                    │ Vercel Blob      │
+                    │ (full content)   │
+                    └──────────────────┘
+```
+
+## License
+
+See [LICENSE](./LICENSE) file.
