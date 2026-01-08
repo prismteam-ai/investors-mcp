@@ -2,6 +2,7 @@ import * as cheerio from "cheerio";
 import type { ScrapedPost, AuthorPageData, ScrapedData } from "../types";
 import { extractArticleLinks } from "./extractArticleLinks";
 import { extractParagraphs } from "./extractParagraphs";
+import { extractDate } from "./extractDate";
 import { A16Z_AUTHOR_URLS } from "./constants";
 
 /**
@@ -35,11 +36,13 @@ async function scrapeArticle(
   const html = await fetchHtml(url);
   const $ = cheerio.load(html);
   const paragraphs = extractParagraphs(url, $);
+  const date = extractDate(url, $);
 
   return {
     sourceUri: url,
     header,
     authors,
+    date,
     paragraphs,
   };
 }
@@ -48,9 +51,13 @@ async function scrapeArticle(
  * Scrape all articles from an author's page.
  *
  * @param authorUrl - The URL of the author's page
+ * @param company - The company/organization this author belongs to
  * @returns The author page data with all scraped posts
  */
-async function scrapeAuthorPage(authorUrl: string): Promise<AuthorPageData> {
+async function scrapeAuthorPage(
+  authorUrl: string,
+  company: string
+): Promise<AuthorPageData> {
   const html = await fetchHtml(authorUrl);
   const $ = cheerio.load(html);
   const articleLinks = extractArticleLinks($);
@@ -72,6 +79,7 @@ async function scrapeAuthorPage(authorUrl: string): Promise<AuthorPageData> {
 
   return {
     sourceUri: authorUrl,
+    company,
     posts,
   };
 }
@@ -83,6 +91,7 @@ async function scrapeAuthorPage(authorUrl: string): Promise<AuthorPageData> {
  * It scrapes all configured author pages and returns the complete data.
  *
  * @param authorUrls - Optional array of author URLs to scrape (defaults to A16Z_AUTHOR_URLS)
+ * @param company - The company name to assign to all authors (defaults to "a16z")
  * @returns The complete scraped data for all authors
  *
  * @example
@@ -90,12 +99,13 @@ async function scrapeAuthorPage(authorUrl: string): Promise<AuthorPageData> {
  * console.log(`Scraped ${data.authors.length} authors`);
  */
 export async function scrapeA16z(
-  authorUrls: string[] = A16Z_AUTHOR_URLS
+  authorUrls: string[] = A16Z_AUTHOR_URLS,
+  company: string = "a16z"
 ): Promise<ScrapedData> {
   const authors: AuthorPageData[] = [];
 
   for (const authorUrl of authorUrls) {
-    const authorData = await scrapeAuthorPage(authorUrl);
+    const authorData = await scrapeAuthorPage(authorUrl, company);
     authors.push(authorData);
   }
 
@@ -106,6 +116,7 @@ export async function scrapeA16z(
  * Scrape a single a16z author page.
  *
  * @param authorUrl - The URL of the author's page to scrape
+ * @param company - The company name to assign (defaults to "a16z")
  * @returns The author page data with all scraped posts
  *
  * @example
@@ -113,7 +124,8 @@ export async function scrapeA16z(
  * console.log(`Scraped ${authorData.posts.length} posts`);
  */
 export async function scrapeA16zAuthor(
-  authorUrl: string
+  authorUrl: string,
+  company: string = "a16z"
 ): Promise<AuthorPageData> {
-  return scrapeAuthorPage(authorUrl);
+  return scrapeAuthorPage(authorUrl, company);
 }

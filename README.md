@@ -79,6 +79,7 @@ Query relevant investor content using semantic search.
 **Parameters:**
 - `query` (string, required): The search query to find relevant investor content
 - `author` (string, optional): Author name to filter results (e.g., "Paul Graham", "Marc Andreessen")
+- `company` (string, optional): Company name to filter results (e.g., "16z", "Y Combinator")
 - `topK` (number, optional): Number of results to return (1-20, default: 5)
 
 **Response Structure:**
@@ -87,6 +88,7 @@ Query relevant investor content using semantic search.
   "query": "what makes a good startup idea?",
   "author": "Paul Graham",
   "authorNormalized": "paulgraham",
+  "company": "Y Combinator",
   "topK": 5,
   "matchCount": 3,
   "matches": [
@@ -96,12 +98,16 @@ Query relevant investor content using semantic search.
       "key": "investors/paulgraham/essay-123.json",
       "metadata": {
         "blobKey": "investors/paulgraham/essay-123.json",
-        "authorNormalized": "paulgraham"
+        "authorNormalized": "paulgraham",
+        "company": "Y Combinator",
+        "date": "2012-11-01"
       },
       "blob": {
         "title": "How to Get Startup Ideas",
         "content": "...",
-        "author": "Paul Graham"
+        "author": "Paul Graham",
+        "company": "Y Combinator",
+        "date": "2012-11-01"
       }
     }
   ]
@@ -117,6 +123,8 @@ Include `Authorization: Bearer <MCP_WRITE_TOKEN>` header in your MCP client requ
 **Parameters:**
 - `content` (string, required): The paragraph text content (10-10000 characters)
 - `author` (string, required): The primary author name (e.g., "Paul Graham")
+- `company` (string, optional): Company/organization name (e.g., "16z", "Y Combinator")
+- `date` (string, optional): Publication date in ISO format (YYYY-MM-DD)
 - `title` (string, optional): Title or context for the paragraph
 - `authors` (string[], optional): List of all authors if multiple
 - `sourceUri` (string, optional): Source URL where the content was originally published
@@ -126,6 +134,8 @@ Include `Authorization: Bearer <MCP_WRITE_TOKEN>` header in your MCP client requ
 {
   "content": "The best startup ideas are often ones that the founders themselves want...",
   "author": "Paul Graham",
+  "company": "Y Combinator",
+  "date": "2012-11-01",
   "title": "How to Get Startup Ideas",
   "sourceUri": "https://paulgraham.com/startupideas.html"
 }
@@ -139,6 +149,8 @@ Include `Authorization: Bearer <MCP_WRITE_TOKEN>` header in your MCP client requ
   "blobKey": "investors/paulgraham/paragraph-abc123.json",
   "blobUrl": "https://xyz.public.blob.vercel-storage.com/investors/paulgraham/paragraph-abc123.json",
   "authorNormalized": "paulgraham",
+  "company": "Y Combinator",
+  "date": "2012-11-01",
   "createdAt": "2024-01-15T10:30:00.000Z"
 }
 ```
@@ -158,6 +170,12 @@ Include `Authorization: Bearer <MCP_WRITE_TOKEN>` header in your MCP client requ
 Each vector record should have metadata with:
 - `blobKey` (string, required): Key/URL to retrieve full content from Vercel Blob
 - `authorNormalized` (string, optional): Normalized author name for filtering (lowercase, no spaces)
+- `company` (string, optional): Company/organization name for filtering
+- `date` (string, optional): Publication date in ISO format (YYYY-MM-DD)
+- `title` (string, optional): Title or context
+- `sourceUri` (string, optional): Source URL
+- `createdAt` (string, optional): When the record was added to the system
+- `kind` (string, optional): Type of content (e.g., "paragraph")
 
 ### Vercel Blob Content
 

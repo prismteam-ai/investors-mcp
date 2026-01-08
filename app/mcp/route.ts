@@ -63,14 +63,15 @@ const handler = createMcpHandler(
     server.registerTool(
       "queryInvestorContent",
       {
-        description: "Query relevant investor content using semantic search. Returns matching documents from the knowledge base with their full content from blob storage.",
+        description: "Query relevant investor content using semantic search. Returns matching documents from the knowledge base with their full content from blob storage. Supports filtering by author and company.",
         inputSchema: {
           query: z.string().min(1).describe("The search query to find relevant investor content"),
           author: z.string().optional().describe("Optional author name to filter results (e.g., 'Paul Graham')"),
+          company: z.string().optional().describe("Optional company name to filter results (e.g., '16z', 'Y Combinator')"),
           topK: z.number().int().min(1).max(20).optional().describe("Number of results to return (1-20, default: 5)"),
         },
       },
-      async ({ query, author, topK: topKInput }) => {
+      async ({ query, author, company, topK: topKInput }) => {
         const topK = topKInput ?? 5;
 
         try {
@@ -84,6 +85,7 @@ const handler = createMcpHandler(
           const vectorResults = await queryInvestorVector({
             embedding,
             authorNormalized,
+            company,
             topK,
           });
 
@@ -152,6 +154,9 @@ const handler = createMcpHandler(
           if (authorNormalized) {
             response.authorNormalized = authorNormalized;
           }
+          if (company) {
+            response.company = company;
+          }
           if (Object.keys(matchedProfiles).length > 0) {
             response.authorProfiles = matchedProfiles;
           }
@@ -177,6 +182,7 @@ const handler = createMcpHandler(
                     error: errorMessage,
                     query,
                     author,
+                    company,
                   },
                   null,
                   2
@@ -205,6 +211,16 @@ const handler = createMcpHandler(
             .min(1)
             .max(200)
             .describe("The primary author name (e.g., 'Paul Graham')"),
+          company: z
+            .string()
+            .max(200)
+            .optional()
+            .describe("Optional company/organization name (e.g., '16z', 'Y Combinator')"),
+          date: z
+            .string()
+            .regex(/^\d{4}-\d{2}-\d{2}$/)
+            .optional()
+            .describe("Optional publication date in ISO format (YYYY-MM-DD)"),
           title: z
             .string()
             .max(500)
@@ -221,7 +237,7 @@ const handler = createMcpHandler(
             .describe("Optional source URL where the content was originally published"),
         },
       },
-      async ({ content, author, title, authors, sourceUri }, extra) => {
+      async ({ content, author, company, date, title, authors, sourceUri }, extra) => {
         const authInfo = extra.authInfo as AuthInfo | undefined;
         if (!authInfo?.scopes?.includes("write:investors")) {
           return {
@@ -252,6 +268,8 @@ const handler = createMcpHandler(
           const blobContent = {
             content,
             author,
+            company,
+            date,
             title,
             authors,
             sourceUri,
@@ -268,6 +286,8 @@ const handler = createMcpHandler(
               metadata: {
                 blobKey: blobResult.pathname,
                 authorNormalized,
+                company,
+                date,
                 title,
                 sourceUri,
                 createdAt: blobContent.createdAt,
@@ -294,6 +314,8 @@ const handler = createMcpHandler(
                     blobKey: blobResult.pathname,
                     blobUrl: blobResult.url,
                     authorNormalized,
+                    company,
+                    date,
                     createdAt: blobContent.createdAt,
                   },
                   null,

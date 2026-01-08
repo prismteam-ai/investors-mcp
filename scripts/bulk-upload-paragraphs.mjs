@@ -102,9 +102,15 @@ function loadParagraphs() {
   const paragraphs = [];
 
   for (const authorData of data.authors) {
+    // Extract company from author data
+    const company = authorData.company;
+
     for (const post of authorData.posts) {
       // Use the first author from the post as the primary author
       const primaryAuthor = post.authors?.[0] || "Unknown";
+
+      // Extract date from post (in ISO format YYYY-MM-DD)
+      const date = post.date;
 
       for (const paragraph of post.paragraphs) {
         // Skip very short paragraphs (likely headers or artifacts)
@@ -115,6 +121,8 @@ function loadParagraphs() {
         paragraphs.push({
           content: paragraph.text,
           author: primaryAuthor,
+          company: company,
+          date: date,
           title: post.header,
           authors: post.authors,
           sourceUri: post.sourceUri,
@@ -166,6 +174,8 @@ async function processBatches(client, paragraphs, options) {
           arguments: {
             content: paragraph.content,
             author: paragraph.author,
+            company: paragraph.company,
+            date: paragraph.date,
             title: paragraph.title,
             authors: paragraph.authors,
             sourceUri: paragraph.sourceUri,

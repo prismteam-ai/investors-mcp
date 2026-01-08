@@ -19,6 +19,8 @@ export interface ScrapedPost {
   header: string;
   /** List of author names */
   authors: string[];
+  /** Publication date of the article */
+  date: string;
   /** Extracted paragraphs from the article content */
   paragraphs: Paragraph[];
 }
@@ -29,6 +31,8 @@ export interface ScrapedPost {
 export interface AuthorPageData {
   /** The URL of the author's page */
   sourceUri: string;
+  /** The company/organization this author belongs to */
+  company: string;
   /** List of posts by this author */
   posts: ScrapedPost[];
 }

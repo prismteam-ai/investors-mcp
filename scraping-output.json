@@ -2,6 +2,7 @@
   "authors": [
     {
       "sourceUri": "https://a16z.com/author/ali-yahya/",
+      "company": "a16z",
       "posts": [
         {
           "sourceUri": "https://a16zcrypto.com/posts/article/investing-in-daylight/",
@@ -9,6 +10,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2024-07-31",
           "paragraphs": [
             {
               "text": "Energy is a collection of highly regulated monopolies in the US today, and one we believe is ripe for disruption. In recent years we’ve seen a secular shift towards broader deployment of distributed energy resources (DERs) like solar panels, batteries (often in a Tesla powerwall-like form factor), smart thermostats, and other connected devices. Energy utilities have little visibility into these resources and it can take days, sometimes even months, to aggregate the information. With grid management so dependent on the unknown state of distributed energy resources, there is a large untapped market for better information about connected devices at the edge of the grid."
@@ -42,6 +44,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2024-03-21",
           "paragraphs": [
             {
               "text": "Ethereum’s scalability end-game is all about rollups—potentially thousands or even millions of rollups, each one a mini-ecosystem or an application that is built on top of Ethereum’s bedrock of security. The ideas behind how this can work were first laid out by Vitalik a few years back in his now-famous rollup-centric roadmap post. Since then, other ecosystem players like zkSync, Optimism, and Polygon have extended that vision with roadmaps for Hyperchains, the Superchain, and Polygon’s AggLayer. For the first time, there is an illuminated path that Ethereum can follow to reach a scale that supports millions of applications and billions of users."
@@ -87,6 +90,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2024-02-22",
           "paragraphs": [
             {
               "text": "It’s exceedingly rare to come across a founder with a vision and plan that has the potential to change everything. I have come to know EigenLayer founder Sreeram Kannan to be not only brilliant, but also fundamentally motivated by a vision of the future so crisp and compelling that it momentarily becomes real when you talk to him. Sreeram has what I like to call the Promethean flame; he is driven to bring a new technology to life first and foremost because of the future it will create."
@@ -126,6 +130,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2023-12-06",
           "paragraphs": [
             {
               "text": "Editor’s note: a16z released its omnibus list of “big ideas” tech builders may tackle in the year ahead, according to domain partners across American Dynamism, bio, consumer tech, crypto, enterprise, fintech, games, infrastructure, and other areas. Below is a list of just some of the things that excite various crypto partners about what’s ahead. For last year’s list, go here. For more trend updates, resources, and reports, subscribe to our newsletter."
@@ -216,6 +221,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2023-07-12",
           "paragraphs": [
             {
               "text": "When social and music platforms started taking off in the 2000s, many musicians saw the huge potential of global distribution networks to showcase their artistic talent and connect with fans. Unfortunately, as they consolidated more power and leverage, the platforms acted more as gatekeepers – ceding little control and extracting large take rates from artists’ revenue."
@@ -255,6 +261,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2023-06-11",
           "paragraphs": [
             {
               "text": "The recent advancements in AI are incredible and have the power to save the world. But building AI systems requires ever-larger deployments of computational power for the training and inference of today’s largest and most powerful models. This means big technology companies have an advantage over startups in the race to capture value from AI, thanks to privileged access to computing power and the economies of scale of large data centers. In order to compete on a level playing field, startups will need affordable access to large-scale computing power of their own."
@@ -276,6 +283,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2023-06-11",
           "paragraphs": [
             {
               "text": "The recent advancements in AI are incredible and have the power to save the world. But building AI systems requires ever-larger deployments of computational power for the training and inference of today’s largest and most powerful models. This means big technology companies have an advantage over startups in the race to capture value from AI, thanks to privileged access to computing power and the economies of scale of large data centers. In order to compete on a level playing field, startups will need affordable access to large-scale computing power of their own."
@@ -297,6 +305,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2022-04-21",
           "paragraphs": [
             {
               "text": "The best industrial research labs throughout history have played a critical role in pioneering much of modern technology. Two modern examples of successful research labs — both founded in the wake of radical advances in the field of artificial intelligence — include DeepMind and OpenAI. Both of them have since pushed the field to new heights."
@@ -390,6 +399,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2021-11-30",
           "paragraphs": [
             {
               "text": "A common complaint about the internet – in both web2 and web3 – is that privacy is an elusive privilege and not viewed as a priority in many cases. In web2, data breaches and outright hacks have plagued social networks and financial services, and users must take proactive measures to avoid tracing and surveillance. In web3, transparent and traceable interactions are the default, and easily browsable on sites like Etherscan or Blockstream – a wonderful tenet of open networks where transaction information is easily accessible, but a potential pain point for people who wish to maintain their privacy."
@@ -417,6 +427,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2021-11-18",
           "paragraphs": [
             {
               "text": "Privacy-preserving technologies are essential for the modern world. Much of human information is now stored and exchanged online, and vast swathes of that information are meant to be private."
@@ -450,6 +461,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2021-11-08",
           "paragraphs": [
             {
               "text": "A persistent problem in web3 today is the issue of scalability: as blockchains like Ethereum add users and experience unpredictable surges in network demand, they increasingly run into the same hitches of slow transaction times, high gas fees, and reverted transactions. Even as the number of Ethereum users has surged in the past year, and the applications themselves have grown more creative and attracted more capital, the number of transactions processed by miners has remained roughly flat at around thirteen per second (and the time to finality can stretch into minutes or even hours). This is, of course, baked into the secure and decentralized design of blockchains themselves: in order for a transaction to be included in a block, it must be processed by every miner in the network. While this is required for the operation of a secure and trustless network like Ethereum, it severely limits a user’s speed and quality of experience."
@@ -480,6 +492,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2021-10-28",
           "paragraphs": [
             {
               "text": "Because of the success of Bitcoin, most people still believe that blockchains will only ever be useful to build new kinds of currency. The truth, however, is that their usefulness is actually much broader. They’re part of a larger technological trend that we all now call web3."
@@ -516,6 +529,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2021-09-28",
           "paragraphs": [
             {
               "text": "Crypto assets like ETH and BTC have been challenging to use for payments, lending, and a variety of other financial applications in large part because of their price instability. Take lending as an example. Making a loan in ETH carries an additional risk: besides the fact that the loan may not be repaid, the price of ETH could change as the loan becomes due. Stability unlocks many use cases."
@@ -558,6 +572,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2021-08-31",
           "paragraphs": [
             {
               "text": "Conceptually, DAOs are simple, but their implications are profound. The team at Syndicate is building the protocols and tools that will enable DAOs to reach their full potential. That’s why today we’re announcing that we’re leading Syndicate’s Series A."
@@ -597,6 +612,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2021-08-10",
           "paragraphs": [
             {
               "text": "From the start, our core thesis has been that blockchains are a new class of computers. The three fundamental components of any computer are computation (your CPU), storage (your hard drive), and networking (your network interface card). Existing smart contract platforms like Ethereum are optimized for computation. There are also blockchains optimized for storing data like Filecoin and Arweave. Storage blockchains work well today for use cases like NFT metadata and will continue to improve their scale and content delivery. We haven’t seen the same focus on blockchains optimized for networking."
@@ -633,6 +649,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2021-06-24",
           "paragraphs": [
             {
               "text": "We believe that the next wave of computing innovation will be driven by crypto. We are radically optimistic about crypto’s potential to restore trust and enable new kinds of governance where communities collectively make important decisions about how networks evolve, what behaviors are permitted, and how economic benefits are distributed. That’s why today we’re pleased to announce a new $2.2 billion fund to continue investing in crypto networks and the founders and teams building in this space. This represents the beginning of an exciting new chapter for the a16z crypto team."
@@ -663,6 +680,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2021-04-20",
           "paragraphs": [
             {
               "text": "From the beginning, our core thesis has been that the best way to think of a modern blockchain is as a new class of computer that has the ability to run a special kind of program. These programs are sometimes called smart contracts, and they’re different from ordinary programs in that they have a life of their own. They are independent, and once written, they obediently execute themselves subject to nobody’s authority. Because of this property, smart contracts are uniquely capable of earning trust."
@@ -699,6 +717,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2020-07-24",
           "paragraphs": [
             {
               "text": "In the past decade, our progress in Artificial Intelligence has been staggering. We’ve gone from barely detecting cats in YouTube videos to building cars that can drive themselves. And yet, as our aspirations for AI have become grander, it has slowly become a game that only tech giants can play. The knowledge and resources that are necessary to innovate in the space are now simply out of reach for most individuals and startups. How can we change that? The only answer is to build new technology that levels the playing field."
@@ -942,6 +961,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2019-11-12",
           "paragraphs": [
             {
               "text": "Editor’s note: It’s Summit Week at a16z, so each day we’re re-sharing some of our favorite talks from the last few years. a16z Summit is an annual, invite-only event bringing together thinkers, builders, and innovators to explore and examine the future of tech. Our 2019 theme is “The Future Is Inevitable,” and you can sign up here to get notified when we post this year’s talks."
@@ -1149,6 +1169,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2019-10-14",
           "paragraphs": [
             {
               "text": "0/ One view in crypto is that a single blockchain (like Bitcoin or Ethereum) will someday emerge victorious and proceed to dominate all use cases. I disagree. It’s more likely that many networks will emerge as winners in their own subdomains of the crypto sphere. A monster thread."
@@ -1323,6 +1344,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2019-04-19",
           "paragraphs": [
             {
               "text": "Do you sometimes wish you had been born in a different decade so you could have worked on the fundamental building blocks of modern computing? How fun, challenging, and fulfilling would it have been to work on semiconductors in the 1950s or Unix in the 1960s (both at Bell Labs) or personal computers at the Homebrew Computer Club in the 1970s or on the Internet browser at the University of Illinois at Urbana-Champaign (and later Mountain View, CA) in the 1990s?"
@@ -1356,6 +1378,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2019-04-19",
           "paragraphs": [
             {
               "text": "In a previous video, a16z crypto Deal Partner Ali Yahya laid out five open problems for building the blockchain computer. One of those problems is building a decentralized storage network.  In this video, we double-click on the decentralized storage and explore some of the cutting edge computer science techniques we’ll need to make these storage networks a reality."
@@ -1371,6 +1394,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2018-12-16",
           "paragraphs": [
             {
               "text": "What does it mean to say that a cryptonetwork is decentralized? A quick Twitter search suggests that it has to do with how many computers are running in it, the number of miners keeping it secure, their respective hashing power, or the degree to which such things are all geographically strewn about. It’s true that these things have often been correlated with decentralization, but they are a far cry from its definition."
@@ -1467,6 +1491,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2018-12-16",
           "paragraphs": [
             {
               "text": "watch time: 28 minutes"
@@ -1485,6 +1510,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2018-08-29",
           "paragraphs": [
             {
               "text": "The Promise of Cryptonetworks"
@@ -1611,6 +1637,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2018-07-26",
           "paragraphs": [
             {
               "text": "watch time: 37 minutes"
@@ -1644,6 +1671,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2018-07-26",
           "paragraphs": [
             {
               "text": "watch time: 45 minutes"
@@ -1680,6 +1708,7 @@
           "authors": [
             "Ali Yahya"
           ],
+          "date": "2018-02-10",
           "paragraphs": [
             {
               "text": "Here’s a list of crypto readings and resources (2018-2019). It’s organized from building blocks and basics; foundations (& history); and key concepts—followed by specific topics such as governance; privacy and security; scaling; consensus and governance; cryptoeconomics, cryptoassets, and investing; fundraising and token distribution; decentralized exchanges; stablecoins; and cryptoeconomic primitives and crypto goods (non-fungible tokens, cryptocollectibles, token-curated registries, curation markets)."
@@ -2167,6 +2196,7 @@
     },
     {
       "sourceUri": "https://a16z.com/author/chris-dixon/",
+      "company": "a16z",
       "posts": [
         {
           "sourceUri": "https://a16zcrypto.com/posts/article/stablecoin-law-genius-road-ahead/",
@@ -2174,6 +2204,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2025-07-18",
           "paragraphs": [
             {
               "text": "At the White House today, the first major piece of U.S. crypto legislation was signed into law: the GENIUS Act (Guiding and Establishing National Innovation for U.S. Stablecoins Act). It provides clear rules for stablecoins and recently passed both the Senate and House of Representatives with broad bipartisan support. This is a historic moment — not just for crypto, but for the world at large. That’s because stablecoins give us something we’ve never really had before: open money infrastructure."
@@ -2201,6 +2232,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2025-04-09",
           "paragraphs": [
             {
               "text": "The internet made information free and global. So why is it still so hard — and expensive — to move money?"
@@ -2279,6 +2311,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2025-02-20",
           "paragraphs": [
             {
               "text": "In our conversation series AI Revolution, we ask industry leaders how they’re harnessing the power of generative AI and steering their companies through the next platform shift. Find more content from our AI Revolution series on www.a16z.com/AIRevolution."
@@ -2807,6 +2840,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2025-01-01",
           "paragraphs": [
             {
               "text": "The doomers have it wrong. AI is not going to end the world — but it is going to end the internet as we’ve known it."
@@ -2840,6 +2874,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2024-10-10",
           "paragraphs": [
             {
               "text": "We should be living in a golden age for creators."
@@ -2900,6 +2935,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2024-08-21",
           "paragraphs": [
             {
               "text": "For decades, the internet has operated on an implicit economic covenant between creators and platforms: creators provide supply, and platforms provide demand. Writers allow search engines to index their articles in the hope of driving traffic to their sites. Artists upload images and videos to social networks to build audiences. The system worked because it benefited both parties."
@@ -2924,6 +2960,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2024-04-20",
           "paragraphs": [
             {
               "text": "With crypto prices reaching all-time highs again recently, there’s risk of too much speculation in the crypto markets, especially given recent buzz around memecoins. Why does the market keep repeating these cycles — instead of supporting the more productive blockchain-based innovations that will truly make a difference?"
@@ -2963,6 +3000,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2024-03-10",
           "paragraphs": [
             {
               "text": "Two distinct cultures are interested in blockchains. The first sees blockchains as a way to build new networks. I call this culture the computer because, at its core, it’s about blockchains powering a new computing movement."
@@ -3038,6 +3076,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2024-02-16",
           "paragraphs": [
             {
               "text": "Editor’s note: This glossary of common blockchain and internet terms/ definitions is adapted from the new book Read Write Own: Building the Next Era of the Internet by Chris Dixon (Random House, 2024). Delve deeper into the book themes by reading the author’s manifesto, exploring the book’s table of contents, or listening to our podcast episode. You can buy the book at your local bookstore or order online: readwriteown.com."
@@ -3344,6 +3383,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2024-02-05",
           "paragraphs": [
             {
               "text": "The early internet was a magical place because it was driven by people and their creativity. Builders knew that whatever they made, they owned — a simple promise that established the right incentives for the technology to flourish. But now, the internet is stagnating and it’s harder than ever for new apps to break through."
@@ -3383,6 +3423,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2024-01-30",
           "paragraphs": [
             {
               "text": "Editor’s note: This is an adapted excerpt from the just-released book Read Write Own: Building the Next Era of the Internet by Chris Dixon. The book is now available in the U.S. and in the U.K. for English-language editions; more editions in other languages coming soon."
@@ -3539,6 +3580,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2024-01-08",
           "paragraphs": [
             {
               "text": "Editor’s note: We’re sharing below a preview of the table of contents for the forthcoming new book, Read Write Own: Building the Next Era of the Internet (released by Random House on January 30 in the U.S.; and by Cornerstone on February 1 in the U.K.). To pre-order now and see more about the book, visit readwriteown.com; for more information, see also author Chris Dixon’s post about the book. Formatting for the table of contents here has been adapted slightly for this medium, with page numbers removed."
@@ -3743,6 +3785,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2023-12-18",
           "paragraphs": [
             {
               "text": "Last week, Ben Horowitz posted about how a16z will become more active in supporting pro-technology candidates across the country."
@@ -3770,6 +3813,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2023-09-21",
           "paragraphs": [
             {
               "text": "Composability is one of the most powerful forces enabled by blockchains: for the first time, users can take code, assets, and items from one application and use them with another. In previous eras of the web, this was impossible because every social network, marketplace, exchange, and game engine has its own system of closed servers, but in web3 everyone shares the same open database. On-chain developers can build new smart contracts which augment an existing protocol, artists can launch derivative works, and anyone can create new frontends that render code in different ways."
@@ -3797,6 +3841,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2023-06-22",
           "paragraphs": [
             {
               "text": "I believe blockchains and the software movement around them — typically called crypto or web3 — provide the only plausible path to sustaining the original vision of the internet as an open platform that incentivizes creativity and entrepreneurship. I’ve been investing behind this thesis for years, and advocating for it through writing and speaking and by talking to business leaders, journalists, and policymakers both here and around the world."
@@ -3839,6 +3884,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2023-06-11",
           "paragraphs": [
             {
               "text": "Over the last year it has become clear that blockchains and the software movement around them — usually called crypto or web3 — can only succeed with a clear regulatory regime that provides an open pathway for startups while also protecting consumers from fraud and manipulation. This regulation should be aimed at stamping out the “casino” culture that has developed around crypto, while also allowing constructive applications to reach their full potential."
@@ -3902,6 +3948,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2022-05-12",
           "paragraphs": [
             {
               "text": "We at a16z started investing in bitcoin in 2013, several years before we had a dedicated crypto fund. We have always been big believers in Bitcoin, its unique history and its foundational role in crypto."
@@ -3929,6 +3976,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2022-04-21",
           "paragraphs": [
             {
               "text": "The best industrial research labs throughout history have played a critical role in pioneering much of modern technology. Two modern examples of successful research labs — both founded in the wake of radical advances in the field of artificial intelligence — include DeepMind and OpenAI. Both of them have since pushed the field to new heights."
@@ -4022,6 +4070,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2022-04-21",
           "paragraphs": [
             {
               "text": "In today’s web, the most popular authentication methods rely on centralized identity providers that act as trusted intermediaries. Social login and single sign-on (SSO) are significant improvements over prior methods, but still give control of a person’s online identity to the biggest tech platforms, like Meta and Google. The kinds of data people share — and importantly, the protocols involved in identity and authentication — are controlled by entities whose interests do not always align with the people relying on them."
@@ -4058,6 +4107,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2021-10-27",
           "paragraphs": [
             {
               "text": "The next frontier in computing, which will take shape this decade, is building apps on programmable blockchains. Programmable blockchains are interesting for the same reason that innovation on smartphones spiked after opening up development to third parties via app stores. We are now seeing waves of brilliant, creative people building new products and services on top of blockchains that are disrupting industries and reaching mainstream adoption. DeFi was the first wave of blockchain killer apps that broke out about a year ago, followed by NFTs and crypto gaming experiences this year. What comes next is hard to predict, but DAOs (decentralized autonomous organizations) are likely to have an enormous impact on the adoption of web3 products."
@@ -4094,6 +4144,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2021-10-05",
           "paragraphs": [
             {
               "text": "The early web and the early age of web3 both have similar limitations: people’s interactions were “read-only” in nature, leading founders to create skeuomorphic copies of older technologies. But after a new technology gains significant adoption and mindshare, users experiment with novel applications that push the boundaries of the medium into entirely new frontiers. NFTs are some of the first crypto-native experiments that have taken off in this way: we’ve seen the widespread coordination of airdrops, capital, and communities, all facilitated by “just a JPEG.”"
@@ -4136,6 +4187,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2021-06-24",
           "paragraphs": [
             {
               "text": "We believe that the next wave of computing innovation will be driven by crypto. We are radically optimistic about crypto’s potential to restore trust and enable new kinds of governance where communities collectively make important decisions about how networks evolve, what behaviors are permitted, and how economic benefits are distributed. That’s why today we’re pleased to announce a new $2.2 billion fund to continue investing in crypto networks and the founders and teams building in this space. This represents the beginning of an exciting new chapter for the a16z crypto team."
@@ -4166,6 +4218,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2021-05-27",
           "paragraphs": [
             {
               "text": "When crypto first emerged, the traditional finance world mostly ignored it. We expected these institutions would eventually want to participate in the crypto economy, and that there would be a need for a company that would help bridge the gap between traditional finance and the crypto ecosystem. Building a robust infrastructure stack that could connect dozens of liquidity sources and eventually support trillions of dollars in traded volume would be no small feat."
@@ -4202,6 +4255,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2021-03-30",
           "paragraphs": [
             {
               "text": "Today Dapper Labs is announcing a $305 million financing round, with strong participation from our crypto and growth funds. We first invested in Dapper over three years ago when they were working on CryptoKitties. CryptoKitties pioneered an exciting new NFT experience, but also exposed the limitations of the technology of the time, including complex user interfaces and high transaction fees. The Dapper team decided to double down, building a new blockchain called Flow and a new marquee application on top of Flow called NBA Top Shot."
@@ -4229,6 +4283,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2021-02-24",
           "paragraphs": [
             {
               "text": "Ethereum has proven itself to be an extremely popular computing platform, with both developer and user demand growing dramatically. Since May of 2020, the capacity used per block (a strong proxy for demand) has stabilized near 98%, meaning the network is functionally full. The dollar value settled per day has grown to a 30-day moving average of $9.15 billion USD, a 24x increase from one year ago."
@@ -4262,6 +4317,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2020-10-18",
           "paragraphs": [
             {
               "text": "New technologies enable activities that fall into one of two categories: 1) doing things you could already do but can now do better because they are faster, cheaper, easier, higher quality, etc. 2) doing brand new things that you simply couldn’t do before. Early in the development of new technologies, the first category tends to get more attention, but it’s the second that ends up having more impact on the world."
@@ -4286,6 +4342,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2020-05-15",
           "paragraphs": [
             {
               "text": "People who’ve been in crypto for a long time view the space as evolving in cycles, alternating between periods of high activity and “crypto winters.” There have been three cycles so far. The first peaked in 2011, the second in 2013, and the third in 2017."
@@ -4343,6 +4400,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2020-04-30",
           "paragraphs": [
             {
               "text": "Investments made in internet technologies over the last several decades have given rise to products and services used everyday by billions of people, including messaging, video conferencing, ecommerce and everything in between. We think it’s important to keep investing in the long-term development of the internet to address the needs of the coming decades. That’s why we’re excited to announce a new $515 million fund that will be used to invest in crypto networks and businesses. Here are some of the areas we’re excited about:"
@@ -4403,6 +4461,7 @@
           "authors": [
             "Chris Dixon"
           ],
+          "date": "2020-01-27",
           "paragraphs": [
             {
               "text": "Blockchains are computers that can make commitments. Traditional computers are ultimately controlled by people, either directly in the case of personal computers or indirectly through organizations. Blockchains invert this power relationship, putting the code in charge. A game theoretic mechanism — a so-called consensus mechanism — makes blockchains resilient to modifications to their underlying physical components, effectively making them resilient to human intervention."
@@ -4431,6 +4490,7 @@
     },
     {
       "sourceUri": "https://a16z.com/author/arianna-simpson/",
+      "company": "a16z",
       "posts": [
         {
           "sourceUri": "https://a16zcrypto.com/posts/article/investing-in-dynamic-labs-again/",
@@ -4438,6 +4498,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2023-12-13",
           "paragraphs": [
             {
               "text": "What does a user’s first interaction with your product look like? How does it feel to be onboarded?"
@@ -4471,6 +4532,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2023-12-06",
           "paragraphs": [
             {
               "text": "Editor’s note: a16z released its omnibus list of “big ideas” tech builders may tackle in the year ahead, according to domain partners across American Dynamism, bio, consumer tech, crypto, enterprise, fintech, games, infrastructure, and other areas. Below is a list of just some of the things that excite various crypto partners about what’s ahead. For last year’s list, go here. For more trend updates, resources, and reports, subscribe to our newsletter."
@@ -4561,6 +4623,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2023-10-04",
           "paragraphs": [
             {
               "text": "One of the great joys of living in New York City is never being more than a few minutes away from an amazing meal."
@@ -4603,6 +4666,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2023-01-19",
           "paragraphs": [
             {
               "text": "Within every era of technology, the most talented entrepreneurs have taken unsolved problems and open questions and turned them into businesses."
@@ -4642,6 +4706,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2022-05-24",
           "paragraphs": [
             {
               "text": "When I was 22, I spent several months working in the field in South Africa. I was there as a part of a research project funded by the National Science Foundation, whose aim was to better understand the role of that region in the global carbon cycle. The data we collected would be used by organizations like the United Nations’ Intergovernmental Panel on Climate Change to model potential climate change scenarios and provide recommendations for how to tackle a response."
@@ -4684,6 +4749,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2022-05-09",
           "paragraphs": [
             {
               "text": "It just so happened that on the first afternoon I met the Irreverent Labs team, I was having a pretty miserable day. I had way too many calls scheduled, and due to a set of unusual circumstances, I was working out of a hotel bathroom."
@@ -4717,6 +4783,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2022-01-06",
           "paragraphs": [
             {
               "text": "Since DeFi emerged several years ago, a broad range of web3 financial services have been created and widely adopted, but a crucial one was notably absent: undercollateralized lending. Most web3 lending protocols only support overcollateralized loans, which lend against existing assets, because it’s much easier to manage that risk at scale.  However, borrowers with collateral tend to be margin traders and crypto holders who don’t want to sell their positions. Nearly everyone else across the globe seeks to borrow money because they don’t have what they need."
@@ -4747,6 +4814,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2021-12-06",
           "paragraphs": [
             {
               "text": "Since the early years of the crypto movement, software engineers have been primarily focused on building and enhancing base-layer infrastructure that can support applications. This year we’ve seen an explosion of Layer 2 and Layer 3 services, marking an inflection point in web3 that’s shifting from the infrastructure phase to the application phase. That doesn’t mean web3 infrastructure has been “solved,” however ––far from it."
@@ -4774,6 +4842,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2021-11-04",
           "paragraphs": [
             {
               "text": "NFTs have already begun reshaping the internet, and those with rare properties are starting to illuminate the composability and functionality that’s central to web3. A new generation of products is reaching hundreds of millions of people, and molding an internet that frees users and creators from intrusive, extractive, centralized intermediaries. The most exciting example of this is the breakout success of Play-to-Earn (P2E) games, which allow game creators and players to share in the value generated when more people participate.  Historically, crypto has favored technical minds, and as a result appealed to a smaller user base –– but that’s changing."
@@ -4795,6 +4864,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2021-10-05",
           "paragraphs": [
             {
               "text": "Jeff Bezos famously said “your margin is my opportunity,” referring to the way Amazon grew market share by lowering prices and eating into competitor margins. In the transition from web2 to web3, a similar trend is taking shape, but this time the opportunity for entrepreneurs is the exorbitant take rates imposed by the platforms that dominate web2. In web3, ownership and control is decentralized thanks to new innovations like non-fungible tokens (NFTs). This means that a new generation of internet services and products can be built so that the value of what is being created can be shared by the builders, creators, and users of the services directly with each other, rather than going to the platform middleman. This is rapidly changing the web as we know it, and nowhere is this more obvious and exciting than in gaming."
@@ -4825,6 +4895,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2021-09-30",
           "paragraphs": [
             {
               "text": "One of the main forces that has driven the rise of crypto networks is composability –– the ability to remix and recombine software components, without needing authorization or approval from a gatekeeper. By removing walled gardens and empowering developers to build, we’ve seen programmable trust, scarcity, and value emerge as new building blocks, enabling the same recombination and experimentation that make open-source software so powerful."
@@ -4867,6 +4938,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2021-08-19",
           "paragraphs": [
             {
               "text": "Last year, when COVID swept into the Philippines, nearly 7.3 million people in the country lost their jobs and their livelihoods as the country went into lockdown. A rural province of Nueva Ecija, near Cabanatuan City, was particularly hard hit when the local economy came to a grinding halt. In response to the suffering, Gabby Dizon, a local gaming entrepreneur, began lending out his characters in a game called Axie Infinity to different people in his community. These characters, called “Axies,” were used to earn tokens in the game that could be exchanged for local currency."
@@ -4897,6 +4969,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2021-07-27",
           "paragraphs": [
             {
               "text": "We’re at an exciting moment in the history of crypto because as the industry matures and adoption accelerates, entrepreneurs from all backgrounds are flooding into the space, bringing new perspectives, skill sets, and experiences to the ecosystem. Jackie Bona, CEO of Valora, is one such leader. We got to know Jackie through her work at another a16z crypto portfolio company, Celo Labs, where she was Head of Consumer Growth and on the founding team that developed Valora, a mobile-first crypto wallet, enabling borderless payments in seconds with near-zero fees."
@@ -4921,6 +4994,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2021-05-27",
           "paragraphs": [
             {
               "text": "When crypto first emerged, the traditional finance world mostly ignored it. We expected these institutions would eventually want to participate in the crypto economy, and that there would be a need for a company that would help bridge the gap between traditional finance and the crypto ecosystem. Building a robust infrastructure stack that could connect dozens of liquidity sources and eventually support trillions of dollars in traded volume would be no small feat."
@@ -4957,6 +5031,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2021-03-05",
           "paragraphs": [
             {
               "text": "One of the challenges in any new industry — crypto being no exception — is building things that are not just cool for the sake of cool, but that manage to reach and delight a broad set of users. Technology is at its best when it’s improving the lives of people in tangible, concrete ways. And with new technology like crypto, the strongest approach is often to give users those benefits without requiring them to get too involved in the nuts and bolts."
@@ -4999,6 +5074,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2021-02-24",
           "paragraphs": [
             {
               "text": "Ethereum has proven itself to be an extremely popular computing platform, with both developer and user demand growing dramatically. Since May of 2020, the capacity used per block (a strong proxy for demand) has stabilized near 98%, meaning the network is functionally full. The dollar value settled per day has grown to a 30-day moving average of $9.15 billion USD, a 24x increase from one year ago."
@@ -5032,6 +5108,7 @@
           "authors": [
             "Arianna Simpson"
           ],
+          "date": "2019-08-29",
           "paragraphs": [
             {
               "text": "Decentralized apps or “dApps” are the much-promised innovation of crypto. Imagine a decentralized version of every major application out there today, as well as new applications native to crypto. Given how early things still are though, what are some of the most concrete or near-term applications to be aware of?"

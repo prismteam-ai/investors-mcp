@@ -28,13 +28,25 @@ const PROJECT_ROOT = join(__dirname, "..");
 // Author mapping: filename -> author name
 const AUTHOR_MAP = {
   "ali_yahya_posts.json": "Ali Yahya",
+  "ali_yahya_replies.json": "Ali Yahya",
+  "chris_dixon_posts.json": "Chris Dixon",
   "chris_dixon_replies.json": "Chris Dixon",
 };
 
 // Twitter handle mapping: filename -> handle
 const HANDLE_MAP = {
   "ali_yahya_posts.json": "alive_eth",
+  "ali_yahya_replies.json": "alive_eth",
+  "chris_dixon_posts.json": "cdixon",
   "chris_dixon_replies.json": "cdixon",
+};
+
+// Company mapping: filename -> company name
+const COMPANY_MAP = {
+  "ali_yahya_posts.json": "a16z",
+  "ali_yahya_replies.json": "a16z",
+  "chris_dixon_posts.json": "a16z",
+  "chris_dixon_replies.json": "a16z",
 };
 
 // Parse command line arguments
@@ -80,6 +92,8 @@ Options:
 
 Input files (expected in project root):
   - ali_yahya_posts.json
+  - ali_yahya_replies.json
+  - chris_dixon_posts.json
   - chris_dixon_replies.json
 `);
         process.exit(0);
@@ -116,6 +130,27 @@ function extractHandle(url) {
   return match ? match[1] : null;
 }
 
+// Parse Twitter date to ISO format (YYYY-MM-DD)
+function parseTwitterDate(dateStr) {
+  if (!dateStr) return "";
+
+  try {
+    // Twitter date format: "Tue Dec 23 20:47:50 +0000 2025"
+    const date = new Date(dateStr);
+
+    if (isNaN(date.getTime())) {
+      console.warn(`Warning: Invalid date: ${dateStr}`);
+      return "";
+    }
+
+    // Return ISO date format (YYYY-MM-DD)
+    return date.toISOString().split("T")[0];
+  } catch (error) {
+    console.warn(`Warning: Failed to parse date: ${dateStr}`, error.message);
+    return "";
+  }
+}
+
 // Transform a single tweet file
 function transformTweetFile(filename, options) {
   const filePath = join(PROJECT_ROOT, filename);
@@ -127,9 +162,15 @@ function transformTweetFile(filename, options) {
 
   const authorName = AUTHOR_MAP[filename];
   const handle = HANDLE_MAP[filename];
+  const company = COMPANY_MAP[filename];
 
   if (!authorName) {
     console.warn(`Warning: No author mapping for: ${filename}`);
+    return null;
+  }
+
+  if (!company) {
+    console.warn(`Warning: No company mapping for: ${filename}`);
     return null;
   }
 
@@ -165,6 +206,7 @@ function transformTweetFile(filename, options) {
       sourceUri: tweet.twitterUrl || tweet.url,
       header: truncateToHeader(tweet.text),
       authors: [authorName],
+      date: parseTwitterDate(tweet.createdAt),
       paragraphs: [{ text: tweet.text }],
     };
 
@@ -183,6 +225,7 @@ function transformTweetFile(filename, options) {
 
   return {
     sourceUri: `https://twitter.com/${handle}`,
+    company,
     posts,
   };
 }

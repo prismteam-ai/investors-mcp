@@ -3,8 +3,10 @@ import { Index } from "@upstash/vector";
 export interface VectorMetadata {
   blobKey: string;
   authorNormalized?: string;
+  company?: string;
   title?: string;
   sourceUri?: string;
+  date?: string;
   createdAt?: string;
   kind?: string;
   [key: string]: unknown;
@@ -19,6 +21,7 @@ export interface VectorQueryResult {
 export interface QueryInvestorVectorParams {
   embedding: number[];
   authorNormalized?: string;
+  company?: string;
   topK?: number;
 }
 
@@ -68,12 +71,14 @@ function getIndex(): Index {
  *
  * @param params.embedding - The query embedding vector (3072 dimensions for text-embedding-3-large)
  * @param params.authorNormalized - Optional normalized author name to filter results
+ * @param params.company - Optional company name to filter results
  * @param params.topK - Number of results to return (default: 5)
  * @returns Array of matching vectors with their metadata
  */
 export async function queryInvestorVector({
   embedding,
   authorNormalized,
+  company,
   topK = 5,
 }: QueryInvestorVectorParams): Promise<VectorQueryResult[]> {
   const index = getIndex();
@@ -90,8 +95,17 @@ export async function queryInvestorVector({
     includeMetadata: true,
   };
 
+  // Build filter expression
+  const filters: string[] = [];
   if (authorNormalized) {
-    queryOptions.filter = `authorNormalized = '${escapeFilterValue(authorNormalized)}'`;
+    filters.push(`authorNormalized = '${escapeFilterValue(authorNormalized)}'`);
+  }
+  if (company) {
+    filters.push(`company = '${escapeFilterValue(company)}'`);
+  }
+
+  if (filters.length > 0) {
+    queryOptions.filter = filters.join(" AND ");
   }
 
   const results = await index.query(queryOptions);

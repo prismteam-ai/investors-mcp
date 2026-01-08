@@ -6,8 +6,9 @@
  * Processes scraping-output.json and replaces the authors array in each post
  * with the single canonical author for that author section.
  *
- * - First author object (Ali Yahya): all posts get authors: ["Ali Yahya"]
- * - Second author object (Chris Dixon): all posts get authors: ["Chris Dixon"]
+ * - First author object:  ["Ali Yahya"]
+ * - Second author object: ["Chris Dixon"]
+ * - Third author object:  ["Arianna Simpson"]
  *
  * Usage:
  *   node scripts/normalize-authors.mjs [--dry-run]
@@ -25,8 +26,12 @@ const dryRun = process.argv.includes("--dry-run");
 const dataPath = join(__dirname, "..", "scraping-output.json");
 const data = JSON.parse(readFileSync(dataPath, "utf-8"));
 
-// Canonical author names for each section
-const canonicalAuthors = ["Ali Yahya", "Chris Dixon"];
+// Canonical author names for each section (by index)
+const canonicalAuthors = [
+  "Ali Yahya",
+  "Chris Dixon",
+  "Arianna Simpson",
+];
 
 console.log("=== Normalize Authors ===\n");
 console.log(`Mode: ${dryRun ? "DRY-RUN" : "LIVE"}\n`);
@@ -48,15 +53,17 @@ data.authors.forEach((authorSection, index) => {
 
   for (const post of authorSection.posts) {
     totalPosts++;
+
     const originalAuthors = post.authors;
     const newAuthors = [canonicalAuthor];
 
-    // Check if modification is needed
     const needsChange =
-      originalAuthors.length !== 1 || originalAuthors[0] !== canonicalAuthor;
+      originalAuthors.length !== 1 ||
+      originalAuthors[0] !== canonicalAuthor;
 
     if (needsChange) {
       modifiedPosts++;
+
       if (dryRun) {
         console.log(
           `    [DRY-RUN] "${post.header}": ${JSON.stringify(originalAuthors)} → ${JSON.stringify(newAuthors)}`
