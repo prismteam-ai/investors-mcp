@@ -7,7 +7,11 @@ export interface VectorMetadata {
   title?: string;
   sourceUri?: string;
   date?: string;
+  dateTs?: number;
+  contentCreatedAt?: string;
+  contentCreatedAtTs?: number;
   createdAt?: string;
+  createdAtTs?: number;
   kind?: string;
   [key: string]: unknown;
 }
@@ -22,6 +26,12 @@ export interface QueryInvestorVectorParams {
   embedding: number[];
   authorNormalized?: string;
   company?: string;
+  dateFromTs?: number;
+  dateToTs?: number;
+  contentCreatedAtFromTs?: number;
+  contentCreatedAtToTs?: number;
+  createdAtFromTs?: number;
+  createdAtToTs?: number;
   topK?: number;
 }
 
@@ -79,6 +89,12 @@ export async function queryInvestorVector({
   embedding,
   authorNormalized,
   company,
+  dateFromTs,
+  dateToTs,
+  contentCreatedAtFromTs,
+  contentCreatedAtToTs,
+  createdAtFromTs,
+  createdAtToTs,
   topK = 5,
 }: QueryInvestorVectorParams): Promise<VectorQueryResult[]> {
   const index = getIndex();
@@ -102,6 +118,24 @@ export async function queryInvestorVector({
   }
   if (company) {
     filters.push(`company = '${escapeFilterValue(company)}'`);
+  }
+  if (dateFromTs !== undefined) {
+    filters.push(`dateTs >= ${dateFromTs}`);
+  }
+  if (dateToTs !== undefined) {
+    filters.push(`dateTs <= ${dateToTs}`);
+  }
+  if (contentCreatedAtFromTs !== undefined) {
+    filters.push(`contentCreatedAtTs >= ${contentCreatedAtFromTs}`);
+  }
+  if (contentCreatedAtToTs !== undefined) {
+    filters.push(`contentCreatedAtTs <= ${contentCreatedAtToTs}`);
+  }
+  if (createdAtFromTs !== undefined) {
+    filters.push(`createdAtTs >= ${createdAtFromTs}`);
+  }
+  if (createdAtToTs !== undefined) {
+    filters.push(`createdAtTs <= ${createdAtToTs}`);
   }
 
   if (filters.length > 0) {

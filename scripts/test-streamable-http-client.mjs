@@ -54,6 +54,7 @@ async function main() {
     "The most successful startups are those that solve problems their founders personally experience. This authenticity drives deep understanding of the problem space and relentless pursuit of the solution.";
   const testAuthor = "Test Investor";
   const testTitle = "On Founder-Problem Fit";
+  const testContentCreatedAt = "2021-05-10T14:00:00.000Z";
 
   console.log("\n--- Step 1: Adding a test record ---");
   try {
@@ -63,6 +64,7 @@ async function main() {
         content: testContent,
         author: testAuthor,
         title: testTitle,
+        contentCreatedAt: testContentCreatedAt,
         sourceUri: "https://example.com/test-article",
       },
     });
@@ -104,6 +106,45 @@ async function main() {
     );
   } catch (error) {
     console.error("Query with author tool error:", error.message);
+  }
+
+  // Step 4: Query with original content creation datetime filter
+  console.log("\n--- Step 4: Querying with contentCreatedAtFrom filter ---");
+  try {
+    const temporalQueryResult = await client.callTool({
+      name: "queryInvestorContent",
+      arguments: {
+        query: "startup ideas and founders",
+        contentCreatedAtFrom: "2021-01-01T00:00:00.000Z",
+        contentCreatedAtTo: "2021-12-31T23:59:59.999Z",
+        topK: 3,
+      },
+    });
+    console.log(
+      "Query with contentCreatedAt window result:",
+      JSON.stringify(temporalQueryResult, null, 2)
+    );
+  } catch (error) {
+    console.error("Content creation datetime query tool error:", error.message);
+  }
+
+  // Step 5: Query with indexed record creation datetime filter
+  console.log("\n--- Step 5: Querying with createdAtFrom filter ---");
+  try {
+    const indexedTemporalQueryResult = await client.callTool({
+      name: "queryInvestorContent",
+      arguments: {
+        query: "startup ideas and founders",
+        createdAtFrom: "2024-01-01T00:00:00.000Z",
+        topK: 3,
+      },
+    });
+    console.log(
+      "Query with createdAtFrom result:",
+      JSON.stringify(indexedTemporalQueryResult, null, 2)
+    );
+  } catch (error) {
+    console.error("Indexed temporal query tool error:", error.message);
   }
 
   // Test queryInvestorContent - Ethereum rollups (general query)

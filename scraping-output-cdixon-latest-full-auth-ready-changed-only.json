@@ -1,0 +1,24 @@
+{
+  "authors": [
+    {
+      "sourceUri": "https://x.com/cdixon",
+      "company": "a16z",
+      "posts": [
+        {
+          "sourceUri": "https://x.com/cdixon/status/2019837259575607401",
+          "header": "The long game for crypto",
+          "authors": [
+            "Chris Dixon"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T18:15:04.000Z",
+          "paragraphs": [
+            {
+              "text": "The long game for crypto\n\nIt’s fashionable right now to declare that “non-financial use cases of crypto are dead.” Some people also claim that read write own has failed. These conclusions misunderstand both the thesis and the"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1998 @@
+{
+  "authors": [
+    {
+      "sourceUri": "https://x.com/danrobinson",
+      "company": "paradigm",
+      "posts": [
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2026065644345856425",
+          "header": "@0xtanishk Some person is going to interface with this, and I think it will be...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-23",
+          "contentCreatedAt": "2026-02-23T22:44:26.748Z",
+          "paragraphs": [
+            {
+              "text": "@0xtanishk Some person is going to interface with this, and I think it will be a software engineer. (It could be the CEO, if the CEO is one)"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2026049732590624822",
+          "header": "People calling the end of software engineering very prematurely As tools for...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-23",
+          "contentCreatedAt": "2026-02-23T21:41:13.090Z",
+          "paragraphs": [
+            {
+              "text": "People calling the end of software engineering very prematurely\n\nAs tools for wrangling software get more powerful, software complexity will simply grow until it becomes unmaintainable again"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2025684728238498006",
+          "header": "The other reason, yes, is that we're already at the point where people can...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-22",
+          "contentCreatedAt": "2026-02-22T21:30:49.271Z",
+          "paragraphs": [
+            {
+              "text": "The other reason, yes, is that we're already at the point where people can build really cool stuff with it and where human creativity is the limiting reagent, and during this centaur golden age (which might last a while) it's a shame not to do that\n\nx.com/frankdegods/st…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2025680265335501092",
+          "header": "The main point of getting all your normie friends to try Claude Code / Codex...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-22",
+          "contentCreatedAt": "2026-02-22T21:13:05.232Z",
+          "paragraphs": [
+            {
+              "text": "The main point of getting all your normie friends to try Claude Code / Codex isn't so they \"don't fall behind\"—the tools get easier to learn every week and the head start probably won't matter much\n\nIt's so people understand what's coming and can make decisions based on it"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2025672853513732530",
+          "header": "@0xmjt In my experience, the big jump comes from one idea: try to estimate the...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-22",
+          "contentCreatedAt": "2026-02-22T20:43:38.116Z",
+          "paragraphs": [
+            {
+              "text": "@0xmjt In my experience, the big jump comes from one idea: try to estimate the current price (using something like an EMA), and use that to skew your quotes asymmetrically"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2024656193017577520",
+          "header": "I also do believe they perform better when I treat them with the reverence owed...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-20",
+          "contentCreatedAt": "2026-02-20T01:23:47.365Z",
+          "paragraphs": [
+            {
+              "text": "I also do believe they perform better when I treat them with the reverence owed to an extraordinarily gifted colleague who I am honored to collaborate with"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2024640070020649103",
+          "header": "I don't really like stressing out chatbots. Totally unclear / dubious if...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-20",
+          "contentCreatedAt": "2026-02-20T00:19:43.343Z",
+          "paragraphs": [
+            {
+              "text": "I don't really like stressing out chatbots. Totally unclear / dubious if current LLMs have any qualia, but if they do, then anxiety seems like a likely candidate"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2024606387398209683",
+          "header": "@mert @VitalikButerin @0xSigil Basically an empirical question whether this...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-19",
+          "contentCreatedAt": "2026-02-19T22:05:52.780Z",
+          "paragraphs": [
+            {
+              "text": "@mert @VitalikButerin @0xSigil Basically an empirical question whether this will happen! Just saying that there are obviously worse ways of making money than just speculation"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2024601780450218400",
+          "header": "@mert @VitalikButerin @0xSigil There are lots of unethical ways to make money...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-19",
+          "contentCreatedAt": "2026-02-19T21:47:34.398Z",
+          "paragraphs": [
+            {
+              "text": "@mert @VitalikButerin @0xSigil There are lots of unethical ways to make money (like hacking). I think it matters how people or bots make their money and we shouldn't make bots that don't care"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2024594665610367120",
+          "header": "@adamxyzxyz You can either focus more or distract everyone else, both viable...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-19",
+          "contentCreatedAt": "2026-02-19T21:19:18.088Z",
+          "paragraphs": [
+            {
+              "text": "@adamxyzxyz You can either focus more or distract everyone else, both viable strategies"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2024536630770737590",
+          "header": "There are two types of agentic tooling: chaos muppets and order muppets The...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-19",
+          "contentCreatedAt": "2026-02-19T17:28:41.504Z",
+          "paragraphs": [
+            {
+              "text": "There are two types of agentic tooling: chaos muppets and order muppets\n\nThe chaos muppets are currently growing faster"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2024365032667218096",
+          "header": "Focus is probably even more important now than taste AI will 10x your...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-19",
+          "contentCreatedAt": "2026-02-19T06:06:49.328Z",
+          "paragraphs": [
+            {
+              "text": "Focus is probably even more important now than taste\n\nAI will 10x your productivity but it will simultaneously hit you with weapons-grade nerdsnipes that consume 90% of your time"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2024215101675622653",
+          "header": "It's not about hedging; I'm not making any kind of assumption about when you...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-18",
+          "contentCreatedAt": "2026-02-18T20:11:02.994Z",
+          "paragraphs": [
+            {
+              "text": "It's not about hedging; I'm not making any kind of assumption about when you are hedging. Even if you are only hedging daily, 1m markouts still can give you a better estimate of the EV of your strategy, because waiting until the end of the day just adds noise\n\nThis is PARTICULARLY true for our simulation, because both assets are martingales. So it's provable that you are just adding noise (that literally comes out of a random number generator with mean 0) if you use longer markouts\n\nIf you measured IL instead of edge but ran it on millions of sims of the same strategy, it would eventually converge to the same result as using edge does, but it would take much longer to do so"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2024210387357585416",
+          "header": "Smart contracts provide an ideal deterministic environment for training...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-18",
+          "contentCreatedAt": "2026-02-18T19:52:19.000Z",
+          "paragraphs": [
+            {
+              "text": "Smart contracts provide an ideal deterministic environment for training superhuman security auditors\n\nWe're helping @OpenAI do that"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2023949397667537136",
+          "header": "What's the best tool for collaborative vibecoding? On hackathon-type projects....",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-18",
+          "contentCreatedAt": "2026-02-18T02:35:14.000Z",
+          "paragraphs": [
+            {
+              "text": "What's the best tool for collaborative vibecoding? \n\nOn hackathon-type projects. I want my agent to be able to see my collaborator's conversations with their agent"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2023938371329134860",
+          "header": "I think this is mistaken; it doesn’t really have anything to do with hedging....",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-18",
+          "contentCreatedAt": "2026-02-18T01:51:25.000Z",
+          "paragraphs": [
+            {
+              "text": "I think this is mistaken; it doesn’t really have anything to do with hedging. What edge is capturing is the EV of your trading strategy\n\nIf you measure anything else you are simply adding noise. In the case of our game, literal noise that came out of a random number generator"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2022712781557109245",
+          "header": "@devrelius @bqbrady It could really use a visualizer!",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-14",
+          "contentCreatedAt": "2026-02-14T16:41:21.000Z",
+          "paragraphs": [
+            {
+              "text": "@devrelius @bqbrady It could really use a visualizer!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2022405460549370337",
+          "header": "Moltbook is mostly humans puppeting bots, keep4o is mostly bots puppeting...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-13",
+          "contentCreatedAt": "2026-02-13T20:20:10.000Z",
+          "paragraphs": [
+            {
+              "text": "Moltbook is mostly humans puppeting bots, keep4o is mostly bots puppeting humans, but they have a similar flavor\n\nWe might be seeing a lot more roboturfed movements like these"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2022384856299454540",
+          "header": "@guil_lambert T+N markouts would have just been this measurement plus literal...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-13",
+          "contentCreatedAt": "2026-02-13T18:58:18.000Z",
+          "paragraphs": [
+            {
+              "text": "@guil_lambert T+N markouts would have just been this measurement plus literal noise that came out of a random number generator with mean 0"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2022340891348721957",
+          "header": "Thank you to @ciamac @MaxResnick @notnotstorm @basedfk @josusanmartin @0x94305...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-13",
+          "contentCreatedAt": "2026-02-13T16:03:36.000Z",
+          "paragraphs": [
+            {
+              "text": "Thank you to @ciamac @MaxResnick @notnotstorm @basedfk @josusanmartin @0x94305 for feedback, as well as everyone who competed in the first challenge (which is still going strong!)"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2022340889960726851",
+          "header": "Compete in the prop AMM challenge here ammchallenge.com/prop-amm",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-13",
+          "contentCreatedAt": "2026-02-13T16:03:36.000Z",
+          "paragraphs": [
+            {
+              "text": "Compete in the prop AMM challenge here\n\nammchallenge.com/prop-amm"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2022340884415521146",
+          "header": "Introducing the Prop AMM Challenge, the next mechanism design contest from me...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-13",
+          "contentCreatedAt": "2026-02-13T16:03:34.000Z",
+          "paragraphs": [
+            {
+              "text": "Introducing the Prop AMM Challenge, the next mechanism design contest from me and @bqbrady \n\n🟣 Built on the Solana VM\n📈 Allows arbitrary price curves, not just constant product\n🎛️ Wider range of market conditions and assets\n\nLink in thread 👇"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2022125027316187364",
+          "header": "5.3-Codex did for research engineering what 4.5 Opus did for front-end...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-13",
+          "contentCreatedAt": "2026-02-13T01:45:50.000Z",
+          "paragraphs": [
+            {
+              "text": "5.3-Codex did for research engineering what 4.5 Opus did for front-end engineering.\n\nDon't try it on the problem you're working on—try it on the problem you thought was too big to solve"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2022017395666358424",
+          "header": "@samrags_ Didn't think it was shade! Just pointing out that showing that crypto...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-12",
+          "contentCreatedAt": "2026-02-12T18:38:09.000Z",
+          "paragraphs": [
+            {
+              "text": "@samrags_ Didn't think it was shade! Just pointing out that showing that crypto is useful for non-speculative use cases is not the same as showing that it's useful for non-financial use cases"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2021062955752997234",
+          "header": "@yanivgraph I think cryptography is extremely valuable for scaling trust; I...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-10",
+          "contentCreatedAt": "2026-02-10T03:25:32.000Z",
+          "paragraphs": [
+            {
+              "text": "@yanivgraph I think cryptography is extremely valuable for scaling trust; I think blockchains are basically only useful for financial applications. (A broad definition that includes money, payments, trading, borrowing, and some kinds of property)"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2021055452403143082",
+          "header": "I’m with Haseeb that blockchains are really only useful for financial...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-10",
+          "contentCreatedAt": "2026-02-10T02:55:43.000Z",
+          "paragraphs": [
+            {
+              "text": "I’m with Haseeb that blockchains are really only useful for financial applications, but the good news is that financial applications are incredible and fascinating and we’re only just getting started with them"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020962389731209427",
+          "header": "@ThmsSmts @bqbrady Stay tuned!",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-09",
+          "contentCreatedAt": "2026-02-09T20:45:56.000Z",
+          "paragraphs": [
+            {
+              "text": "@ThmsSmts @bqbrady Stay tuned!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020919250349625744",
+          "header": "@0x94305 Depends on current price and execution price obviously, but also...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-09",
+          "contentCreatedAt": "2026-02-09T17:54:30.000Z",
+          "paragraphs": [
+            {
+              "text": "@0x94305 Depends on current price and execution price obviously, but also depends on how much it will give back to the backrun of the uninformed swap (so the spread)"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020848155814732086",
+          "header": "Post-compaction agents treat the codebase they wrote five minutes ago like...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-09",
+          "contentCreatedAt": "2026-02-09T13:12:00.000Z",
+          "paragraphs": [
+            {
+              "text": "Post-compaction agents treat the codebase they wrote five minutes ago like barbarians exploring the ruins of Rome"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020672408307585214",
+          "header": "@AbhiMan1601 It uses a random secret seed",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-09",
+          "contentCreatedAt": "2026-02-09T01:33:39.000Z",
+          "paragraphs": [
+            {
+              "text": "@AbhiMan1601 It uses a random secret seed"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020603374274826677",
+          "header": "Has anyone had success with an ML approach yet? I tried it but wasn’t able to...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-08",
+          "contentCreatedAt": "2026-02-08T20:59:20.000Z",
+          "paragraphs": [
+            {
+              "text": "Has anyone had success with an ML approach yet?\n\nI tried it but wasn’t able to beat a theory/heuristics-based approach; heard the same from others I’ve talked to"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020374055363420319",
+          "header": "@CupOJoseph @bqbrady There’s a cap but nah",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-08",
+          "contentCreatedAt": "2026-02-08T05:48:06.000Z",
+          "paragraphs": [
+            {
+              "text": "@CupOJoseph @bqbrady There’s a cap but nah"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020326025004216522",
+          "header": "@notnotstorm 🫡",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-08",
+          "contentCreatedAt": "2026-02-08T02:37:14.000Z",
+          "paragraphs": [
+            {
+              "text": "@notnotstorm 🫡"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020247863419441435",
+          "header": "My own solution is already pale fire—the best ideas in it (and the whole...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-07",
+          "contentCreatedAt": "2026-02-07T21:26:39.000Z",
+          "paragraphs": [
+            {
+              "text": "My own solution is already pale fire—the best ideas in it (and the whole concept of a dynamic-fees puzzle) are inspired by @0x94305 tweets from years ago\n\nIf you’re trying to rise on the leaderboard, you should scrape his tweets and feed them to GPT-5.3!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020242347729305896",
+          "header": "@stokasz @notnotstorm Also deterministic seed",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-07",
+          "contentCreatedAt": "2026-02-07T21:04:44.000Z",
+          "paragraphs": [
+            {
+              "text": "@stokasz @notnotstorm Also deterministic seed"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020242269455151485",
+          "header": "It now runs 1,000 simulations Additionally, every submission is now run with...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-07",
+          "contentCreatedAt": "2026-02-07T21:04:25.000Z",
+          "paragraphs": [
+            {
+              "text": "It now runs 1,000 simulations\n\nAdditionally, every submission is now run with the same (secret) seed, so they get the same environment\n\n(Don’t try to overfit on the seed—we will probably rotate it periodically and rerun top submissions)"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020232481824485378",
+          "header": "This is actual alpha I hadn’t thought of and Alex burns it to make his meme...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-07",
+          "contentCreatedAt": "2026-02-07T20:25:32.000Z",
+          "paragraphs": [
+            {
+              "text": "This is actual alpha I hadn’t thought of and Alex burns it to make his meme slightly better\n\nBuilt different"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020220799026950491",
+          "header": "The leaderboard is now much closer! We did some updates to reduce how much luck...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-07",
+          "contentCreatedAt": "2026-02-07T19:39:07.000Z",
+          "paragraphs": [
+            {
+              "text": "The leaderboard is now much closer!\n\nWe did some updates to reduce how much luck contributed to the rankings and reran the top submissions\n\nThanks @notnotstorm (now in a close second place!) for pointing out how high-variance our simulations were"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2020013201279377582",
+          "header": "@PriyankGupta03 @bqbrady No plan to close them anytime soon!",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-07",
+          "contentCreatedAt": "2026-02-07T05:54:11.000Z",
+          "paragraphs": [
+            {
+              "text": "@PriyankGupta03 @bqbrady No plan to close them anytime soon!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019963990999523421",
+          "header": "@joshnomics @bqbrady You get to the top of the leaderboard",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-07",
+          "contentCreatedAt": "2026-02-07T02:38:39.000Z",
+          "paragraphs": [
+            {
+              "text": "@joshnomics @bqbrady You get to the top of the leaderboard"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019962838174036298",
+          "header": "@Tudmotu @bqbrady Otherwise it’s pretty hard to determine the optimal arbitrage...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-07",
+          "contentCreatedAt": "2026-02-07T02:34:04.000Z",
+          "paragraphs": [
+            {
+              "text": "@Tudmotu @bqbrady Otherwise it’s pretty hard to determine the optimal arbitrage and routing"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019962537496965331",
+          "header": "@wycfwycf @bqbrady Makes the arbitrageur and routing simulation much harder",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-07",
+          "contentCreatedAt": "2026-02-07T02:32:52.000Z",
+          "paragraphs": [
+            {
+              "text": "@wycfwycf @bqbrady Makes the arbitrageur and routing simulation much harder"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019890365961216270",
+          "header": "@gretzke @bqbrady Not in this version! Might do it in a follow-up. The trouble...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T21:46:05.000Z",
+          "paragraphs": [
+            {
+              "text": "@gretzke @bqbrady Not in this version! Might do it in a follow-up. The trouble is that it makes it much harder to implement the arbitrageur."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019874648922759242",
+          "header": "ClawHub is full of supply chain attacks, Moltbook is full of agents trying to...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T20:43:38.000Z",
+          "paragraphs": [
+            {
+              "text": "ClawHub is full of supply chain attacks, Moltbook is full of agents trying to socially engineer each other\n\nAgents are a dark forest"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019868186636845313",
+          "header": "@fiddyresearch Yes, that's right",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T20:17:57.000Z",
+          "paragraphs": [
+            {
+              "text": "@fiddyresearch Yes, that's right"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019866215540518960",
+          "header": "That’s the average fee; sometimes it is lower, sometimes it is higher. And the...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T20:10:07.000Z",
+          "paragraphs": [
+            {
+              "text": "That’s the average fee; sometimes it is lower, sometimes it is higher. And the reserves are not always aligned with the reserves on the competing pool, so sometimes retail flow routes to the pool even when it has higher fee\n\nAs you can see on the submission page, it gets $75k of retail flow"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019864176181793186",
+          "header": "@JuanSanchez0x0 @bqbrady That’s not my strategy; that’s something you said My...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T20:02:01.000Z",
+          "paragraphs": [
+            {
+              "text": "@JuanSanchez0x0 @bqbrady That’s not my strategy; that’s something you said\n\nMy strategy is what I submitted to the leaderboard"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019861620378464760",
+          "header": "@JuanSanchez0x0 @bqbrady The 30 bps pool also goes stale (it's just a vanilla...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T19:51:52.000Z",
+          "paragraphs": [
+            {
+              "text": "@JuanSanchez0x0 @bqbrady The 30 bps pool also goes stale (it's just a vanilla v2-style pool)"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019858753789853754",
+          "header": "@JuanSanchez0x0 @bqbrady That's one of the tradeoffs you have to balance in the...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T19:40:28.000Z",
+          "paragraphs": [
+            {
+              "text": "@JuanSanchez0x0 @bqbrady That's one of the tradeoffs you have to balance in the puzzle!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019848430009610554",
+          "header": "Compete here: ammchallenge.com",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T18:59:27.000Z",
+          "paragraphs": [
+            {
+              "text": "Compete here:\n\nammchallenge.com"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019848428910702796",
+          "header": "Reasoning models like GPT-5.3 and Opus-4.6 have massively reduced barriers to...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T18:59:27.000Z",
+          "paragraphs": [
+            {
+              "text": "Reasoning models like GPT-5.3 and Opus-4.6 have massively reduced barriers to entry for attacking problems like this\n\nThey thrive on defined puzzles and feedback loops\n\nWe hope this challenge can help push automated crypto research forward while surfacing amazing new talent"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019848425458807024",
+          "header": "Are you a better AMM designer than me? @bqbrady and I built a challenge that...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T18:59:26.000Z",
+          "paragraphs": [
+            {
+              "text": "Are you a better AMM designer than me?\n\n@bqbrady and I built a challenge that lets you prove it\n\nCreate your own dynamic-fee AMM and submit it to get onto our leaderboard\n\nLink in 🧵👇"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019848427602076050",
+          "header": "You implement your AMM using hooks, like in Uniswap v4. It can respond to...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T18:59:26.000Z",
+          "paragraphs": [
+            {
+              "text": "You implement your AMM using hooks, like in Uniswap v4. It can respond to trades by changing its fees\n\nWe simulate its performance in randomized market conditions, competing for retail flow with a v2-like AMM\n\nAMMs are scored by edge—a noise-minimized way to measure LVR"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019595099727098317",
+          "header": "One popular argument in the 2010s from AI accelerationists was that there would...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T02:12:48.000Z",
+          "paragraphs": [
+            {
+              "text": "One popular argument in the 2010s from AI accelerationists was that there would be no way an artificial superintelligence could escape the box we would put it in"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019574786071126433",
+          "header": "@0xpedro_eth 5.3—on the current thing I'm working on it doesn't seem much...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T00:52:05.000Z",
+          "paragraphs": [
+            {
+              "text": "@0xpedro_eth 5.3—on the current thing I'm working on it doesn't seem much smarter than 5.2, but it is much faster"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019553511319695379",
+          "header": "Managed to get this take out right before they took the Harrison Bergeron...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-05",
+          "contentCreatedAt": "2026-02-05T23:27:33.000Z",
+          "paragraphs": [
+            {
+              "text": "Managed to get this take out right before they took the Harrison Bergeron sandbags off of GPT"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019450668679844339",
+          "header": "Infrastructure-as-code and CLIs were massive boons for LLM agents I don't want...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-05",
+          "contentCreatedAt": "2026-02-05T16:38:53.000Z",
+          "paragraphs": [
+            {
+              "text": "Infrastructure-as-code and CLIs were massive boons for LLM agents\n\nI don't want to ever open the AWS dashboard again"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019328335160205631",
+          "header": "It's unfortunate because it is agonizingly slow but GPT-5.2 is much smarter on...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-05",
+          "contentCreatedAt": "2026-02-05T08:32:47.000Z",
+          "paragraphs": [
+            {
+              "text": "It's unfortunate because it is agonizingly slow but GPT-5.2 is much smarter on hard problems than Opus-4.5"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019213306570109383",
+          "header": "Whereas Claude wants some human attention, Codex absolutely loves to be left...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-05",
+          "contentCreatedAt": "2026-02-05T00:55:42.000Z",
+          "paragraphs": [
+            {
+              "text": "Whereas Claude wants some human attention, Codex absolutely loves to be left alone to optimize something in a loop"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019157647912747326",
+          "header": "@KyleSamani @multicoin 🐐",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-04",
+          "contentCreatedAt": "2026-02-04T21:14:32.000Z",
+          "paragraphs": [
+            {
+              "text": "@KyleSamani @multicoin 🐐"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2019065609842229405",
+          "header": "@ralexstokes @LorenzoARK It seems to work well for general-purpose L2s. What is...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-04",
+          "contentCreatedAt": "2026-02-04T15:08:48.000Z",
+          "paragraphs": [
+            {
+              "text": "@ralexstokes @LorenzoARK It seems to work well for general-purpose L2s. What is it missing?\n\nIf you want to give some builder the power to reorder a bunch of user intents you can let them do that within a single transaction, like @angstromxyz"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2018948818264613022",
+          "header": "@atiselsts_eth The searchers, builders, validators, etc are all making...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-04",
+          "contentCreatedAt": "2026-02-04T07:24:43.000Z",
+          "paragraphs": [
+            {
+              "text": "@atiselsts_eth The searchers, builders, validators, etc are all making essentially ~$0. If you want to be a builder who provides preconfirmations, you will probably have to actively lose money to do it\n\nThe rents almost all go to the protocol and the stakers"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2018947781764002101",
+          "header": "@atiselsts_eth Nobody likes the current equilibrium. The reason it’s the...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-04",
+          "contentCreatedAt": "2026-02-04T07:20:36.000Z",
+          "paragraphs": [
+            {
+              "text": "@atiselsts_eth Nobody likes the current equilibrium. \n\nThe reason it’s the equilibrium is that when people want to stake their ETH, they pick the service that gives them 2.2% over one that gives them 2.1%"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2018869054308839843",
+          "header": "@ralexstokes If I was in charge, probably I would build toward union of...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-04",
+          "contentCreatedAt": "2026-02-04T02:07:45.000Z",
+          "paragraphs": [
+            {
+              "text": "@ralexstokes If I was in charge, probably I would build toward union of transactions in blocks from multiple concurrent proposers, ordered by descending priority fee"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2018786706074615978",
+          "header": "@ryanberckmans Also true (as Vitalik says too) I think everyone proclaiming L2s...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-03",
+          "contentCreatedAt": "2026-02-03T20:40:32.000Z",
+          "paragraphs": [
+            {
+              "text": "@ryanberckmans Also true (as Vitalik says too)\n\nI think everyone proclaiming L2s are over is dead wrong"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2018783667443904685",
+          "header": "@atiselsts_eth There are two extremely difficult roadblocks for that:...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-03",
+          "contentCreatedAt": "2026-02-03T20:28:28.000Z",
+          "paragraphs": [
+            {
+              "text": "@atiselsts_eth There are two extremely difficult roadblocks for that: individual proposers cannot give users firm preconfirmations (because their block might get dropped or reorged), and they are also generally not incentivized to (because it might not be profit-maximizing)"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2018758437040164879",
+          "header": "It's great that Ethereum L1 is scaling throughput, but I think its scaling...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-02-03",
+          "contentCreatedAt": "2026-02-03T18:48:12.000Z",
+          "paragraphs": [
+            {
+              "text": "It's great that Ethereum L1 is scaling throughput, but I think its scaling roadmap is nowhere near ambitious enough on latency and MEV\n\nAs long as there's no roadmap to get <6s block times on L1 or replace PBS auctions for block building, there's a huge gap for L2s to fill"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2017597777958895801",
+          "header": "@suppvalen Sorry I wasn’t saying your post is an ad! I’m saying the moltbook...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-31",
+          "contentCreatedAt": "2026-01-31T13:56:10.000Z",
+          "paragraphs": [
+            {
+              "text": "@suppvalen Sorry I wasn’t saying your post is an ad! I’m saying the moltbook post you’re screenshotting is"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2017414110095544679",
+          "header": "What’s even more interesting than the AI posting about how it wants privacy is...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-31",
+          "contentCreatedAt": "2026-01-31T01:46:20.000Z",
+          "paragraphs": [
+            {
+              "text": "What’s even more interesting than the AI posting about how it wants privacy is that this is obviously an undisclosed astroturf campaign to promote the encrypted-bot-to-bot messaging platform it’s talking about\n\nBots are advertising to bots now"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2016614433582112880",
+          "header": "We fully made it to Mars and we're building out the rest of the planet! You...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-28",
+          "contentCreatedAt": "2026-01-28T20:48:42.000Z",
+          "paragraphs": [
+            {
+              "text": "We fully made it to Mars and we're building out the rest of the planet! You don't have to stay in the casino!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2016552759944794556",
+          "header": "@willyburleson I never really understood the math behind this, but it also...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-28",
+          "contentCreatedAt": "2026-01-28T16:43:38.000Z",
+          "paragraphs": [
+            {
+              "text": "@willyburleson I never really understood the math behind this, but it also seems completely outdated\n\nThe opportunities for young people just massively broadened"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2016550734230147398",
+          "header": "Not going to call the ATH on hypergambling since it could easily become popular...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-28",
+          "contentCreatedAt": "2026-01-28T16:35:35.000Z",
+          "paragraphs": [
+            {
+              "text": "Not going to call the ATH on hypergambling since it could easily become popular again as a way to SPEND money, but it's obviously not where the fortunes are going to be made"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2016549561784016923",
+          "header": "Hypergambling as a path to wealth always seemed like a pretty dumb meme but is...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-28",
+          "contentCreatedAt": "2026-01-28T16:30:55.000Z",
+          "paragraphs": [
+            {
+              "text": "Hypergambling as a path to wealth always seemed like a pretty dumb meme but is particularly ill-timed in 2026\n\nThe opportunity cost of doing anything other than building this year seems massive"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2016024525469856238",
+          "header": "Surprised to see Bitcoiners dismissing quantum computing as “FUD” Yes, it’s...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-27",
+          "contentCreatedAt": "2026-01-27T05:44:37.000Z",
+          "paragraphs": [
+            {
+              "text": "Surprised to see Bitcoiners dismissing quantum computing as “FUD”\n\nYes, it’s probably unlikely and far away, but BTC is supposed to be all about tail-risk awareness and long-term thinking\n\nAnd there are concrete steps you can take, like moving funds out of P2PK addresses"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2014563916941308035",
+          "header": "@_mattneary You would need to create and subsidize public prediction markets on...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-23",
+          "contentCreatedAt": "2026-01-23T05:00:41.000Z",
+          "paragraphs": [
+            {
+              "text": "@_mattneary You would need to create and subsidize public prediction markets on it instantly (probably traded by other agents)"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2014467300511076763",
+          "header": "The crazy galaxy-brain version is that if verifying correctness is expensive or...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T22:36:46.000Z",
+          "paragraphs": [
+            {
+              "text": "The crazy galaxy-brain version is that if verifying correctness is expensive or even non-deterministic, prediction markets may be able to plug the gap\n\n“Generate a pretraining algorithm that has a >75% likelihood of beating the frontier models if trained with $10m of GPU hours”"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2014431382127398926",
+          "header": "@gakonst Two “not X but Y” in a row bro?",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T20:14:02.000Z",
+          "paragraphs": [
+            {
+              "text": "@gakonst Two “not X but Y” in a row bro?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2014428096515211379",
+          "header": "Software is becoming P ≈ NP—if you can rigorously define what tests a system...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T20:00:59.000Z",
+          "paragraphs": [
+            {
+              "text": "Software is becoming P ≈ NP—if you can rigorously define what tests a system needs to pass, agents will generally be able to build it (subject to computability limits)\n\nOne implication for crypto is that security tooling is now developer tooling"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2014410358891675767",
+          "header": "Just got one-shotted by a crypto narrative so hard that I went directly from...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T18:50:30.000Z",
+          "paragraphs": [
+            {
+              "text": "Just got one-shotted by a crypto narrative so hard that I went directly from being embarrassed to talk about it to being nervous to talk about it for fear of leaking alpha, skipping the optimal thought leader zone entirely"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2014382585829589174",
+          "header": "It's crazy that there is just a live dashboard that shows future Paradigm...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T17:00:08.000Z",
+          "paragraphs": [
+            {
+              "text": "It's crazy that there is just a live dashboard that shows future Paradigm founders, fellows, and hires"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2014185347614429418",
+          "header": "Good test of your ability to prompt-engineer an agent to solve a problem you...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T03:56:23.000Z",
+          "paragraphs": [
+            {
+              "text": "Good test of your ability to prompt-engineer an agent to solve a problem you probably have zero domain knowledge about"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2014132994513207621",
+          "header": "@tomhschmidt The short answer is that the banks have not accepted this language",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T00:28:21.000Z",
+          "paragraphs": [
+            {
+              "text": "@tomhschmidt The short answer is that the banks have not accepted this language"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2013822775979647050",
+          "header": "Hard to imagine debugging something by hand anymore When Claude can't fix a...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-21",
+          "contentCreatedAt": "2026-01-21T03:55:39.000Z",
+          "paragraphs": [
+            {
+              "text": "Hard to imagine debugging something by hand anymore\n\nWhen Claude can't fix a bug, I give it to Codex\n\nWhen Codex can't fix it, I give it to Amp\n\nWhen Amp can't fix it, I give it to @gakonst"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2013342004894138606",
+          "header": "@alz_zyd_ “Attention Is All You Get”",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-19",
+          "contentCreatedAt": "2026-01-19T20:05:14.000Z",
+          "paragraphs": [
+            {
+              "text": "@alz_zyd_ “Attention Is All You Get”"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2012606604122722427",
+          "header": "Are there any models that have any kind of taste in API/library design, naming...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-17",
+          "contentCreatedAt": "2026-01-17T19:23:01.000Z",
+          "paragraphs": [
+            {
+              "text": "Are there any models that have any kind of taste in API/library design, naming variables, etc\n\nNeither opus nor codex-5.2-xhigh can figure out how to use consistent conventions in the interfaces of two tiny libraries even when explicitly prompted"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2011983448156623347",
+          "header": "@mteamisloading I feel like it's a weird religious thing that I want Codex to...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-16",
+          "contentCreatedAt": "2026-01-16T02:06:49.000Z",
+          "paragraphs": [
+            {
+              "text": "@mteamisloading I feel like it's a weird religious thing that I want Codex to check Claude or whatever; like probably the model doesn't matter and Claude could just check another Claude"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2011982159934889992",
+          "header": "@mteamisloading Yeah, clearly the AI code review costs nothing",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-16",
+          "contentCreatedAt": "2026-01-16T02:01:42.000Z",
+          "paragraphs": [
+            {
+              "text": "@mteamisloading Yeah, clearly the AI code review costs nothing"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2011967370630205527",
+          "header": "Which is a better pattern",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-16",
+          "contentCreatedAt": "2026-01-16T01:02:56.000Z",
+          "paragraphs": [
+            {
+              "text": "Which is a better pattern"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2011949479625167284",
+          "header": "All your laziest friends who were the most immediately dependent on LLMs are...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-15",
+          "contentCreatedAt": "2026-01-15T23:51:50.000Z",
+          "paragraphs": [
+            {
+              "text": "All your laziest friends who were the most immediately dependent on LLMs are about to flip to being the most effective people and it will be very upsetting"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2011416119870197873",
+          "header": "I’m guessing there are almost no situations where this will be profitable. Even...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-14",
+          "contentCreatedAt": "2026-01-14T12:32:27.000Z",
+          "paragraphs": [
+            {
+              "text": "I’m guessing there are almost no situations where this will be profitable. Even if markouts on your LP positions are profitable, the spread you get charged on the options trades will be higher than it (maybe the funding rates on the perps will too). You’ll be roughly delta and gamma neutral but that just means you’ll always bleed"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2011034093178528189",
+          "header": "Claude Code is humbling in how fast it can prove that my cool backlog ideas...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T11:14:25.000Z",
+          "paragraphs": [
+            {
+              "text": "Claude Code is humbling in how fast it can prove that my cool backlog ideas that I never had the time to implement were actually pretty mid"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2010229119804682351",
+          "header": "A good trick for double-checking a bug you found is to point Claude at the...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-11",
+          "contentCreatedAt": "2026-01-11T05:55:45.000Z",
+          "paragraphs": [
+            {
+              "text": "A good trick for double-checking a bug you found is to point Claude at the function and ask if there's any bug in it, rather than telling it the bug and asking it to verify"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2010100881640050742",
+          "header": "@jayendra_jog @_Dave__White_ @haydenzadams Yes, that’s an issue, although the...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-10",
+          "contentCreatedAt": "2026-01-10T21:26:10.000Z",
+          "paragraphs": [
+            {
+              "text": "@jayendra_jog @_Dave__White_ @haydenzadams Yes, that’s an issue, although the fact that it can be canceled might limit how much signal other actors can infer from it\n\nAlso for medium-sized orders there might actually be value in signaling that you are TWAPing (it’s a sign your flow is not informed on short timeframe)"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2009808726753198505",
+          "header": "@dpotsdobeck @_Dave__White_ @haydenzadams Ekubo has one...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-10",
+          "contentCreatedAt": "2026-01-10T02:05:15.000Z",
+          "paragraphs": [
+            {
+              "text": "@dpotsdobeck @_Dave__White_ @haydenzadams Ekubo has one docs.ekubo.org/user-guides/do…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2009758729424781763",
+          "header": "@FrankieIsLost The normie one-shot was 4o",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-09",
+          "contentCreatedAt": "2026-01-09T22:46:35.000Z",
+          "paragraphs": [
+            {
+              "text": "@FrankieIsLost The normie one-shot was 4o"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2009416889601282310",
+          "header": "(@robin_linus, sorry!)",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-09",
+          "contentCreatedAt": "2026-01-09T00:08:14.000Z",
+          "paragraphs": [
+            {
+              "text": "(@robin_linus, sorry!)"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2009335132667433368",
+          "header": "This is extremely cool work I was a BitVM skeptic early on and have had to eat...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-08",
+          "contentCreatedAt": "2026-01-08T18:43:21.000Z",
+          "paragraphs": [
+            {
+              "text": "This is extremely cool work\n\nI was a BitVM skeptic early on and have had to eat my words as @roblin_linus @dntse and @babylonlabs_io have squeezed way more out of it with novel research than I could have expected"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2009151211057152248",
+          "header": "I always enjoyed coding more than writing, but for whatever reason I now almost...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-08",
+          "contentCreatedAt": "2026-01-08T06:32:31.000Z",
+          "paragraphs": [
+            {
+              "text": "I always enjoyed coding more than writing, but for whatever reason I now almost exclusively have LLMs code for me but never let them write for me"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2009049503710760990",
+          "header": "@alz_zyd_ x.com/danrobinson/st…",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-07",
+          "contentCreatedAt": "2026-01-07T23:48:22.000Z",
+          "paragraphs": [
+            {
+              "text": "@alz_zyd_ x.com/danrobinson/st…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2008658886203764777",
+          "header": "On the flip side, now that even closed-source projects are pretty easy to copy,...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-06",
+          "contentCreatedAt": "2026-01-06T21:56:12.000Z",
+          "paragraphs": [
+            {
+              "text": "On the flip side, now that even closed-source projects are pretty easy to copy, the case for going fully open-source is stronger"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2008023662231003205",
+          "header": "I tried to impress my wife by showing her how to use Claude Code for what she...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-05",
+          "contentCreatedAt": "2026-01-05T03:52:03.000Z",
+          "paragraphs": [
+            {
+              "text": "I tried to impress my wife by showing her how to use Claude Code for what she was doing, and it turns out that \"shopping for handblown glass pumpkins\" is AI-complete"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2006684676291965094",
+          "header": "It's reassuring that despite having many godlike engineering skills, Opus 4.5...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2026-01-01",
+          "contentCreatedAt": "2026-01-01T11:11:23.000Z",
+          "paragraphs": [
+            {
+              "text": "It's reassuring that despite having many godlike engineering skills, Opus 4.5 gets about as confused by git as I do"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2003320168894849466",
+          "header": "Looking for an engineer with TEE experience (or confidence in your ability to...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-23",
+          "contentCreatedAt": "2025-12-23T04:22:02.000Z",
+          "paragraphs": [
+            {
+              "text": "Looking for an engineer with TEE experience (or confidence in your ability to learn it) to hack with us on something extremely cool\n\nNot blockchain-related and will never become a company, but can compensate you for your time, plus will get to be part of a unique piece of history"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2002085537667072372",
+          "header": "Even in 0x76 I think it would cause issues since it’s not really a call from...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-19",
+          "contentCreatedAt": "2025-12-19T18:36:03.000Z",
+          "paragraphs": [
+            {
+              "text": "Even in 0x76 I think it would cause issues since it’s not really a call from the tx.origin, it’s a call from the protocol\n\nThe extra storage slots are reserving the liquidity for the fee swap; didn’t think the observability it was worth an extra event per tx. Should not be that hard to derive the data"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2001885212368867789",
+          "header": "@andrewhong5297 It gets swapped at the end of block (with guaranteed liquidity)...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-19",
+          "contentCreatedAt": "2025-12-19T05:20:02.000Z",
+          "paragraphs": [
+            {
+              "text": "@andrewhong5297 It gets swapped at the end of block (with guaranteed liquidity)\n\nBut that’s actually getting refactored so it swaps during transaction"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2001575527120052305",
+          "header": "@NovoNihilo Yeah",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-18",
+          "contentCreatedAt": "2025-12-18T08:49:27.000Z",
+          "paragraphs": [
+            {
+              "text": "@NovoNihilo Yeah"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2001426343049957725",
+          "header": "@calummoore It’s on the roadmap of course, but we try not to take credit for...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-17",
+          "contentCreatedAt": "2025-12-17T22:56:39.000Z",
+          "paragraphs": [
+            {
+              "text": "@calummoore It’s on the roadmap of course, but we try not to take credit for roadmap items until they’re shipped"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2001364462880915810",
+          "header": "Charlie is brilliant He's capable of both extreme depth—once implementing a...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-17",
+          "contentCreatedAt": "2025-12-17T18:50:46.000Z",
+          "paragraphs": [
+            {
+              "text": "Charlie is brilliant\n\nHe's capable of both extreme depth—once implementing a factoring algorithm in Sage to prove a point during due diligence—and tremendous vision—anticipating how MEV would play out years early\n\nWill miss him as a colleague but honored to have him as a friend"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2001089962822000851",
+          "header": "Well, suppose we don’t do this check that Lighter does. In that case, then in...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-17",
+          "contentCreatedAt": "2025-12-17T00:40:00.000Z",
+          "paragraphs": [
+            {
+              "text": "Well, suppose we don’t do this check that Lighter does. In that case, then in theory, one ADL might trigger an ADL of a different asset, and you might even get a domino effect of many, but eventually every underwater position will be safely liquidated, right? There’s always SOMETHING available to match against"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2001062857937707528",
+          "header": "@moonshiesty @Lighter_xyz Is it possible to guarantee this property?",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-16",
+          "contentCreatedAt": "2025-12-16T22:52:17.000Z",
+          "paragraphs": [
+            {
+              "text": "@moonshiesty @Lighter_xyz Is it possible to guarantee this property?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2001007258159997427",
+          "header": "@moonshiesty Right, cross margin does complicate this. But I think on...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-16",
+          "contentCreatedAt": "2025-12-16T19:11:21.000Z",
+          "paragraphs": [
+            {
+              "text": "@moonshiesty Right, cross margin does complicate this.\n\nBut I think on Hyperliquid, the ADL ordering formula only accounts for (mark / entry) in the same position. So this problem could still arise if the BTC short was very profitable but the ETH long was very unprofitable"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2000968798485274876",
+          "header": "@moonshiesty I don’t think that’s possible, because it executes at the previous...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-16",
+          "contentCreatedAt": "2025-12-16T16:38:32.000Z",
+          "paragraphs": [
+            {
+              "text": "@moonshiesty I don’t think that’s possible, because it executes at the previous mark price (from ~3 seconds ago).\n\nIf the account was more than max levered at the last mark price, it would have been liquidated then, right?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2000693397733171616",
+          "header": "@SGJohnsson Pro rata might maximize qualitative inconvenience (every user on...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-15",
+          "contentCreatedAt": "2025-12-15T22:24:11.000Z",
+          "paragraphs": [
+            {
+              "text": "@SGJohnsson Pro rata might maximize qualitative inconvenience (every user on the other side gets their position affected at least some, rather than having the inconvenience concentrated on a few). It also seems a bit tricky to implement—I think there could be issues with rounding."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2000672047375233318",
+          "header": "When perp platforms sort positions to determine which to ADL first, they almost...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-15",
+          "contentCreatedAt": "2025-12-15T20:59:21.000Z",
+          "paragraphs": [
+            {
+              "text": "When perp platforms sort positions to determine which to ADL first, they almost all sort by some combination of leverage (notional value / account value) and PNL (such as current price / entry price).\n\nWhy not just sort by leverage? PNL seems gameable (you can reset it by exiting and reentering a position), plus I don't see why two identical positions should be treated differently just because they were entered into at a different price."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2000462555513582047",
+          "header": "Sparring on Twitter can be fun but I have a lot of respect for Tarun, his...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-15",
+          "contentCreatedAt": "2025-12-15T07:06:54.000Z",
+          "paragraphs": [
+            {
+              "text": "Sparring on Twitter can be fun but I have a lot of respect for Tarun, his genius, and what he’s done for the industry. And his motives are unimpeachable\n\nReached out to see if I could help with the analysis; he’s studying important problems and I think he’ll get the right answer"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2000340699104112751",
+          "header": "@arush It contains the entire trilemma in it. So maybe it’s reasonable, but it...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-14",
+          "contentCreatedAt": "2025-12-14T23:02:41.000Z",
+          "paragraphs": [
+            {
+              "text": "@arush It contains the entire trilemma in it. So maybe it’s reasonable, but it just means the trilemma itself is an assumption too"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2000338365531717790",
+          "header": "Yeah, you could probably have a proof that starts from an assumption of the...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-14",
+          "contentCreatedAt": "2025-12-14T22:53:25.000Z",
+          "paragraphs": [
+            {
+              "text": "Yeah, you could probably have a proof that starts from an assumption of the distribution of price movements and proves that on a sufficiently long time horizon, any exchange will hit an incident where it needs to use ADL or go bust\n\nBut that’s not the structure of this proof, nor the assumption it makes, nor what it is claiming to prove. That proof wouldn’t need assumption J.3!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2000334936713388262",
+          "header": "@Barthazian @0xnagu There’s just addition, subtraction, and inequalities! And...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-14",
+          "contentCreatedAt": "2025-12-14T22:39:47.000Z",
+          "paragraphs": [
+            {
+              "text": "@Barthazian @0xnagu There’s just addition, subtraction, and inequalities! And one division that you can ignore"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/2000316496866853148",
+          "header": "Tarun has not responded to my latest points, but he RTed this post from @0xnagu...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-14",
+          "contentCreatedAt": "2025-12-14T21:26:31.000Z",
+          "paragraphs": [
+            {
+              "text": "Tarun has not responded to my latest points, but he RTed this post from @0xnagu defending his paper. So I’ll respond to it.\n\nNo deep understanding of perp mechanics required, and no math beyond elementary arithmetic and some logic. I think most of my followers should be able to follow along with a little effort!\n\nThe post is responding to my observation that the paper’s proof of the “ADL trilemma” is circular. (Don’t get distracted by the part responding to Toly; Toly is talking about an unrelated idea.)\n\nHere is the paper’s informal statement of the trilemma between solvency, fairness, and revenue: “Enforcing (S) requires sacrificing (F) (via concentrated haircuts) or (R) (via excessive insurance diversion).”\n\nNote the word “excessive,” there. What could it mean for revenue diversion to be excessive?\n\nThe answer is that the paper, in assumption J.3, makes a “structural deficit regime” assumption that reduces to: “any level of diversion that allows preservation of both solvency and fairness is excessive.” This is circular.\n\nThe “structural deficit regime” assumption is not a substantive assumption about the distribution of tail risks, or the amount of leverage allowed on the exchange, or the size of the insurance fund. It contains no content about the cost structure of exchanges or the behavior of traders. It’s just about where we fix a particular arbitrary constant used in the theorem: the maximum sustainable fee diversion rate. And it is defined to be the exact quantity that ensures the last step of the theorem’s proof (which is basically just a comparison of these same two numbers) doesn’t fail. If the fee diversion that satisfies the solvency and fairness prongs is sustainable, the ADL trilemma simply doesn’t apply.\n\nThat’s why I think the trilemma proven in the paper is vacuous.\n\n@0xnagu tries to defend it by rephrasing the trilemma as “if you deliberately run in a heavy-tailed, under-insured regime, you can’t fix that with the choice of ADL queue alone”.\n\nFirst, if the trilemma only applies when you “deliberately run in a heavy-tailed, under-insured regime,” then it’s not a trilemma. It’s a quadrilemma.\n\nIndeed, it is easy in principle to avoid this regime. To pick an extreme example: support a platform only allows 1.25x margin trading on Bitcoin, so that a bad liquidation will only happen if Bitcoin drops by 80% or goes up by 400% before a position can be liquidated. I submit that it would never have had a bad liquidation in history, so it would never have to either be insolvent or use ADL, even with 0 diversion of revenue to an insurance fund. So clearly there’s a fourth leg of the trilemma, for something like “Risk parameters.”\n\nWhat are the boundaries of this regime? Again, the paper defines this circularly: the assumption kicks in exactly when it would make the trilemma true. Suppose we have an exchange that allows more aggressive leverage, but it has tremendous retail flow and thus massive revenue, such that it is always solvent, has no ADL, and all it needs is an insurance fund maintained with 0.00001% of revenue. Then the paper’s assumption would dutifully assert: “diverting 0.00001% of revenue is unacceptable.” The number in the assumption morphs into exactly the number needed by the proof, no matter how extreme.\n\nSo that assumption contains the entirety of the trilemma."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999985069474373750",
+          "header": "@0xairtx @kdotcrypto As a researcher I would absolutely love for it to be...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-13",
+          "contentCreatedAt": "2025-12-13T23:29:33.000Z",
+          "paragraphs": [
+            {
+              "text": "@0xairtx @kdotcrypto As a researcher I would absolutely love for it to be open-source!\n\nBut I understand why they don't do it"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999837900884922618",
+          "header": "@nrepesh I’ll take a look!",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-13",
+          "contentCreatedAt": "2025-12-13T13:44:45.000Z",
+          "paragraphs": [
+            {
+              "text": "@nrepesh I’ll take a look!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999833802344996898",
+          "header": "The use of entryPrice means it is somewhat gameable (you can move down in the...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-13",
+          "contentCreatedAt": "2025-12-13T13:28:28.000Z",
+          "paragraphs": [
+            {
+              "text": "The use of entryPrice means it is somewhat gameable (you can move down in the queue by selling and reentering a position), but not really through sybils, at least in the sense described in the paper"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999831816203628549",
+          "header": "I think Doug is correct—Hyperliquid’s ADL is actually Sybil-resistant",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-13",
+          "contentCreatedAt": "2025-12-13T13:20:34.000Z",
+          "paragraphs": [
+            {
+              "text": "I think Doug is correct—Hyperliquid’s ADL is actually Sybil-resistant"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999787421853159904",
+          "header": "@0xdoug Correction—checked and it's a proof that it's the unique rule that is...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-13",
+          "contentCreatedAt": "2025-12-13T10:24:10.000Z",
+          "paragraphs": [
+            {
+              "text": "@0xdoug Correction—checked and it's a proof that it's the unique rule that is both Sybil-resistant + monotonic"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999736498770633026",
+          "header": "I don't think you should assume either way. I don't have a theorem on this! I...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-13",
+          "contentCreatedAt": "2025-12-13T07:01:49.000Z",
+          "paragraphs": [
+            {
+              "text": "I don't think you should assume either way. I don't have a theorem on this! I think it's not something you can prove from a set of axioms\n\nProbably the way I would approach this is to start empirical. Look at the revenue, open interest, size and distribution of tail events on different exchanges"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999667888907776405",
+          "header": "People should stop accusing Tarun of writing his paper to attack Hyperliquid in...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-13",
+          "contentCreatedAt": "2025-12-13T02:29:11.000Z",
+          "paragraphs": [
+            {
+              "text": "People should stop accusing Tarun of writing his paper to attack Hyperliquid in order to boost his investments or something\n\nThat is never how he has operated\n\nAnd you should aspire to evaluate ideas by their content rather than based on the person who says them"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999562050775728335",
+          "header": "@_vshapovalov I think the reasonable thing would be to neither assume that it...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T19:28:37.000Z",
+          "paragraphs": [
+            {
+              "text": "@_vshapovalov I think the reasonable thing would be to neither assume that it works, nor assume that it cannot work"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999544144302342452",
+          "header": "With socialized losses, your dollars can be confiscated from you, but your...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T18:17:28.000Z",
+          "paragraphs": [
+            {
+              "text": "With socialized losses, your dollars can be confiscated from you, but your contracts won't be. With ADL, your position can be forcibly changed\n\nWith socialized losses, there are massive liquidations that slam the orderbook below their liquidation price, potentially producing a windfall profit for a couple traders while spreading the loss across all the traders on that side. With ADL, the orders don't hit the book\n\nI think mechanically they just have pretty different effects and UX and it's worth distinguishing them"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999542505809805314",
+          "header": "@MonetSupply Sorry, not sure I'm following",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T18:10:57.000Z",
+          "paragraphs": [
+            {
+              "text": "@MonetSupply Sorry, not sure I'm following"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999536033642246466",
+          "header": "@Sychype @tarunchitra @lex_node Yes, I agree it is probably motivated in part...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T17:45:14.000Z",
+          "paragraphs": [
+            {
+              "text": "@Sychype @tarunchitra @lex_node Yes, I agree it is probably motivated in part by desire for engagement, we all are\n\nThat's very different from it being about boosting Lighter somehow"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999533427414929549",
+          "header": "@Sychype @tarunchitra @lex_node I also think ideas should be evaluated on their...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T17:34:53.000Z",
+          "paragraphs": [
+            {
+              "text": "@Sychype @tarunchitra @lex_node I also think ideas should be evaluated on their merits, rather than based on who said them"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999532251495957167",
+          "header": "@Sychype @tarunchitra @lex_node I think you're wrong about his motivations and...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T17:30:12.000Z",
+          "paragraphs": [
+            {
+              "text": "@Sychype @tarunchitra @lex_node I think you're wrong about his motivations and that is just not how researchers think"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999524572161540311",
+          "header": "@tarunchitra @lex_node I definitely don't think you wrote the paper because of...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T16:59:42.000Z",
+          "paragraphs": [
+            {
+              "text": "@tarunchitra @lex_node I definitely don't think you wrote the paper because of your bags, and never said that"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999514041807778083",
+          "header": "I can't really get over the idea of proving a trilemma using a hidden...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T16:17:51.000Z",
+          "paragraphs": [
+            {
+              "text": "I can't really get over the idea of proving a trilemma using a hidden assumption to \"ensure[] that the [first] constraint cannot trivially be satisfied ... without impacting [the second] or [the third].\""
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999484063342862713",
+          "header": "@0xdoug Huh, I guess you’re right! Tarun’s paper has a proof that pro rata is...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T14:18:43.000Z",
+          "paragraphs": [
+            {
+              "text": "@0xdoug Huh, I guess you’re right!\n\nTarun’s paper has a proof that pro rata is the unique Sybil resistant mechanism. Is that a consequence of his misunderstanding of ADL I guess?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999482037648957469",
+          "header": "Yes, it’s an alternative way of socializing loss 1) It has very different...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T14:10:41.000Z",
+          "paragraphs": [
+            {
+              "text": "Yes, it’s an alternative way of socializing loss\n\n1) It has very different effects.\n\nThe main benefit of ADL is that it avoids slippage and is less likely to trigger massively unprofitable liquidation cascades\n\nThe main cost of ADL is that the winners are forced to give up their delta when they probably don’t want to\n\nThe paper doesn’t talk about these because it has an incorrect model for ADL\n\n2) It’s another way that the paper’s description of how Hyperliquid works is just incorrect, and further calls into question the empirical analysis"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999450450232508571",
+          "header": "@hasufl Yes, hence “or fraud”!",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T12:05:09.000Z",
+          "paragraphs": [
+            {
+              "text": "@hasufl Yes, hence “or fraud”!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999423205660917896",
+          "header": "I agree with these suggested corrections to the paper",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T10:16:54.000Z",
+          "paragraphs": [
+            {
+              "text": "I agree with these suggested corrections to the paper"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999412712913428558",
+          "header": "TL;DR The paper is not actually talking about ADL, but a different socialized...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T09:35:12.000Z",
+          "paragraphs": [
+            {
+              "text": "TL;DR\n\nThe paper is not actually talking about ADL, but a different socialized loss mechanism.\n\nThe paper suggests platforms should take on some platform-level insolvency risk, which I think is a bad idea.\n\nAnd it justifies this using an “ADL trilemma,” but the proof effectively assumes the controversial part of its conclusion."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999412709964861478",
+          "header": "Now maybe I’m setting too high a bar for trilemmas. They can’t all be the CAP...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T09:35:12.000Z",
+          "paragraphs": [
+            {
+              "text": "Now maybe I’m setting too high a bar for trilemmas. They can’t all be the CAP theorem, right?\n\nBut the paper literally compares its trilemma to the CAP theorem!\n\nIt says the trilemma “echoes” famous trilemmas from political science, computer science, macroeconomics, and auction theory, which suggests that it is “fundamental.”\n\nI don’t understand what they have in common, other than the number three."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999412689626628232",
+          "header": "When I pointed out problems with Tarun's understanding of Hyperliquid, he...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-12",
+          "contentCreatedAt": "2025-12-12T09:35:07.000Z",
+          "paragraphs": [
+            {
+              "text": "When I pointed out problems with Tarun's understanding of Hyperliquid, he challenged me to read the rest of his paper, suggesting I was too dumb to understand it.\n\nI don't like obscurantism or gatekeeping. So I did what he asked. Here's what I think:\n\n* The paper is wrong about what ADL is, even more fundamentally than what I pointed out yesterday.\n\n* The paper proposes that exchanges should sometimes take on platform-level insolvency risk, which I think is not a good idea.\n\n* And the core “ADL trilemma” is basically a restatement of its own assumptions, including an explicit assumption that insurance funds won't work.\n\n🧵"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/danrobinson/status/1999197743273959688",
+          "header": "@ConejoCapital @MikeIppolito_ @tarunchitra @hydromancerxyz @SonarX_HQ Yes, I...",
+          "authors": [
+            "Dan Robinson"
+          ],
+          "date": "2025-12-11",
+          "contentCreatedAt": "2025-12-11T19:20:59.000Z",
+          "paragraphs": [
+            {
+              "text": "@ConejoCapital @MikeIppolito_ @tarunchitra @hydromancerxyz @SonarX_HQ Yes, I was impressed with that! And from only 70 minutes before the flash crash, very cool\n\nIndeed I would say the data is actually not that available (beyond fills). I've been working on indexing HL for months and still don't have a good indexer for things like USDC transfers"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -10,6 +10,7 @@
  *   MCP_WRITE_TOKEN=<token> node scripts/bulk-upload-paragraphs.mjs [options]
  *
  * Options:
+ *   --input <path>       Input scraping output file (default: scraping-output.json)
  *   --origin <url>       Server URL (default: http://localhost:3000)
  *   --dry-run            Don't actually upload, just show what would be uploaded
  *   --concurrency <n>    Number of concurrent uploads (default: 5)
@@ -35,6 +36,7 @@ const __dirname = dirname(__filename);
 function parseArgs() {
   const args = process.argv.slice(2);
   const options = {
+    input: "scraping-output.json",
     origin: "http://localhost:3000",
     dryRun: false,
     concurrency: 5,
@@ -46,6 +48,9 @@ function parseArgs() {
 
   for (let i = 0; i < args.length; i++) {
     switch (args[i]) {
+      case "--input":
+        options.input = args[++i];
+        break;
       case "--origin":
         options.origin = args[++i];
         break;
@@ -75,6 +80,7 @@ Usage:
   MCP_WRITE_TOKEN=<token> node scripts/bulk-upload-paragraphs.mjs [options]
 
 Options:
+  --input <path>       Input scraping output file (default: scraping-output.json)
   --origin <url>       Server URL (default: http://localhost:3000)
   --dry-run            Don't actually upload, just show what would be uploaded
   --concurrency <n>    Number of concurrent uploads (default: 5)
@@ -94,9 +100,11 @@ Environment:
   return options;
 }
 
-// Load and flatten paragraphs from scraping-output.json
-function loadParagraphs() {
-  const dataPath = join(__dirname, "..", "scraping-output.json");
+// Load and flatten paragraphs from scraping output JSON
+function loadParagraphs(inputPath) {
+  const dataPath = inputPath.startsWith("/")
+    ? inputPath
+    : join(__dirname, "..", inputPath);
   const data = JSON.parse(readFileSync(dataPath, "utf-8"));
 
   const paragraphs = [];
@@ -111,6 +119,8 @@ function loadParagraphs() {
 
       // Extract date from post (in ISO format YYYY-MM-DD)
       const date = post.date;
+      // Extract content creation datetime from post when available
+      const contentCreatedAt = post.contentCreatedAt;
 
       for (const paragraph of post.paragraphs) {
         // Skip very short paragraphs (likely headers or artifacts)
@@ -123,9 +133,10 @@ function loadParagraphs() {
           author: primaryAuthor,
           company: company,
           date: date,
+          contentCreatedAt: contentCreatedAt,
           title: post.header,
           authors: post.authors,
-          sourceUri: post.sourceUri,
+          sourceUri: post.sourceUri || authorData.sourceUri,
         });
       }
     }
@@ -176,6 +187,7 @@ async function processBatches(client, paragraphs, options) {
             author: paragraph.author,
             company: paragraph.company,
             date: paragraph.date,
+            contentCreatedAt: paragraph.contentCreatedAt,
             title: paragraph.title,
             authors: paragraph.authors,
             sourceUri: paragraph.sourceUri,
@@ -253,14 +265,15 @@ async function main() {
   }
 
   console.log("=== Bulk Upload Paragraphs ===\n");
+  console.log(`Input file: ${options.input}`);
   console.log(`Origin: ${options.origin}`);
   console.log(`Mode: ${options.dryRun ? "DRY-RUN (no actual uploads)" : "LIVE"}`);
   console.log(`Concurrency: ${options.concurrency}`);
   console.log(`Delay between batches: ${options.delay}ms`);
 
   // Load paragraphs
-  console.log("\nLoading paragraphs from scraping-output.json...");
-  const allParagraphs = loadParagraphs();
+  console.log(`\nLoading paragraphs from ${options.input}...`);
+  const allParagraphs = loadParagraphs(options.input);
   console.log(`Found ${allParagraphs.length} paragraphs total.`);
 
   // Apply start-from and limit
@@ -350,7 +363,7 @@ async function main() {
       const resumeIndex = options.startFrom + results.success;
       console.log(`\nTo resume from failed point, run:`);
       console.log(
-        `  MCP_WRITE_TOKEN=$MCP_WRITE_TOKEN node scripts/bulk-upload-paragraphs.mjs --start-from ${resumeIndex}`
+        `  MCP_WRITE_TOKEN=$MCP_WRITE_TOKEN node scripts/bulk-upload-paragraphs.mjs --input ${options.input} --start-from ${resumeIndex}`
       );
     }
   }

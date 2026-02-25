@@ -1,0 +1,1424 @@
+{
+  "authors": [
+    {
+      "sourceUri": "https://x.com/gakonst",
+      "company": "paradigm",
+      "posts": [
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026392343772119238",
+          "header": "What are the best repos you've seen that are well set up for self-driving...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-24",
+          "contentCreatedAt": "2026-02-24T20:22:37.961Z",
+          "paragraphs": [
+            {
+              "text": "What are the best repos you've seen that are well set up for self-driving coding? Epic benchmarks, tests etc."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026380961521541328",
+          "header": "@noahzweben will be very exciting when you guys also have the \"package all...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-24",
+          "contentCreatedAt": "2026-02-24T19:37:24.221Z",
+          "paragraphs": [
+            {
+              "text": "@noahzweben will be very exciting when you guys also have the \"package all local env ship to docker cloud vm\" so that you can also close the laptop"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026380728716636334",
+          "header": "@wminshew the Porto legacy!",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-24",
+          "contentCreatedAt": "2026-02-24T19:36:28.716Z",
+          "paragraphs": [
+            {
+              "text": "@wminshew the Porto legacy!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026359763626508662",
+          "header": "@raulvk cool! dmed u",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-24",
+          "contentCreatedAt": "2026-02-24T18:13:10.249Z",
+          "paragraphs": [
+            {
+              "text": "@raulvk cool! dmed u"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026196434199146863",
+          "header": "my x usage is at all time lows, spending most of time on internal slacks +...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-24",
+          "contentCreatedAt": "2026-02-24T07:24:09.479Z",
+          "paragraphs": [
+            {
+              "text": "my x usage is at all time lows, spending most of time on internal slacks + github - content quality just feels low and bad for one's thinking\n\nbut have some very cool things to share in coming weeks once dinner's served & we're out of the oven"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026049107689890114",
+          "header": "I think every big AI lab should publish a \"We are watching\"-type message to...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-23",
+          "contentCreatedAt": "2026-02-23T21:38:44.102Z",
+          "paragraphs": [
+            {
+              "text": "I think every big AI lab should publish a \"We are watching\"-type message to deter LLM-assisted hackers from using their APIs for bad behavior, especially in the domain of smart contract security.\n\nAnyone that can put me in touch with the right people at OpenAI/Anthropic etc.?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024953356549325114",
+          "header": "en.wikipedia.org/wiki/Self-repl… @shanedasilva called it a couple weeks ago --...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-20",
+          "contentCreatedAt": "2026-02-20T21:04:36.672Z",
+          "paragraphs": [
+            {
+              "text": "en.wikipedia.org/wiki/Self-repl…\n\n@shanedasilva called it a couple weeks ago -- this is what we're about to experience - the von Neumann probe"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024948175078105328",
+          "header": "Thanks to all who've reached out so far - I believe I've responded to everyone....",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-20",
+          "contentCreatedAt": "2026-02-20T20:44:01.313Z",
+          "paragraphs": [
+            {
+              "text": "Thanks to all who've reached out so far - I believe I've responded to everyone. Please keep it going. \n\nAlso want access to pre-release research preview pre-safety alignment models by @OpenAI / @AnthropicAI or any other lab that wants to test out on @tempo."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024912962771877947",
+          "header": "Who's building infra products that help with this? Fly Sprites style DM?",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-20",
+          "contentCreatedAt": "2026-02-20T18:24:06.045Z",
+          "paragraphs": [
+            {
+              "text": "Who's building infra products that help with this?\n\nFly Sprites style\n\nDM?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024911972287066236",
+          "header": "@GiulioRebuffo Yep that's how I run workloads for <50 people, no problem - but...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-20",
+          "contentCreatedAt": "2026-02-20T18:20:09.895Z",
+          "paragraphs": [
+            {
+              "text": "@GiulioRebuffo Yep that's how I run workloads for <50 people, no problem - but thinking what kind of infra the big teams would need to support their huge customer base who can't homeroll"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024908568756191408",
+          "header": "correct - the only missing thing now is \"run this in the cloud\" so there's a...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-20",
+          "contentCreatedAt": "2026-02-20T18:06:38.430Z",
+          "paragraphs": [
+            {
+              "text": "correct - the only missing thing now is \"run this in the cloud\" so there's a seamless handoff between the local steering and the long running workflow"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024547976627241171",
+          "header": "We’ve already reached out to a few LLM-assisted auditors/individuals, but if...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-19",
+          "contentCreatedAt": "2026-02-19T18:13:46.567Z",
+          "paragraphs": [
+            {
+              "text": "We’ve already reached out to a few LLM-assisted auditors/individuals, but if you got a good bazooka that you want to point at the Tempo codebase, reach out. \n\nHappy to comp all your LLM bills & margin."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024536721682288763",
+          "header": "There's a long way to go from here on EVMBench. Securing smart contracts in...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-19",
+          "contentCreatedAt": "2026-02-19T17:29:03.179Z",
+          "paragraphs": [
+            {
+              "text": "There's a long way to go from here on EVMBench.\n\nSecuring smart contracts in isolation is only the tip of the iceberg. The most interesting bugs happen at the intersection of systems - where 2 low/medium vulns can escalate to a crit when used together.\n\nReach out!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024288752462696661",
+          "header": "believing this more every day also humans become messengers between LLMs across...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-19",
+          "contentCreatedAt": "2026-02-19T01:03:42.710Z",
+          "paragraphs": [
+            {
+              "text": "believing this more every day\n\nalso humans become messengers between LLMs across organizational trust boundaries"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024198633487552895",
+          "header": "also mad respects to OAI's @justinwangx who grinded this work out tirelessly",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-18",
+          "contentCreatedAt": "2026-02-18T19:05:36.000Z",
+          "paragraphs": [
+            {
+              "text": "also mad respects to OAI's @justinwangx who grinded this work out tirelessly"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024197435363668364",
+          "header": "crazy video if you think about it -- @0xalpo & co really cooked on this one",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-18",
+          "contentCreatedAt": "2026-02-18T19:00:51.000Z",
+          "paragraphs": [
+            {
+              "text": "crazy video if you think about it -- @0xalpo & co really cooked on this one"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024196995364376599",
+          "header": "The biggest of the big respects to @0xalpo who drove all this work from the...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-18",
+          "contentCreatedAt": "2026-02-18T18:59:06.000Z",
+          "paragraphs": [
+            {
+              "text": "The biggest of the big respects to @0xalpo who drove all this work from the Paradigm side. See his deep dive thread.\n\nx.com/0xalpo/status/…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024196679495537122",
+          "header": "Surreal to see our work at @paradigm & @tempo in an @OpenAI research paper...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-18",
+          "contentCreatedAt": "2026-02-18T18:57:50.000Z",
+          "paragraphs": [
+            {
+              "text": "Surreal to see our work at @paradigm & @tempo in an @OpenAI research paper about agents and EVM smart contract security.\n\nSmart contracts are critical infrastructure for the next 100 years of payments and finance.\n\nLove that Foundry helped move the needle here."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023816283549319669",
+          "header": "looking to work with more LLM auditors for @tempo - pls DM me with your tool &...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-17",
+          "contentCreatedAt": "2026-02-17T17:46:17.000Z",
+          "paragraphs": [
+            {
+              "text": "looking to work with more LLM auditors for @tempo - pls DM me with your tool & proof of it working in real projects!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023538353363431629",
+          "header": "at the same time it is incredibly epic that i can on the side wireshark all my...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-16",
+          "contentCreatedAt": "2026-02-16T23:21:53.000Z",
+          "paragraphs": [
+            {
+              "text": "at the same time it is incredibly epic that i can on the side wireshark all my cdj traffic and reverse engineer dj link to get rid of rekordbox soon"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023536042805215361",
+          "header": "defensible will be the skills of the people that know how to run real-world...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-16",
+          "contentCreatedAt": "2026-02-16T23:12:42.000Z",
+          "paragraphs": [
+            {
+              "text": "defensible will be the skills of the people that know how to run real-world hard things - logistics, truck businesses, \"street smart\" things, regs and so on\n\nanything that's been digitized will be trivially replicated at inference speed"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023535727963951143",
+          "header": "there's no end - ppl think that \"taste\" is something unique to humans / the...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-16",
+          "contentCreatedAt": "2026-02-16T23:11:27.000Z",
+          "paragraphs": [
+            {
+              "text": "there's no end - ppl think that \"taste\" is something unique to humans / the next defensible thing vs the machines. unclench or get wiped by the tsunami."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023121840898728254",
+          "header": "vote for my good friend Alexandra Sieti to be Greece's representative in...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-15",
+          "contentCreatedAt": "2026-02-15T19:46:49.000Z",
+          "paragraphs": [
+            {
+              "text": "vote for my good friend Alexandra Sieti to be Greece's representative in Eurovision Song Contest 2026\n\nshe's imo the #1 voice in greece right now & this song is particularly special as it was written in memory of her dad who passed recently\n\nclick link, scroll to 14, make sure to select ten votes in checkout, apple pay works\n\nsfg.vote"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2022360342027030661",
+          "header": "crazy that it's still mid february",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-13",
+          "contentCreatedAt": "2026-02-13T17:20:53.000Z",
+          "paragraphs": [
+            {
+              "text": "crazy that it's still mid february"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2022134135377285276",
+          "header": "@banteg send prompt i wanna do this for reth etc",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-13",
+          "contentCreatedAt": "2026-02-13T02:22:01.000Z",
+          "paragraphs": [
+            {
+              "text": "@banteg send prompt i wanna do this for reth etc"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2022057970956481009",
+          "header": "github.com/matplotlib/mat… respect to matplotlib maintainers for their...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-12",
+          "contentCreatedAt": "2026-02-12T21:19:22.000Z",
+          "paragraphs": [
+            {
+              "text": "github.com/matplotlib/mat… respect to matplotlib maintainers for their thoughtful engagement here -- but this is one of the most insane interactions i've ever seen"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021625105567428755",
+          "header": "can't wait to show the world reth2.0 -- months in the making, smaller db +...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-11",
+          "contentCreatedAt": "2026-02-11T16:39:19.000Z",
+          "paragraphs": [
+            {
+              "text": "can't wait to show the world reth2.0 -- months in the making, smaller db + snapshots, faster persistence, higher gas per second, stable SDK for building frontier blockchains supporting Ethereum, OP Stack and anything else you can imagine."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021332930774364442",
+          "header": "@marek_ @arjunblj @awkweb @radicle haha yep long time follower :D i have wanted...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-10",
+          "contentCreatedAt": "2026-02-10T21:18:19.000Z",
+          "paragraphs": [
+            {
+              "text": "@marek_ @arjunblj @awkweb @radicle haha yep long time follower :D i have wanted the idea to work for a long time, seems like an interesting crossover"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021311172532699177",
+          "header": "@ashtom would love to chat more, your dms are closed!",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-10",
+          "contentCreatedAt": "2026-02-10T19:51:52.000Z",
+          "paragraphs": [
+            {
+              "text": "@ashtom would love to chat more, your dms are closed!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021310980127387680",
+          "header": "This is EXTREMELY cool! We had a similar jam recently about this w/ @arjunblj &...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-10",
+          "contentCreatedAt": "2026-02-10T19:51:06.000Z",
+          "paragraphs": [
+            {
+              "text": "This is EXTREMELY cool! We had a similar jam recently about this w/ @arjunblj & @awkweb, raw brainstorm w/ our internal AI bot attached in case anyone's interested to follow along.\n\nWhy fight the AI code on the internet? Just embrace it. PromptHub!\n\nSynthesize best of N prompts."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021075849840296186",
+          "header": "the end of api keys is coming",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-10",
+          "contentCreatedAt": "2026-02-10T04:16:47.000Z",
+          "paragraphs": [
+            {
+              "text": "the end of api keys is coming"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2020966493031133496",
+          "header": "jobs.ashbyhq.com/tempo-xyz/aab9…",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-09",
+          "contentCreatedAt": "2026-02-09T21:02:14.000Z",
+          "paragraphs": [
+            {
+              "text": "jobs.ashbyhq.com/tempo-xyz/aab9…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2020966491534000160",
+          "header": "limited slots remaining in the roster for reth engineers that want to join one...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-09",
+          "contentCreatedAt": "2026-02-09T21:02:13.000Z",
+          "paragraphs": [
+            {
+              "text": "limited slots remaining in the roster for reth engineers that want to join one of the best systems engineering teams in the world\n\nonly experts in the reth codebase or amazing rust engineers w/ focus on optimization. MEV searchers/builders very welcome.\n\napply below & dm me"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2020897970665779318",
+          "header": "you had to be there, but basically during our tempo offsite in lisbon I had so...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-09",
+          "contentCreatedAt": "2026-02-09T16:29:57.000Z",
+          "paragraphs": [
+            {
+              "text": "you had to be there, but basically during our tempo offsite in lisbon I had so much stuff running that my laptop started heating up, froze, i force closed it and it smelled burned for at least 30m\n\nwe were cooking so hard that the laptop got cooked"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2020880744487195012",
+          "header": "@AzFlin @tempo @dwr @varunsrin @eth_call him too, so stoked",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-09",
+          "contentCreatedAt": "2026-02-09T15:21:30.000Z",
+          "paragraphs": [
+            {
+              "text": "@AzFlin @tempo @dwr @varunsrin @eth_call him too, so stoked"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2020876053263388974",
+          "header": "the farcaster team joining @tempo was not in my 2025 bingo card but here we are...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-09",
+          "contentCreatedAt": "2026-02-09T15:02:51.000Z",
+          "paragraphs": [
+            {
+              "text": "the farcaster team joining @tempo was not in my 2025 bingo card but here we are -- welcome @dwr, @varunsrin & the rest of this incredibly talented team!!!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2020315027883049281",
+          "header": "Guys it's the weekend and Dan is still #1, come on do turn up the engines...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-08",
+          "contentCreatedAt": "2026-02-08T01:53:32.000Z",
+          "paragraphs": [
+            {
+              "text": "Guys it's the weekend and Dan is still #1, come on do turn up the engines\n\nClosely followed by @notnotstorm flexing that he's not just a data sommelier"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2020314495810494770",
+          "header": "@ralexstokes CL can verify ZKEVM proofs and run w/o an EL",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-08",
+          "contentCreatedAt": "2026-02-08T01:51:26.000Z",
+          "paragraphs": [
+            {
+              "text": "@ralexstokes CL can verify ZKEVM proofs and run w/o an EL"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019905134038512099",
+          "header": "if anyone's frustrated w/ their company not letting them spend more on AI...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T22:44:46.000Z",
+          "paragraphs": [
+            {
+              "text": "if anyone's frustrated w/ their company not letting them spend more on AI credits, join @tempo? \n\nesp if you're a rust / systems developer keen to automate performance optimization with massive closed loop benchmarks/instrumentation running on our own bare metal infra"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019901939396591868",
+          "header": "hegota - cl: partial reconstruction / 2d peerdas - el: zkevm",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T22:32:04.000Z",
+          "paragraphs": [
+            {
+              "text": "hegota\n- cl: partial reconstruction / 2d peerdas\n- el: zkevm"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019820789927903334",
+          "header": "@pwnedmio Just painful release process that I don't wanna waste more time on....",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T17:09:37.000Z",
+          "paragraphs": [
+            {
+              "text": "@pwnedmio Just painful release process that I don't wanna waste more time on. And I want to retain optionality for io_uring in the future."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019818458205286591",
+          "header": "We will be dropping Windows support in upcoming releases of Reth. Very few...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T17:00:21.000Z",
+          "paragraphs": [
+            {
+              "text": "We will be dropping Windows support in upcoming releases of Reth.\n\nVery few people use Windows for Reth nodes, and the cost on time is not worth it for us anymore.\n\nWe appreciate the community's understanding, and we are excited to continue making Reth 100x better!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019601369263665160",
+          "header": "the biggest areas for opportunity in agent-driven coding is when you feel...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-06",
+          "contentCreatedAt": "2026-02-06T02:37:43.000Z",
+          "paragraphs": [
+            {
+              "text": "the biggest areas for opportunity in agent-driven coding is when you feel slightly scared about letting the agent rip\n\nit started with \"dangerously skip permissions\", now it's \"give it an overpowered prompt w/ access to everything and go to the gym\"\n\nlet the agent rip"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019551336493457495",
+          "header": "crazy that const-hex, crate authored by our teammate @DaniPopes with insane...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-05",
+          "contentCreatedAt": "2026-02-05T23:18:54.000Z",
+          "paragraphs": [
+            {
+              "text": "crazy that const-hex, crate authored by our teammate @DaniPopes with insane benchmarks for hex string to byte arrays conversions at compile/runtime time got 25M downloads holy moly\n\ncrates.io/crates/const-h…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019546356600434937",
+          "header": "and even tho the future of crypto has never been more epic, ppl should do...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-05",
+          "contentCreatedAt": "2026-02-05T22:59:07.000Z",
+          "paragraphs": [
+            {
+              "text": "and even tho the future of crypto has never been more epic, ppl should do whatever they want, what do you care?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019544258483745213",
+          "header": "tbh i find very little signal in CT litigating ppl changing their jobs the...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-05",
+          "contentCreatedAt": "2026-02-05T22:50:47.000Z",
+          "paragraphs": [
+            {
+              "text": "tbh i find very little signal in CT litigating ppl changing their jobs\n\nthe crypto opp has never been bigger, the tech has never been more derisked, blockspace is abundant"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019157426440925204",
+          "header": "@KyleSamani @multicoin all the best gl next",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-04",
+          "contentCreatedAt": "2026-02-04T21:13:39.000Z",
+          "paragraphs": [
+            {
+              "text": "@KyleSamani @multicoin all the best gl next"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019110748098818178",
+          "header": "We built OP Reth to help @Optimism scale, and to battle-test Reth’s...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-04",
+          "contentCreatedAt": "2026-02-04T18:08:10.000Z",
+          "paragraphs": [
+            {
+              "text": "We built OP Reth to help @Optimism scale, and to battle-test Reth’s customizability!\n\nSuper excited for Optimism to take over maintenance of the OP Reth ecosystem from here.\n\nOur thesis is proven, and we’re excited to continue working together towards fast and flexible L2s.\n\nGG!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019092371502469320",
+          "header": "I agree with your premise on the implications around employment & lack of...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-04",
+          "contentCreatedAt": "2026-02-04T16:55:08.000Z",
+          "paragraphs": [
+            {
+              "text": "I agree with your premise on the implications around employment & lack of societal preparedness.\n\nI also have been playing a lot more music, building my dj tooling, practicing blues again, and spending few hours on ableton/wk (we should jam).\n\nI think it's all about the love for the game, vs wanting to be competitive, and a lot of us will need to find love for the things we do for ourselves (whether we had it before, and we need to refind it, or from scratch), vs for winning leaderboards."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2019091640473030763",
+          "header": "@daranda such good times man :) hope all is well",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-04",
+          "contentCreatedAt": "2026-02-04T16:52:14.000Z",
+          "paragraphs": [
+            {
+              "text": "@daranda such good times man :) hope all is well"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2018777080075555312",
+          "header": "im a @banteg contributor now github.com/banteg/crimson… building a differential...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-03",
+          "contentCreatedAt": "2026-02-03T20:02:17.000Z",
+          "paragraphs": [
+            {
+              "text": "im a @banteg contributor now github.com/banteg/crimson…\n\nbuilding a differential test harness against his python impl of crimson, and then a leaderboard for ppl to submit solutions w/ frame-by-frame confirmation of correctness"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2018775528510304732",
+          "header": "i guess hash-based snark w/ N sig inputs?",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-03",
+          "contentCreatedAt": "2026-02-03T19:56:07.000Z",
+          "paragraphs": [
+            {
+              "text": "i guess hash-based snark w/ N sig inputs?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2018774808662835378",
+          "header": "state of the art in post-quantum signature aggregation?",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-03",
+          "contentCreatedAt": "2026-02-03T19:53:16.000Z",
+          "paragraphs": [
+            {
+              "text": "state of the art in post-quantum signature aggregation?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2018764371732873698",
+          "header": "github.com/interledger/in… kind of insane PR stack -- remembering the...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-03",
+          "contentCreatedAt": "2026-02-03T19:11:47.000Z",
+          "paragraphs": [
+            {
+              "text": "github.com/interledger/in… kind of insane PR stack -- remembering the .and_then/.map/.map_err UX of writing async rust back then was completely crazy hard mode but it really toughened me up and it gave me crazy motivation for our rust work in the years after."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2018763746655760640",
+          "header": "6 years ago i had the privilege of working under @_emschwartz's mentorship in...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-03",
+          "contentCreatedAt": "2026-02-03T19:09:18.000Z",
+          "paragraphs": [
+            {
+              "text": "6 years ago i had the privilege of working under @_emschwartz's mentorship in the interledger-rs project. \n\nfor me it was special for two reasons:\n- web payments & 402 status code usage. 2026 is the year i've been longing for my entire career.\n- pre-async/await rust."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2018762949020778931",
+          "header": "jobs.ashbyhq.com/tempo-xyz/aab9…",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-03",
+          "contentCreatedAt": "2026-02-03T19:06:08.000Z",
+          "paragraphs": [
+            {
+              "text": "jobs.ashbyhq.com/tempo-xyz/aab9…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2018762947926040874",
+          "header": "need 2-3 eng hires to work on our @tempo consensus code Simplex, Minimmit,...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-03",
+          "contentCreatedAt": "2026-02-03T19:06:08.000Z",
+          "paragraphs": [
+            {
+              "text": "need 2-3 eng hires to work on our @tempo consensus code\n\nSimplex, Minimmit, @commonwarexyz, threshold BLS, validator infra & more\n\npretty state of the art stuff, apply in ashby below"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2018759337792123373",
+          "header": "anyone working on dev tooling for lightning network? dm me?",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-02-03",
+          "contentCreatedAt": "2026-02-03T18:51:47.000Z",
+          "paragraphs": [
+            {
+              "text": "anyone working on dev tooling for lightning network? dm me?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2017353860847964329",
+          "header": "@andreaslbigger you saw Brendan gave a talk last year on Minimmit right?...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-30",
+          "contentCreatedAt": "2026-01-30T21:46:55.000Z",
+          "paragraphs": [
+            {
+              "text": "@andreaslbigger you saw Brendan gave a talk last year on Minimmit right? \n\nyoutube.com/watch?v=6vAyJ6…\n\nI think round two will be great this year, yep ofc they'll be there :D"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2016912681530511851",
+          "header": "@lostbutlucky Which ones stand out to you?",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-29",
+          "contentCreatedAt": "2026-01-29T16:33:50.000Z",
+          "paragraphs": [
+            {
+              "text": "@lostbutlucky Which ones stand out to you?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2016904497600352501",
+          "header": "What should the theme for 2026 Frontiers be? Last year we had a stacked lineup...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-29",
+          "contentCreatedAt": "2026-01-29T16:01:19.000Z",
+          "paragraphs": [
+            {
+              "text": "What should the theme for 2026 Frontiers be?\n\nLast year we had a stacked lineup of crypto infra/research work, Vercel, Claude Code -- seems like stablecoins should be part of it, but what else? Crazy AI stuff?\n\nWho would be the most epic speakers?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2016904498946724198",
+          "header": "frontiers.paradigm.xyz",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-29",
+          "contentCreatedAt": "2026-01-29T16:01:19.000Z",
+          "paragraphs": [
+            {
+              "text": "frontiers.paradigm.xyz"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2016676164128161902",
+          "header": "the twitter devfluencer era is done. too noisy, undifferentiated, and the craft...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-29",
+          "contentCreatedAt": "2026-01-29T00:54:00.000Z",
+          "paragraphs": [
+            {
+              "text": "the twitter devfluencer era is done.\n\ntoo noisy, undifferentiated, and the craft just isn't there, it just smells attention-seeking vs real love for the game.\n\nit's also never been a better time to build amazing things, and i've never felt more empowered as a dev."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2016594422612554075",
+          "header": "Love this. Rust at Scale. We've been building OSS production rust systems...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-28",
+          "contentCreatedAt": "2026-01-28T19:29:11.000Z",
+          "paragraphs": [
+            {
+              "text": "Love this. Rust at Scale. We've been building OSS production rust systems software & devtools for >5yrs now and it's the best strategic move we could've ever made.\n\nengineering.fb.com/2026/01/27/sec…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2016562486213038551",
+          "header": "plz apply we'll work directly and build epic rust code :D",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-28",
+          "contentCreatedAt": "2026-01-28T17:22:17.000Z",
+          "paragraphs": [
+            {
+              "text": "plz apply we'll work directly and build epic rust code :D"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2015972846846280036",
+          "header": "jobs.ashbyhq.com/tempo-xyz/aab9…",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-27",
+          "contentCreatedAt": "2026-01-27T02:19:16.000Z",
+          "paragraphs": [
+            {
+              "text": "jobs.ashbyhq.com/tempo-xyz/aab9…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2015972845764087983",
+          "header": "still on the lookout for more engineers for @tempo -- need killers at rust &...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-27",
+          "contentCreatedAt": "2026-01-27T02:19:16.000Z",
+          "paragraphs": [
+            {
+              "text": "still on the lookout for more engineers for @tempo -- need killers at rust & databases to build the future of web payments...please apply in the ashby below"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2015826902314012743",
+          "header": "heads up there's a scam going on w/ compromised twitter accounts that you may...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-26",
+          "contentCreatedAt": "2026-01-26T16:39:20.000Z",
+          "paragraphs": [
+            {
+              "text": "heads up there's a scam going on w/ compromised twitter accounts that you may already be following -- stay safe do not click any of this dumb stuff"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2015172274723446804",
+          "header": "AI compresses timelines; preparedness matters more than ever before about...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-24",
+          "contentCreatedAt": "2026-01-24T21:18:05.000Z",
+          "paragraphs": [
+            {
+              "text": "AI compresses timelines; preparedness matters more than ever before about sci-fi future technology. This move makes sense to me, and I wouldn't have said it makes sense last year, but things have changed."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2014838599997653263",
+          "header": "@zerosnacks @ralexstokes ^this is the correct answer no need to backfill /...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-23",
+          "contentCreatedAt": "2026-01-23T23:12:10.000Z",
+          "paragraphs": [
+            {
+              "text": "@zerosnacks @ralexstokes ^this is the correct answer\n\nno need to backfill / materialize your decoded tables which is exactly the most annoying problem in indexers"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2014767013596639456",
+          "header": "Check @zerosnacks' update on the new Foundry release. Foundry just crossed 10K...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-23",
+          "contentCreatedAt": "2026-01-23T18:27:43.000Z",
+          "paragraphs": [
+            {
+              "text": "Check @zerosnacks' update on the new Foundry release.\n\nFoundry just crossed 10K stars, and it still feels like we're only getting started towards creating an EVM smart contract ecosystem that can secure trillions of dollars.\n\nUp only (DeFi TVL secured by Foundry)."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2014442206392971736",
+          "header": "threshold simplex scales more than you think, update your priors -- we will be...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T20:57:03.000Z",
+          "paragraphs": [
+            {
+              "text": "threshold simplex scales more than you think, update your priors -- we will be the ones to stress test this to its limits"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2014437142622257261",
+          "header": "@danrobinson point stands and so does the slop",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T20:36:55.000Z",
+          "paragraphs": [
+            {
+              "text": "@danrobinson point stands and so does the slop"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2014429110534369413",
+          "header": "\"Hot take: The killer feature isn't the game skin - it's inverting control....",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T20:05:00.000Z",
+          "paragraphs": [
+            {
+              "text": "\"Hot take: The killer feature isn't the game skin - it's inverting control. Human becomes the interrupt handler, not the scheduler.\""
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2014402446928576977",
+          "header": "other ppl got ahead of me since last lunch break and i need to resist the...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T18:19:03.000Z",
+          "paragraphs": [
+            {
+              "text": "other ppl got ahead of me since last lunch break and i need to resist the nerdsnipe, but respect @AmpCode is by far for me and the rest of Tempo eng team the best agent we've used. also epic to see @__tinygrad__ in the leaderboard, big fan and think they're on to something."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2014390978703130847",
+          "header": "we put together a leaderboard for @AnthropicAI's challenge can you beat claude?...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-22",
+          "contentCreatedAt": "2026-01-22T17:33:29.000Z",
+          "paragraphs": [
+            {
+              "text": "we put together a leaderboard for @AnthropicAI's challenge\n\ncan you beat claude? :)"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2013682919831920791",
+          "header": "The Noble team is incredibly talented. Stoked to see them double down on Reth...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-20",
+          "contentCreatedAt": "2026-01-20T18:39:55.000Z",
+          "paragraphs": [
+            {
+              "text": "The Noble team is incredibly talented. \n\nStoked to see them double down on Reth for their future roadmap.\n\nReth is here to continue supporting Ethereum and all the teams that want to push the frontier of blockchains."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2013057295752613964",
+          "header": "watching twitter's reaction to ai is extremely expensive, best to just learn to...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-19",
+          "contentCreatedAt": "2026-01-19T01:13:54.000Z",
+          "paragraphs": [
+            {
+              "text": "watching twitter's reaction to ai is extremely expensive, best to just learn to use the tool yourself. way more powerful than anyone gives it credit for if you set it up right."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2012418630101708940",
+          "header": "audit again ultra think oracle librarian",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-17",
+          "contentCreatedAt": "2026-01-17T06:56:05.000Z",
+          "paragraphs": [
+            {
+              "text": "audit again ultra think oracle librarian"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011592065902092590",
+          "header": "i know this isn't news to anyone but jeez configuring gemini billing is tragic",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-15",
+          "contentCreatedAt": "2026-01-15T00:11:36.000Z",
+          "paragraphs": [
+            {
+              "text": "i know this isn't news to anyone but jeez configuring gemini billing is tragic"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011494334848229534",
+          "header": "global payouts is IMO one the most promising use cases in the immediate term...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-14",
+          "contentCreatedAt": "2026-01-14T17:43:15.000Z",
+          "paragraphs": [
+            {
+              "text": "global payouts is IMO one the most promising use cases in the immediate term for stablecoins, read our post below"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011486003068862587",
+          "header": "@dcbuilder yeah",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-14",
+          "contentCreatedAt": "2026-01-14T17:10:09.000Z",
+          "paragraphs": [
+            {
+              "text": "@dcbuilder yeah"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011485801121558973",
+          "header": "hey @jaredpalmer could we get early access to the github stacked PRs feature?...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-14",
+          "contentCreatedAt": "2026-01-14T17:09:21.000Z",
+          "paragraphs": [
+            {
+              "text": "hey @jaredpalmer could we get early access to the github stacked PRs feature? we manage lots of large open source repositories and we'd love to try it out even if it's not ready yet for prime time. github.com/tempoxyz/, github.com/paradigmxyz, github.com/foundry-rs"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011153664103313817",
+          "header": "jobs.ashbyhq.com/tempo-xyz/b959…",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T19:09:33.000Z",
+          "paragraphs": [
+            {
+              "text": "jobs.ashbyhq.com/tempo-xyz/b959…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011153662333370833",
+          "header": "looking for an engineer that will solo own our internal agent service for...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T19:09:33.000Z",
+          "paragraphs": [
+            {
+              "text": "looking for an engineer that will solo own our internal agent service for transforming how we work at @tempo (very similar to what ramp published the other day)\n\nthis is already being built and being used\n\napply to the product engineer role below"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011134303078670412",
+          "header": "@drakeevans didnt claim the setup is secure, just that it works, and im trying...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T17:52:37.000Z",
+          "paragraphs": [
+            {
+              "text": "@drakeevans didnt claim the setup is secure, just that it works, and im trying to make it secure while being useful"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011109362165825942",
+          "header": "We love Index Supply and Golden Axe, the engine behind it - best indexer. It's...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T16:13:31.000Z",
+          "paragraphs": [
+            {
+              "text": "We love Index Supply and Golden Axe, the engine behind it - best indexer.\n\nIt's powered the Tempo Block Explorer, and I've used it in many projects I work on. \n\nAmazing engineering, and massive respect to Ryan Smith for open sourcing. Everybody should study and use this."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011104307354235216",
+          "header": "@jayendra_jog def didnt ask for a billion dollar company i asked for a pattern...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T15:53:26.000Z",
+          "paragraphs": [
+            {
+              "text": "@jayendra_jog def didnt ask for a billion dollar company i asked for a pattern that ppl like as inspo until i find a pattern i like"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011104114370076998",
+          "header": "we've come very far from this, everybody should retrain themselves and their...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T15:52:40.000Z",
+          "paragraphs": [
+            {
+              "text": "we've come very far from this, everybody should retrain themselves and their teams as soon as possible, eng leaders should get back to coding."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011011822527132024",
+          "header": "best solution people have used for agent secret management? so far just...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T09:45:55.000Z",
+          "paragraphs": [
+            {
+              "text": "best solution people have used for agent secret management? so far just 1password for us.\n\nperms management? so if I query slack api in a public channel it doesn't accidentally leak all my colleague's dms, or my dms. defaulting to limiting api perms myself rn and filtering"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011010204150669459",
+          "header": "@peter_szilagyi \"update my skills based on my threads from last day/week/month\"",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T09:39:30.000Z",
+          "paragraphs": [
+            {
+              "text": "@peter_szilagyi \"update my skills based on my threads from last day/week/month\""
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011010100736278940",
+          "header": "this also might generalize better across agent harnesses, as the models all...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T09:39:05.000Z",
+          "paragraphs": [
+            {
+              "text": "this also might generalize better across agent harnesses, as the models all know great Python, vs CC is RLed on different tool calls vs Codex vs others\n\nmaybe the 1 skill you need is....scripting? (and the relating guardrails, lints, styles etc.)\n\n:) who'd have known"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2011008643026563243",
+          "header": "what if skills are the wrong abstraction (too many tokens again) and you just...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T09:33:17.000Z",
+          "paragraphs": [
+            {
+              "text": "what if skills are the wrong abstraction (too many tokens again) and you just need your agents to write tools as libraries and the agent is responsible for wiring the library APIs together to get its job done"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2010865955979595990",
+          "header": "did a 2026 take of the legendary xkcd",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-13",
+          "contentCreatedAt": "2026-01-13T00:06:18.000Z",
+          "paragraphs": [
+            {
+              "text": "did a 2026 take of the legendary xkcd"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2010468009387888958",
+          "header": "@goof @CloudflareDev source? testing in a bit when back to pc",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-11",
+          "contentCreatedAt": "2026-01-11T21:45:00.000Z",
+          "paragraphs": [
+            {
+              "text": "@goof @CloudflareDev source? testing in a bit when back to pc"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2010393131066466540",
+          "header": "github.com/cloudflare/wor… please!!!",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-11",
+          "contentCreatedAt": "2026-01-11T16:47:28.000Z",
+          "paragraphs": [
+            {
+              "text": "github.com/cloudflare/wor… please!!!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2010392948282962173",
+          "header": "why isn't @CloudflareDev r2 not working locally by default w/ wrangler and...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-11",
+          "contentCreatedAt": "2026-01-11T16:46:44.000Z",
+          "paragraphs": [
+            {
+              "text": "why isn't @CloudflareDev r2 not working locally by default w/ wrangler and needs workarounds?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2010164642971299847",
+          "header": "@0xrwu thats the determining factor for me yeah, cost and i like the workers api",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-11",
+          "contentCreatedAt": "2026-01-11T01:39:32.000Z",
+          "paragraphs": [
+            {
+              "text": "@0xrwu thats the determining factor for me yeah, cost and i like the workers api"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2010084336662655029",
+          "header": "@john_ssuh agreed",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-10",
+          "contentCreatedAt": "2026-01-10T20:20:26.000Z",
+          "paragraphs": [
+            {
+              "text": "@john_ssuh agreed"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2010084163098161543",
+          "header": "codex: auto, medium, high, xhigh?",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-10",
+          "contentCreatedAt": "2026-01-10T20:19:44.000Z",
+          "paragraphs": [
+            {
+              "text": "codex: auto, medium, high, xhigh?"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2010082444482146473",
+          "header": "cloudflare queues are pretty awesome -- lets you trigger any logic you want...",
+          "authors": [
+            "Georgios Konstantopoulos"
+          ],
+          "date": "2026-01-10",
+          "contentCreatedAt": "2026-01-10T20:12:54.000Z",
+          "paragraphs": [
+            {
+              "text": "cloudflare queues are pretty awesome -- lets you trigger any logic you want without making your upload endpoints complex or worrying about retries etc."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

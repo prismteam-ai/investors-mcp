@@ -75,6 +75,45 @@ async function main() {
     console.error("Query with author tool error:", error.message);
   }
 
+  // Test queryInvestorContent tool - with date range filter
+  console.log("\n--- Testing queryInvestorContent (with date range filter) ---");
+  try {
+    const temporalResult = await client.callTool({
+      name: "queryInvestorContent",
+      arguments: {
+        query: "How to evaluate startup founders?",
+        dateFrom: "2020-01-01",
+        dateTo: "2025-12-31",
+        topK: 2,
+      },
+    });
+    console.log("Temporal query result:", JSON.stringify(temporalResult, null, 2));
+  } catch (error) {
+    console.error("Temporal query tool error:", error.message);
+  }
+
+  // Test queryInvestorContent tool - with content creation datetime filter
+  console.log(
+    "\n--- Testing queryInvestorContent (with content creation datetime filter) ---"
+  );
+  try {
+    const contentCreatedAtResult = await client.callTool({
+      name: "queryInvestorContent",
+      arguments: {
+        query: "How to evaluate startup founders?",
+        contentCreatedAtFrom: "2020-01-01T00:00:00.000Z",
+        contentCreatedAtTo: "2025-12-31T23:59:59.999Z",
+        topK: 2,
+      },
+    });
+    console.log(
+      "Content creation datetime query result:",
+      JSON.stringify(contentCreatedAtResult, null, 2)
+    );
+  } catch (error) {
+    console.error("Content creation datetime query tool error:", error.message);
+  }
+
   console.log("\n--- Tests complete ---");
   client.close();
 }

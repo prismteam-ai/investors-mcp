@@ -9,6 +9,7 @@ A Next.js-based MCP (Model Context Protocol) server that provides semantic searc
 - **Semantic Search**: Query investor content using natural language via `queryInvestorContent` tool
 - **Content Ingestion**: Add new paragraphs via `addInvestorParagraph` tool (authenticated)
 - **Author Filtering**: Optionally filter results by investor/author name
+- **Temporal Filtering**: Optionally filter by publication date (`dateFrom`/`dateTo`), original content creation datetime (`contentCreatedAtFrom`/`contentCreatedAtTo`), and indexed record creation datetime (`createdAtFrom`/`createdAtTo`)
 - **RAG-Ready**: Returns full document content from Vercel Blob for retrieval-augmented generation
 - **Streamable HTTP Transport**: Built for modern MCP clients
 
@@ -46,6 +47,7 @@ A Next.js-based MCP (Model Context Protocol) server that provides semantic searc
 | `UPSTASH_VECTOR_REST_TOKEN` | Vercel Marketplace (auto) | Upstash Vector auth token |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Storage (auto) | Vercel Blob access token |
 | `MCP_WRITE_TOKEN` | Self-generated | Optional. Bearer token for write operations (`addInvestorParagraph`) |
+| `X_BEARER_TOKEN` | X Developer Portal | Optional. Enables authenticated X API article/full-text enrichment in ingestion scripts |
 
 ### Generating MCP_WRITE_TOKEN
 
@@ -80,6 +82,12 @@ Query relevant investor content using semantic search.
 - `query` (string, required): The search query to find relevant investor content
 - `author` (string, optional): Author name to filter results (e.g., "Paul Graham", "Marc Andreessen")
 - `company` (string, optional): Company name to filter results (e.g., "16z", "Y Combinator")
+- `dateFrom` (string, optional): Publication date lower bound, inclusive (`YYYY-MM-DD`)
+- `dateTo` (string, optional): Publication date upper bound, inclusive (`YYYY-MM-DD`)
+- `contentCreatedAtFrom` (string, optional): Original content creation datetime lower bound, inclusive (ISO 8601 datetime with timezone)
+- `contentCreatedAtTo` (string, optional): Original content creation datetime upper bound, inclusive (ISO 8601 datetime with timezone)
+- `createdAtFrom` (string, optional): Record creation-time lower bound, inclusive (ISO 8601 datetime with timezone)
+- `createdAtTo` (string, optional): Record creation-time upper bound, inclusive (ISO 8601 datetime with timezone)
 - `topK` (number, optional): Number of results to return (1-20, default: 5)
 
 **Response Structure:**
@@ -125,6 +133,7 @@ Include `Authorization: Bearer <MCP_WRITE_TOKEN>` header in your MCP client requ
 - `author` (string, required): The primary author name (e.g., "Paul Graham")
 - `company` (string, optional): Company/organization name (e.g., "16z", "Y Combinator")
 - `date` (string, optional): Publication date in ISO format (YYYY-MM-DD)
+- `contentCreatedAt` (string, optional): Original content creation datetime in ISO 8601 format with timezone
 - `title` (string, optional): Title or context for the paragraph
 - `authors` (string[], optional): List of all authors if multiple
 - `sourceUri` (string, optional): Source URL where the content was originally published
@@ -136,6 +145,7 @@ Include `Authorization: Bearer <MCP_WRITE_TOKEN>` header in your MCP client requ
   "author": "Paul Graham",
   "company": "Y Combinator",
   "date": "2012-11-01",
+  "contentCreatedAt": "2012-11-01T00:00:00.000Z",
   "title": "How to Get Startup Ideas",
   "sourceUri": "https://paulgraham.com/startupideas.html"
 }
@@ -151,6 +161,7 @@ Include `Authorization: Bearer <MCP_WRITE_TOKEN>` header in your MCP client requ
   "authorNormalized": "paulgraham",
   "company": "Y Combinator",
   "date": "2012-11-01",
+  "contentCreatedAt": "2012-11-01T00:00:00.000Z",
   "createdAt": "2024-01-15T10:30:00.000Z"
 }
 ```
@@ -174,7 +185,11 @@ Each vector record should have metadata with:
 - `date` (string, optional): Publication date in ISO format (YYYY-MM-DD)
 - `title` (string, optional): Title or context
 - `sourceUri` (string, optional): Source URL
+- `dateTs` (number, optional): Publication date as UTC epoch milliseconds (used for range filtering)
+- `contentCreatedAt` (string, optional): Original content creation datetime in ISO 8601 format
+- `contentCreatedAtTs` (number, optional): Original content creation datetime as UTC epoch milliseconds (used for range filtering)
 - `createdAt` (string, optional): When the record was added to the system
+- `createdAtTs` (number, optional): Record creation datetime as UTC epoch milliseconds (used for range filtering)
 - `kind` (string, optional): Type of content (e.g., "paragraph")
 
 ### Vercel Blob Content
@@ -204,6 +219,80 @@ node scripts/test-streamable-http-client.mjs http://localhost:3000
 # Test with SSE transport (requires Redis - see below)
 node scripts/test-client.mjs http://localhost:3000
 ```
+
+## Ingesting X Article Text (Authenticated)
+
+For `x.com/i/article/...` stubs and long-form post content, use authenticated X API enrichment:
+
+```bash
+export X_BEARER_TOKEN=<your-x-api-bearer-token>
+
+# Option A: fetch + enrich in one step (TwStalker + X API + syndication fallback)
+node scripts/fetch-twstalker-profile.mjs \
+  --handle ssafavi \
+  --author "Soofi Safavi" \
+  --company elephant-xyz \
+  --output scraping-output-soofi.json
+
+# Option B: enrich an existing scraping-output file
+node scripts/enrich-x-article-posts.mjs \
+  --input scraping-output-soofi.json \
+  --output scraping-output-soofi-enriched.json
+```
+
+Then upload to MCP:
+
+```bash
+MCP_WRITE_TOKEN=<token> node scripts/bulk-upload-paragraphs.mjs \
+  --input scraping-output-soofi-enriched.json \
+  --origin https://investors-mcp.vercel.app
+```
+
+## Reporting Ingestion Coverage
+
+Use the reporting script to audit who is in the RAG and each author's date coverage:
+
+```bash
+# Table output
+BLOB_READ_WRITE_TOKEN=<token> node scripts/report-rag-ingestion.mjs
+
+# JSON output (with full publication date list per author)
+BLOB_READ_WRITE_TOKEN=<token> node scripts/report-rag-ingestion.mjs \
+  --json \
+  --include-date-list \
+  --output ingestion-report.json
+```
+
+## Deduplicating Records
+
+Remove duplicate ingested records by `(author + sourceUri)` while keeping one canonical record:
+
+```bash
+# Preview only
+BLOB_READ_WRITE_TOKEN=<token> \
+UPSTASH_VECTOR_REST_URL=<url> \
+UPSTASH_VECTOR_REST_TOKEN=<token> \
+node scripts/dedupe-rag-records.mjs --report dedupe-report.json
+
+# Apply deletions in vector + blob
+BLOB_READ_WRITE_TOKEN=<token> \
+UPSTASH_VECTOR_REST_URL=<url> \
+UPSTASH_VECTOR_REST_TOKEN=<token> \
+node scripts/dedupe-rag-records.mjs --apply --report dedupe-report.json
+```
+
+## Reporting UI
+
+A simple reporting dashboard is available at:
+
+- `https://investors-mcp.vercel.app/reporting` (production)
+- `http://localhost:3000/reporting` (local)
+
+The page reads `ingestion-report.json` and provides:
+
+- per-author coverage table
+- search and sorting
+- CSV export
 
 ## Notes for Production on Vercel
 
