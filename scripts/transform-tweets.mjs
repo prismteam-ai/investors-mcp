@@ -10,14 +10,14 @@
  *   node scripts/transform-tweets.mjs [options]
  *
  * Options:
- *   --output <path>       Output file (default: scraping-output.json)
+ *   --output <path>       Output file (default: data/scraping/scraping-output.json)
  *   --dry-run             Preview without writing
  *   --include-retweets    Include retweets in output
  *   --verbose             Show detailed progress
  *   --help                Show this help message
  */
 
-import { readFileSync, writeFileSync, existsSync } from "fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
@@ -53,7 +53,7 @@ const COMPANY_MAP = {
 function parseArgs() {
   const args = process.argv.slice(2);
   const options = {
-    output: "scraping-output.json",
+    output: "data/scraping/scraping-output.json",
     dryRun: false,
     includeRetweets: false,
     verbose: false,
@@ -84,7 +84,7 @@ Usage:
   node scripts/transform-tweets.mjs [options]
 
 Options:
-  --output <path>       Output file (default: scraping-output.json)
+  --output <path>       Output file (default: data/scraping/scraping-output.json)
   --dry-run             Preview without writing
   --include-retweets    Include retweets in output
   --verbose             Show detailed progress
@@ -269,6 +269,7 @@ function main() {
     console.log(JSON.stringify(output, null, 2).substring(0, 1000) + "...");
   } else {
     const outputPath = join(PROJECT_ROOT, options.output);
+    mkdirSync(dirname(outputPath), { recursive: true });
     writeFileSync(outputPath, JSON.stringify(output, null, 2), "utf-8");
     console.log(`\nOutput written to: ${outputPath}`);
   }

@@ -25,7 +25,7 @@
 
 import { del, list } from "@vercel/blob";
 import { Index } from "@upstash/vector";
-import { writeFileSync } from "fs";
+import { writeFileSync, mkdirSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
@@ -379,6 +379,7 @@ async function main() {
     const reportPath = options.report.startsWith("/")
       ? options.report
       : join(PROJECT_ROOT, options.report);
+    mkdirSync(dirname(reportPath), { recursive: true });
     writeFileSync(reportPath, JSON.stringify(report, null, 2), "utf-8");
     console.log(`Wrote report: ${reportPath}`);
   }
@@ -429,6 +430,7 @@ async function main() {
     const reportPath = options.report.startsWith("/")
       ? options.report
       : join(PROJECT_ROOT, options.report);
+    mkdirSync(dirname(reportPath), { recursive: true });
 
     const finalReport = {
       ...report,

@@ -26,7 +26,7 @@
  */
 
 import { list } from "@vercel/blob";
-import { writeFileSync } from "fs";
+import { writeFileSync, mkdirSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
@@ -363,6 +363,7 @@ async function main() {
     const outputPath = options.output.startsWith("/")
       ? options.output
       : join(PROJECT_ROOT, options.output);
+    mkdirSync(dirname(outputPath), { recursive: true });
     writeFileSync(outputPath, JSON.stringify(report, null, 2), "utf-8");
     console.log(`Wrote report to ${outputPath}`);
   }

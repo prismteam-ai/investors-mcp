@@ -3,14 +3,14 @@
 /**
  * Bulk Upload Script for Investor Paragraphs
  *
- * Reads scraping-output.json and uploads all paragraphs to the MCP server
+ * Reads scraping-output JSON and uploads all paragraphs to the MCP server
  * using the addInvestorParagraph tool.
  *
  * Usage:
  *   MCP_WRITE_TOKEN=<token> node scripts/bulk-upload-paragraphs.mjs [options]
  *
  * Options:
- *   --input <path>       Input scraping output file (default: scraping-output.json)
+ *   --input <path>       Input scraping output file (default: data/scraping/scraping-output.json)
  *   --origin <url>       Server URL (default: http://localhost:3000)
  *   --dry-run            Don't actually upload, just show what would be uploaded
  *   --concurrency <n>    Number of concurrent uploads (default: 5)
@@ -36,7 +36,7 @@ const __dirname = dirname(__filename);
 function parseArgs() {
   const args = process.argv.slice(2);
   const options = {
-    input: "scraping-output.json",
+    input: "data/scraping/scraping-output.json",
     origin: "http://localhost:3000",
     dryRun: false,
     concurrency: 5,
@@ -80,7 +80,7 @@ Usage:
   MCP_WRITE_TOKEN=<token> node scripts/bulk-upload-paragraphs.mjs [options]
 
 Options:
-  --input <path>       Input scraping output file (default: scraping-output.json)
+  --input <path>       Input scraping output file (default: data/scraping/scraping-output.json)
   --origin <url>       Server URL (default: http://localhost:3000)
   --dry-run            Don't actually upload, just show what would be uploaded
   --concurrency <n>    Number of concurrent uploads (default: 5)

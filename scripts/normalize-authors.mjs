@@ -3,7 +3,7 @@
 /**
  * Normalize Authors Script
  *
- * Processes scraping-output.json and replaces the authors array in each post
+ * Processes data/scraping/scraping-output.json and replaces the authors array in each post
  * with the single canonical author for that author section.
  *
  * - First author object:  ["Ali Yahya"]
@@ -23,7 +23,7 @@ const __dirname = dirname(__filename);
 
 const dryRun = process.argv.includes("--dry-run");
 
-const dataPath = join(__dirname, "..", "scraping-output.json");
+const dataPath = join(__dirname, "..", "data", "scraping", "scraping-output.json");
 const data = JSON.parse(readFileSync(dataPath, "utf-8"));
 
 // Canonical author names for each section (by index)

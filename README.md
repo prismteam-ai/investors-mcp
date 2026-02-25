@@ -220,6 +220,13 @@ node scripts/test-streamable-http-client.mjs http://localhost:3000
 node scripts/test-client.mjs http://localhost:3000
 ```
 
+## Data Output Structure
+
+Generated artifacts are stored outside the repository root:
+
+- `data/scraping/`: scraper and enrichment outputs (for example `scraping-output-*.json`)
+- `data/reports/`: ingestion and dedupe reports
+
 ## Ingesting X Article Text (Authenticated)
 
 For `x.com/i/article/...` stubs and long-form post content, use authenticated X API enrichment:
@@ -232,19 +239,19 @@ node scripts/fetch-twstalker-profile.mjs \
   --handle ssafavi \
   --author "Soofi Safavi" \
   --company elephant-xyz \
-  --output scraping-output-soofi.json
+  --output data/scraping/scraping-output-soofi.json
 
 # Option B: enrich an existing scraping-output file
 node scripts/enrich-x-article-posts.mjs \
-  --input scraping-output-soofi.json \
-  --output scraping-output-soofi-enriched.json
+  --input data/scraping/scraping-output-soofi.json \
+  --output data/scraping/scraping-output-soofi-enriched.json
 ```
 
 Then upload to MCP:
 
 ```bash
 MCP_WRITE_TOKEN=<token> node scripts/bulk-upload-paragraphs.mjs \
-  --input scraping-output-soofi-enriched.json \
+  --input data/scraping/scraping-output-soofi-enriched.json \
   --origin https://investors-mcp.vercel.app
 ```
 
@@ -260,7 +267,7 @@ BLOB_READ_WRITE_TOKEN=<token> node scripts/report-rag-ingestion.mjs
 BLOB_READ_WRITE_TOKEN=<token> node scripts/report-rag-ingestion.mjs \
   --json \
   --include-date-list \
-  --output ingestion-report.json
+  --output data/reports/ingestion-report.json
 ```
 
 ## Deduplicating Records
@@ -272,13 +279,13 @@ Remove duplicate ingested records by `(author + sourceUri)` while keeping one ca
 BLOB_READ_WRITE_TOKEN=<token> \
 UPSTASH_VECTOR_REST_URL=<url> \
 UPSTASH_VECTOR_REST_TOKEN=<token> \
-node scripts/dedupe-rag-records.mjs --report dedupe-report.json
+node scripts/dedupe-rag-records.mjs --report data/reports/dedupe-report.json
 
 # Apply deletions in vector + blob
 BLOB_READ_WRITE_TOKEN=<token> \
 UPSTASH_VECTOR_REST_URL=<url> \
 UPSTASH_VECTOR_REST_TOKEN=<token> \
-node scripts/dedupe-rag-records.mjs --apply --report dedupe-report.json
+node scripts/dedupe-rag-records.mjs --apply --report data/reports/dedupe-report.json
 ```
 
 ## Reporting UI
@@ -288,7 +295,7 @@ A simple reporting dashboard is available at:
 - `https://investors-mcp.vercel.app/reporting` (production)
 - `http://localhost:3000/reporting` (local)
 
-The page reads `ingestion-report.json` and provides:
+The page reads `data/reports/ingestion-report.json` and provides:
 
 - per-author coverage table
 - search and sorting

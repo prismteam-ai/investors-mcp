@@ -15,7 +15,7 @@
  *   --company <name>         Company label (default: elephant-xyz)
  *   --origin <url>           TwStalker origin (default: https://twstalker.com)
  *   --max-pages <n>          Max paginated API pages to fetch after initial page (default: 25)
- *   --output <path>          Output file (default: scraping-output-soofi.json)
+ *   --output <path>          Output file (default: data/scraping/scraping-output-soofi.json)
  *   --include-retweets       Include retweets from paginated API responses
  *   --x-bearer-token <token> X API bearer token for authenticated enrichment (default: env X_BEARER_TOKEN)
  *   --x-api-origin <url>     X API origin (default: https://api.x.com)
@@ -27,7 +27,7 @@
  *   --help                   Show this help message
  */
 
-import { writeFileSync } from "fs";
+import { writeFileSync, mkdirSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import { load } from "cheerio";
@@ -46,7 +46,7 @@ function parseArgs() {
     company: "elephant-xyz",
     origin: "https://twstalker.com",
     maxPages: 25,
-    output: "scraping-output-soofi.json",
+    output: "data/scraping/scraping-output-soofi.json",
     includeRetweets: false,
     xBearerToken: process.env.X_BEARER_TOKEN || "",
     xApiOrigin: "https://api.x.com",
@@ -114,7 +114,7 @@ Options:
   --company <name>         Company label (default: elephant-xyz)
   --origin <url>           TwStalker origin (default: https://twstalker.com)
   --max-pages <n>          Max paginated API pages to fetch after initial page (default: 25)
-  --output <path>          Output file (default: scraping-output-soofi.json)
+  --output <path>          Output file (default: data/scraping/scraping-output-soofi.json)
   --include-retweets       Include retweets from paginated API responses
   --x-bearer-token <token> X API bearer token for authenticated enrichment (default: env X_BEARER_TOKEN)
   --x-api-origin <url>     X API origin (default: https://api.x.com)
@@ -850,6 +850,7 @@ async function main() {
   const outputPath = options.output.startsWith("/")
     ? options.output
     : join(PROJECT_ROOT, options.output);
+  mkdirSync(dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, JSON.stringify(output, null, 2), "utf-8");
 
   console.log("\n=== Summary ===\n");

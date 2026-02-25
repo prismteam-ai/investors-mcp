@@ -1,8 +1,8 @@
-import { writeFile } from "fs/promises";
-import { resolve } from "path";
+import { mkdir, writeFile } from "fs/promises";
+import { dirname, resolve } from "path";
 import { scrapeA16z } from "./scraper";
 
-const DEFAULT_OUTPUT = "scraping-output.json";
+const DEFAULT_OUTPUT = "data/scraping/scraping-output.json";
 
 /**
  * Parse command line arguments.
@@ -45,6 +45,7 @@ async function main(): Promise<void> {
     console.log(`\n${author.sourceUri}: ${author.posts.length} articles`);
   }
 
+  await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, JSON.stringify(data, null, 2), "utf-8");
 
   console.log(

@@ -11,7 +11,7 @@
  *   node scripts/enrich-x-article-posts.mjs [options]
  *
  * Options:
- *   --input <path>            Input scraping output file (default: scraping-output-soofi.json)
+ *   --input <path>            Input scraping output file (default: data/scraping/scraping-output-soofi.json)
  *   --output <path>           Output file path (default: same as input)
  *   --x-bearer-token <token>  X API bearer token (default: env X_BEARER_TOKEN)
  *   --x-api-origin <url>      X API origin (default: https://api.x.com)
@@ -23,7 +23,7 @@
  *   --help                    Show this help
  */
 
-import { readFileSync, writeFileSync } from "fs";
+import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
@@ -34,7 +34,7 @@ const PROJECT_ROOT = join(__dirname, "..");
 function parseArgs() {
   const args = process.argv.slice(2);
   const options = {
-    input: "scraping-output-soofi.json",
+    input: "data/scraping/scraping-output-soofi.json",
     output: "",
     xBearerToken: process.env.X_BEARER_TOKEN || "",
     xApiOrigin: "https://api.x.com",
@@ -82,7 +82,7 @@ Usage:
   node scripts/enrich-x-article-posts.mjs [options]
 
 Options:
-  --input <path>            Input scraping output file (default: scraping-output-soofi.json)
+  --input <path>            Input scraping output file (default: data/scraping/scraping-output-soofi.json)
   --output <path>           Output file path (default: same as input)
   --x-bearer-token <token>  X API bearer token (default: env X_BEARER_TOKEN)
   --x-api-origin <url>      X API origin (default: https://api.x.com)
@@ -547,6 +547,7 @@ async function main() {
   }
 
   if (!options.dryRun) {
+    mkdirSync(dirname(outputPath), { recursive: true });
     writeFileSync(outputPath, JSON.stringify(payload, null, 2), "utf-8");
   }
 
