@@ -39,21 +39,49 @@ type SortKey =
 type ThemeMode = "auto" | "light" | "dark";
 
 const AUTHOR_X_HANDLES: Record<string, string> = {
+  "Alex Felix": "flexthought",
   "Ali Yahya": "alive_eth",
   "Arianna Simpson": "AriannaSimpson",
+  "Breck Stodghill": "brxckinridge",
+  "Chris Ahn": "ahnchrisj",
   "Chris Dixon": "cdixon",
+  "Chris Perkins": "perkinscr97",
+  "Curtis Spencer": "jubos",
   "Dan Robinson": "danrobinson",
+  "David Pakman": "pakman",
+  "Diogo Monica": "diogomonica",
+  "Einar Braathen": "einar_hb",
+  "Jake Brukhman": "jbrukh",
+  "Jesse Walden": "jessewldn",
+  "Ken Deeter": "puntium",
+  "Gengmo Qi": "0xsudogm",
   "Fred Ehrsam": "FEhrsam",
   "Georgios Konstantopoulos": "gakonst",
+  "Haseeb Qureshi": "hosseeb",
   "Jennifer Li": "JenniferHli",
+  "Katie Haun": "katie_haun",
+  "Mark Beylin": "MarkBeylin",
+  "Maria Shen": "MariaShen",
   "Matt Huang": "matthuang",
+  "Omar Kanji": "TheOneandOmsy",
+  "Rob Hadick": "HadickM",
+  "Sanat Kapur": "kapursanat",
+  "Seth Ginns": "sethginns",
   "Soofi Safavi": "ssafavi",
+  "Tom Schmidt": "tomhschmidt",
+  "Avichal Garg": "avichal",
 };
 
 const COMPANY_X_HANDLES: Record<string, string> = {
   a16z: "a16z",
   paradigm: "paradigm",
+  "anchorage-digital": "Anchorage",
+  coinfund: "coinfund_io",
+  dragonfly: "dragonfly_xyz",
   "elephant-xyz": "elephant_xyz",
+  "electric-capital": "ElectricCapital",
+  "haun-ventures": "haunventures",
+  variant: "variantfund",
 };
 
 function formatDate(value: string): string {
@@ -279,19 +307,21 @@ export function ReportingDashboard({ report }: { report: IngestionReport }) {
           />
           Hide test/synthetic authors
         </label>
-        <button
-          className={styles.exportButton}
-          onClick={() => downloadCsv(filtered)}
-          type="button"
-          aria-label="Export CSV"
-          title="Export CSV"
-        >
-          <span aria-hidden="true">⤓</span>
-          <span className={styles.srOnly}>Export CSV</span>
-        </button>
       </section>
 
       <section className={styles.tableWrap}>
+        <div className={styles.tableToolbar}>
+          <button
+            className={styles.exportButton}
+            onClick={() => downloadCsv(filtered)}
+            type="button"
+            aria-label="Export CSV"
+            title="Export CSV"
+          >
+            <span aria-hidden="true">⤓</span>
+            <span className={styles.srOnly}>Export CSV</span>
+          </button>
+        </div>
         <table className={styles.table}>
           <thead>
             <tr>

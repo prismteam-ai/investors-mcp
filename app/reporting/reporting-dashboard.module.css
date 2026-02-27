@@ -4,6 +4,10 @@
   padding: 1.8rem 1.1rem 3rem;
 }
 
+.page a {
+  text-decoration: none;
+}
+
 .hero {
   position: relative;
   margin: 0 0 1rem;
@@ -88,7 +92,7 @@
 
 .controls {
   display: grid;
-  grid-template-columns: minmax(280px, 2fr) minmax(130px, 170px) auto;
+  grid-template-columns: minmax(280px, 2fr) minmax(130px, 170px);
   gap: 0.8rem;
   margin-bottom: 1rem;
   align-items: end;
@@ -180,7 +184,7 @@
 }
 
 .toggle {
-  grid-column: 1 / span 3;
+  grid-column: 1 / span 2;
   display: flex !important;
   gap: 0.45rem;
   align-items: center;
@@ -199,6 +203,12 @@
   overflow-x: auto;
   background: var(--panel);
   box-shadow: 0 8px 24px rgba(var(--shadow-rgb), 0.05);
+}
+
+.tableToolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem 0 0;
 }
 
 .table {
@@ -254,13 +264,10 @@
 
 .xLink {
   color: var(--link);
-  text-decoration: none;
-  border-bottom: 1px solid color-mix(in oklab, var(--link) 45%, transparent);
 }
 
 .xLink:hover {
   color: var(--link-hover);
-  border-bottom-color: color-mix(in oklab, var(--link-hover) 65%, transparent);
 }
 
 .table tr:hover td {
