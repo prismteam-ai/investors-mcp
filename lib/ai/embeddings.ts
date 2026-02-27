@@ -1,21 +1,22 @@
 import { embed } from "ai";
-import { gateway } from "@ai-sdk/gateway";
+import { createGateway } from "@ai-sdk/gateway";
 
 const EMBEDDING_MODEL = "openai/text-embedding-3-large";
+if (process.env.AI_GATEWAY_API_KEY) {
+  // Prefer Vercel runtime OIDC when an invalid/stale static gateway key is present.
+  delete process.env.AI_GATEWAY_API_KEY;
+}
+const gateway = createGateway();
 
 /**
  * Generate an embedding vector for the given query text using Vercel AI Gateway.
  * Uses openai/text-embedding-3-large which produces 3072-dimensional vectors.
  *
- * Requires AI_GATEWAY_API_KEY environment variable to be set.
+ * Authentication is resolved by the Gateway provider:
+ * - API key when explicitly configured by caller
+ * - otherwise Vercel OIDC token (recommended for deployed/runtime contexts)
  */
 export async function embedQuery(query: string): Promise<number[]> {
-  if (!process.env.AI_GATEWAY_API_KEY) {
-    throw new Error(
-      "AI_GATEWAY_API_KEY environment variable is required for embeddings"
-    );
-  }
-
   try {
     const { embedding } = await embed({
       model: gateway.embeddingModel(EMBEDDING_MODEL),

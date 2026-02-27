@@ -266,6 +266,30 @@
   color: var(--link);
 }
 
+.authorCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.authorTypeIcon {
+  width: 0.78rem;
+  height: 0.78rem;
+  display: inline-block;
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+}
+
+.authorTypePerson {
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--link) 42%, transparent);
+}
+
+.authorTypeCompany {
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--ink-muted) 48%, transparent);
+}
+
 .xLink:hover {
   color: var(--link-hover);
 }

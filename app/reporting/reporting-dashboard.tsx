@@ -42,17 +42,25 @@ const AUTHOR_X_HANDLES: Record<string, string> = {
   "Alex Felix": "flexthought",
   "Ali Yahya": "alive_eth",
   "Arianna Simpson": "AriannaSimpson",
+  "Alana Levin": "AlanaDLevin",
   "Breck Stodghill": "brxckinridge",
   "Chris Ahn": "ahnchrisj",
+  "Chris Burniske": "cburniske",
   "Chris Dixon": "cdixon",
   "Chris Perkins": "perkinscr97",
   "Curtis Spencer": "jubos",
   "Dan Robinson": "danrobinson",
+  "Dan Morehead": "dan_pantera",
+  "Daniel Barabander": "dbarabander",
   "David Pakman": "pakman",
   "Diogo Monica": "diogomonica",
+  "Brad Burnham": "BradUSV",
   "Einar Braathen": "einar_hb",
+  "Elijah Fox": "PossibltyResult",
   "Jake Brukhman": "jbrukh",
+  "Jack Longarzo": "JackLongarzo",
   "Jesse Walden": "jessewldn",
+  "Joel Monegro": "jmonegro",
   "Ken Deeter": "puntium",
   "Gengmo Qi": "0xsudogm",
   "Fred Ehrsam": "FEhrsam",
@@ -63,13 +71,20 @@ const AUTHOR_X_HANDLES: Record<string, string> = {
   "Mark Beylin": "MarkBeylin",
   "Maria Shen": "MariaShen",
   "Matt Huang": "matthuang",
+  "Michael Anderson": "im_manderson",
   "Omar Kanji": "TheOneandOmsy",
   "Rob Hadick": "HadickM",
+  "Reducto": "reductoai",
   "Sanat Kapur": "kapursanat",
   "Seth Ginns": "sethginns",
+  "Shan Aggarwal": "shanaggarwal",
+  "Shayon Sengupta": "shayonsengupta",
+  "Shayon Senguptar": "shayonsengupta",
   "Soofi Safavi": "ssafavi",
+  "Spencer Applebaum": "SpencerApplebau",
   "Tom Schmidt": "tomhschmidt",
   "Avichal Garg": "avichal",
+  "Vance Spencer": "pythianism",
 };
 
 const COMPANY_X_HANDLES: Record<string, string> = {
@@ -81,6 +96,8 @@ const COMPANY_X_HANDLES: Record<string, string> = {
   "elephant-xyz": "elephant_xyz",
   "electric-capital": "ElectricCapital",
   "haun-ventures": "haunventures",
+  pantera: "PanteraCapital",
+  reducto: "reductoai",
   variant: "variantfund",
 };
 
@@ -97,6 +114,15 @@ function getDateFrom(row: AuthorReport): string {
 
 function getDateTo(row: AuthorReport): string {
   return row.contentCreatedAtTo || row.publishDateTo || "";
+}
+
+function getAuthorType(row: AuthorReport): "person" | "company" {
+  const normalizedAuthor = row.author.trim().toLowerCase();
+  if (normalizedAuthor in COMPANY_X_HANDLES) return "company";
+  if (row.companies.some((company) => company.trim().toLowerCase() === normalizedAuthor)) {
+    return "company";
+  }
+  return "person";
 }
 
 function toCsv(rows: AuthorReport[]): string {
@@ -368,9 +394,21 @@ export function ReportingDashboard({ report }: { report: IngestionReport }) {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((row) => (
+            {filtered.map((row) => {
+              const authorType = getAuthorType(row);
+              const authorTypeLabel = authorType === "company" ? "Company account" : "Person account";
+              return (
               <tr key={row.author}>
                 <td>
+                  <span className={styles.authorCell}>
+                    <span
+                      className={`${styles.authorTypeIcon} ${
+                        authorType === "company" ? styles.authorTypeCompany : styles.authorTypePerson
+                      }`}
+                      role="img"
+                      aria-label={authorTypeLabel}
+                      title={authorTypeLabel}
+                    />
                   {AUTHOR_X_HANDLES[row.author] ? (
                     <a
                       className={styles.xLink}
@@ -383,6 +421,7 @@ export function ReportingDashboard({ report }: { report: IngestionReport }) {
                   ) : (
                     row.author
                   )}
+                  </span>
                 </td>
                 <td>
                   {row.companies.length > 0 ? (
@@ -416,7 +455,8 @@ export function ReportingDashboard({ report }: { report: IngestionReport }) {
                   {formatDate(getDateFrom(row))} to {formatDate(getDateTo(row))}
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </section>
