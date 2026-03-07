@@ -10,8 +10,8 @@ export default function ReportingShellLayout({ children }: { children: ReactNode
           <Image src="/elephant-mark.svg" alt="" width={28} height={28} />
         </div>
         <p className={styles.kicker}>Elephant x Investors MCP</p>
-        <h1 className={styles.title}>RAG Coverage Report</h1>
-        <p className={styles.subtitle}>Authors, replies, and polling visibility in one dashboard.</p>
+        <h1 className={styles.title}>RAG Coverage Dashboard</h1>
+        <p className={styles.subtitle}>Authors, replies, and polling visibility in one view.</p>
       </header>
       {children}
     </main>

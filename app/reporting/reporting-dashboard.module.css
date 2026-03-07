@@ -76,6 +76,118 @@
   margin: 0 0 1rem;
 }
 
+.settingsCard {
+  margin: 0 0 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(var(--shadow-rgb), 0.05);
+  padding: 0.8rem 0.9rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.settingsCard h3 {
+  margin: 0;
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.subsectionTitle {
+  margin-top: 0.25rem !important;
+}
+
+.settingsCard label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.settingsCard input,
+.settingsCard textarea {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.56rem 0.68rem;
+  font: inherit;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.settingsCard textarea {
+  resize: vertical;
+}
+
+.settingsGrid {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settingsActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.settingsActions button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-subtle);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.42rem 0.65rem;
+  cursor: pointer;
+}
+
+.settingsActions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.settingsHint {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--ink-muted);
+}
+
+.settingsError {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #c94848;
+}
+
+.settingsStatus {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--link);
+}
+
+.settingsDivider {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0.25rem 0;
+}
+
+.watchlistPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.watchlistPill {
+  font-size: 0.76rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-subtle);
+  color: var(--ink);
+  padding: 0.14rem 0.48rem;
+}
+
 .pollingControls {
   display: flex;
   align-items: center;
@@ -88,6 +200,17 @@
   margin: 0;
   font-size: 0.8rem;
   color: var(--ink-muted);
+}
+
+.settingsToggleButton {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-subtle);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.42rem 0.65rem;
+  cursor: pointer;
 }
 
 .replyMetrics {
@@ -542,6 +665,10 @@
   }
 
   .replyMetrics {
+    grid-template-columns: 1fr;
+  }
+
+  .settingsGrid {
     grid-template-columns: 1fr;
   }
 

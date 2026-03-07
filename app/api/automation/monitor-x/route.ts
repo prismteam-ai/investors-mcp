@@ -12,6 +12,14 @@ import { getBlobJson } from "@/lib/blob/getBlobJson";
 import { deleteBlobJson, putBlobJson } from "@/lib/blob/putBlobJson";
 import { normalizeAuthor } from "@/lib/investors/normalizeAuthor";
 import { queryInvestorVector, upsertInvestorVector } from "@/lib/upstash/vectorIndex";
+import { isAutomationAuthorized } from "@/lib/automation/auth";
+import {
+  DEFAULT_RESPONSE_TONES,
+  loadMonitorSettings,
+  renderMonitorPromptTemplate,
+  type MonitorAutomationSettings,
+} from "@/lib/automation/monitor-settings";
+import { loadManagedWatchAuthors } from "@/lib/automation/watchlist";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,9 +27,6 @@ export const maxDuration = 60;
 
 const gateway = createGateway();
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
-const DEFAULT_TOP_K = 6;
-const DEFAULT_BATCH_SIZE = 5;
-const DEFAULT_MODEL = "openai/gpt-4.1-mini";
 const STATE_PREFIX = "automation/x-monitor-state/";
 const RUNS_PREFIX = "automation/x-monitor-runs/";
 
@@ -45,6 +50,7 @@ type MonitorState = {
   updatedAt: string;
   cursor: number;
   lastSeenStatusIdByHandle: Record<string, string>;
+  lastRunStartedAt?: string;
 };
 
 type ParsedPost = {
@@ -74,6 +80,11 @@ type ProcessedPost = {
   ingestedToRag: boolean;
   ragSkippedReason?: string;
   asana: AsanaResult;
+};
+
+type ToneDraft = {
+  tone: string;
+  text: string;
 };
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -149,28 +160,6 @@ function markdownLinksToText(value: string): string {
   });
 }
 
-function getAuthToken(req: Request): string {
-  const authHeader = req.headers.get("authorization") || "";
-  if (authHeader.toLowerCase().startsWith("bearer ")) {
-    return authHeader.slice(7).trim();
-  }
-  return (req.headers.get("x-automation-token") || "").trim();
-}
-
-function isAuthorized(req: Request): boolean {
-  const expectedTokens = [process.env.AUTOMATION_TRIGGER_TOKEN, process.env.CRON_SECRET]
-    .filter((value): value is string => !!value && value.trim().length > 0)
-    .map((value) => value.trim());
-
-  if (expectedTokens.length === 0) {
-    return process.env.NODE_ENV !== "production";
-  }
-
-  const provided = getAuthToken(req);
-  if (!provided) return false;
-  return expectedTokens.some((token) => token === provided);
-}
-
 async function readJsonFile<T>(relativePath: string): Promise<T> {
   const absolutePath = join(process.cwd(), relativePath);
   const raw = await readFile(absolutePath, "utf-8");
@@ -186,7 +175,7 @@ async function loadJsonWithFallback<T>(relativePath: string, fallback: T): Promi
 }
 
 async function loadWatchlist(): Promise<WatchAuthor[]> {
-  const [ingestionReport, authorHandleMap] = await Promise.all([
+  const [ingestionReport, authorHandleMap, managedAuthors] = await Promise.all([
     loadJsonWithFallback<IngestionReport>(
       "data/reports/ingestion-report.json",
       fallbackIngestionReport as IngestionReport
@@ -195,6 +184,7 @@ async function loadWatchlist(): Promise<WatchAuthor[]> {
       "data/config/author-x-handles.json",
       fallbackAuthorHandles as AuthorHandleMap
     ),
+    loadManagedWatchAuthors(),
   ]);
 
   const selectedAuthors =
@@ -219,6 +209,19 @@ async function loadWatchlist(): Promise<WatchAuthor[]> {
       author: row.author,
       handle,
       company: row.companies?.[0] || "",
+    });
+  }
+
+  for (const row of managedAuthors) {
+    const normalizedAuthor = row.author.toLowerCase();
+    if (selectedSet.size > 0 && !selectedSet.has(normalizedAuthor)) continue;
+    if (!row.handle) continue;
+    const normalizedHandle = row.handle.toLowerCase();
+    if (byHandle.has(normalizedHandle)) continue;
+    byHandle.set(normalizedHandle, {
+      author: row.author,
+      handle: row.handle,
+      company: row.company || "",
     });
   }
 
@@ -275,17 +278,25 @@ async function fetchLatestPostsForAuthor(
     const posts: ParsedPost[] = [];
     $("#tweets-tabs > .activity-posts").each((_, element) => {
       const wrapper = $(element);
-      const authorHandleText = wrapper.find(".user-text3 h4 span").first().text();
-      const parsedHandle = handleFromText(authorHandleText);
-      if (!parsedHandle || parsedHandle !== expectedHandle) return;
-
       const statusHref =
-        wrapper.find(".user-text3 span a[href*='/status/']").first().attr("href") || "";
+        wrapper.find(".user-text3 span a[href*='/status/']").first().attr("href") ||
+        wrapper.find("a[href*='/status/']").first().attr("href") ||
+        "";
       const statusId = extractStatusId(statusHref);
       if (!statusId) return;
 
-      const text = normalizeWhitespace(wrapper.find(".activity-descp > p").first().text());
-      if (text.length < 10) return;
+      const hrefHandleMatch = statusHref.match(/\/([^/]+)\/status\/\d+/);
+      const authorHandleText = wrapper.find(".user-text3 h4 span").first().text();
+      const parsedHandle = hrefHandleMatch
+        ? handleFromText(hrefHandleMatch[1] || "")
+        : handleFromText(authorHandleText);
+      if (!parsedHandle || parsedHandle !== expectedHandle) return;
+
+      const text = normalizeWhitespace(
+        wrapper.find(".activity-descp > p").first().text() ||
+          wrapper.find(".activity-descp").first().text()
+      );
+      if (text.length < 2) return;
 
       const contentCreatedAt = statusIdToIso(statusId);
       const date = contentCreatedAt.slice(0, 10);
@@ -312,35 +323,40 @@ async function fetchLatestPostsForAuthor(
     const dedupeStatusIds = new Set<string>();
     const posts: ParsedPost[] = [];
 
-    for (let i = 0; i < lines.length; i += 1) {
-      const line = lines[i].trim();
-      if (!line) continue;
-      if (!statusHeaderPattern.test(line)) {
-        continue;
-      }
+    const isNoiseLine = (rawLine: string): boolean => {
+      if (!rawLine) return true;
+      if (/^\[!\[Image\s+\d+/i.test(rawLine)) return true;
+      if (/^\[[0-9]+\]\(http/i.test(rawLine)) return true;
+      if (/^\[View Details\]/i.test(rawLine)) return true;
+      if (/^(Title:|URL Source:|Markdown Content:)/i.test(rawLine)) return true;
+      if (/^(Tweets|Followers|Following|Likes|Load More)$/i.test(rawLine)) return true;
+      if (/^(seconds?|minutes?|hours?|days?|weeks?)\s+ago$/i.test(rawLine)) return true;
+      return false;
+    };
 
-      const statusId = extractStatusId(line);
-      if (!statusId || dedupeStatusIds.has(statusId)) continue;
+    const normalizeCandidateText = (rawLine: string): string => {
+      return normalizeWhitespace(markdownLinksToText(rawLine));
+    };
 
-      let text = "";
-      for (let j = i + 1; j < lines.length; j += 1) {
+    const extractNearbyText = (lineIndex: number): string => {
+      for (let j = lineIndex + 1; j < Math.min(lines.length, lineIndex + 10); j += 1) {
         const candidateLine = lines[j].trim();
         if (!candidateLine) continue;
         if (/^\[####\s/i.test(candidateLine)) break;
         if (/^\[View Details\]/i.test(candidateLine)) break;
-        if (/^\[!\[Image\s+\d+/i.test(candidateLine)) continue;
-        if (/^\[[0-9]+\]\(http/i.test(candidateLine)) continue;
-        if (/^(Title:|URL Source:|Markdown Content:)/i.test(candidateLine)) continue;
+        if (isNoiseLine(candidateLine)) continue;
 
-        const candidateText = normalizeWhitespace(markdownLinksToText(candidateLine));
-        if (candidateText.length < 10) continue;
-        text = candidateText;
-        break;
+        const candidateText = normalizeCandidateText(candidateLine);
+        if (candidateText.length < 2) continue;
+        return candidateText;
       }
-      if (!text) continue;
+      return "";
+    };
 
+    const pushParsed = (statusId: string, text: string) => {
+      if (dedupeStatusIds.has(statusId) || text.length < 2) return;
       dedupeStatusIds.add(statusId);
-      const contentCreatedAt = new Date(Date.now() - posts.length * 1000).toISOString();
+      const contentCreatedAt = statusIdToIso(statusId);
       posts.push({
         statusId,
         sourceUri: `https://x.com/${expectedHandle}/status/${statusId}`,
@@ -350,13 +366,62 @@ async function fetchLatestPostsForAuthor(
         contentCreatedAt,
         canonicalSource: true,
       });
+    };
+
+    // Primary markdown strategy: parse explicit status headers for this handle.
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i].trim();
+      if (!line || !statusHeaderPattern.test(line)) continue;
+
+      const statusId = extractStatusId(line);
+      if (!statusId) continue;
+      const text = extractNearbyText(i);
+      pushParsed(statusId, text);
 
       if (posts.length >= maxPosts) break;
     }
 
-    return posts;
+    if (posts.length >= maxPosts) {
+      return posts.slice(0, maxPosts);
+    }
+
+    // Secondary markdown strategy: parse any status links belonging to expected handle.
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i].trim();
+      if (!line) continue;
+
+      const statusLinkMatch = line.match(
+        /\((https?:\/\/twstalker\.com\/([^/)]+)\/status\/\d+)\)/i
+      );
+      if (!statusLinkMatch) continue;
+
+      const linkHandle = handleFromText(statusLinkMatch[2] || "");
+      if (linkHandle !== expectedHandle) continue;
+
+      const statusId = extractStatusId(statusLinkMatch[1] || "");
+      if (!statusId) continue;
+
+      const text = extractNearbyText(i);
+      pushParsed(statusId, text);
+      if (posts.length >= maxPosts) break;
+    }
+
+    return posts.slice(0, maxPosts);
   };
 
+  const dedupeBySource = (posts: ParsedPost[]): ParsedPost[] => {
+    const dedupeStatusIds = new Set<string>();
+    const deduped: ParsedPost[] = [];
+    for (const post of posts) {
+      if (dedupeStatusIds.has(post.statusId)) continue;
+      dedupeStatusIds.add(post.statusId);
+      deduped.push(post);
+      if (deduped.length >= maxPosts) break;
+    }
+    return deduped;
+  };
+
+  let primaryError = "";
   try {
     const response = await fetch(url, {
       headers: {
@@ -369,44 +434,48 @@ async function fetchLatestPostsForAuthor(
 
     if (response.ok) {
       const html = await response.text();
-      const parsed = parseTwStalkerHtml(html);
+      const parsed = dedupeBySource(parseTwStalkerHtml(html));
       if (parsed.length > 0) {
-        const deduped = new Map<string, ParsedPost>();
-        for (const post of parsed) {
-          if (!deduped.has(post.sourceUri)) deduped.set(post.sourceUri, post);
-        }
-        return [...deduped.values()].slice(0, maxPosts);
+        return parsed.slice(0, maxPosts);
       }
     } else if (![403, 429].includes(response.status)) {
-      throw new Error(`Failed to fetch TwStalker page for @${watch.handle}: HTTP ${response.status}`);
+      primaryError = `Primary fetch HTTP ${response.status}`;
     }
-  } catch {
-    // fall through to markdown fallback
+  } catch (error) {
+    primaryError = error instanceof Error ? error.message : String(error);
   }
 
   const fallbackUrl = `https://r.jina.ai/http://twstalker.com/${encodeURIComponent(watch.handle)}`;
-  const fallbackResponse = await fetch(fallbackUrl, {
-    headers: {
-      "user-agent":
-        "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
-      accept: "text/plain,text/markdown,*/*",
-    },
-    cache: "no-store",
-  });
+  let fallbackError = "";
+  try {
+    const fallbackResponse = await fetch(fallbackUrl, {
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
+        accept: "text/plain,text/markdown,*/*",
+      },
+      cache: "no-store",
+    });
 
-  if (!fallbackResponse.ok) {
-    throw new Error(
-      `Failed to fetch TwStalker fallback for @${watch.handle}: HTTP ${fallbackResponse.status}`
-    );
+    if (!fallbackResponse.ok) {
+      fallbackError = `Fallback fetch HTTP ${fallbackResponse.status}`;
+    } else {
+      const fallbackMarkdown = await fallbackResponse.text();
+      const fallbackPosts = dedupeBySource(parseJinaMarkdownFallback(fallbackMarkdown));
+      if (fallbackPosts.length > 0) {
+        return fallbackPosts.slice(0, maxPosts);
+      }
+      fallbackError = "Fallback parsed 0 posts";
+    }
+  } catch (error) {
+    fallbackError = error instanceof Error ? error.message : String(error);
   }
 
-  const fallbackMarkdown = await fallbackResponse.text();
-  const fallbackPosts = parseJinaMarkdownFallback(fallbackMarkdown);
-  if (fallbackPosts.length > 0) {
-    return fallbackPosts.slice(0, maxPosts);
-  }
-
-  throw new Error(`Failed to parse posts for @${watch.handle} from primary and fallback sources`);
+  console.warn(
+    `No parseable posts for @${watch.handle}; returning empty list.`,
+    JSON.stringify({ primaryError, fallbackError })
+  );
+  return [];
 }
 
 async function loadAuthorSourceUriSet(authorNormalized: string): Promise<Set<string>> {
@@ -525,13 +594,8 @@ async function getSoofiContextMatches(
   return matches;
 }
 
-async function draftSoofiResponse(
-  watch: WatchAuthor,
-  post: ParsedPost,
-  contextMatches: SoofiContextMatch[]
-): Promise<string> {
-  const modelId = process.env.RAG_AUTOREPLY_MODEL || DEFAULT_MODEL;
-  const contextBlock = contextMatches
+function buildContextBlock(contextMatches: SoofiContextMatch[]): string {
+  return contextMatches
     .map((match, index) => {
       return [
         `Match ${index + 1} (score ${match.score.toFixed(4)}):`,
@@ -541,30 +605,69 @@ async function draftSoofiResponse(
       ].join("\n");
     })
     .join("\n\n");
+}
+
+function parseToneDraftsFromJson(rawText: string): ToneDraft[] {
+  const firstBrace = rawText.indexOf("{");
+  const lastBrace = rawText.lastIndexOf("}");
+  if (firstBrace === -1 || lastBrace <= firstBrace) return [];
+
+  const jsonSlice = rawText.slice(firstBrace, lastBrace + 1);
+  const parsed = JSON.parse(jsonSlice) as {
+    responses?: Array<{ tone?: unknown; text?: unknown }>;
+  };
+
+  if (!Array.isArray(parsed.responses)) return [];
+
+  const drafts: ToneDraft[] = [];
+  const seen = new Set<string>();
+  for (const row of parsed.responses) {
+    const tone = normalizeWhitespace(String(row?.tone || ""));
+    const text = normalizeWhitespace(String(row?.text || ""));
+    if (!tone || !text) continue;
+    const toneKey = tone.toLowerCase();
+    if (seen.has(toneKey)) continue;
+    seen.add(toneKey);
+    drafts.push({ tone, text });
+  }
+  return drafts;
+}
+
+async function draftSoofiResponseForTone(params: {
+  watch: WatchAuthor;
+  post: ParsedPost;
+  contextMatches: SoofiContextMatch[];
+  settings: MonitorAutomationSettings;
+  tone: string;
+}): Promise<string> {
+  const { watch, post, contextMatches, settings, tone } = params;
+  const modelId = settings.modelId || process.env.RAG_AUTOREPLY_MODEL || "openai/gpt-4.1-mini";
+  const contextBlock = buildContextBlock(contextMatches);
+
+  const basePrompt = renderMonitorPromptTemplate(settings.draftPromptTemplate, {
+    targetAuthor: watch.author,
+    targetHandle: watch.handle,
+    targetCompany: watch.company || "",
+    targetPostUrl: post.sourceUri,
+    targetPostText: post.text,
+    contextBlock: contextBlock || "(no context found)",
+  });
+  const prompt = [
+    basePrompt,
+    "",
+    "Additional task:",
+    `Draft exactly one response in this tone: ${tone}`,
+    "Max 700 characters. No hashtags. No emojis.",
+    "Return only the drafted response text.",
+  ].join("\n");
 
   try {
     const result = await generateText({
       model: gateway.languageModel(modelId),
       temperature: 0.35,
       maxOutputTokens: 260,
-      system:
-        "You draft concise, high-signal responses for Soofi Safavi on X. Match his tone: direct, thesis-driven, and practical. Avoid hype and avoid claims not supported by provided context.",
-      prompt: [
-        `Target author: ${watch.author} (@${watch.handle})`,
-        `Target post URL: ${post.sourceUri}`,
-        "",
-        "Target post text:",
-        post.text,
-        "",
-        "Relevant Soofi context from RAG:",
-        contextBlock || "(no context found)",
-        "",
-        "Task:",
-        "1) Infer the main theme in the target post.",
-        "2) Draft one reply in Soofi's voice (max 700 chars).",
-        "3) Keep it useful and specific. No hashtags. No emojis.",
-        "4) Return only the drafted reply text.",
-      ].join("\n"),
+      system: settings.draftSystemPrompt,
+      prompt,
     });
 
     return normalizeWhitespace(result.text);
@@ -578,13 +681,103 @@ async function draftSoofiResponse(
   }
 }
 
+async function draftSoofiToneResponses(params: {
+  watch: WatchAuthor;
+  post: ParsedPost;
+  contextMatches: SoofiContextMatch[];
+  settings: MonitorAutomationSettings;
+}): Promise<ToneDraft[]> {
+  const { watch, post, contextMatches, settings } = params;
+  const modelId = settings.modelId || process.env.RAG_AUTOREPLY_MODEL || "openai/gpt-4.1-mini";
+  const configuredTones =
+    Array.isArray(settings.responseTones) && settings.responseTones.length
+      ? settings.responseTones
+      : DEFAULT_RESPONSE_TONES;
+  const tones = configuredTones
+    .map((tone) => normalizeWhitespace(String(tone || "")))
+    .filter(Boolean)
+    .slice(0, 5);
+  const toneList = tones.length > 0 ? tones : DEFAULT_RESPONSE_TONES.slice(0, 5);
+
+  const contextBlock = buildContextBlock(contextMatches);
+  const basePrompt = renderMonitorPromptTemplate(settings.draftPromptTemplate, {
+    targetAuthor: watch.author,
+    targetHandle: watch.handle,
+    targetCompany: watch.company || "",
+    targetPostUrl: post.sourceUri,
+    targetPostText: post.text,
+    contextBlock: contextBlock || "(no context found)",
+  });
+  const toneBlock = toneList.map((tone, index) => `${index + 1}. ${tone}`).join("\n");
+  const multiPrompt = [
+    basePrompt,
+    "",
+    "Additional task:",
+    "Create one response per tone below.",
+    toneBlock,
+    "",
+    "Output format requirements:",
+    '- Return strict JSON only, with schema: {"responses":[{"tone":"...", "text":"..."}]}',
+    "- Use each tone label exactly once.",
+    "- Max 700 characters per response.",
+    "- No hashtags. No emojis.",
+  ].join("\n");
+
+  const byTone = new Map<string, string>();
+  try {
+    const result = await generateText({
+      model: gateway.languageModel(modelId),
+      temperature: 0.4,
+      maxOutputTokens: 900,
+      system: settings.draftSystemPrompt,
+      prompt: multiPrompt,
+    });
+    for (const parsed of parseToneDraftsFromJson(result.text)) {
+      const key = parsed.tone.toLowerCase();
+      if (!key || byTone.has(key)) continue;
+      byTone.set(key, parsed.text);
+    }
+  } catch (error) {
+    console.error("Tone draft generation failed:", error);
+  }
+
+  const missingTones = toneList.filter((tone) => !byTone.has(tone.toLowerCase()));
+  if (missingTones.length) {
+    const fallbackRows = await Promise.all(
+      missingTones.map(async (tone) => {
+        const text = await draftSoofiResponseForTone({
+          watch,
+          post,
+          contextMatches,
+          settings,
+          tone,
+        });
+        return { tone, text };
+      })
+    );
+    for (const row of fallbackRows) {
+      const key = row.tone.toLowerCase();
+      if (!key || byTone.has(key)) continue;
+      byTone.set(key, row.text);
+    }
+  }
+
+  return toneList.map((tone) => ({
+    tone,
+    text:
+      byTone.get(tone.toLowerCase()) ||
+      "Strong point. The key unlock is shared state plus practical adoption.",
+  }));
+}
+
 function buildAsanaTaskNotes(params: {
   watch: WatchAuthor;
   post: ParsedPost;
   contextMatches: SoofiContextMatch[];
-  draft: string;
+  toneDrafts: ToneDraft[];
 }): string {
-  const { watch, post, contextMatches, draft } = params;
+  const { watch, post, contextMatches, toneDrafts } = params;
+  const primaryDraft = toneDrafts[0]?.text || "";
 
   const lines = [
     "Automation: X post response drafting",
@@ -597,7 +790,12 @@ function buildAsanaTaskNotes(params: {
     post.text,
     "",
     "Draft Response:",
-    draft,
+    primaryDraft || "(none)",
+    "",
+    "Tone Variants (saved as subtasks):",
+    ...(toneDrafts.length
+      ? toneDrafts.map((row, index) => `${index + 1}. ${row.tone}`)
+      : ["- (none)"]),
     "",
     "Soofi RAG Context Matches:",
   ];
@@ -620,10 +818,45 @@ function buildAsanaTaskNotes(params: {
   return lines.join("\n");
 }
 
+async function createAsanaSubtasks(params: {
+  accessToken: string;
+  parentTaskGid: string;
+  toneDrafts: ToneDraft[];
+}): Promise<void> {
+  const { accessToken, parentTaskGid, toneDrafts } = params;
+  for (const row of toneDrafts) {
+    const payload: Record<string, unknown> = {
+      name: `Response Option - ${row.tone}`,
+      notes: row.text,
+    };
+    if (process.env.ASANA_ASSIGNEE_GID) {
+      payload.assignee = process.env.ASANA_ASSIGNEE_GID;
+    }
+
+    const response = await fetch(
+      `https://app.asana.com/api/1.0/tasks/${parentTaskGid}/subtasks?opt_fields=gid`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${accessToken}`,
+          "content-type": "application/json",
+          accept: "application/json",
+        },
+        body: JSON.stringify({ data: payload }),
+      }
+    );
+
+    if (!response.ok) {
+      const body = await response.text();
+      throw new Error(`Asana subtask create failed: HTTP ${response.status} ${body.slice(0, 500)}`);
+    }
+  }
+}
+
 async function createAsanaTask(params: {
   watch: WatchAuthor;
   post: ParsedPost;
-  draft: string;
+  toneDrafts: ToneDraft[];
   contextMatches: SoofiContextMatch[];
   dryRun: boolean;
 }): Promise<AsanaResult> {
@@ -702,6 +935,15 @@ async function createAsanaTask(params: {
     }
   }
 
+  const toneDrafts = params.toneDrafts.slice(0, 5);
+  if (toneDrafts.length > 0) {
+    await createAsanaSubtasks({
+      accessToken,
+      parentTaskGid: gid,
+      toneDrafts,
+    });
+  }
+
   return {
     created: true,
     gid,
@@ -710,7 +952,7 @@ async function createAsanaTask(params: {
 }
 
 async function handleMonitor(req: Request): Promise<Response> {
-  if (!isAuthorized(req)) {
+  if (!isAutomationAuthorized(req)) {
     return jsonResponse(401, {
       error: "unauthorized",
       message:
@@ -720,18 +962,25 @@ async function handleMonitor(req: Request): Promise<Response> {
 
   const startedAt = new Date().toISOString();
   const url = new URL(req.url);
+  const settings = await loadMonitorSettings();
 
   const dryRun = parseBoolean(url.searchParams.get("dryRun"), false);
   const backfill = parseBoolean(url.searchParams.get("backfill"), false);
   const ingestToRag = parseBoolean(url.searchParams.get("ingestToRag"), true);
-  const batchSize = parsePositiveInt(url.searchParams.get("batchSize"), DEFAULT_BATCH_SIZE, 1, 20);
+  const forceRun = parseBoolean(url.searchParams.get("force"), false);
+  const batchSize = parsePositiveInt(
+    url.searchParams.get("batchSize"),
+    settings.defaultBatchSize,
+    1,
+    20
+  );
   const maxPostsPerAuthor = parsePositiveInt(
     url.searchParams.get("maxPostsPerAuthor"),
-    20,
+    settings.defaultMaxPostsPerAuthor,
     1,
     100
   );
-  const topK = parsePositiveInt(url.searchParams.get("topK"), DEFAULT_TOP_K, 1, 20);
+  const topK = parsePositiveInt(url.searchParams.get("topK"), settings.defaultTopK, 1, 20);
   const authorFilter = normalizeWhitespace(url.searchParams.get("author") || "").toLowerCase();
 
   const watchlist = await loadWatchlist();
@@ -757,6 +1006,48 @@ async function handleMonitor(req: Request): Promise<Response> {
     return jsonResponse(404, {
       error: "author-not-found",
       message: `No watched author matched '${authorFilter}'.`,
+    });
+  }
+
+  const pollIntervalMs = settings.pollIntervalMinutes * 60_000;
+  const lastRunTs = Date.parse(state.lastRunStartedAt || state.updatedAt || "");
+  const recordSkippedPolls = parseBoolean(process.env.AUTOMATION_RECORD_SKIPPED_POLLS || null, false);
+  if (
+    !authorFilter &&
+    !dryRun &&
+    !forceRun &&
+    Number.isFinite(lastRunTs) &&
+    Date.now() - lastRunTs < pollIntervalMs
+  ) {
+    const nextEligibleAt = new Date(lastRunTs + pollIntervalMs).toISOString();
+    const runSummary = {
+      startedAt,
+      finishedAt: new Date().toISOString(),
+      dryRun,
+      backfill,
+      ingestToRag,
+      forceRun,
+      batchSizeRequested: batchSize,
+      maxPostsPerAuthor,
+      topK,
+      pollIntervalMinutes: settings.pollIntervalMinutes,
+      skipped: true,
+      skipReason: "poll-interval-not-reached",
+      lastRunStartedAt: new Date(lastRunTs).toISOString(),
+      nextEligibleAt,
+      processedAuthorCount: 0,
+      processedAuthors: [],
+      stateBlobPath: "",
+    };
+
+    let runBlobPath = "";
+    if (recordSkippedPolls) {
+      runBlobPath = await saveBlobJson(RUNS_PREFIX, runSummary);
+    }
+    return jsonResponse(200, {
+      ok: true,
+      ...runSummary,
+      ...(runBlobPath ? { runBlobPath } : {}),
     });
   }
 
@@ -830,32 +1121,34 @@ async function handleMonitor(req: Request): Promise<Response> {
 
       const processedPosts: ProcessedPost[] = [];
       for (const post of newPosts) {
-        if (post.canonicalSource) {
-          const sourceKey = post.sourceUri.toLowerCase();
-          if (existingUris.has(sourceKey)) {
-            processedPosts.push({
-              sourceUri: post.sourceUri,
-              statusId: post.statusId,
-              ingestedToRag: false,
-              ragSkippedReason: "already-in-rag",
-              asana: { created: false, reason: "already-in-rag" },
-            });
-            continue;
-          }
+        const sourceKey = post.sourceUri.toLowerCase();
+        if (existingUris.has(sourceKey)) {
+          processedPosts.push({
+            sourceUri: post.sourceUri,
+            statusId: post.statusId,
+            ingestedToRag: false,
+            ragSkippedReason: "already-in-rag",
+            asana: { created: false, reason: "already-in-rag" },
+          });
+          continue;
         }
 
-        if (!dryRun && ingestToRag && post.canonicalSource) {
-          const sourceKey = post.sourceUri.toLowerCase();
+        if (!dryRun && ingestToRag) {
           await ingestPostIntoRag(post, watch);
           existingUris.add(sourceKey);
         }
 
         const contextMatches = await getSoofiContextMatches(post.text, topK);
-        const draft = await draftSoofiResponse(watch, post, contextMatches);
+        const toneDrafts = await draftSoofiToneResponses({
+          watch,
+          post,
+          contextMatches,
+          settings,
+        });
         const asana = await createAsanaTask({
           watch,
           post,
-          draft,
+          toneDrafts,
           contextMatches,
           dryRun,
         });
@@ -863,13 +1156,9 @@ async function handleMonitor(req: Request): Promise<Response> {
         processedPosts.push({
           sourceUri: post.sourceUri,
           statusId: post.statusId,
-          ingestedToRag: !dryRun && ingestToRag && post.canonicalSource,
+          ingestedToRag: !dryRun && ingestToRag,
           asana,
-          ragSkippedReason: dryRun
-            ? "dry-run"
-            : !post.canonicalSource
-              ? "non-canonical-source"
-              : undefined,
+          ragSkippedReason: dryRun ? "dry-run" : undefined,
         });
       }
 
@@ -898,6 +1187,7 @@ async function handleMonitor(req: Request): Promise<Response> {
   if (!authorFilter) {
     state.cursor = (state.cursor + batch.length) % filtered.length;
   }
+  state.lastRunStartedAt = startedAt;
   state.updatedAt = new Date().toISOString();
 
   const stateBlobPath = dryRun ? "" : await saveBlobJson(STATE_PREFIX, state);
@@ -908,9 +1198,11 @@ async function handleMonitor(req: Request): Promise<Response> {
     dryRun,
     backfill,
     ingestToRag,
+    forceRun,
     batchSizeRequested: batchSize,
     maxPostsPerAuthor,
     topK,
+    pollIntervalMinutes: settings.pollIntervalMinutes,
     processedAuthorCount: processedAuthors.length,
     processedAuthors,
     stateBlobPath,
