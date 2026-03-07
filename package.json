@@ -8,7 +8,10 @@
     "start": "next start",
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
-    "scrape:a16z": "npx tsx lib/scrapers/a16z/cli.ts"
+    "scrape:a16z": "npx tsx lib/scrapers/a16z/cli.ts",
+    "report:ingestion": "node scripts/report-rag-ingestion.mjs",
+    "report:author-replies": "node scripts/report-author-replies.mjs",
+    "report:x-monitor-runs": "node scripts/report-x-monitor-runs.mjs"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^3.0.0",

@@ -48,6 +48,16 @@ A Next.js-based MCP (Model Context Protocol) server that provides semantic searc
 | `BLOB_READ_WRITE_TOKEN` | Vercel Storage (auto) | Vercel Blob access token |
 | `MCP_WRITE_TOKEN` | Self-generated | Optional. Bearer token for write operations (`addInvestorParagraph`) |
 | `X_BEARER_TOKEN` | X Developer Portal | Optional. Enables authenticated X API article/full-text enrichment in ingestion scripts |
+| `AUTOMATION_TRIGGER_TOKEN` | Self-generated | Bearer token for `/api/automation/monitor-x` trigger endpoint |
+| `CRON_SECRET` | Self-generated | Optional. If set, Vercel Cron can authenticate to trigger endpoint |
+| `ASANA_ACCESS_TOKEN` | Asana | Required to create tasks from drafted responses |
+| `ASANA_PROJECT_GID` | Asana | Project where drafted-response tasks are created |
+| `ASANA_ASSIGNEE_GID` | Asana | Optional default assignee for created tasks |
+| `ASANA_SECTION_GID` | Asana | Optional section to place newly created tasks into |
+| `ASANA_WORKSPACE_GID` | Asana | Optional workspace override for task creation |
+| `AUTOMATION_WATCH_AUTHORS` | Optional list | Optional comma-separated subset of watched authors |
+| `RAG_AUTOREPLY_MODEL` | Optional | LLM model id for draft generation (default `openai/gpt-4.1-mini`) |
+| `X_MONITOR_TWSTALKER_ORIGIN` | Optional | TwStalker base URL override (default `https://twstalker.com`) |
 
 ### Generating MCP_WRITE_TOKEN
 
@@ -270,6 +280,74 @@ BLOB_READ_WRITE_TOKEN=<token> node scripts/report-rag-ingestion.mjs \
   --output data/reports/ingestion-report.json
 ```
 
+## Tracking Author Replies (e.g., Soofi on X)
+
+Use this script to detect who an author replied to, based on reply-style posts
+that begin with one or more `@handle` mentions:
+
+```bash
+BLOB_READ_WRITE_TOKEN=<token> node scripts/report-author-replies.mjs \
+  --author "Soofi Safavi" \
+  --output data/reports/soofi-replies-report.json
+```
+
+Optional JSON output:
+
+```bash
+BLOB_READ_WRITE_TOKEN=<token> node scripts/report-author-replies.mjs \
+  --author "Soofi Safavi" \
+  --json
+```
+
+## Reporting X Polling Runs
+
+Use this script to summarize `/api/automation/monitor-x` runs from blob logs, including
+when polling ran and how many posts were fetched/new:
+
+```bash
+BLOB_READ_WRITE_TOKEN=<token> node scripts/report-x-monitor-runs.mjs \
+  --output data/reports/x-monitor-runs-report.json
+```
+
+Optional JSON output:
+
+```bash
+BLOB_READ_WRITE_TOKEN=<token> node scripts/report-x-monitor-runs.mjs \
+  --json
+```
+
+## Real-Time X Trigger Automation
+
+`GET/POST /api/automation/monitor-x` runs the real-time polling pipeline:
+
+1. polls watched X authors for new posts
+2. ingests new posts into RAG
+3. contextually compares each post against Soofi Safavi's RAG content
+4. drafts a response
+5. creates an Asana task with source post + draft + context matches
+
+Watchlist source:
+
+- `data/config/author-x-handles.json` (author -> X handle)
+- `data/reports/ingestion-report.json` (author/company universe)
+
+### Trigger Parameters
+
+- `dryRun=true|false` (default `false`): run pipeline without RAG writes or Asana task creation
+- `backfill=true|false` (default `false`): process historical unseen posts on first run
+- `ingestToRag=true|false` (default `true`): control RAG ingestion step
+- `batchSize=<n>` (default `5`): number of authors processed per trigger
+- `maxPostsPerAuthor=<n>` (default `20`): cap per-author post scan
+- `topK=<n>` (default `6`): Soofi context matches used for drafting
+- `author=<author-or-handle>`: run only one author
+
+### Example (manual dry-run)
+
+```bash
+curl -H "Authorization: Bearer $AUTOMATION_TRIGGER_TOKEN" \
+  "https://investors-mcp.vercel.app/api/automation/monitor-x?dryRun=true&batchSize=2"
+```
+
 ## Deduplicating Records
 
 Remove duplicate ingested records by `(author + sourceUri)` while keeping one canonical record:
@@ -295,11 +373,17 @@ A simple reporting dashboard is available at:
 - `https://investors-mcp.vercel.app/reporting` (production)
 - `http://localhost:3000/reporting` (local)
 
-The page reads `data/reports/ingestion-report.json` and provides:
+The page reads `data/reports/ingestion-report.json` and can also read:
+- `data/reports/soofi-replies-report.json`
+- `data/reports/x-monitor-runs-report.json`
+
+It provides:
 
 - per-author coverage table
 - search and sorting
 - CSV export
+- Soofi replies reporting
+- polling run reporting (run timestamp, duration, fetched/new posts, and task counts)
 
 ## Notes for Production on Vercel
 

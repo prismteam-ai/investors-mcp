@@ -3,7 +3,16 @@
   "functions": {
     "app/mcp/route.ts": {
       "maxDuration": 60
+    },
+    "app/api/automation/monitor-x/route.ts": {
+      "maxDuration": 60
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/automation/monitor-x",
+      "schedule": "*/2 * * * *"
+    }
+  ]
 }
 
