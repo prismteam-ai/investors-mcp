@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import styles from "./reporting-dashboard.module.css";
 import authorXHandles from "@/data/config/author-x-handles.json";
@@ -65,8 +65,11 @@ type MonitorRun = {
   processedAuthorCount: number;
   authorsWithErrors: number;
   fetchedPosts: number;
+  candidateNewPosts?: number;
   newPostsDetected: number;
   processedPosts: number;
+  netNewPosts?: number;
+  alreadyInRagSkipped?: number;
   ingestedToRag: number;
   asanaCreated: number;
   stateBlobPath?: string;
@@ -76,6 +79,18 @@ type MonitorRun = {
     author: string;
     handle: string;
     error: string;
+  }>;
+  processedAuthors?: Array<{
+    author: string;
+    company?: string;
+    handle: string;
+    fetchedPosts: number;
+    newPostsDetected: number;
+    netNewPosts: number;
+    alreadyInRagSkipped: number;
+    ingestedToRag: number;
+    asanaCreated: number;
+    error?: string;
   }>;
   error?: string;
 };
@@ -89,8 +104,11 @@ type MonitorRunsReport = {
     runsWithErrors: number;
     authorsProcessed: number;
     fetchedPosts: number;
+    candidateNewPosts?: number;
     newPostsDetected: number;
     processedPosts: number;
+    netNewPosts?: number;
+    alreadyInRagSkipped?: number;
     ingestedToRag: number;
     asanaCreated: number;
   };
@@ -122,7 +140,19 @@ type SortKey =
   | "company"
   | "uniqueSources"
   | "dateRange";
-type ThemeMode = "auto" | "light" | "dark";
+type ReplySortKey = "target" | "replyRecords" | "dateRange" | "replyLinks";
+type PollingSortKey =
+  | "startedAt"
+  | "duration"
+  | "authors"
+  | "fetched"
+  | "candidateNew"
+  | "netNew"
+  | "skippedInRag"
+  | "ingested"
+  | "asana"
+  | "mode"
+  | "status";
 type ReportTab = "authors" | "soofiResponses" | "pollingRuns";
 
 const AUTHOR_X_HANDLES: Record<string, string> = authorXHandles;
@@ -184,6 +214,10 @@ function tabToPath(tab: ReportTab): string {
   if (tab === "soofiResponses") return "/replies";
   if (tab === "pollingRuns") return "/polling";
   return "/authors";
+}
+
+function pollingRunKey(run: MonitorRun, index: number): string {
+  return run.runBlobPath || run.startedAt || String(index);
 }
 
 function parseRequiredInteger(
@@ -250,57 +284,6 @@ function getAuthorType(row: AuthorReport): "person" | "company" {
   return "person";
 }
 
-function toCsv(rows: AuthorReport[]): string {
-  const header = [
-    "author",
-    "records",
-    "uniqueSources",
-    "companies",
-    "publishDateFrom",
-    "publishDateTo",
-    "contentCreatedAtFrom",
-    "contentCreatedAtTo",
-    "indexedAtFrom",
-    "indexedAtTo",
-    "uniquePublishDates",
-    "missingDateFields",
-  ];
-
-  const escape = (value: string) => `"${value.replace(/"/g, '""')}"`;
-  const lines = [
-    header.join(","),
-    ...rows.map((row) =>
-      [
-        row.author,
-        String(row.records),
-        String(row.uniqueSources),
-        row.companies.join(" | "),
-        row.publishDateFrom,
-        row.publishDateTo,
-        row.contentCreatedAtFrom,
-        row.contentCreatedAtTo,
-        row.indexedAtFrom,
-        row.indexedAtTo,
-        String(row.uniquePublishDates),
-        String(row.missingDateFields),
-      ]
-        .map(escape)
-        .join(",")
-    ),
-  ];
-  return lines.join("\n");
-}
-
-function downloadCsv(rows: AuthorReport[]) {
-  const blob = new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "rag-ingestion-report.csv";
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 export function ReportingDashboard({
   report,
   repliesReport,
@@ -315,11 +298,14 @@ export function ReportingDashboard({
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("uniqueSources");
   const [descending, setDescending] = useState(true);
-  const [hideSynthetic, setHideSynthetic] = useState(true);
-  const [themeMode, setThemeMode] = useState<ThemeMode>("auto");
+  const [replySortKey, setReplySortKey] = useState<ReplySortKey>("dateRange");
+  const [replySortDescending, setReplySortDescending] = useState(true);
+  const [pollingSortKey, setPollingSortKey] = useState<PollingSortKey>("startedAt");
+  const [pollingSortDescending, setPollingSortDescending] = useState(true);
   const [showAllPollingRuns, setShowAllPollingRuns] = useState(false);
   const [showAutomationSettings, setShowAutomationSettings] = useState(false);
   const [showAddAuthorSettings, setShowAddAuthorSettings] = useState(false);
+  const [expandedPollingRunKeys, setExpandedPollingRunKeys] = useState<Record<string, boolean>>({});
   const [automationToken, setAutomationToken] = useState("");
   const [settingsDraft, setSettingsDraft] = useState<AutomationSettings | null>(null);
   const [settingsLoading, setSettingsLoading] = useState(false);
@@ -384,32 +370,6 @@ export function ReportingDashboard({
 
     return merged;
   }, [report.authors, managedWatchAuthors]);
-
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem("reportingThemeMode");
-      if (stored === "light" || stored === "dark" || stored === "auto") {
-        setThemeMode(stored);
-      }
-    } catch {
-      // ignore localStorage access issues
-    }
-  }, []);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (themeMode === "auto") {
-      delete root.dataset.theme;
-    } else {
-      root.dataset.theme = themeMode;
-    }
-
-    try {
-      window.localStorage.setItem("reportingThemeMode", themeMode);
-    } catch {
-      // ignore localStorage access issues
-    }
-  }, [themeMode]);
 
   useEffect(() => {
     try {
@@ -805,11 +765,41 @@ export function ReportingDashboard({
     return descending ? "↓" : "↑";
   }
 
+  function handleReplySort(nextKey: ReplySortKey) {
+    if (replySortKey === nextKey) {
+      setReplySortDescending((previous) => !previous);
+      return;
+    }
+    setReplySortKey(nextKey);
+    setReplySortDescending(nextKey !== "target");
+  }
+
+  function replySortIcon(key: ReplySortKey): string {
+    if (replySortKey !== key) return "↕";
+    return replySortDescending ? "↓" : "↑";
+  }
+
+  function handlePollingSort(nextKey: PollingSortKey) {
+    if (pollingSortKey === nextKey) {
+      setPollingSortDescending((previous) => !previous);
+      return;
+    }
+    setPollingSortKey(nextKey);
+    setPollingSortDescending(
+      nextKey !== "mode" && nextKey !== "status"
+    );
+  }
+
+  function pollingSortIcon(key: PollingSortKey): string {
+    if (pollingSortKey !== key) return "↕";
+    return pollingSortDescending ? "↓" : "↑";
+  }
+
   const normalizedQuery = query.trim().toLowerCase();
 
   const filtered = useMemo(() => {
     const rows = authorRows.filter((row) => {
-      if (hideSynthetic && /test|temporal|deploy/i.test(row.author)) {
+      if (/test|temporal|deploy/i.test(row.author)) {
         return false;
       }
       if (!normalizedQuery) return true;
@@ -839,7 +829,7 @@ export function ReportingDashboard({
     });
 
     return rows;
-  }, [authorRows, normalizedQuery, sortKey, descending, hideSynthetic]);
+  }, [authorRows, normalizedQuery, sortKey, descending]);
 
   const visibleTotals = useMemo(
     () => ({
@@ -867,12 +857,26 @@ export function ReportingDashboard({
         );
       });
     return [...rows].sort((a, b) => {
-      const dateCompare = (b.lastReplyDate || "").localeCompare(a.lastReplyDate || "");
+      const direction = replySortDescending ? -1 : 1;
+      if (replySortKey === "target") {
+        const targetA = `${a.handle} ${a.resolvedKnownAuthor}`.toLowerCase();
+        const targetB = `${b.handle} ${b.resolvedKnownAuthor}`.toLowerCase();
+        return targetA.localeCompare(targetB) * direction;
+      }
+      if (replySortKey === "replyRecords") {
+        return (a.replyRecords - b.replyRecords) * direction;
+      }
+      if (replySortKey === "replyLinks") {
+        const linksA = Array.isArray(a.sourceExamples) ? a.sourceExamples.length : 0;
+        const linksB = Array.isArray(b.sourceExamples) ? b.sourceExamples.length : 0;
+        return (linksA - linksB) * direction;
+      }
+      const dateCompare = (a.lastReplyDate || "").localeCompare(b.lastReplyDate || "") * direction;
       if (dateCompare !== 0) return dateCompare;
-      if (b.replyRecords !== a.replyRecords) return b.replyRecords - a.replyRecords;
-      return a.handle.localeCompare(b.handle);
+      if (a.replyRecords !== b.replyRecords) return (a.replyRecords - b.replyRecords) * direction;
+      return a.handle.localeCompare(b.handle) * direction;
     });
-  }, [repliesReport, normalizedQuery]);
+  }, [repliesReport, normalizedQuery, replySortDescending, replySortKey]);
 
   const monitorRunRows = useMemo(() => {
     if (!monitorRunsReport?.runs?.length) return [];
@@ -894,6 +898,9 @@ export function ReportingDashboard({
         run.stateBlobPath || "",
         run.error || "",
         ...(run.authorErrors?.map((entry) => `${entry.author} ${entry.handle} ${entry.error}`) || []),
+        ...(run.processedAuthors?.map(
+          (entry) => `${entry.author} ${entry.company || ""} ${entry.handle} ${entry.error || ""}`
+        ) || []),
         run.dryRun ? "dry-run" : "live",
         run.backfill ? "backfill" : "",
       ]
@@ -902,8 +909,57 @@ export function ReportingDashboard({
       return haystack.includes(normalizedQuery);
     });
 
-    return [...rows].sort((a, b) => (b.startedAt || "").localeCompare(a.startedAt || ""));
-  }, [monitorRunsReport, normalizedQuery, showAllPollingRuns]);
+    return [...rows].sort((a, b) => {
+      const direction = pollingSortDescending ? -1 : 1;
+      if (pollingSortKey === "startedAt") {
+        return (a.startedAt || "").localeCompare(b.startedAt || "") * direction;
+      }
+      if (pollingSortKey === "duration") {
+        const durationA = Number.isFinite(a.durationMs ?? NaN) ? (a.durationMs as number) : -1;
+        const durationB = Number.isFinite(b.durationMs ?? NaN) ? (b.durationMs as number) : -1;
+        return (durationA - durationB) * direction;
+      }
+      if (pollingSortKey === "authors") {
+        return (a.processedAuthorCount - b.processedAuthorCount) * direction;
+      }
+      if (pollingSortKey === "fetched") {
+        return (a.fetchedPosts - b.fetchedPosts) * direction;
+      }
+      if (pollingSortKey === "candidateNew") {
+        return (a.newPostsDetected - b.newPostsDetected) * direction;
+      }
+      if (pollingSortKey === "netNew") {
+        const netA = Number.isFinite(a.netNewPosts) ? (a.netNewPosts as number) : a.newPostsDetected;
+        const netB = Number.isFinite(b.netNewPosts) ? (b.netNewPosts as number) : b.newPostsDetected;
+        return (netA - netB) * direction;
+      }
+      if (pollingSortKey === "skippedInRag") {
+        const skipA = Number.isFinite(a.alreadyInRagSkipped) ? (a.alreadyInRagSkipped as number) : 0;
+        const skipB = Number.isFinite(b.alreadyInRagSkipped) ? (b.alreadyInRagSkipped as number) : 0;
+        return (skipA - skipB) * direction;
+      }
+      if (pollingSortKey === "ingested") {
+        return (a.ingestedToRag - b.ingestedToRag) * direction;
+      }
+      if (pollingSortKey === "asana") {
+        return (a.asanaCreated - b.asanaCreated) * direction;
+      }
+      if (pollingSortKey === "mode") {
+        const modeA = a.dryRun ? "dry-run" : a.backfill ? "backfill" : "live";
+        const modeB = b.dryRun ? "dry-run" : b.backfill ? "backfill" : "live";
+        return modeA.localeCompare(modeB) * direction;
+      }
+      const statusA = Boolean(a.error) || a.authorsWithErrors > 0 ? "errors" : "ok";
+      const statusB = Boolean(b.error) || b.authorsWithErrors > 0 ? "errors" : "ok";
+      return statusA.localeCompare(statusB) * direction;
+    });
+  }, [
+    monitorRunsReport,
+    normalizedQuery,
+    showAllPollingRuns,
+    pollingSortDescending,
+    pollingSortKey,
+  ]);
 
   const pollingTotals = useMemo(() => {
     return {
@@ -912,10 +968,35 @@ export function ReportingDashboard({
         (run) => Boolean(run.error) || run.authorsWithErrors > 0
       ).length,
       fetchedPosts: monitorRunRows.reduce((sum, run) => sum + run.fetchedPosts, 0),
-      newPostsDetected: monitorRunRows.reduce((sum, run) => sum + run.newPostsDetected, 0),
+      candidateNewPosts: monitorRunRows.reduce((sum, run) => sum + run.newPostsDetected, 0),
+      netNewPosts: monitorRunRows.reduce(
+        (sum, run) =>
+          sum +
+          (Number.isFinite(run.netNewPosts) ? (run.netNewPosts as number) : run.newPostsDetected),
+        0
+      ),
+      alreadyInRagSkipped: monitorRunRows.reduce(
+        (sum, run) => sum + (Number.isFinite(run.alreadyInRagSkipped) ? (run.alreadyInRagSkipped as number) : 0),
+        0
+      ),
       asanaCreated: monitorRunRows.reduce((sum, run) => sum + run.asanaCreated, 0),
     };
   }, [monitorRunRows]);
+
+  useEffect(() => {
+    if (activeTab !== "pollingRuns") return;
+    if (showAllPollingRuns) return;
+    if (!monitorRunsReport?.runs?.length) return;
+    if (monitorRunRows.length > 0) return;
+    setShowAllPollingRuns(true);
+  }, [activeTab, showAllPollingRuns, monitorRunsReport, monitorRunRows.length]);
+
+  const togglePollingRunDetails = useCallback((key: string) => {
+    setExpandedPollingRunKeys((previous) => ({
+      ...previous,
+      [key]: !previous[key],
+    }));
+  }, []);
 
   const metrics = useMemo(() => {
     if (activeTab === "soofiResponses" && repliesReport) {
@@ -931,7 +1012,8 @@ export function ReportingDashboard({
         { label: "Polling Runs", value: pollingTotals.runs },
         { label: "Runs With Errors", value: pollingTotals.runsWithErrors },
         { label: "Fetched Posts", value: pollingTotals.fetchedPosts },
-        { label: "New Posts Detected", value: pollingTotals.newPostsDetected },
+        { label: "Candidate New Posts", value: pollingTotals.candidateNewPosts },
+        { label: "Net New Posts", value: pollingTotals.netNewPosts },
         { label: "Asana Tasks Created", value: pollingTotals.asanaCreated },
       ];
     }
@@ -944,8 +1026,9 @@ export function ReportingDashboard({
     activeTab,
     monitorRunsReport,
     pollingTotals.asanaCreated,
+    pollingTotals.candidateNewPosts,
     pollingTotals.fetchedPosts,
-    pollingTotals.newPostsDetected,
+    pollingTotals.netNewPosts,
     pollingTotals.runs,
     pollingTotals.runsWithErrors,
     repliesReport,
@@ -991,17 +1074,6 @@ export function ReportingDashboard({
               </button>
             ) : null}
           </div>
-        </label>
-        <label className={styles.themeControl}>
-          Theme
-          <select
-            value={themeMode}
-            onChange={(event) => setThemeMode(event.target.value as ThemeMode)}
-          >
-            <option value="auto">Auto</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
         </label>
         <div className={styles.tabBar}>
           <Link
@@ -1050,44 +1122,64 @@ export function ReportingDashboard({
             <table className={styles.replyTable}>
               <thead>
                 <tr>
-                  <th>Handle</th>
-                  <th>Known Author</th>
-                  <th>Replies</th>
-                  <th>Date Range</th>
-                  <th>All Replies</th>
+                  <th className={styles.sortableHeader}>
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handleReplySort("target")}
+                      type="button"
+                    >
+                      Target / Known Author
+                      <span className={styles.sortIcon}>{replySortIcon("target")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader}>
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handleReplySort("replyRecords")}
+                      type="button"
+                    >
+                      Replies
+                      <span className={styles.sortIcon}>{replySortIcon("replyRecords")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader}>
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handleReplySort("dateRange")}
+                      type="button"
+                    >
+                      Date Range
+                      <span className={styles.sortIcon}>{replySortIcon("dateRange")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader}>
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handleReplySort("replyLinks")}
+                      type="button"
+                    >
+                      All Replies
+                      <span className={styles.sortIcon}>{replySortIcon("replyLinks")}</span>
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {replyRows.map((row) => {
-                  const knownAuthorHandle =
-                    AUTHOR_X_HANDLES[row.resolvedKnownAuthor] ||
-                    COMPANY_X_HANDLES[row.resolvedKnownAuthor.toLowerCase()] ||
-                    "";
+                  const knownAuthorByHandle = KNOWN_AUTHOR_BY_HANDLE[row.handle.toLowerCase()] || "";
+                  const hasKnownAuthorName = Boolean((row.knownAuthor || knownAuthorByHandle).trim());
+                  const targetLabel = hasKnownAuthorName ? row.resolvedKnownAuthor : `@${row.handle}`;
                   return (
                     <tr key={row.handle}>
                       <td>
                         <a
-                          className={styles.xLink}
+                          className={styles.cellLinkCompact}
                           href={`https://x.com/${row.handle}`}
                           target="_blank"
                           rel="noreferrer"
                         >
-                          @{row.handle}
+                          {targetLabel}
                         </a>
-                      </td>
-                      <td>
-                        {knownAuthorHandle ? (
-                          <a
-                            className={styles.xLink}
-                            href={`https://x.com/${knownAuthorHandle}`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {row.resolvedKnownAuthor}
-                          </a>
-                        ) : (
-                          row.resolvedKnownAuthor
-                        )}
                       </td>
                       <td>{row.replyRecords}</td>
                       <td>
@@ -1295,16 +1387,116 @@ export function ReportingDashboard({
             <table className={styles.pollingTable}>
               <thead>
                 <tr>
-                  <th>Started At (UTC)</th>
-                  <th>Duration</th>
-                  <th>Authors</th>
-                  <th>Fetched</th>
-                  <th>New</th>
-                  <th>Processed</th>
-                  <th>Ingested</th>
-                  <th>Asana</th>
-                  <th>Mode</th>
-                  <th>Status</th>
+                  <th className={styles.sortableHeader}>
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("startedAt")}
+                      type="button"
+                    >
+                      Started At (UTC)
+                      <span className={styles.sortIcon}>{pollingSortIcon("startedAt")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader}>
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("duration")}
+                      type="button"
+                    >
+                      Duration
+                      <span className={styles.sortIcon}>{pollingSortIcon("duration")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader}>
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("authors")}
+                      type="button"
+                    >
+                      Authors
+                      <span className={styles.sortIcon}>{pollingSortIcon("authors")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader} title="Total posts fetched from source pages for the polled authors in this run.">
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("fetched")}
+                      type="button"
+                    >
+                      Fetched
+                      <span className={styles.sortIcon}>{pollingSortIcon("fetched")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader} title="Posts considered new versus last-seen status IDs before RAG dedupe checks.">
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("candidateNew")}
+                      type="button"
+                    >
+                      Candidate New
+                      <span className={styles.sortIcon}>{pollingSortIcon("candidateNew")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader} title="Candidate new posts that were not already in RAG (net-new after dedupe).">
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("netNew")}
+                      type="button"
+                    >
+                      Net New
+                      <span className={styles.sortIcon}>{pollingSortIcon("netNew")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader} title="Candidate new posts skipped because the same source URI already existed in RAG.">
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("skippedInRag")}
+                      type="button"
+                    >
+                      Skipped (In RAG)
+                      <span className={styles.sortIcon}>{pollingSortIcon("skippedInRag")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader} title="Posts that were actually written into RAG in this run.">
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("ingested")}
+                      type="button"
+                    >
+                      Ingested
+                      <span className={styles.sortIcon}>{pollingSortIcon("ingested")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader} title="Asana tasks created from processed posts in this run.">
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("asana")}
+                      type="button"
+                    >
+                      Asana
+                      <span className={styles.sortIcon}>{pollingSortIcon("asana")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader}>
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("mode")}
+                      type="button"
+                    >
+                      Mode
+                      <span className={styles.sortIcon}>{pollingSortIcon("mode")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader}>
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("status")}
+                      type="button"
+                    >
+                      Status
+                      <span className={styles.sortIcon}>{pollingSortIcon("status")}</span>
+                    </button>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -1312,51 +1504,153 @@ export function ReportingDashboard({
                   const mode = run.dryRun ? "dry-run" : run.backfill ? "backfill" : "live";
                   const hasErrors = Boolean(run.error) || run.authorsWithErrors > 0;
                   const errorRows = run.authorErrors || [];
+                  const runKey = pollingRunKey(run, index);
+                  const processedAuthors = run.processedAuthors || [];
+                  const canDrillDown = processedAuthors.length > 0;
+                  const drillDownOpen = canDrillDown && Boolean(expandedPollingRunKeys[runKey]);
+                  const errorCount = run.authorsWithErrors || (run.error ? 1 : 0);
                   return (
-                    <tr key={run.runBlobPath || run.startedAt || String(index)}>
-                      <td className={styles.mono}>{formatDateTime(run.startedAt)}</td>
-                      <td>{formatDurationMs(run.durationMs)}</td>
-                      <td>{formatPollingValue(run.processedAuthorCount)}</td>
-                      <td>{formatPollingValue(run.fetchedPosts)}</td>
-                      <td>{formatPollingValue(run.newPostsDetected)}</td>
-                      <td>{formatPollingValue(run.processedPosts)}</td>
-                      <td>{formatPollingValue(run.ingestedToRag)}</td>
-                      <td>{formatPollingValue(run.asanaCreated)}</td>
-                      <td>{mode}</td>
-                      <td>
-                        {hasErrors ? (
-                          <details className={styles.errorDetails}>
-                            <summary>
-                              errors ({run.authorsWithErrors || (run.error ? 1 : 0)})
-                            </summary>
-                            {run.error ? (
-                              <p className={styles.errorRunText}>{run.error}</p>
-                            ) : null}
-                            {errorRows.length > 0 ? (
-                              <ul className={styles.errorList}>
-                                {errorRows.map((entry, errorIndex) => (
-                                  <li key={`${entry.handle}-${errorIndex}`}>
-                                    <span className={styles.errorMeta}>
-                                      {entry.author || "(unknown)"} {entry.handle ? `(@${entry.handle})` : ""}
-                                    </span>
-                                    <span className={styles.errorMessage}>{entry.error}</span>
-                                  </li>
-                                ))}
-                              </ul>
+                    <Fragment key={runKey}>
+                      <tr
+                        className={canDrillDown ? styles.pollingRunInteractiveRow : ""}
+                        onClick={canDrillDown ? () => togglePollingRunDetails(runKey) : undefined}
+                      >
+                        <td
+                          className={styles.mono}
+                        >
+                          <div className={styles.runStartedAtCell}>
+                            {canDrillDown ? (
+                              <span className={styles.runExpandIcon} aria-hidden="true">
+                                {drillDownOpen ? "▾" : "▸"}
+                              </span>
                             ) : (
-                              <p className={styles.errorRunText}>
-                                No author-level error details were stored for this run.
-                              </p>
+                              <span className={styles.runExpandSpacer} aria-hidden="true" />
                             )}
-                            {run.runBlobPath ? (
-                              <p className={styles.errorFootnote}>Run blob: {run.runBlobPath}</p>
-                            ) : null}
-                          </details>
-                        ) : (
-                          "ok"
-                        )}
-                      </td>
-                    </tr>
+                            <span>{formatDateTime(run.startedAt)}</span>
+                          </div>
+                        </td>
+                        <td>{formatDurationMs(run.durationMs)}</td>
+                        <td>{formatPollingValue(run.processedAuthorCount)}</td>
+                        <td>{formatPollingValue(run.fetchedPosts)}</td>
+                        <td>{formatPollingValue(run.newPostsDetected)}</td>
+                        <td>
+                          {formatPollingValue(
+                            Number.isFinite(run.netNewPosts) ? run.netNewPosts ?? 0 : run.newPostsDetected
+                          )}
+                        </td>
+                        <td>{formatPollingValue(run.alreadyInRagSkipped ?? 0)}</td>
+                        <td>{formatPollingValue(run.ingestedToRag)}</td>
+                        <td>{formatPollingValue(run.asanaCreated)}</td>
+                        <td>{mode}</td>
+                        <td>
+                          {hasErrors ? (
+                            <details className={styles.errorDetails}>
+                              <summary className={styles.statusSummary}>
+                                <span
+                                  className={`${styles.statusDot} ${styles.statusDotError}`}
+                                  aria-hidden="true"
+                                />
+                                <span className={styles.srOnly}>errors ({errorCount})</span>
+                              </summary>
+                              {run.error ? (
+                                <p className={styles.errorRunText}>{run.error}</p>
+                              ) : null}
+                              {errorRows.length > 0 ? (
+                                <ul className={styles.errorList}>
+                                  {errorRows.map((entry, errorIndex) => (
+                                    <li key={`${entry.handle}-${errorIndex}`}>
+                                      <span className={styles.errorMeta}>
+                                        {entry.author || "(unknown)"} {entry.handle ? `(@${entry.handle})` : ""}
+                                      </span>
+                                      <span className={styles.errorMessage}>{entry.error}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <p className={styles.errorRunText}>
+                                  No author-level error details were stored for this run.
+                                </p>
+                              )}
+                              {run.runBlobPath ? (
+                                <p className={styles.errorFootnote}>Run blob: {run.runBlobPath}</p>
+                              ) : null}
+                            </details>
+                          ) : (
+                            <span
+                              className={`${styles.statusDot} ${styles.statusDotOk}`}
+                              aria-label="ok"
+                              title="ok"
+                              role="img"
+                            />
+                          )}
+                        </td>
+                      </tr>
+                      {drillDownOpen
+                        ? processedAuthors.map((authorRow, authorIndex) => {
+                            const authorRowKey =
+                              `${runKey}-${authorRow.author}-${authorRow.handle}-${authorIndex}`.toLowerCase();
+                            const normalizedHandle = normalizeHandleInput(authorRow.handle || "");
+                            return (
+                              <tr key={authorRowKey} className={styles.pollingLineItemRow}>
+                                <td className={styles.mono}>
+                                  {normalizedHandle ? (
+                                    <a
+                                      className={styles.cellLinkCompact}
+                                      href={`https://x.com/${normalizedHandle}`}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      <span className={styles.pollingLineItemAuthor}>
+                                        {authorRow.author || "-"}
+                                        {authorRow.company ? (
+                                          <span className={styles.pollingLineItemCompany}>
+                                            {authorRow.company}
+                                          </span>
+                                        ) : null}
+                                      </span>
+                                    </a>
+                                  ) : (
+                                    <span className={styles.pollingLineItemAuthor}>
+                                      {authorRow.author || "-"}
+                                      {authorRow.company ? (
+                                        <span className={styles.pollingLineItemCompany}>
+                                          {authorRow.company}
+                                        </span>
+                                      ) : null}
+                                    </span>
+                                  )}
+                                </td>
+                                <td />
+                                <td />
+                                <td>{formatPollingValue(authorRow.fetchedPosts)}</td>
+                                <td>{formatPollingValue(authorRow.newPostsDetected)}</td>
+                                <td>{formatPollingValue(authorRow.netNewPosts)}</td>
+                                <td>{formatPollingValue(authorRow.alreadyInRagSkipped)}</td>
+                                <td>{formatPollingValue(authorRow.ingestedToRag)}</td>
+                                <td>{formatPollingValue(authorRow.asanaCreated)}</td>
+                                <td />
+                                <td>
+                                  {authorRow.error ? (
+                                    <span
+                                      className={`${styles.statusDot} ${styles.statusDotError}`}
+                                      title={authorRow.error}
+                                      aria-label="error"
+                                      role="img"
+                                    />
+                                  ) : (
+                                    <span
+                                      className={`${styles.statusDot} ${styles.statusDotOk}`}
+                                      title="ok"
+                                      aria-label="ok"
+                                      role="img"
+                                    />
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })
+                        : null}
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -1373,14 +1667,6 @@ export function ReportingDashboard({
       {activeTab === "authors" ? (
         <>
           <section className={styles.controls}>
-            <label className={styles.toggle}>
-              <input
-                type="checkbox"
-                checked={hideSynthetic}
-                onChange={(event) => setHideSynthetic(event.target.checked)}
-              />
-              Hide test/synthetic authors
-            </label>
             <div className={styles.settingsActions}>
               <button
                 type="button"
@@ -1476,22 +1762,10 @@ export function ReportingDashboard({
           ) : null}
 
           <section className={styles.tableWrap}>
-            <div className={styles.tableToolbar}>
-              <button
-                className={styles.exportButton}
-                onClick={() => downloadCsv(filtered)}
-                type="button"
-                aria-label="Export CSV"
-                title="Export CSV"
-              >
-                <span aria-hidden="true">⤓</span>
-                <span className={styles.srOnly}>Export CSV</span>
-              </button>
-            </div>
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>
+                  <th className={styles.sortableHeader}>
                     <button
                       className={styles.sortButton}
                       onClick={() => handleSort("author")}
@@ -1501,7 +1775,7 @@ export function ReportingDashboard({
                       <span className={styles.sortIcon}>{sortIcon("author")}</span>
                     </button>
                   </th>
-                  <th>
+                  <th className={styles.sortableHeader}>
                     <button
                       className={styles.sortButton}
                       onClick={() => handleSort("company")}
@@ -1511,7 +1785,7 @@ export function ReportingDashboard({
                       <span className={styles.sortIcon}>{sortIcon("company")}</span>
                     </button>
                   </th>
-                  <th>
+                  <th className={styles.sortableHeader}>
                     <button
                       className={styles.sortButton}
                       onClick={() => handleSort("uniqueSources")}
@@ -1521,7 +1795,7 @@ export function ReportingDashboard({
                       <span className={styles.sortIcon}>{sortIcon("uniqueSources")}</span>
                     </button>
                   </th>
-                  <th>
+                  <th className={styles.sortableHeader}>
                     <button
                       className={styles.sortButton}
                       onClick={() => handleSort("dateRange")}
@@ -1543,54 +1817,85 @@ export function ReportingDashboard({
                   return (
                     <tr key={row.author}>
                       <td>
-                        <span className={styles.authorCell}>
-                          <span
-                            className={`${styles.authorTypeIcon} ${
-                              authorType === "company"
-                                ? styles.authorTypeCompany
-                                : styles.authorTypePerson
-                            }`}
-                            role="img"
-                            aria-label={authorTypeLabel}
-                            title={authorTypeLabel}
-                          />
-                          {authorHandle ? (
-                            <a
-                              className={styles.xLink}
-                              href={`https://x.com/${authorHandle}`}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
+                        {authorHandle ? (
+                          <a
+                            className={styles.cellLink}
+                            href={`https://x.com/${authorHandle}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <span className={styles.authorCell}>
+                              <span
+                                className={`${styles.authorTypeIcon} ${
+                                  authorType === "company"
+                                    ? styles.authorTypeCompany
+                                    : styles.authorTypePerson
+                                }`}
+                                role="img"
+                                aria-label={authorTypeLabel}
+                                title={authorTypeLabel}
+                              />
                               {row.author}
-                            </a>
-                          ) : (
-                            row.author
-                          )}
-                        </span>
+                            </span>
+                          </a>
+                        ) : (
+                          <span className={styles.authorCell}>
+                            <span
+                              className={`${styles.authorTypeIcon} ${
+                                authorType === "company"
+                                  ? styles.authorTypeCompany
+                                  : styles.authorTypePerson
+                              }`}
+                              role="img"
+                              aria-label={authorTypeLabel}
+                              title={authorTypeLabel}
+                            />
+                            {row.author}
+                          </span>
+                        )}
                       </td>
                       <td>
                         {row.companies.length > 0 ? (
-                          row.companies.map((company, index) => {
-                            const handle = COMPANY_X_HANDLES[company.toLowerCase()] || "";
-                            const key = `${row.author}-${company}-${index}`;
+                          (() => {
+                            if (row.companies.length === 1) {
+                              const company = row.companies[0];
+                              const handle = COMPANY_X_HANDLES[company.toLowerCase()] || "";
+                              return handle ? (
+                                <a
+                                  className={styles.cellLink}
+                                  href={`https://x.com/${handle}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  {company}
+                                </a>
+                              ) : (
+                                company
+                              );
+                            }
+
                             return (
-                              <span key={key}>
-                                {index > 0 ? ", " : ""}
-                                {handle ? (
-                                  <a
-                                    className={styles.xLink}
-                                    href={`https://x.com/${handle}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                  >
-                                    {company}
-                                  </a>
-                                ) : (
-                                  company
-                                )}
-                              </span>
+                              <div className={styles.companyCellList}>
+                                {row.companies.map((company, index) => {
+                                  const handle = COMPANY_X_HANDLES[company.toLowerCase()] || "";
+                                  const key = `${row.author}-${company}-${index}`;
+                                  return handle ? (
+                                    <a
+                                      key={key}
+                                      className={styles.companyCellLink}
+                                      href={`https://x.com/${handle}`}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      {company}
+                                    </a>
+                                  ) : (
+                                    <span key={key}>{company}</span>
+                                  );
+                                })}
+                              </div>
                             );
-                          })
+                          })()
                         ) : (
                           "-"
                         )}

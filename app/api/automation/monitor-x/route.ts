@@ -50,6 +50,7 @@ type MonitorState = {
   updatedAt: string;
   cursor: number;
   lastSeenStatusIdByHandle: Record<string, string>;
+  asanaTaskedSourceUrisByHandle?: Record<string, string[]>;
   lastRunStartedAt?: string;
 };
 
@@ -129,6 +130,30 @@ function parsePositiveInt(
   if (parsed < min) return min;
   if (parsed > max) return max;
   return parsed;
+}
+
+function parseNonNegativeInt(
+  value: string | null,
+  defaultValue: number,
+  max = 10_000
+): number {
+  if (value === null || value === undefined || value === "") return defaultValue;
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isFinite(parsed)) return defaultValue;
+  if (parsed < 0) return 0;
+  if (parsed > max) return max;
+  return parsed;
+}
+
+function toLowerSet(values: string[] | undefined): Set<string> {
+  if (!Array.isArray(values)) return new Set<string>();
+  return new Set(values.map((value) => normalizeWhitespace(value).toLowerCase()).filter(Boolean));
+}
+
+function trimRecent(values: Iterable<string>, limit: number): string[] {
+  const deduped = Array.from(new Set(Array.from(values).map((value) => normalizeWhitespace(value).toLowerCase())));
+  if (deduped.length <= limit) return deduped;
+  return deduped.slice(deduped.length - limit);
 }
 
 function statusIdToIso(statusId: string): string {
@@ -213,8 +238,6 @@ async function loadWatchlist(): Promise<WatchAuthor[]> {
   }
 
   for (const row of managedAuthors) {
-    const normalizedAuthor = row.author.toLowerCase();
-    if (selectedSet.size > 0 && !selectedSet.has(normalizedAuthor)) continue;
     if (!row.handle) continue;
     const normalizedHandle = row.handle.toLowerCase();
     if (byHandle.has(normalizedHandle)) continue;
@@ -229,14 +252,24 @@ async function loadWatchlist(): Promise<WatchAuthor[]> {
 }
 
 async function loadLatestBlobJsonByPrefix<T>(prefix: string): Promise<T | null> {
-  const result = await list({ prefix, limit: 1000 });
-  if (!result.blobs.length) return null;
+  let cursor: string | undefined = undefined;
+  let latestBlob: Awaited<ReturnType<typeof list>>["blobs"][number] | null = null;
 
-  const latest = [...result.blobs].sort(
-    (a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime()
-  )[0];
+  while (true) {
+    const page: Awaited<ReturnType<typeof list>> = await list({ prefix, limit: 1000, cursor });
+    for (const blob of page.blobs) {
+      if (!latestBlob || blob.uploadedAt.getTime() > latestBlob.uploadedAt.getTime()) {
+        latestBlob = blob;
+      }
+    }
 
-  const response = await fetch(latest.url);
+    if (!page.hasMore || !page.cursor) break;
+    cursor = page.cursor;
+  }
+
+  if (!latestBlob) return null;
+
+  const response = await fetch(latestBlob.url);
   if (!response.ok) return null;
   return (await response.json()) as T;
 }
@@ -254,6 +287,9 @@ async function saveBlobJson(prefix: string, value: unknown): Promise<string> {
 async function loadState(): Promise<MonitorState> {
   const saved = await loadLatestBlobJsonByPrefix<MonitorState>(STATE_PREFIX);
   if (saved && saved.version === 1) {
+    if (!saved.asanaTaskedSourceUrisByHandle || typeof saved.asanaTaskedSourceUrisByHandle !== "object") {
+      saved.asanaTaskedSourceUrisByHandle = {};
+    }
     return saved;
   }
 
@@ -262,6 +298,7 @@ async function loadState(): Promise<MonitorState> {
     updatedAt: new Date(0).toISOString(),
     cursor: 0,
     lastSeenStatusIdByHandle: {},
+    asanaTaskedSourceUrisByHandle: {},
   };
 }
 
@@ -980,16 +1017,52 @@ async function handleMonitor(req: Request): Promise<Response> {
     1,
     100
   );
+  const autoBackfillWindowHours = parseNonNegativeInt(
+    process.env.AUTOMATION_AUTO_BACKFILL_WINDOW_HOURS || null,
+    8,
+    168
+  );
+  const autoBackfillMaxPostsPerAuthor = parsePositiveInt(
+    process.env.AUTOMATION_AUTO_BACKFILL_MAX_POSTS_PER_AUTHOR || null,
+    Math.max(maxPostsPerAuthor * 4, 80),
+    maxPostsPerAuthor,
+    200
+  );
+  const autoBackfillCutoffTs =
+    autoBackfillWindowHours > 0 ? Date.now() - autoBackfillWindowHours * 60 * 60 * 1000 : Number.NaN;
   const topK = parsePositiveInt(url.searchParams.get("topK"), settings.defaultTopK, 1, 20);
   const authorFilter = normalizeWhitespace(url.searchParams.get("author") || "").toLowerCase();
 
   const watchlist = await loadWatchlist();
   if (watchlist.length === 0) {
+    const runSummary = {
+      startedAt,
+      finishedAt: new Date().toISOString(),
+      dryRun,
+      backfill,
+      ingestToRag,
+      forceRun,
+      batchSizeRequested: batchSize,
+      maxPostsPerAuthor,
+      topK,
+      pollIntervalMinutes: settings.pollIntervalMinutes,
+      skipped: true,
+      skipReason: "watchlist-empty",
+      processedAuthorCount: 0,
+      processedAuthors: [],
+      stateBlobPath: "",
+    };
+
+    const runBlobPath = await saveBlobJson(RUNS_PREFIX, runSummary);
+    console.warn("X monitor watchlist is empty; recorded skipped run.", {
+      runBlobPath,
+    });
+
     return jsonResponse(200, {
       ok: true,
       message: "No authors in watchlist.",
-      startedAt,
-      dryRun,
+      ...runSummary,
+      ...(runBlobPath ? { runBlobPath } : {}),
     });
   }
 
@@ -1044,6 +1117,12 @@ async function handleMonitor(req: Request): Promise<Response> {
     if (recordSkippedPolls) {
       runBlobPath = await saveBlobJson(RUNS_PREFIX, runSummary);
     }
+    console.info("X monitor skipped due poll interval not reached.", {
+      pollIntervalMinutes: settings.pollIntervalMinutes,
+      lastRunStartedAt: runSummary.lastRunStartedAt,
+      nextEligibleAt,
+      runBlobPath,
+    });
     return jsonResponse(200, {
       ok: true,
       ...runSummary,
@@ -1075,10 +1154,13 @@ async function handleMonitor(req: Request): Promise<Response> {
   for (const watch of batch) {
     const handleKey = watch.handle.toLowerCase();
     const authorNormalized = normalizeAuthor(watch.author);
+    const asanaTaskedByHandle =
+      state.asanaTaskedSourceUrisByHandle || (state.asanaTaskedSourceUrisByHandle = {});
+    const asanaTaskedSourceUris = toLowerSet(asanaTaskedByHandle[handleKey]);
 
     try {
-      const fetchedPosts = await fetchLatestPostsForAuthor(watch, maxPostsPerAuthor);
-      const latestStatus = fetchedPosts[0]?.statusId;
+      let fetchedPosts = await fetchLatestPostsForAuthor(watch, maxPostsPerAuthor);
+      let latestStatus = fetchedPosts[0]?.statusId;
       const lastSeen = state.lastSeenStatusIdByHandle[handleKey] || "";
 
       if (!latestStatus) {
@@ -1106,12 +1188,63 @@ async function handleMonitor(req: Request): Promise<Response> {
         continue;
       }
 
-      const newPostsNewestFirst = (() => {
+      let previousIndex = lastSeen
+        ? fetchedPosts.findIndex((post) => post.statusId === lastSeen)
+        : -1;
+
+      const oldestFetchedTs = (() => {
+        let oldest = Number.POSITIVE_INFINITY;
+        for (const post of fetchedPosts) {
+          const ts = Date.parse(post.contentCreatedAt);
+          if (!Number.isFinite(ts)) continue;
+          if (ts < oldest) oldest = ts;
+        }
+        return oldest;
+      })();
+
+      const shouldExpandFetchForCatchup =
+        !backfill &&
+        autoBackfillWindowHours > 0 &&
+        (
+          previousIndex === -1 ||
+          (fetchedPosts.length >= maxPostsPerAuthor &&
+            Number.isFinite(oldestFetchedTs) &&
+            oldestFetchedTs >= autoBackfillCutoffTs)
+        );
+
+      if (shouldExpandFetchForCatchup) {
+        const expanded = await fetchLatestPostsForAuthor(watch, autoBackfillMaxPostsPerAuthor);
+        if (expanded.length > fetchedPosts.length) {
+          fetchedPosts = expanded;
+          latestStatus = fetchedPosts[0]?.statusId || latestStatus;
+          previousIndex = lastSeen
+            ? fetchedPosts.findIndex((post) => post.statusId === lastSeen)
+            : -1;
+        }
+      }
+
+      let newPostsNewestFirst = (() => {
         if (!lastSeen) return [...fetchedPosts];
-        const previousIndex = fetchedPosts.findIndex((post) => post.statusId === lastSeen);
-        if (previousIndex === -1) return [...fetchedPosts];
+        if (previousIndex === -1) {
+          // If cursor/state drifted, recover missed posts from a bounded recent window automatically.
+          if (!backfill && autoBackfillWindowHours > 0) {
+            return fetchedPosts.filter((post) => {
+              const ts = Date.parse(post.contentCreatedAt);
+              return Number.isFinite(ts) && ts >= autoBackfillCutoffTs;
+            });
+          }
+          return [...fetchedPosts];
+        }
         return fetchedPosts.slice(0, previousIndex);
       })();
+
+      if (!backfill && autoBackfillWindowHours > 0) {
+        newPostsNewestFirst = newPostsNewestFirst.filter((post) => {
+          const ts = Date.parse(post.contentCreatedAt);
+          return Number.isFinite(ts) && ts >= autoBackfillCutoffTs;
+        });
+      }
+
       const newPosts = [...newPostsNewestFirst].reverse();
 
       const existingUris =
@@ -1122,47 +1255,66 @@ async function handleMonitor(req: Request): Promise<Response> {
       const processedPosts: ProcessedPost[] = [];
       for (const post of newPosts) {
         const sourceKey = post.sourceUri.toLowerCase();
-        if (existingUris.has(sourceKey)) {
-          processedPosts.push({
-            sourceUri: post.sourceUri,
-            statusId: post.statusId,
-            ingestedToRag: false,
-            ragSkippedReason: "already-in-rag",
-            asana: { created: false, reason: "already-in-rag" },
-          });
-          continue;
-        }
-
-        if (!dryRun && ingestToRag) {
+        const alreadyInRag = existingUris.has(sourceKey);
+        let ingestedToRag = false;
+        let ragSkippedReason: string | undefined;
+        if (alreadyInRag) {
+          ragSkippedReason = "already-in-rag";
+        } else if (!dryRun && ingestToRag) {
           await ingestPostIntoRag(post, watch);
           existingUris.add(sourceKey);
+          ingestedToRag = true;
+        } else if (dryRun) {
+          ragSkippedReason = "dry-run";
+        } else if (!ingestToRag) {
+          ragSkippedReason = "ingest-disabled";
         }
 
-        const contextMatches = await getSoofiContextMatches(post.text, topK);
-        const toneDrafts = await draftSoofiToneResponses({
-          watch,
-          post,
-          contextMatches,
-          settings,
-        });
-        const asana = await createAsanaTask({
-          watch,
-          post,
-          toneDrafts,
-          contextMatches,
-          dryRun,
-        });
+        let asana: AsanaResult = { created: false, reason: "not-attempted" };
+        if (!dryRun && asanaTaskedSourceUris.has(sourceKey)) {
+          asana = { created: false, reason: "already-tasked" };
+        } else {
+          try {
+            const contextMatches = await getSoofiContextMatches(post.text, topK);
+            const toneDrafts = await draftSoofiToneResponses({
+              watch,
+              post,
+              contextMatches,
+              settings,
+            });
+            asana = await createAsanaTask({
+              watch,
+              post,
+              toneDrafts,
+              contextMatches,
+              dryRun,
+            });
+          } catch (error) {
+            const message = normalizeWhitespace(
+              error instanceof Error ? error.message : String(error)
+            );
+            asana = {
+              created: false,
+              reason: `post-processing-failed: ${message.slice(0, 220)}`,
+            };
+          }
+        }
+
+        if (!dryRun && asana.created) {
+          asanaTaskedSourceUris.add(sourceKey);
+        }
 
         processedPosts.push({
           sourceUri: post.sourceUri,
           statusId: post.statusId,
-          ingestedToRag: !dryRun && ingestToRag,
+          ingestedToRag,
           asana,
-          ragSkippedReason: dryRun ? "dry-run" : undefined,
+          ragSkippedReason,
         });
       }
 
       state.lastSeenStatusIdByHandle[handleKey] = latestStatus;
+      asanaTaskedByHandle[handleKey] = trimRecent(asanaTaskedSourceUris, 1000);
       processedAuthors.push({
         author: watch.author,
         handle: watch.handle,
@@ -1208,7 +1360,7 @@ async function handleMonitor(req: Request): Promise<Response> {
     stateBlobPath,
   };
 
-  const runBlobPath = dryRun ? "" : await saveBlobJson(RUNS_PREFIX, runSummary);
+  const runBlobPath = await saveBlobJson(RUNS_PREFIX, runSummary);
 
   return jsonResponse(200, {
     ok: true,

@@ -1,0 +1,514 @@
+{
+  "authors": [
+    {
+      "sourceUri": "https://x.com/jubos",
+      "company": "electric-capital",
+      "posts": [
+        {
+          "sourceUri": "https://x.com/jubos/status/2026701198477467650",
+          "header": "@yq_acc @VitalikButerin @ethereum This is an awesome exploration! Added the...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2026-02-25",
+          "contentCreatedAt": "2026-02-25T16:49:54.661Z",
+          "paragraphs": [
+            {
+              "text": "@yq_acc @VitalikButerin @ethereum This is an awesome exploration! \n\nAdded the repo to open-dev-data here: github.com/electric-capit…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/2026468811470483478",
+          "header": "@chronear congrats NEAR team!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2026-02-25",
+          "contentCreatedAt": "2026-02-25T01:26:29.281Z",
+          "paragraphs": [
+            {
+              "text": "@chronear congrats NEAR team!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/2020302412209340500",
+          "header": "@0xz80 Great use case for Erlang/OTP!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2026-02-08",
+          "contentCreatedAt": "2026-02-08T01:03:25.131Z",
+          "paragraphs": [
+            {
+              "text": "@0xz80 Great use case for Erlang/OTP!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/2014104815266308520",
+          "header": "Here is Electric's list of 26 ideas for 2026! I am particularly excited to meet...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2026-01-21",
+          "contentCreatedAt": "2026-01-21T22:36:22.874Z",
+          "paragraphs": [
+            {
+              "text": "Here is Electric's list of 26 ideas for 2026!\n\nI am particularly excited to meet builders exploring how local first, personal software enabled by AI gets supercharged by crypto networks for compute, privacy, data sharing, and durability.\nAI coding tools like Claude Code and Codex let anyone become a developer. Those millions of developers start to understand the agency and privacy benefits of creating their own software rather than relying on someone else to build it for them.\n\nOnce you have your personal software stack, crypto networks can provide many enhancements while still preserving the tenets of agency and privacy that you get with software you control. Some examples are:\n\n- Private AI inference on your private data\n- Encrypted file sharing to friends / family\n- Durable file backups\n- Selective disclosure of data to protocols or centralized services\n- Pay as you go for services without doxxing.\n\nIf you are exploring this area, please DM me.\n\nThe full idea list is below 👇"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1992317841375379484",
+          "header": "@chabotc Thank you for the kind words!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-11-22",
+          "contentCreatedAt": "2025-11-22T19:42:43.516Z",
+          "paragraphs": [
+            {
+              "text": "@chabotc Thank you for the kind words!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1991992217750360556",
+          "header": "@SattyEth opendevdata.org has more details on the repository and the parquet...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-11-21",
+          "contentCreatedAt": "2025-11-21T22:08:48.794Z",
+          "paragraphs": [
+            {
+              "text": "@SattyEth opendevdata.org has more details on the repository and the parquet data formats."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1991945588926259711",
+          "header": "13/ Follow @opendevdata for updates, new features, and progress on the platform.",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-11-21",
+          "contentCreatedAt": "2025-11-21T19:03:31.616Z",
+          "paragraphs": [
+            {
+              "text": "13/ Follow @opendevdata for updates, new features, and progress on the platform."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1991942371433689158",
+          "header": "12/ If you are a researcher, protocol foundation, degen analyst, startup...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-11-21",
+          "contentCreatedAt": "2025-11-21T18:50:44.506Z",
+          "paragraphs": [
+            {
+              "text": "12/ If you are a researcher, protocol foundation, degen analyst, startup founder, or part of an enterprise data team, you can build on Open Dev Data. \n\nSee more details in the full substack post: open.substack.com/pub/electricca…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1991942367428137077",
+          "header": "9/ You can conveniently download the 40GB dataset using the python package:...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-11-21",
+          "contentCreatedAt": "2025-11-21T18:50:43.000Z",
+          "paragraphs": [
+            {
+              "text": "9/ You can conveniently download the 40GB dataset using the python package: open-dev-data."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1991942365939118471",
+          "header": "8/ The underlying datasets are then produced in parquet format so you can plug...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-11-21",
+          "contentCreatedAt": "2025-11-21T18:50:43.000Z",
+          "paragraphs": [
+            {
+              "text": "8/ The underlying datasets are then produced in parquet format so you can plug them directly into DuckDB, Spark, Databricks, or your BI stack and build your own dashboards and models. \n\nStart here ➡️ opendevdata.org"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1991942354463547578",
+          "header": "1/ Announcing Open Dev Data, an open source dataset and tooling stack to...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-11-21",
+          "contentCreatedAt": "2025-11-21T18:50:40.460Z",
+          "paragraphs": [
+            {
+              "text": "1/ Announcing Open Dev Data, an open source dataset and tooling stack to measure developer activity across crypto and the decentralized web. \n\nStarting in 2025 we are retiring our standalone annual Developer Report and replacing it with this continuously updated platform. 🧵👇"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1991609654800257363",
+          "header": "@fusewallet @expo Congratulations!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-11-20",
+          "contentCreatedAt": "2025-11-20T20:48:38.000Z",
+          "paragraphs": [
+            {
+              "text": "@fusewallet @expo Congratulations!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1991538734437945363",
+          "header": "@MikeIppolito_ Well said!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-11-20",
+          "contentCreatedAt": "2025-11-20T16:06:49.000Z",
+          "paragraphs": [
+            {
+              "text": "@MikeIppolito_ Well said!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1978929190477906194",
+          "header": "@ethereumfndn @ethereum We are excited to see EF producing insights from the...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-10-16",
+          "contentCreatedAt": "2025-10-16T21:01:00.000Z",
+          "paragraphs": [
+            {
+              "text": "@ethereumfndn @ethereum We are excited to see EF producing insights from the Electric dev data directly! \n\nFor context, we are running a pilot program giving researchers direct access to raw data pipelines behind developerreport.com. \n\nIf you are interested in participating, please DM us."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1976400406118015362",
+          "header": "New analysis by @kateli_nyc on regional stablecoin activity across different...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-10-09",
+          "contentCreatedAt": "2025-10-09T21:32:31.000Z",
+          "paragraphs": [
+            {
+              "text": "New analysis by @kateli_nyc on regional stablecoin activity across different chains.\n\nStablecoin supply is at an ATH, but there are interesting signals beneath the surface around wallet sizes and transaction time zones that tell the story of the users.\n\n👇"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1963733664292110339",
+          "header": "The security of crypto and DeFi relies on the tireless work of the @_SEAL_Org...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-09-04",
+          "contentCreatedAt": "2025-09-04T22:39:24.000Z",
+          "paragraphs": [
+            {
+              "text": "The security of crypto and DeFi relies on the tireless work of the @_SEAL_Org members. \n\nJoin us in supporting the mission."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1952437100449845287",
+          "header": "gmonad. Congratulations on open sourcing! I am glad to add this beast to...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-08-04",
+          "contentCreatedAt": "2025-08-04T18:30:53.000Z",
+          "paragraphs": [
+            {
+              "text": "gmonad. \n\nCongratulations on open sourcing! I am glad to add this beast to crypto-ecosystems."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1948449658004799507",
+          "header": "@mraltantutar @moremarketsxyz @Ripple @aave Congratulations on the launch!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-07-24",
+          "contentCreatedAt": "2025-07-24T18:26:13.000Z",
+          "paragraphs": [
+            {
+              "text": "@mraltantutar @moremarketsxyz @Ripple @aave Congratulations on the launch!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1940465555661902203",
+          "header": "@b1ackd0g Thank you for the kind words!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-07-02",
+          "contentCreatedAt": "2025-07-02T17:40:15.000Z",
+          "paragraphs": [
+            {
+              "text": "@b1ackd0g Thank you for the kind words!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1940407381898489859",
+          "header": "6/ Huge shoutout to @n4motto and @yizhaotan_ for supercharging our data...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-07-02",
+          "contentCreatedAt": "2025-07-02T13:49:05.000Z",
+          "paragraphs": [
+            {
+              "text": "6/ Huge shoutout to @n4motto and @yizhaotan_ for supercharging our data pipelines to enable weekly updates and for the many contributors across crypto for helping build this public dataset."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1940407377108599223",
+          "header": "5/ Since 2019, we’ve merged almost 4k commits from 950 contributors. If you’re...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-07-02",
+          "contentCreatedAt": "2025-07-02T13:49:04.000Z",
+          "paragraphs": [
+            {
+              "text": "5/ Since 2019, we’ve merged almost 4k commits from 950 contributors. \n\nIf you’re building something new, add your repos, so everyone's counted."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1940407366622875851",
+          "header": "25,000 devs are building in open source crypto right now. The Electric Capital...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-07-02",
+          "contentCreatedAt": "2025-07-02T13:49:01.000Z",
+          "paragraphs": [
+            {
+              "text": "25,000 devs are building in open source crypto right now.\n\nThe Electric Capital Developer Report site now updates weekly, not yearly.\n\nYou can now track live dev stats for Bitcoin, Ethereum, Solana, and more. (1/6) ⬇️"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1940154274455199942",
+          "header": "@avichal @figma @bitwise probably nothing.",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-07-01",
+          "contentCreatedAt": "2025-07-01T21:03:20.000Z",
+          "paragraphs": [
+            {
+              "text": "@avichal @figma @bitwise probably nothing."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1932123440728936913",
+          "header": "@0xBeirao @certora congrats!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-06-09",
+          "contentCreatedAt": "2025-06-09T17:11:40.000Z",
+          "paragraphs": [
+            {
+              "text": "@0xBeirao @certora congrats!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1931098741333016980",
+          "header": "@FUCORY Great to see some more zigmas in the space! I added tevm-monorepo to...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-06-06",
+          "contentCreatedAt": "2025-06-06T21:19:52.000Z",
+          "paragraphs": [
+            {
+              "text": "@FUCORY Great to see some more zigmas in the space! \n\nI added tevm-monorepo to the \"Ethereum Execution\" ecosystem here: github.com/electric-capit…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1929942569364140463",
+          "header": "One of the most useful repos helping to secure crypto is this bash masterpiece...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-06-03",
+          "contentCreatedAt": "2025-06-03T16:45:39.000Z",
+          "paragraphs": [
+            {
+              "text": "One of the most useful repos helping to secure crypto is this bash masterpiece by @pcaversaccio."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1928307441508225395",
+          "header": "@0xmons The OG Finematics YouTube series is a great intro to DeFi and smart...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-05-30",
+          "contentCreatedAt": "2025-05-30T04:28:14.000Z",
+          "paragraphs": [
+            {
+              "text": "@0xmons The OG Finematics YouTube series is a great intro to DeFi and smart contracts."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1923036087095570849",
+          "header": "Composable financial markets at work here!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-05-15",
+          "contentCreatedAt": "2025-05-15T15:21:46.000Z",
+          "paragraphs": [
+            {
+              "text": "Composable financial markets at work here!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1922681437104251234",
+          "header": "@multisig @altitude @HaunVentures Congratulations on the launch!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-05-14",
+          "contentCreatedAt": "2025-05-14T15:52:30.000Z",
+          "paragraphs": [
+            {
+              "text": "@multisig @altitude @HaunVentures Congratulations on the launch!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1912577227281350724",
+          "header": "@pet3rpan_ Solid write up!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-04-16",
+          "contentCreatedAt": "2025-04-16T18:41:59.000Z",
+          "paragraphs": [
+            {
+              "text": "@pet3rpan_ Solid write up!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1912544848504320508",
+          "header": "Teams spend millions on smart contract audits, but operational security and...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-04-16",
+          "contentCreatedAt": "2025-04-16T16:33:19.000Z",
+          "paragraphs": [
+            {
+              "text": "Teams spend millions on smart contract audits, but operational security and web2 defenses are often a blind spot for them.\n\nThis is a much watch to learn tips from @iphelix, @PabloSabbatella, and Louis on how to level up your opsec."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1912535582485672237",
+          "header": "@thisisgrantlee Congratulations @thisgrantlee!",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-04-16",
+          "contentCreatedAt": "2025-04-16T15:56:30.000Z",
+          "paragraphs": [
+            {
+              "text": "@thisisgrantlee Congratulations @thisgrantlee!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1906826761222201604",
+          "header": "Great design is not just about visuals, it's about understanding the audience...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-03-31",
+          "contentCreatedAt": "2025-03-31T21:51:41.000Z",
+          "paragraphs": [
+            {
+              "text": "Great design is not just about visuals, it's about understanding the audience and the product.\n\nInteresting thread about the design changes that went into making Uber work for cash and unbanked markets. ⬇️"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1905737998710493248",
+          "header": "The @layer3 team is always pushing to reduce complexity for their users. They...",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-03-28",
+          "contentCreatedAt": "2025-03-28T21:45:20.000Z",
+          "paragraphs": [
+            {
+              "text": "The @layer3 team is always pushing to reduce complexity for their users. \n\nThey low key shipped a ton of Ethereum R&D in the new smart wallet to keep streamlining:\n\n- Passkeys and EOA recovery\n- Gas sponsorship\n- Sessions for repeat actions\n\nCongrats guys!"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1896245098402464010",
+          "header": "@SimkinStepan I think you want both, but point taken.",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-03-02",
+          "contentCreatedAt": "2025-03-02T17:03:56.000Z",
+          "paragraphs": [
+            {
+              "text": "@SimkinStepan I think you want both, but point taken."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/jubos/status/1894883298729705591",
+          "header": "@zodomo 14 leading zeros is rare air.",
+          "authors": [
+            "Curtis Spencer"
+          ],
+          "date": "2025-02-26",
+          "contentCreatedAt": "2025-02-26T22:52:38.000Z",
+          "paragraphs": [
+            {
+              "text": "@zodomo 14 leading zeros is rare air."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

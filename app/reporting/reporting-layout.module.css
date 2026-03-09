@@ -28,10 +28,114 @@
   border: 1px solid var(--hero-mark-border);
   display: grid;
   place-items: center;
+  overflow: visible;
+  z-index: 3;
 }
 
-.heroMark img {
+.heroThemeControl {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.heroMarkButton {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 120ms ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.heroMarkButton:hover {
+  background: color-mix(in oklab, var(--line) 26%, transparent);
+  transform: translateY(-1px);
+}
+
+.heroMarkButton:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--link) 58%, transparent);
+  outline-offset: 2px;
+}
+
+.heroMarkIcon {
   opacity: 0.78;
+  transition: opacity 140ms ease;
+}
+
+.heroMarkSettingsOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.92rem;
+  color: var(--ink);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.heroMarkButton:hover .heroMarkSettingsOverlay,
+.heroMarkButton:focus-visible .heroMarkSettingsOverlay,
+.heroMarkButton[aria-expanded="true"] .heroMarkSettingsOverlay {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.heroMarkButton:hover .heroMarkIcon,
+.heroMarkButton[aria-expanded="true"] .heroMarkIcon {
+  opacity: 0.24;
+}
+
+.heroThemePopup {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 190px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: 0 12px 30px rgba(var(--shadow-rgb), 0.16);
+  padding: 0.55rem;
+  z-index: 20;
+}
+
+.heroThemeHeading {
+  margin: 0 0 0.42rem;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.heroThemeOptions {
+  display: grid;
+  gap: 0.28rem;
+}
+
+.heroThemeOption {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel-subtle);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  padding: 0.42rem 0.55rem;
+  cursor: pointer;
+}
+
+.heroThemeOption:hover {
+  background: var(--panel-soft);
+}
+
+.heroThemeOptionActive {
+  border-color: color-mix(in oklab, var(--link) 58%, var(--line));
+  background: color-mix(in oklab, var(--link) 18%, var(--panel-subtle));
 }
 
 .kicker {

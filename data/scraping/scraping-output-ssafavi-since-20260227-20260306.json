@@ -1,0 +1,192 @@
+{
+  "authors": [
+    {
+      "sourceUri": "https://x.com/ssafavi",
+      "company": "elephant-xyz",
+      "posts": [
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2029962288124547405",
+          "header": "x.com/i/article/2029…",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-03-06",
+          "contentCreatedAt": "2026-03-06T16:48:19.000Z",
+          "paragraphs": [
+            {
+              "text": "x.com/i/article/2029…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2028718582637777199",
+          "header": "x.com/i/article/2028…",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-03-03",
+          "contentCreatedAt": "2026-03-03T06:26:16.526Z",
+          "paragraphs": [
+            {
+              "text": "x.com/i/article/2028…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2028586222990266624",
+          "header": "@alive_eth Strong framing. I’d add: privacy isn’t just a moat, it’s a...",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-03-02",
+          "contentCreatedAt": "2026-03-02T21:40:19.527Z",
+          "paragraphs": [
+            {
+              "text": "@alive_eth Strong framing.\n\nI’d add: privacy isn’t just a moat, it’s a prerequisite for real-world assets to move onchain.\n\nWhen tokenized property or credit data leaks identity, institutional adoption stalls.\n\nZK isn’t optional infrastructure - it’s what makes tokenization usable."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2028575800195240008",
+          "header": "@aleximm +1. Better models don’t thin the app layer - they raise the ceiling....",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-03-02",
+          "contentCreatedAt": "2026-03-02T20:58:54.539Z",
+          "paragraphs": [
+            {
+              "text": "@aleximm +1. Better models don’t thin the app layer - they raise the ceiling.\n\nWinners will encode real workflows: exceptions, approvals, governance.\n\nx.com/ssafavi/status…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2028574812969337308",
+          "header": "@a16z @aleximm @santiago__rdz Agents won’t thin the app layer - they'll raise...",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-03-02",
+          "contentCreatedAt": "2026-03-02T20:54:59.166Z",
+          "paragraphs": [
+            {
+              "text": "@a16z @aleximm @santiago__rdz Agents won’t thin the app layer - they'll raise expectations for it.\n\nWinners will be the apps that embed deepest into how work actually happens (policy, review loops, approvals, edge cases).\n\nx.com/ssafavi/status…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2027512824507871477",
+          "header": "$20B in onchain mortgages is meaningful progress. Tokenization only reaches its...",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-02-27",
+          "contentCreatedAt": "2026-02-27T22:35:01.386Z",
+          "paragraphs": [
+            {
+              "text": "$20B in onchain mortgages is meaningful progress. \nTokenization only reaches its full potential when real-world asset state becomes standardized and interoperable, not just digitally represented.\n\nReducing spreads by 100+ bps shows efficiency gains. But the real transformation happens when title data, lien hierarchy, servicing history, and risk signals are natively verifiable and composable onchain.\n\nThat’s when mortgage markets don’t just get cheaper -they become programmable.\n\nx.com/ssafavi/status…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2027457652872130593",
+          "header": "@AriannaSimpson This resonates. An investor’s real leverage isn’t operational -...",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-02-27",
+          "contentCreatedAt": "2026-02-27T18:55:47.443Z",
+          "paragraphs": [
+            {
+              "text": "@AriannaSimpson This resonates.\n\nAn investor’s real leverage isn’t operational - it’s emotional steadiness.\n\nFounders need backers who genuinely want them to succeed in the seat, not take it.\n\nx.com/ssafavi/status…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2027452627991019869",
+          "header": "@kapursanat @0xdaft Programmable equity works. The breakthrough comes when...",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-02-27",
+          "contentCreatedAt": "2026-02-27T18:35:49.418Z",
+          "paragraphs": [
+            {
+              "text": "@kapursanat @0xdaft Programmable equity works.\n\nThe breakthrough comes when asset rights and real-world state are unified through verifiable data standards.\n\nx.com/ssafavi/status…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2027451285721555169",
+          "header": "@cdixon @yupp_ai AI needs verifiable human input. Crypto turns feedback into an...",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-02-27",
+          "contentCreatedAt": "2026-02-27T18:30:29.396Z",
+          "paragraphs": [
+            {
+              "text": "@cdixon @yupp_ai AI needs verifiable human input.\nCrypto turns feedback into an economic primitive.\nExtending that trust layer to real-world asset data is the next frontier.\n\nx.com/ssafavi/status…"
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2027449731593437437",
+          "header": "@ShanAggarwal Faster settlement is table stakes. The unlock is when tokenized...",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-02-27",
+          "contentCreatedAt": "2026-02-27T18:24:18.863Z",
+          "paragraphs": [
+            {
+              "text": "@ShanAggarwal Faster settlement is table stakes.\nThe unlock is when tokenized assets power new credit systems — especially once ZK separates digital proofs from physical identity."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2027449605965656566",
+          "header": "@ShanAggarwal Tokenization becomes transformative when the asset itself is...",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-02-27",
+          "contentCreatedAt": "2026-02-27T18:23:48.911Z",
+          "paragraphs": [
+            {
+              "text": "@ShanAggarwal Tokenization becomes transformative when the asset itself is programmable — not just traded faster.\nThe missing layer is canonical real-world state. Once lifecycle data and rights are interoperable primitives, markets compound."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2027315460652638401",
+          "header": "@Jenniferhli @reductoai I agree the PDF problem is very real (and clearly...",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-02-27",
+          "contentCreatedAt": "2026-02-27T09:30:46.176Z",
+          "paragraphs": [
+            {
+              "text": "@Jenniferhli @reductoai I agree the PDF problem is very real (and clearly important, given the company you backed).\n\nMy take is that extraction itself is getting commoditized pretty quickly. There are dozens of well-funded players, and with today’s LLMs — structured outputs, multimodal reasoning, token optimization — you can extract and normalize PDF data effectively and at low cost.\n\nI built and sold a company in mortgage, one of the most PDF-heavy industries. We operated across ~80% of the $12T US mortgage market, and even there, extraction + validation workflows went surprisingly far.\n\nTo me, the bigger opportunity isn’t just reading PDFs better — it’s canonical data, ownership, reconciliation, and shifting toward machine-first publishing.\n\nOpen to going deeper if useful."
+            }
+          ]
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2027201516264689858",
+          "header": "x.com/i/article/2027…",
+          "authors": [
+            "Soofi Safavi"
+          ],
+          "date": "2026-02-27",
+          "contentCreatedAt": "2026-02-27T01:57:59.717Z",
+          "paragraphs": [
+            {
+              "text": "x.com/i/article/2027…"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

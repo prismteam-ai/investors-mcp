@@ -67,14 +67,28 @@ function normalizeDoc(raw: unknown): ManagedWatchlistDocument {
 }
 
 async function loadLatestWatchlistBlob(): Promise<ManagedWatchlistDocument | null> {
-  const response = await list({ prefix: MONITOR_WATCHLIST_PREFIX, limit: 1000 });
-  if (!response.blobs.length) return null;
+  let cursor: string | undefined = undefined;
+  let latestBlob: Awaited<ReturnType<typeof list>>["blobs"][number] | null = null;
 
-  const latest = [...response.blobs].sort(
-    (a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime()
-  )[0];
+  while (true) {
+    const page: Awaited<ReturnType<typeof list>> = await list({
+      prefix: MONITOR_WATCHLIST_PREFIX,
+      limit: 1000,
+      cursor,
+    });
+    for (const blob of page.blobs) {
+      if (!latestBlob || blob.uploadedAt.getTime() > latestBlob.uploadedAt.getTime()) {
+        latestBlob = blob;
+      }
+    }
 
-  const result = await fetch(latest.url, { cache: "no-store" });
+    if (!page.hasMore || !page.cursor) break;
+    cursor = page.cursor;
+  }
+
+  if (!latestBlob) return null;
+
+  const result = await fetch(latestBlob.url, { cache: "no-store" });
   if (!result.ok) return null;
 
   const raw = await result.json();
