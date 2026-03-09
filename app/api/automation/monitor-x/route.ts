@@ -29,6 +29,7 @@ const gateway = createGateway();
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
 const STATE_PREFIX = "automation/x-monitor-state/";
 const RUNS_PREFIX = "automation/x-monitor-runs/";
+const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 
 type AuthorHandleMap = Record<string, string>;
 
@@ -256,7 +257,14 @@ async function loadLatestBlobJsonByPrefix<T>(prefix: string): Promise<T | null> 
   let latestBlob: Awaited<ReturnType<typeof list>>["blobs"][number] | null = null;
 
   while (true) {
-    const page: Awaited<ReturnType<typeof list>> = await list({ prefix, limit: 1000, cursor });
+    let page: Awaited<ReturnType<typeof list>> | null = null;
+    try {
+      page = BLOB_TOKEN
+        ? await list({ token: BLOB_TOKEN, prefix, limit: 1000, cursor })
+        : await list({ prefix, limit: 1000, cursor });
+    } catch {
+      page = await list({ prefix, limit: 1000, cursor });
+    }
     for (const blob of page.blobs) {
       if (!latestBlob || blob.uploadedAt.getTime() > latestBlob.uploadedAt.getTime()) {
         latestBlob = blob;
@@ -277,6 +285,7 @@ async function loadLatestBlobJsonByPrefix<T>(prefix: string): Promise<T | null> 
 async function saveBlobJson(prefix: string, value: unknown): Promise<string> {
   const pathname = `${prefix}${Date.now()}.json`;
   const blob = await put(pathname, JSON.stringify(value), {
+    ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
     access: "public",
     addRandomSuffix: false,
     contentType: "application/json",
@@ -521,7 +530,14 @@ async function loadAuthorSourceUriSet(authorNormalized: string): Promise<Set<str
   let cursor: string | undefined = undefined;
 
   while (true) {
-    const page: Awaited<ReturnType<typeof list>> = await list({ prefix, limit: 1000, cursor });
+    let page: Awaited<ReturnType<typeof list>> | null = null;
+    try {
+      page = BLOB_TOKEN
+        ? await list({ token: BLOB_TOKEN, prefix, limit: 1000, cursor })
+        : await list({ prefix, limit: 1000, cursor });
+    } catch {
+      page = await list({ prefix, limit: 1000, cursor });
+    }
     blobs.push(...page.blobs);
     if (!page.hasMore || !page.cursor) break;
     cursor = page.cursor;

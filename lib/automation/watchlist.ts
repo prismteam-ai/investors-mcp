@@ -1,6 +1,7 @@
 import { list, put } from "@vercel/blob";
 
 export const MONITOR_WATCHLIST_PREFIX = "automation/x-monitor-watchlist/";
+const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 
 export type ManagedWatchAuthor = {
   author: string;
@@ -71,11 +72,27 @@ async function loadLatestWatchlistBlob(): Promise<ManagedWatchlistDocument | nul
   let latestBlob: Awaited<ReturnType<typeof list>>["blobs"][number] | null = null;
 
   while (true) {
-    const page: Awaited<ReturnType<typeof list>> = await list({
-      prefix: MONITOR_WATCHLIST_PREFIX,
-      limit: 1000,
-      cursor,
-    });
+    let page: Awaited<ReturnType<typeof list>> | null = null;
+    try {
+      page = BLOB_TOKEN
+        ? await list({
+            token: BLOB_TOKEN,
+            prefix: MONITOR_WATCHLIST_PREFIX,
+            limit: 1000,
+            cursor,
+          })
+        : await list({
+            prefix: MONITOR_WATCHLIST_PREFIX,
+            limit: 1000,
+            cursor,
+          });
+    } catch {
+      page = await list({
+        prefix: MONITOR_WATCHLIST_PREFIX,
+        limit: 1000,
+        cursor,
+      });
+    }
     for (const blob of page.blobs) {
       if (!latestBlob || blob.uploadedAt.getTime() > latestBlob.uploadedAt.getTime()) {
         latestBlob = blob;
@@ -114,6 +131,7 @@ export async function saveManagedWatchAuthors(authors: ManagedWatchAuthor[]): Pr
 
   const pathname = `${MONITOR_WATCHLIST_PREFIX}${Date.now()}.json`;
   const blob = await put(pathname, JSON.stringify(payload), {
+    ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
     access: "public",
     addRandomSuffix: false,
     contentType: "application/json",
