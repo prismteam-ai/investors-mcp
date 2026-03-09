@@ -1,6 +1,7 @@
-import { list, put } from "@vercel/blob";
+import { head, list, put } from "@vercel/blob";
 
 export const MONITOR_WATCHLIST_PREFIX = "automation/x-monitor-watchlist/";
+const MONITOR_WATCHLIST_CURRENT_PATH = `${MONITOR_WATCHLIST_PREFIX}current.json`;
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 
 export type ManagedWatchAuthor = {
@@ -112,9 +113,37 @@ async function loadLatestWatchlistBlob(): Promise<ManagedWatchlistDocument | nul
   return normalizeDoc(raw);
 }
 
+async function loadWatchlistByPath(pathname: string): Promise<ManagedWatchlistDocument | null> {
+  let url = "";
+  try {
+    const metadata = BLOB_TOKEN
+      ? await head(pathname, { token: BLOB_TOKEN })
+      : await head(pathname);
+    url = metadata.url;
+  } catch {
+    try {
+      const metadata = await head(pathname);
+      url = metadata.url;
+    } catch {
+      return null;
+    }
+  }
+
+  try {
+    const result = await fetch(url, { cache: "no-store" });
+    if (!result.ok) return null;
+    const raw = await result.json();
+    return normalizeDoc(raw);
+  } catch {
+    return null;
+  }
+}
+
 export async function loadManagedWatchAuthors(): Promise<ManagedWatchAuthor[]> {
   try {
-    const doc = await loadLatestWatchlistBlob();
+    const doc =
+      (await loadWatchlistByPath(MONITOR_WATCHLIST_CURRENT_PATH)) ||
+      (await loadLatestWatchlistBlob());
     return doc?.authors || [];
   } catch {
     return [];
@@ -130,12 +159,14 @@ export async function saveManagedWatchAuthors(authors: ManagedWatchAuthor[]): Pr
   };
 
   const pathname = `${MONITOR_WATCHLIST_PREFIX}${Date.now()}.json`;
-  const blob = await put(pathname, JSON.stringify(payload), {
+  const putOptions = {
     ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
     access: "public",
     addRandomSuffix: false,
     contentType: "application/json",
-  });
+  } as const;
+  const blob = await put(pathname, JSON.stringify(payload), putOptions);
+  await put(MONITOR_WATCHLIST_CURRENT_PATH, JSON.stringify(payload), putOptions);
 
   return blob.pathname;
 }

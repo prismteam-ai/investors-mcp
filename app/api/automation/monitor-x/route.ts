@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { load } from "cheerio";
 import { generateText } from "ai";
 import { createGateway } from "@ai-sdk/gateway";
-import { list, put } from "@vercel/blob";
+import { head, list, put } from "@vercel/blob";
 import fallbackAuthorHandles from "@/data/config/author-x-handles.json";
 import fallbackIngestionReport from "@/data/reports/ingestion-report.json";
 import { embedQuery } from "@/lib/ai/embeddings";
@@ -28,6 +28,7 @@ export const maxDuration = 60;
 const gateway = createGateway();
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
 const STATE_PREFIX = "automation/x-monitor-state/";
+const STATE_LATEST_PATH = `${STATE_PREFIX}latest.json`;
 const RUNS_PREFIX = "automation/x-monitor-runs/";
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 
@@ -282,6 +283,31 @@ async function loadLatestBlobJsonByPrefix<T>(prefix: string): Promise<T | null> 
   return (await response.json()) as T;
 }
 
+async function loadBlobJsonByPath<T>(pathname: string): Promise<T | null> {
+  let url = "";
+  try {
+    const metadata = BLOB_TOKEN
+      ? await head(pathname, { token: BLOB_TOKEN })
+      : await head(pathname);
+    url = metadata.url;
+  } catch {
+    try {
+      const metadata = await head(pathname);
+      url = metadata.url;
+    } catch {
+      return null;
+    }
+  }
+
+  try {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) return null;
+    return (await response.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
 async function saveBlobJson(prefix: string, value: unknown): Promise<string> {
   const pathname = `${prefix}${Date.now()}.json`;
   const blob = await put(pathname, JSON.stringify(value), {
@@ -293,8 +319,20 @@ async function saveBlobJson(prefix: string, value: unknown): Promise<string> {
   return blob.pathname;
 }
 
+async function saveBlobJsonAtPath(pathname: string, value: unknown): Promise<string> {
+  const blob = await put(pathname, JSON.stringify(value), {
+    ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
+    access: "public",
+    addRandomSuffix: false,
+    contentType: "application/json",
+  });
+  return blob.pathname;
+}
+
 async function loadState(): Promise<MonitorState> {
-  const saved = await loadLatestBlobJsonByPrefix<MonitorState>(STATE_PREFIX);
+  const saved =
+    (await loadBlobJsonByPath<MonitorState>(STATE_LATEST_PATH)) ||
+    (await loadLatestBlobJsonByPrefix<MonitorState>(STATE_PREFIX));
   if (saved && saved.version === 1) {
     if (!saved.asanaTaskedSourceUrisByHandle || typeof saved.asanaTaskedSourceUrisByHandle !== "object") {
       saved.asanaTaskedSourceUrisByHandle = {};
@@ -1358,7 +1396,11 @@ async function handleMonitor(req: Request): Promise<Response> {
   state.lastRunStartedAt = startedAt;
   state.updatedAt = new Date().toISOString();
 
-  const stateBlobPath = dryRun ? "" : await saveBlobJson(STATE_PREFIX, state);
+  let stateBlobPath = "";
+  if (!dryRun) {
+    stateBlobPath = await saveBlobJson(STATE_PREFIX, state);
+    await saveBlobJsonAtPath(STATE_LATEST_PATH, state);
+  }
 
   const runSummary = {
     startedAt,
