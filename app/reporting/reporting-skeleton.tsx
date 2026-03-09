@@ -1,22 +1,69 @@
 import type { ReportRouteTab } from "./render-page";
 import styles from "./reporting-dashboard.module.css";
 
-function tabLabel(tab: ReportRouteTab): string {
-  if (tab === "replies") return "Soofi Replies";
-  if (tab === "polling") return "Polling Runs";
-  return "Authors in RAG";
+function searchLabel(tab: ReportRouteTab): string {
+  if (tab === "replies") return "Search handles/authors";
+  if (tab === "polling") return "Search run logs";
+  return "Search author/company";
+}
+
+function metricLabels(tab: ReportRouteTab): string[] {
+  if (tab === "replies") {
+    return ["Soofi Safavi Reply Targets", "Reply-style Posts", "Scanned Records"];
+  }
+  if (tab === "polling") {
+    return [
+      "Polling Runs",
+      "Runs With Errors",
+      "Fetched Posts",
+      "Candidate New Posts",
+      "Net New Posts",
+      "Asana Tasks Created",
+    ];
+  }
+  return ["Authors", "Unique Sources"];
+}
+
+function tableHeaders(tab: ReportRouteTab): string[] {
+  if (tab === "replies") {
+    return ["Target / Known Author", "Replies", "Date Range", "All Replies"];
+  }
+  if (tab === "polling") {
+    return [
+      "Started At (UTC)",
+      "Duration",
+      "Authors",
+      "Fetched",
+      "Candidate New",
+      "Net New",
+      "Skipped (In RAG)",
+      "Ingested",
+      "Asana",
+      "Mode",
+      "Status",
+    ];
+  }
+  return ["Author", "Company", "Unique Sources", "Date Range"];
 }
 
 export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportRouteTab }) {
+  const labels = metricLabels(initialTab);
+  const headers = tableHeaders(initialTab);
+  const skeletonRowCount = 25;
+
+  function skeletonSizeClass(rowIndex: number, columnIndex: number): string {
+    const selector = (rowIndex + columnIndex) % 4;
+    if (selector === 0) return styles.skeletonCellSm;
+    if (selector === 1) return styles.skeletonCellMd;
+    if (selector === 2) return styles.skeletonCellLg;
+    return styles.skeletonCellMd;
+  }
+
   return (
     <div className={styles.content} aria-busy="true" aria-live="polite">
       <section className={styles.controlsRow}>
         <label>
-          Loading
-          <div className={`${styles.skeletonField} ${styles.skeletonPulse}`} />
-        </label>
-        <label className={styles.themeControl}>
-          Theme
+          {searchLabel(initialTab)}
           <div className={`${styles.skeletonField} ${styles.skeletonPulse}`} />
         </label>
         <div className={styles.tabBar} aria-label="Sections">
@@ -27,21 +74,62 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
       </section>
 
       <section className={styles.metrics}>
-        <article>
-          <h2>{tabLabel(initialTab)}</h2>
-          <p className={`${styles.skeletonMetric} ${styles.skeletonPulse}`} />
-        </article>
-        <article>
-          <h2>Loading</h2>
-          <p className={`${styles.skeletonMetric} ${styles.skeletonPulse}`} />
-        </article>
+        {labels.map((label) => (
+          <article key={label}>
+            <h2>{label}</h2>
+            <p className={`${styles.skeletonMetric} ${styles.skeletonPulse}`} />
+          </article>
+        ))}
       </section>
 
+      {initialTab === "authors" ? (
+        <section className={styles.controls}>
+          <div className={styles.settingsActions}>
+            <button type="button" className={styles.settingsToggleButton}>
+              Show Add Author X Account
+            </button>
+          </div>
+        </section>
+      ) : null}
+      {initialTab === "polling" ? (
+        <section className={styles.pollingControls}>
+          <label className={styles.toggle}>
+            <input type="checkbox" disabled />
+            Show all history
+          </label>
+          <p className={styles.pollingWindowNote}>Defaulting to last 24 hours.</p>
+          <button type="button" className={styles.settingsToggleButton}>
+            Show automation settings
+          </button>
+        </section>
+      ) : null}
+
       <section className={styles.tableWrap}>
-        <div className={`${styles.skeletonRow} ${styles.skeletonPulse}`} />
-        <div className={`${styles.skeletonRow} ${styles.skeletonPulse}`} />
-        <div className={`${styles.skeletonRow} ${styles.skeletonPulse}`} />
-        <div className={`${styles.skeletonRow} ${styles.skeletonPulse}`} />
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              {headers.map((header) => (
+                <th key={header}>{header}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: skeletonRowCount }).map((_, rowIndex) => (
+              <tr key={rowIndex}>
+                {headers.map((header, columnIndex) => (
+                  <td key={`${header}-${rowIndex}`}>
+                    <div
+                      className={`${styles.skeletonCell} ${skeletonSizeClass(
+                        rowIndex,
+                        columnIndex
+                      )} ${styles.skeletonPulse}`}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
     </div>
   );

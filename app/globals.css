@@ -21,6 +21,7 @@
 
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
@@ -132,4 +133,12 @@ body {
 
 a {
   color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+label,
+summary {
+  -webkit-tap-highlight-color: transparent;
 }
