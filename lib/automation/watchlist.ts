@@ -163,6 +163,7 @@ export async function saveManagedWatchAuthors(authors: ManagedWatchAuthor[]): Pr
     ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
     access: "public",
     addRandomSuffix: false,
+    allowOverwrite: true,
     contentType: "application/json",
   } as const;
   const blob = await put(pathname, JSON.stringify(payload), putOptions);

@@ -329,6 +329,7 @@ async function saveBlobJsonAtPath(pathname: string, value: unknown): Promise<str
     ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
     access: "public",
     addRandomSuffix: false,
+    allowOverwrite: true,
     contentType: "application/json",
   });
   return blob.pathname;
