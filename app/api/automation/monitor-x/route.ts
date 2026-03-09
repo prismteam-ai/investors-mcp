@@ -53,6 +53,7 @@ type MonitorState = {
   cursor: number;
   lastSeenStatusIdByHandle: Record<string, string>;
   asanaTaskedSourceUrisByHandle?: Record<string, string[]>;
+  asanaTaskedStatusIdsByHandle?: Record<string, string[]>;
   lastRunStartedAt?: string;
 };
 
@@ -147,9 +148,13 @@ function parseNonNegativeInt(
   return parsed;
 }
 
-function toLowerSet(values: string[] | undefined): Set<string> {
+function toNormalizedSet(values: string[] | undefined): Set<string> {
   if (!Array.isArray(values)) return new Set<string>();
-  return new Set(values.map((value) => normalizeWhitespace(value).toLowerCase()).filter(Boolean));
+  return new Set(values.map((value) => normalizeWhitespace(value)).filter(Boolean));
+}
+
+function toLowerSet(values: string[] | undefined): Set<string> {
+  return new Set(Array.from(toNormalizedSet(values)).map((value) => value.toLowerCase()));
 }
 
 function trimRecent(values: Iterable<string>, limit: number): string[] {
@@ -337,6 +342,9 @@ async function loadState(): Promise<MonitorState> {
     if (!saved.asanaTaskedSourceUrisByHandle || typeof saved.asanaTaskedSourceUrisByHandle !== "object") {
       saved.asanaTaskedSourceUrisByHandle = {};
     }
+    if (!saved.asanaTaskedStatusIdsByHandle || typeof saved.asanaTaskedStatusIdsByHandle !== "object") {
+      saved.asanaTaskedStatusIdsByHandle = {};
+    }
     return saved;
   }
 
@@ -346,6 +354,7 @@ async function loadState(): Promise<MonitorState> {
     cursor: 0,
     lastSeenStatusIdByHandle: {},
     asanaTaskedSourceUrisByHandle: {},
+    asanaTaskedStatusIdsByHandle: {},
   };
 }
 
@@ -1210,7 +1219,10 @@ async function handleMonitor(req: Request): Promise<Response> {
     const authorNormalized = normalizeAuthor(watch.author);
     const asanaTaskedByHandle =
       state.asanaTaskedSourceUrisByHandle || (state.asanaTaskedSourceUrisByHandle = {});
+    const asanaTaskedStatusByHandle =
+      state.asanaTaskedStatusIdsByHandle || (state.asanaTaskedStatusIdsByHandle = {});
     const asanaTaskedSourceUris = toLowerSet(asanaTaskedByHandle[handleKey]);
+    const asanaTaskedStatusIds = toNormalizedSet(asanaTaskedStatusByHandle[handleKey]);
 
     try {
       let fetchedPosts = await fetchLatestPostsForAuthor(watch, maxPostsPerAuthor);
@@ -1309,6 +1321,7 @@ async function handleMonitor(req: Request): Promise<Response> {
       const processedPosts: ProcessedPost[] = [];
       for (const post of newPosts) {
         const sourceKey = post.sourceUri.toLowerCase();
+        const statusKey = normalizeWhitespace(post.statusId);
         const alreadyInRag = existingUris.has(sourceKey);
         let ingestedToRag = false;
         let ragSkippedReason: string | undefined;
@@ -1325,8 +1338,13 @@ async function handleMonitor(req: Request): Promise<Response> {
         }
 
         let asana: AsanaResult = { created: false, reason: "not-attempted" };
-        if (!dryRun && asanaTaskedSourceUris.has(sourceKey)) {
+        const alreadyTaskedBySource = asanaTaskedSourceUris.has(sourceKey);
+        const alreadyTaskedByStatus = statusKey ? asanaTaskedStatusIds.has(statusKey) : false;
+        if (!dryRun && (alreadyTaskedBySource || alreadyTaskedByStatus)) {
           asana = { created: false, reason: "already-tasked" };
+          // Backfill both dedupe indexes so a partial old state self-heals.
+          asanaTaskedSourceUris.add(sourceKey);
+          if (statusKey) asanaTaskedStatusIds.add(statusKey);
         } else {
           try {
             const contextMatches = await getSoofiContextMatches(post.text, topK);
@@ -1356,6 +1374,7 @@ async function handleMonitor(req: Request): Promise<Response> {
 
         if (!dryRun && asana.created) {
           asanaTaskedSourceUris.add(sourceKey);
+          if (statusKey) asanaTaskedStatusIds.add(statusKey);
         }
 
         processedPosts.push({
@@ -1369,6 +1388,7 @@ async function handleMonitor(req: Request): Promise<Response> {
 
       state.lastSeenStatusIdByHandle[handleKey] = latestStatus;
       asanaTaskedByHandle[handleKey] = trimRecent(asanaTaskedSourceUris, 1000);
+      asanaTaskedStatusByHandle[handleKey] = trimRecent(asanaTaskedStatusIds, 1000);
       processedAuthors.push({
         author: watch.author,
         handle: watch.handle,
