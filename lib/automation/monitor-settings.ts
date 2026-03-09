@@ -1,6 +1,8 @@
-import { list, put } from "@vercel/blob";
+import { head, list, put } from "@vercel/blob";
 
 export const MONITOR_SETTINGS_PREFIX = "automation/x-monitor-settings/";
+const MONITOR_SETTINGS_CURRENT_PATH = `${MONITOR_SETTINGS_PREFIX}current.json`;
+const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 
 const MINUTES_MIN = 1;
 const MINUTES_MAX = 24 * 60;
@@ -44,6 +46,7 @@ export const DEFAULT_RESPONSE_TONES = [
 export type MonitorAutomationSettings = {
   version: 1;
   updatedAt: string;
+  paused: boolean;
   pollIntervalMinutes: number;
   defaultBatchSize: number;
   defaultMaxPostsPerAuthor: number;
@@ -57,6 +60,7 @@ export type MonitorAutomationSettings = {
 export const DEFAULT_MONITOR_SETTINGS: MonitorAutomationSettings = {
   version: 1,
   updatedAt: "",
+  paused: false,
   pollIntervalMinutes: 2,
   defaultBatchSize: 5,
   defaultMaxPostsPerAuthor: 20,
@@ -84,6 +88,18 @@ function clampInt(value: unknown, fallback: number, min: number, max: number): n
 function cleanText(value: unknown, fallback: string): string {
   const text = String(value ?? "").replace(/\r/g, "").trim();
   return text || fallback;
+}
+
+function normalizeBoolean(value: unknown, fallback: boolean): boolean {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value !== 0;
+  const text = String(value ?? "")
+    .replace(/\s+/g, "")
+    .toLowerCase();
+  if (!text) return fallback;
+  if (["1", "true", "yes", "y", "on"].includes(text)) return true;
+  if (["0", "false", "no", "n", "off"].includes(text)) return false;
+  return fallback;
 }
 
 function normalizeResponseTones(value: unknown, fallback: string[]): string[] {
@@ -130,6 +146,7 @@ function normalizeSettings(input: unknown, fallbackUpdatedAt: string): MonitorAu
   return {
     version: 1,
     updatedAt: safeIso(source.updatedAt, fallbackUpdatedAt),
+    paused: normalizeBoolean(source.paused, defaults.paused),
     pollIntervalMinutes: clampInt(
       source.pollIntervalMinutes,
       defaults.pollIntervalMinutes,
@@ -156,7 +173,9 @@ export function getDefaultMonitorSettings(): MonitorAutomationSettings {
 }
 
 async function loadLatestSettingsBlob(): Promise<unknown | null> {
-  const response = await list({ prefix: MONITOR_SETTINGS_PREFIX, limit: 1000 });
+  const response = BLOB_TOKEN
+    ? await list({ token: BLOB_TOKEN, prefix: MONITOR_SETTINGS_PREFIX, limit: 1000 })
+    : await list({ prefix: MONITOR_SETTINGS_PREFIX, limit: 1000 });
   if (!response.blobs.length) return null;
 
   const latest = [...response.blobs].sort(
@@ -168,10 +187,35 @@ async function loadLatestSettingsBlob(): Promise<unknown | null> {
   return await result.json();
 }
 
+async function loadSettingsBlobByPath(pathname: string): Promise<unknown | null> {
+  let url = "";
+  try {
+    const metadata = BLOB_TOKEN ? await head(pathname, { token: BLOB_TOKEN }) : await head(pathname);
+    url = metadata.url;
+  } catch {
+    try {
+      const metadata = await head(pathname);
+      url = metadata.url;
+    } catch {
+      return null;
+    }
+  }
+
+  try {
+    const result = await fetch(url, { cache: "no-store" });
+    if (!result.ok) return null;
+    return await result.json();
+  } catch {
+    return null;
+  }
+}
+
 export async function loadMonitorSettings(): Promise<MonitorAutomationSettings> {
   const nowIso = new Date().toISOString();
   try {
-    const raw = await loadLatestSettingsBlob();
+    const raw =
+      (await loadSettingsBlobByPath(MONITOR_SETTINGS_CURRENT_PATH)) ||
+      (await loadLatestSettingsBlob());
     if (!raw) {
       return normalizeSettings({}, nowIso);
     }
@@ -198,11 +242,15 @@ export async function saveMonitorSettings(
   const next = normalizeSettings({ ...current, ...patch, updatedAt: new Date().toISOString() }, new Date().toISOString());
 
   const pathname = `${MONITOR_SETTINGS_PREFIX}${Date.now()}.json`;
-  const blob = await put(pathname, JSON.stringify(next), {
+  const putOptions = {
+    ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
     access: "public",
     addRandomSuffix: false,
+    allowOverwrite: true,
     contentType: "application/json",
-  });
+  } as const;
+  const blob = await put(pathname, JSON.stringify(next), putOptions);
+  await put(MONITOR_SETTINGS_CURRENT_PATH, JSON.stringify(next), putOptions);
 
   return { settings: next, pathname: blob.pathname };
 }

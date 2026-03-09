@@ -1,27 +1,27 @@
 {
-  "generatedAt": "2026-03-06T21:19:00.834Z",
+  "generatedAt": "2026-03-09T18:36:11.183Z",
   "prefix": "investors/",
   "totals": {
-    "authors": 45,
-    "records": 4228,
-    "uniqueSources": 4226,
+    "authors": 46,
+    "records": 4439,
+    "uniqueSources": 4428,
     "fetchErrors": 0
   },
   "authors": [
     {
       "author": "Alana Levin",
-      "records": 79,
-      "uniqueSources": 79,
+      "records": 86,
+      "uniqueSources": 86,
       "companies": [
         "variant"
       ],
       "publishDateFrom": "2026-02-01",
-      "publishDateTo": "2026-03-06",
+      "publishDateTo": "2026-03-09",
       "contentCreatedAtFrom": "2026-02-01T23:47:51.000Z",
-      "contentCreatedAtTo": "2026-03-06T15:37:36.570Z",
+      "contentCreatedAtTo": "2026-03-09T16:19:34.384Z",
       "indexedAtFrom": "2026-02-27T16:37:52.493Z",
-      "indexedAtTo": "2026-03-06T21:17:21.713Z",
-      "uniquePublishDates": 26,
+      "indexedAtTo": "2026-03-09T17:04:43.850Z",
+      "uniquePublishDates": 29,
       "missingDateFields": 0,
       "publishDates": [
         "2026-02-01",
@@ -49,7 +49,10 @@
         "2026-03-03",
         "2026-03-04",
         "2026-03-05",
-        "2026-03-06"
+        "2026-03-06",
+        "2026-03-07",
+        "2026-03-08",
+        "2026-03-09"
       ]
     },
     {
@@ -273,18 +276,18 @@
     },
     {
       "author": "Arianna Simpson",
-      "records": 28,
-      "uniqueSources": 28,
+      "records": 33,
+      "uniqueSources": 33,
       "companies": [
         "a16z"
       ],
       "publishDateFrom": "2019-08-29",
-      "publishDateTo": "2026-03-03",
+      "publishDateTo": "2026-03-07",
       "contentCreatedAtFrom": "2019-08-29T00:00:00.000Z",
-      "contentCreatedAtTo": "2026-03-03T18:36:01.157Z",
+      "contentCreatedAtTo": "2026-03-07T03:08:38.467Z",
       "indexedAtFrom": "2026-01-09T14:17:52.828Z",
-      "indexedAtTo": "2026-03-06T21:17:23.925Z",
-      "uniquePublishDates": 21,
+      "indexedAtTo": "2026-03-07T03:09:04.694Z",
+      "uniquePublishDates": 22,
       "missingDateFields": 0,
       "publishDates": [
         "2019-08-29",
@@ -307,7 +310,8 @@
         "2026-02-26",
         "2026-02-27",
         "2026-02-28",
-        "2026-03-03"
+        "2026-03-03",
+        "2026-03-07"
       ]
     },
     {
@@ -423,18 +427,18 @@
     },
     {
       "author": "Breck Stodghill",
-      "records": 97,
-      "uniqueSources": 97,
+      "records": 98,
+      "uniqueSources": 98,
       "companies": [
         "dragonfly"
       ],
       "publishDateFrom": "2025-04-23",
-      "publishDateTo": "2026-03-03",
+      "publishDateTo": "2026-03-07",
       "contentCreatedAtFrom": "2025-04-23T18:29:17.000Z",
-      "contentCreatedAtTo": "2026-03-03T06:10:21.459Z",
+      "contentCreatedAtTo": "2026-03-07T15:10:03.772Z",
       "indexedAtFrom": "2026-02-26T18:46:57.087Z",
-      "indexedAtTo": "2026-03-06T21:17:24.711Z",
-      "uniquePublishDates": 57,
+      "indexedAtTo": "2026-03-07T15:31:34.227Z",
+      "uniquePublishDates": 58,
       "missingDateFields": 0,
       "publishDates": [
         "2025-04-23",
@@ -493,7 +497,8 @@
         "2026-01-21",
         "2026-01-29",
         "2026-02-26",
-        "2026-03-03"
+        "2026-03-03",
+        "2026-03-07"
       ]
     },
     {
@@ -742,18 +747,18 @@
     },
     {
       "author": "Chris Perkins",
-      "records": 100,
-      "uniqueSources": 100,
+      "records": 111,
+      "uniqueSources": 111,
       "companies": [
         "coinfund"
       ],
       "publishDateFrom": "2025-11-24",
-      "publishDateTo": "2026-03-06",
+      "publishDateTo": "2026-03-09",
       "contentCreatedAtFrom": "2025-11-24T20:08:38.000Z",
-      "contentCreatedAtTo": "2026-03-06T16:17:22.141Z",
+      "contentCreatedAtTo": "2026-03-09T13:36:15.483Z",
       "indexedAtFrom": "2026-02-27T02:05:58.556Z",
-      "indexedAtTo": "2026-03-06T21:17:31.279Z",
-      "uniquePublishDates": 20,
+      "indexedAtTo": "2026-03-09T14:05:06.977Z",
+      "uniquePublishDates": 23,
       "missingDateFields": 0,
       "publishDates": [
         "2025-11-24",
@@ -775,7 +780,10 @@
         "2026-03-03",
         "2026-03-04",
         "2026-03-05",
-        "2026-03-06"
+        "2026-03-06",
+        "2026-03-07",
+        "2026-03-08",
+        "2026-03-09"
       ]
     },
     {
@@ -858,18 +866,18 @@
     },
     {
       "author": "Dan Robinson",
-      "records": 144,
-      "uniqueSources": 144,
+      "records": 147,
+      "uniqueSources": 147,
       "companies": [
         "paradigm"
       ],
       "publishDateFrom": "2025-12-11",
-      "publishDateTo": "2026-03-03",
+      "publishDateTo": "2026-03-09",
       "contentCreatedAtFrom": "2025-12-11T19:20:59.000Z",
-      "contentCreatedAtTo": "2026-03-03T03:52:35.284Z",
+      "contentCreatedAtTo": "2026-03-09T05:31:14.864Z",
       "indexedAtFrom": "2026-02-24T21:28:23.021Z",
-      "indexedAtTo": "2026-03-06T21:17:31.876Z",
-      "uniquePublishDates": 48,
+      "indexedAtTo": "2026-03-09T08:40:40.437Z",
+      "uniquePublishDates": 50,
       "missingDateFields": 0,
       "publishDates": [
         "2025-12-11",
@@ -919,23 +927,25 @@
         "2026-02-22",
         "2026-02-23",
         "2026-02-27",
-        "2026-03-03"
+        "2026-03-03",
+        "2026-03-08",
+        "2026-03-09"
       ]
     },
     {
       "author": "Daniel Barabander",
-      "records": 38,
-      "uniqueSources": 38,
+      "records": 41,
+      "uniqueSources": 41,
       "companies": [
         "variant"
       ],
       "publishDateFrom": "2026-01-26",
-      "publishDateTo": "2026-02-25",
+      "publishDateTo": "2026-03-09",
       "contentCreatedAtFrom": "2026-01-26T17:01:32.000Z",
-      "contentCreatedAtTo": "2026-02-25T17:41:20.078Z",
+      "contentCreatedAtTo": "2026-03-09T00:35:45.553Z",
       "indexedAtFrom": "2026-02-27T16:37:35.560Z",
-      "indexedAtTo": "2026-02-27T16:37:52.507Z",
-      "uniquePublishDates": 17,
+      "indexedAtTo": "2026-03-09T04:41:20.382Z",
+      "uniquePublishDates": 20,
       "missingDateFields": 0,
       "publishDates": [
         "2026-01-26",
@@ -954,23 +964,26 @@
         "2026-02-14",
         "2026-02-19",
         "2026-02-22",
-        "2026-02-25"
+        "2026-02-25",
+        "2026-03-07",
+        "2026-03-08",
+        "2026-03-09"
       ]
     },
     {
       "author": "David Pakman",
-      "records": 41,
-      "uniqueSources": 41,
+      "records": 42,
+      "uniqueSources": 42,
       "companies": [
         "coinfund"
       ],
       "publishDateFrom": "2025-03-06",
-      "publishDateTo": "2026-03-04",
+      "publishDateTo": "2026-03-09",
       "contentCreatedAtFrom": "2025-03-06T14:58:47.000Z",
-      "contentCreatedAtTo": "2026-03-04T14:49:21.187Z",
+      "contentCreatedAtTo": "2026-03-09T13:04:39.801Z",
       "indexedAtFrom": "2026-02-27T02:05:46.422Z",
-      "indexedAtTo": "2026-03-06T21:17:31.877Z",
-      "uniquePublishDates": 36,
+      "indexedAtTo": "2026-03-09T13:20:21.932Z",
+      "uniquePublishDates": 37,
       "missingDateFields": 0,
       "publishDates": [
         "2025-03-06",
@@ -1008,7 +1021,8 @@
         "2026-02-17",
         "2026-02-20",
         "2026-03-02",
-        "2026-03-04"
+        "2026-03-04",
+        "2026-03-09"
       ]
     },
     {
@@ -1028,18 +1042,18 @@
     },
     {
       "author": "Diogo Monica",
-      "records": 104,
-      "uniqueSources": 104,
+      "records": 106,
+      "uniqueSources": 106,
       "companies": [
         "anchorage-digital"
       ],
       "publishDateFrom": "2025-09-16",
-      "publishDateTo": "2026-03-06",
+      "publishDateTo": "2026-03-09",
       "contentCreatedAtFrom": "2025-09-16T08:56:38.000Z",
-      "contentCreatedAtTo": "2026-03-06T08:36:43.365Z",
+      "contentCreatedAtTo": "2026-03-09T15:54:32.801Z",
       "indexedAtFrom": "2026-02-26T18:38:04.907Z",
-      "indexedAtTo": "2026-03-06T21:17:32.550Z",
-      "uniquePublishDates": 53,
+      "indexedAtTo": "2026-03-09T16:24:47.780Z",
+      "uniquePublishDates": 55,
       "missingDateFields": 0,
       "publishDates": [
         "2025-09-16",
@@ -1094,23 +1108,25 @@
         "2026-02-27",
         "2026-02-28",
         "2026-03-03",
-        "2026-03-06"
+        "2026-03-06",
+        "2026-03-08",
+        "2026-03-09"
       ]
     },
     {
       "author": "Einar Braathen",
-      "records": 66,
-      "uniqueSources": 66,
+      "records": 67,
+      "uniqueSources": 67,
       "companies": [
         "coinfund"
       ],
       "publishDateFrom": "2025-08-14",
-      "publishDateTo": "2026-03-05",
+      "publishDateTo": "2026-03-09",
       "contentCreatedAtFrom": "2025-08-14T11:24:23.000Z",
-      "contentCreatedAtTo": "2026-03-05T20:01:00.138Z",
+      "contentCreatedAtTo": "2026-03-09T14:23:28.690Z",
       "indexedAtFrom": "2026-02-27T02:06:08.073Z",
-      "indexedAtTo": "2026-03-06T21:17:32.544Z",
-      "uniquePublishDates": 45,
+      "indexedAtTo": "2026-03-09T15:16:22.561Z",
+      "uniquePublishDates": 46,
       "missingDateFields": 0,
       "publishDates": [
         "2025-08-14",
@@ -1157,7 +1173,8 @@
         "2026-02-20",
         "2026-02-23",
         "2026-02-25",
-        "2026-03-05"
+        "2026-03-05",
+        "2026-03-09"
       ]
     },
     {
@@ -1216,38 +1233,39 @@
     },
     {
       "author": "Fred Ehrsam",
-      "records": 2,
-      "uniqueSources": 2,
+      "records": 17,
+      "uniqueSources": 17,
       "companies": [
         "paradigm"
       ],
       "publishDateFrom": "2025-12-09",
-      "publishDateTo": "2025-12-10",
+      "publishDateTo": "2026-03-07",
       "contentCreatedAtFrom": "2025-12-09T12:18:29.000Z",
-      "contentCreatedAtTo": "2025-12-10T15:17:24.429Z",
+      "contentCreatedAtTo": "2026-03-07T03:16:45.919Z",
       "indexedAtFrom": "2026-02-24T19:52:22.871Z",
-      "indexedAtTo": "2026-02-24T19:53:51.384Z",
-      "uniquePublishDates": 2,
+      "indexedAtTo": "2026-03-07T03:17:36.245Z",
+      "uniquePublishDates": 3,
       "missingDateFields": 0,
       "publishDates": [
         "2025-12-09",
-        "2025-12-10"
+        "2025-12-10",
+        "2026-03-07"
       ]
     },
     {
       "author": "Gengmo Qi",
-      "records": 189,
-      "uniqueSources": 189,
+      "records": 190,
+      "uniqueSources": 190,
       "companies": [
         "dragonfly"
       ],
       "publishDateFrom": "2025-10-10",
-      "publishDateTo": "2026-03-02",
+      "publishDateTo": "2026-03-07",
       "contentCreatedAtFrom": "2025-10-10T03:33:41.000Z",
-      "contentCreatedAtTo": "2026-03-02T08:08:34.508Z",
+      "contentCreatedAtTo": "2026-03-07T03:18:45.435Z",
       "indexedAtFrom": "2026-02-26T18:58:21.498Z",
-      "indexedAtTo": "2026-03-06T21:17:33.168Z",
-      "uniquePublishDates": 69,
+      "indexedAtTo": "2026-03-07T03:19:06.084Z",
+      "uniquePublishDates": 70,
       "missingDateFields": 0,
       "publishDates": [
         "2025-10-10",
@@ -1318,25 +1336,28 @@
         "2026-02-23",
         "2026-02-26",
         "2026-03-01",
-        "2026-03-02"
+        "2026-03-02",
+        "2026-03-07"
       ]
     },
     {
       "author": "Georgios Konstantopoulos",
-      "records": 131,
-      "uniqueSources": 131,
+      "records": 147,
+      "uniqueSources": 147,
       "companies": [
         "paradigm"
       ],
-      "publishDateFrom": "2026-01-10",
-      "publishDateTo": "2026-03-06",
-      "contentCreatedAtFrom": "2026-01-10T20:12:54.000Z",
-      "contentCreatedAtTo": "2026-03-06T00:49:03.895Z",
+      "publishDateFrom": "2020-02-06",
+      "publishDateTo": "2026-03-09",
+      "contentCreatedAtFrom": "2020-02-06T09:27:29.599Z",
+      "contentCreatedAtTo": "2026-03-09T17:06:36.277Z",
       "indexedAtFrom": "2026-02-25T02:28:16.872Z",
-      "indexedAtTo": "2026-03-06T21:17:35.703Z",
-      "uniquePublishDates": 41,
+      "indexedAtTo": "2026-03-09T17:28:41.510Z",
+      "uniquePublishDates": 46,
       "missingDateFields": 0,
       "publishDates": [
+        "2020-02-06",
+        "2024-09-10",
         "2026-01-10",
         "2026-01-11",
         "2026-01-13",
@@ -1377,23 +1398,26 @@
         "2026-03-02",
         "2026-03-03",
         "2026-03-05",
-        "2026-03-06"
+        "2026-03-06",
+        "2026-03-07",
+        "2026-03-08",
+        "2026-03-09"
       ]
     },
     {
       "author": "Haseeb Qureshi",
-      "records": 216,
-      "uniqueSources": 216,
+      "records": 223,
+      "uniqueSources": 223,
       "companies": [
         "dragonfly"
       ],
       "publishDateFrom": "2025-11-27",
-      "publishDateTo": "2026-03-06",
+      "publishDateTo": "2026-03-09",
       "contentCreatedAtFrom": "2025-11-27T18:27:42.000Z",
-      "contentCreatedAtTo": "2026-03-06T16:25:53.965Z",
+      "contentCreatedAtTo": "2026-03-09T14:57:48.682Z",
       "indexedAtFrom": "2026-02-26T18:47:07.254Z",
-      "indexedAtTo": "2026-03-06T21:17:39.324Z",
-      "uniquePublishDates": 33,
+      "indexedAtTo": "2026-03-09T15:30:42.930Z",
+      "uniquePublishDates": 35,
       "missingDateFields": 0,
       "publishDates": [
         "2025-11-27",
@@ -1428,7 +1452,9 @@
         "2026-03-03",
         "2026-03-04",
         "2026-03-05",
-        "2026-03-06"
+        "2026-03-06",
+        "2026-03-08",
+        "2026-03-09"
       ]
     },
     {
@@ -1480,18 +1506,18 @@
     },
     {
       "author": "Jake Brukhman",
-      "records": 228,
-      "uniqueSources": 228,
+      "records": 253,
+      "uniqueSources": 248,
       "companies": [
         "coinfund"
       ],
       "publishDateFrom": "2025-06-13",
-      "publishDateTo": "2026-03-06",
+      "publishDateTo": "2026-03-08",
       "contentCreatedAtFrom": "2025-06-13T02:22:12.000Z",
-      "contentCreatedAtTo": "2026-03-06T11:32:55.859Z",
+      "contentCreatedAtTo": "2026-03-08T22:55:07.984Z",
       "indexedAtFrom": "2026-02-26T19:09:30.809Z",
-      "indexedAtTo": "2026-03-06T21:17:51.926Z",
-      "uniquePublishDates": 19,
+      "indexedAtTo": "2026-03-09T04:15:11.006Z",
+      "uniquePublishDates": 21,
       "missingDateFields": 0,
       "publishDates": [
         "2025-06-13",
@@ -1512,7 +1538,9 @@
         "2026-03-03",
         "2026-03-04",
         "2026-03-05",
-        "2026-03-06"
+        "2026-03-06",
+        "2026-03-07",
+        "2026-03-08"
       ]
     },
     {
@@ -1591,18 +1619,18 @@
     },
     {
       "author": "Jesse Walden",
-      "records": 81,
-      "uniqueSources": 81,
+      "records": 82,
+      "uniqueSources": 82,
       "companies": [
         "variant"
       ],
       "publishDateFrom": "2026-01-06",
-      "publishDateTo": "2026-03-06",
+      "publishDateTo": "2026-03-07",
       "contentCreatedAtFrom": "2026-01-06T22:12:16.000Z",
-      "contentCreatedAtTo": "2026-03-06T19:29:41.687Z",
+      "contentCreatedAtTo": "2026-03-07T11:52:18.274Z",
       "indexedAtFrom": "2026-02-27T02:06:17.286Z",
-      "indexedAtTo": "2026-03-06T21:17:54.045Z",
-      "uniquePublishDates": 30,
+      "indexedAtTo": "2026-03-07T11:54:54.750Z",
+      "uniquePublishDates": 31,
       "missingDateFields": 0,
       "publishDates": [
         "2026-01-06",
@@ -1634,7 +1662,8 @@
         "2026-02-25",
         "2026-03-03",
         "2026-03-05",
-        "2026-03-06"
+        "2026-03-06",
+        "2026-03-07"
       ]
     },
     {
@@ -1696,18 +1725,18 @@
     },
     {
       "author": "Ken Deeter",
-      "records": 98,
-      "uniqueSources": 98,
+      "records": 108,
+      "uniqueSources": 108,
       "companies": [
         "electric-capital"
       ],
       "publishDateFrom": "2025-07-11",
-      "publishDateTo": "2026-03-06",
+      "publishDateTo": "2026-03-09",
       "contentCreatedAtFrom": "2025-07-11T19:57:26.000Z",
-      "contentCreatedAtTo": "2026-03-06T00:22:52.161Z",
+      "contentCreatedAtTo": "2026-03-09T16:42:39.421Z",
       "indexedAtFrom": "2026-02-26T19:09:02.126Z",
-      "indexedAtTo": "2026-03-06T21:17:55.884Z",
-      "uniquePublishDates": 56,
+      "indexedAtTo": "2026-03-09T16:46:29.787Z",
+      "uniquePublishDates": 58,
       "missingDateFields": 0,
       "publishDates": [
         "2025-07-11",
@@ -1765,23 +1794,48 @@
         "2026-03-02",
         "2026-03-03",
         "2026-03-05",
-        "2026-03-06"
+        "2026-03-06",
+        "2026-03-07",
+        "2026-03-09"
+      ]
+    },
+    {
+      "author": "Marc Andreessen",
+      "records": 31,
+      "uniqueSources": 28,
+      "companies": [],
+      "publishDateFrom": "2026-03-03",
+      "publishDateTo": "2026-03-09",
+      "contentCreatedAtFrom": "2026-03-03T17:56:26.696Z",
+      "contentCreatedAtTo": "2026-03-09T10:17:12.339Z",
+      "indexedAtFrom": "2026-03-07T06:09:18.163Z",
+      "indexedAtTo": "2026-03-09T10:50:58.178Z",
+      "uniquePublishDates": 7,
+      "missingDateFields": 0,
+      "publishDates": [
+        "2026-03-03",
+        "2026-03-04",
+        "2026-03-05",
+        "2026-03-06",
+        "2026-03-07",
+        "2026-03-08",
+        "2026-03-09"
       ]
     },
     {
       "author": "Maria Shen",
-      "records": 82,
-      "uniqueSources": 82,
+      "records": 87,
+      "uniqueSources": 87,
       "companies": [
         "electric-capital"
       ],
       "publishDateFrom": "2025-07-09",
-      "publishDateTo": "2026-02-27",
+      "publishDateTo": "2026-03-08",
       "contentCreatedAtFrom": "2025-07-09T13:53:17.000Z",
-      "contentCreatedAtTo": "2026-02-27T16:59:57.558Z",
+      "contentCreatedAtTo": "2026-03-08T14:46:34.533Z",
       "indexedAtFrom": "2026-02-26T19:09:19.090Z",
-      "indexedAtTo": "2026-03-06T21:17:55.889Z",
-      "uniquePublishDates": 33,
+      "indexedAtTo": "2026-03-09T04:18:45.408Z",
+      "uniquePublishDates": 34,
       "missingDateFields": 0,
       "publishDates": [
         "2025-07-09",
@@ -1816,23 +1870,24 @@
         "2026-01-31",
         "2026-02-10",
         "2026-02-12",
-        "2026-02-27"
+        "2026-02-27",
+        "2026-03-08"
       ]
     },
     {
       "author": "Matt Huang",
-      "records": 54,
-      "uniqueSources": 54,
+      "records": 61,
+      "uniqueSources": 60,
       "companies": [
         "paradigm"
       ],
       "publishDateFrom": "2025-11-25",
-      "publishDateTo": "2026-02-24",
+      "publishDateTo": "2026-03-08",
       "contentCreatedAtFrom": "2025-11-25T13:48:16.000Z",
-      "contentCreatedAtTo": "2026-02-24T15:41:50.888Z",
+      "contentCreatedAtTo": "2026-03-08T20:56:19.217Z",
       "indexedAtFrom": "2026-02-24T19:44:43.341Z",
-      "indexedAtTo": "2026-02-24T19:44:52.261Z",
-      "uniquePublishDates": 28,
+      "indexedAtTo": "2026-03-09T04:19:13.121Z",
+      "uniquePublishDates": 30,
       "missingDateFields": 0,
       "publishDates": [
         "2025-11-25",
@@ -1862,23 +1917,25 @@
         "2026-02-19",
         "2026-02-22",
         "2026-02-23",
-        "2026-02-24"
+        "2026-02-24",
+        "2026-03-07",
+        "2026-03-08"
       ]
     },
     {
       "author": "Michael Anderson",
-      "records": 19,
-      "uniqueSources": 19,
+      "records": 20,
+      "uniqueSources": 20,
       "companies": [
         "framework-ventures"
       ],
       "publishDateFrom": "2025-08-07",
-      "publishDateTo": "2026-01-16",
+      "publishDateTo": "2026-02-20",
       "contentCreatedAtFrom": "2025-08-07T20:44:34.000Z",
-      "contentCreatedAtTo": "2026-01-16T02:10:37.537Z",
+      "contentCreatedAtTo": "2026-02-20T21:44:17.236Z",
       "indexedAtFrom": "2026-02-27T16:48:27.586Z",
-      "indexedAtTo": "2026-02-27T16:48:29.792Z",
-      "uniquePublishDates": 7,
+      "indexedAtTo": "2026-03-07T05:06:48.578Z",
+      "uniquePublishDates": 8,
       "missingDateFields": 0,
       "publishDates": [
         "2025-08-07",
@@ -1887,23 +1944,24 @@
         "2025-10-14",
         "2025-10-16",
         "2025-11-18",
-        "2026-01-16"
+        "2026-01-16",
+        "2026-02-20"
       ]
     },
     {
       "author": "Omar Kanji",
-      "records": 173,
-      "uniqueSources": 173,
+      "records": 179,
+      "uniqueSources": 179,
       "companies": [
         "dragonfly"
       ],
       "publishDateFrom": "2025-12-13",
-      "publishDateTo": "2026-03-06",
+      "publishDateTo": "2026-03-08",
       "contentCreatedAtFrom": "2025-12-13T01:37:21.000Z",
-      "contentCreatedAtTo": "2026-03-06T20:38:25.312Z",
+      "contentCreatedAtTo": "2026-03-08T19:05:19.535Z",
       "indexedAtFrom": "2026-02-26T18:58:50.941Z",
-      "indexedAtTo": "2026-03-06T21:17:58.339Z",
-      "uniquePublishDates": 56,
+      "indexedAtTo": "2026-03-09T04:22:47.790Z",
+      "uniquePublishDates": 58,
       "missingDateFields": 0,
       "publishDates": [
         "2025-12-13",
@@ -1961,7 +2019,9 @@
         "2026-03-03",
         "2026-03-04",
         "2026-03-05",
-        "2026-03-06"
+        "2026-03-06",
+        "2026-03-07",
+        "2026-03-08"
       ]
     },
     {
@@ -2009,18 +2069,18 @@
     },
     {
       "author": "Rob Hadick",
-      "records": 166,
-      "uniqueSources": 166,
+      "records": 169,
+      "uniqueSources": 169,
       "companies": [
         "dragonfly"
       ],
       "publishDateFrom": "2025-06-16",
-      "publishDateTo": "2026-03-06",
+      "publishDateTo": "2026-03-07",
       "contentCreatedAtFrom": "2025-06-16T18:30:40.000Z",
-      "contentCreatedAtTo": "2026-03-06T14:40:51.530Z",
+      "contentCreatedAtTo": "2026-03-07T18:57:23.979Z",
       "indexedAtFrom": "2026-02-26T18:58:07.285Z",
-      "indexedAtTo": "2026-03-06T21:18:01.977Z",
-      "uniquePublishDates": 40,
+      "indexedAtTo": "2026-03-07T19:06:20.816Z",
+      "uniquePublishDates": 41,
       "missingDateFields": 0,
       "publishDates": [
         "2025-06-16",
@@ -2062,23 +2122,24 @@
         "2026-03-03",
         "2026-03-04",
         "2026-03-05",
-        "2026-03-06"
+        "2026-03-06",
+        "2026-03-07"
       ]
     },
     {
       "author": "Sanat Kapur",
-      "records": 190,
-      "uniqueSources": 190,
+      "records": 200,
+      "uniqueSources": 200,
       "companies": [
         "dragonfly"
       ],
       "publishDateFrom": "2025-10-27",
-      "publishDateTo": "2026-03-05",
+      "publishDateTo": "2026-03-09",
       "contentCreatedAtFrom": "2025-10-27T15:18:56.000Z",
-      "contentCreatedAtTo": "2026-03-05T13:18:00.238Z",
+      "contentCreatedAtTo": "2026-03-09T08:15:10.902Z",
       "indexedAtFrom": "2026-02-26T18:58:37.180Z",
-      "indexedAtTo": "2026-03-06T21:18:03.151Z",
-      "uniquePublishDates": 69,
+      "indexedAtTo": "2026-03-09T09:12:44.793Z",
+      "uniquePublishDates": 72,
       "missingDateFields": 0,
       "publishDates": [
         "2025-10-27",
@@ -2149,7 +2210,10 @@
         "2026-03-02",
         "2026-03-03",
         "2026-03-04",
-        "2026-03-05"
+        "2026-03-05",
+        "2026-03-07",
+        "2026-03-08",
+        "2026-03-09"
       ]
     },
     {
@@ -2331,20 +2395,43 @@
     },
     {
       "author": "Soofi Safavi",
-      "records": 144,
-      "uniqueSources": 144,
+      "records": 179,
+      "uniqueSources": 179,
       "companies": [
         "elephant-xyz"
       ],
-      "publishDateFrom": "2013-08-21",
+      "publishDateFrom": "2012-09-21",
       "publishDateTo": "2026-03-06",
-      "contentCreatedAtFrom": "2013-08-21T23:21:16.000Z",
+      "contentCreatedAtFrom": "2012-09-21T17:42:51.000Z",
       "contentCreatedAtTo": "2026-03-06T20:41:05.688Z",
-      "indexedAtFrom": "2026-02-24T01:37:52.108Z",
-      "indexedAtTo": "2026-03-06T21:18:03.722Z",
-      "uniquePublishDates": 53,
+      "indexedAtFrom": "2026-03-09T18:35:02.778Z",
+      "indexedAtTo": "2026-03-09T18:35:22.676Z",
+      "uniquePublishDates": 76,
       "missingDateFields": 0,
       "publishDates": [
+        "2012-09-21",
+        "2012-11-08",
+        "2012-12-18",
+        "2013-01-13",
+        "2013-01-15",
+        "2013-01-19",
+        "2013-01-22",
+        "2013-01-28",
+        "2013-01-29",
+        "2013-01-31",
+        "2013-02-12",
+        "2013-02-17",
+        "2013-02-19",
+        "2013-02-20",
+        "2013-02-25",
+        "2013-02-27",
+        "2013-03-08",
+        "2013-03-12",
+        "2013-04-05",
+        "2013-04-06",
+        "2013-05-14",
+        "2013-06-08",
+        "2013-08-10",
         "2013-08-21",
         "2013-11-09",
         "2013-11-10",
@@ -2474,18 +2561,18 @@
     },
     {
       "author": "Tom Schmidt",
-      "records": 148,
-      "uniqueSources": 148,
+      "records": 152,
+      "uniqueSources": 152,
       "companies": [
         "dragonfly"
       ],
       "publishDateFrom": "2026-01-14",
-      "publishDateTo": "2026-03-06",
+      "publishDateTo": "2026-03-08",
       "contentCreatedAtFrom": "2026-01-14T21:01:43.000Z",
-      "contentCreatedAtTo": "2026-03-06T20:09:42.915Z",
+      "contentCreatedAtTo": "2026-03-08T19:29:09.420Z",
       "indexedAtFrom": "2026-02-26T18:47:23.968Z",
-      "indexedAtTo": "2026-03-06T21:18:05.298Z",
-      "uniquePublishDates": 43,
+      "indexedAtTo": "2026-03-09T04:28:58.284Z",
+      "uniquePublishDates": 45,
       "missingDateFields": 0,
       "publishDates": [
         "2026-01-14",
@@ -2530,7 +2617,9 @@
         "2026-02-28",
         "2026-03-02",
         "2026-03-05",
-        "2026-03-06"
+        "2026-03-06",
+        "2026-03-07",
+        "2026-03-08"
       ]
     }
   ]

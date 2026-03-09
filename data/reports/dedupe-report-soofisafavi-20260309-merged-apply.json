@@ -1,0 +1,1612 @@
+{
+  "generatedAt": "2026-03-09T18:35:44.489Z",
+  "summary": {
+    "mode": "APPLY",
+    "prefix": "investors/",
+    "authorFilter": "soofisafavi",
+    "scannedBlobs": 4583,
+    "eligibleRecords": 323,
+    "uniqueSourceKeys": 179,
+    "duplicateGroups": 144,
+    "recordsToDelete": 144,
+    "recordsToKeep": 179,
+    "skipped": 4260,
+    "fetchErrors": 0
+  },
+  "duplicateGroups": [
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/399588280515448832",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/399588280515448832",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-NloTPr2vAkuz8EoTvkkI8NIlqy4ZDt.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-0EV0uLRepiGIdEn6UwXNUv94Zt8MrC.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1832178781706215749",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1832178781706215749",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-5HJ3UpElUaUP0XXRY8aTZJtPTOIMgk.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-1g2FozvmdPFYm2ZHsSSLAdPwNN8Btq.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894458653589033341",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894458653589033341",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-DbQdMc8oZsI2ZxXmM4mBciu4xj8MLd.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-1iVySar1MXuzeeh5AQQFuInVftwQDo.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/491759226948050944",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/491759226948050944",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-Xs64ExK3tRYGQIawOyWYeIcpLwBHto.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-1sW5LBWbKytNQVWlnG8SSerXEfcZ2T.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030005758386172175",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030005758386172175",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-1tiMY0pmB03zZ7dXgHNy4KoEQSJTGL.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-K3ghPyXEg4K8s1B8WvvVVYeUNhfkUM.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/400063637072936960",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/400063637072936960",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-1z9pADdv2rcEy7Ia4uXyGwao5oyQsv.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-VLTqSbVC3lV5YdaK23iIXtTCJdf8qt.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1988270459066941829",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1988270459066941829",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-t6AJwLOIu9zQM05fnnN9iz4XzbIUyY.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-29phI8Hbv2ElD5y7NWfvC9nECm16C7.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2027315460652638401",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2027315460652638401",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-2XhQCVu7idQwZoGdAJmIyFv1CoxAmi.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-j2Exb24oFv8w3bVQpK90Ib756sixbN.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030016469908574215",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030016469908574215",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-3CRcQdd0ntgiBEFP2sxT6eYF7eXmL5.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-6wxL1orWfh5iEIMGOklVNEs53d6CYa.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/399560803114033152",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/399560803114033152",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-3OimIxuQZ9qN07jjnlijaqXugpkCDR.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-JQqmLSoEm974WFLhr8maA7ov1bI6TQ.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894458460542009435",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894458460542009435",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-3TMMLyd66auvYgwfuBXehmRvuEqHSI.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-IIX5Pfy1xMMNONccW9uqXBDJ5Z3EWD.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2027512824507871477",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2027512824507871477",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-3X0gOSndpPHfKMp8d3PHjWlgRFVi7e.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-YAHXvD2LOuYf8ll6HPK1RKIRDfN5e5.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/549370202191060992",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/549370202191060992",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-OBRqhJ6TpUR1AqLXBLpcZdeJSlIuCb.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-3gJRXm5jr91iHKYMHkoiDY7zgu5xAb.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030003174765912260",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030003174765912260",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-3hUYcEz4MvpS6s6RdkJPfxQpZzBFtB.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-lH6BVckjBfSGWHE3R8XMBcvwVIlIrt.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2027457652872130593",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2027457652872130593",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-3qk2uM8HeeiHl8Y9YcBToDiPmXqmIj.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-oQ34REJvxpjTqZtFjXh8DbZY5aVDUf.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/399178997621604352",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/399178997621604352",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-nbzc5y2DQZDBYpuO9A0RLvfIX2fBwF.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-3y00kYQXHCbG8kHi2wG8N4Ihe44l8A.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2025293780287385880",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2025293780287385880",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-4DKsuilOhh4PmZ6xQFH5x1xF1dfceC.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-kUWGoiMWT8FocOInD4T4rGkvioRhLW.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/663844837767192576",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/663844837767192576",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-fAh61pfrbTElthflowPYlOpVaWytm7.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-4KC2vyxmluZLLyD9lWwqBitXOs90ic.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2005394768675963368",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2005394768675963368",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-ExaT8vrAO1e7cSBKHk7EnbsjO0edrg.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-5PMd0ef1BkLBhBdiyDxsbHpDhlggFw.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/399174715484692481",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/399174715484692481",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-MUSThfF89MqX0ZlKtS0q633HRnTdHP.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-5TSGx2CK7IN5kCGTNs3dLtZhmPmdcl.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030003848568254518",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030003848568254518",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-IwntCQfb1dlM0KxlX4FWRDvteQ4oNC.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-5WJrcXqMOzlM9WhcrkJR6hPXwWrZSW.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894458722283323545",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894458722283323545",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-UFDw2U1yM0UQ12f2EaN3cEn7A65CbJ.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-5Y6BCCdlPIFZRxUyusLwGOe5Yen1bI.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2029983454540997105",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2029983454540997105",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-bqrdlKI4ZBtdKnDF6eJE6LP0WSYhhV.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-5hQyPVP0EK7LMHLvNQuoBcB27J2yE9.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1901718215799066675",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1901718215799066675",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-5hjGiUKuBNaamDu1NlptIPiKRR7xy5.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-wDsVqtTzP2czzk0bRzgKUAoaxK9yM3.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1973065564902817970",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1973065564902817970",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-5i8h2NtysxkNPDTOjm2K0lPIO3BEZ0.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-yUjJ4Bo8kZ1E9LFVsFJ6oCa6PpDVUs.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894457420937658707",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894457420937658707",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-iU4G8A3W5yHHC5qKzwH839Bqt0sG1J.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-5mNamOsyD2upNgvOUfGTvrFabfJZuz.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/491761114187702272",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/491761114187702272",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-gDrzFuTaI1bIAheXuAlzc0uCRe0n9B.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-6PjwYQlvmWn8kl3vGLUeMddmJOHyEO.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/431598965373796353",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/431598965373796353",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-6VTXKS2K8aDz7V91sOhdEYGW3HOEgJ.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-YVW4IVWk2s2Rf6zllIjKQD3jT2Zy84.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2029962288124547405",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2029962288124547405",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-O2qhfExJwpfN7dmJKyq6YvZVFhgfGJ.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-73WNxzbz6QYyVrxkitSMRUQC7ClL5Q.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894458099441729966",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894458099441729966",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-E093I5lMWSrcq7uJBzFFW43PpWnOwh.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-7cgCsEWa3ltjG5A1AZGeLLN5MWB65N.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894458914088824945",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894458914088824945",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-7jcJmPc9un0Cayli7KQx3dPWExCIa3.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-KdaFEEc1vZ8rPf3rMaAHX1O9FC0plu.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1891562300814823554",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1891562300814823554",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-7qRE65d89PFnxQ6GyPDacVFMmQHEBJ.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-yxPrku6QTX6UaHNa6xSIMqMpeRa9PC.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1932452291837329533",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1932452291837329533",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-rKKkbT0EbQBEgs0Zmd4KcLGrIND6T0.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-9fYUlWeBHUEtt0SBNJPhJGdcHDN1F5.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2027451285721555169",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2027451285721555169",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-zgADbamIK90P1zZzcQzFmtvMnkrFbi.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-AGDo2doVMKXJjm5YC4fMCinAKZx3SJ.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1973771297365819892",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1973771297365819892",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-K4wuzXCZK1rc4E1Z6kUQAyZjuJOmId.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-ALq7bd7IUM4Jyq41po1Ep2yLmZm5QE.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/400080752697966592",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/400080752697966592",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-ALuGIA6pvt6Xgv8lzhSPPOn5NOBK4a.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-wpKEgH3cRpb8439g9SU4puF2X8auVp.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1982153427497959567",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1982153427497959567",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-AUeGSY2zW9j8nTh1Sc7VIsfe58l8Gf.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-yjQJifE0P39BAjAwMZTicrVADsk4kI.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894457572637221058",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894457572637221058",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-NuFYgR4SnfjHdtUrYiNWwcWYGJcgu2.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-Aw65tBKx4IOiX8SPmYMG3de0YsM0iF.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2023905247358337075",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2023905247358337075",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-hI8WSvtUiseeReVyZ1NHM6NcKot9AH.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-BFr0kpJsWjEfbUntTQrlmFPNvtcA69.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030008616686588200",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030008616686588200",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-PHJWZyFDIcyT9JYVmLJTZVvsejOwxz.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-BHlXgSGHiaI4x0aiLVzDstbYcWXGoF.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2029982722156835189",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2029982722156835189",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-BKZZ5Vp3EteiUp6eZbedlt8LxIfqII.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-jzybKcNLLOb9d4JCpRwbuYZngdnX5i.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1965906057974452508",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1965906057974452508",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-BTYmWbGoZnqYxVamunmqac9UIhNuMw.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-KOlqnniOyjRQkfzE2TBQSvmBjE7tq0.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/429208253361553408",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/429208253361553408",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-jlDp2iZ56uSapi8RrZrHKHUwQg7kd1.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-BqaD5maCisKzD1JWcPPvfPTfZVqOW2.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/836743586028916736",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/836743586028916736",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-Cvh0pjeJxRdgxGbJ0p11eYoehBuaI5.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-pGXqqlwTj32oVcOWfjo7jcOSkqzgi0.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2025274117604184236",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2025274117604184236",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-D7DnHMt0aTbGfAKWHlbhJKnKP7N5Nj.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-cr7kvAqGPiX7MPQJ72zefOOaFTt5pC.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1903184208220094698",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1903184208220094698",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-D89HgOs9O2uQHDRzV3c1XXmwCtSPAe.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-EBzozn0ysy6WHqhTIlDwmAsOaISwVW.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/451678241548296192",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/451678241548296192",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-PQlx0DcKsgCVafYhf4WfVGYtjTlyWN.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-DM6HHwDsn77JRJ4rcR8OL0nT8xOVpD.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2025261648542413124",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2025261648542413124",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-Dsu9wbv1eawHnHj5Zh57wtkYo7VDlY.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-a3QAWg9PvDfBlU66xeMyjdIYw7bYyB.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2029981443150000517",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2029981443150000517",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-E8iFhuRvt5jPRR0VqYa4JDpYj24uZq.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-EDE8QDAvtE8SCqVzVnXS18FkvNMLV9.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/863772998175772673",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/863772998175772673",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-qfYmjtq7ObiNM9TtKamQ2kuIRQOEQ7.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-EGvFaFIOjzD09GzHgP9vK6qsfVcPYg.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2023941925263352294",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2023941925263352294",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-rp9lf5IKvAiN1RbZ5PW4okyD0k01NZ.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-EgTH460ZmSL1aL4v40Hd7l6PWIISKh.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1973827390301483162",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1973827390301483162",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-Gn3vyPHjfIfMFJgURreJaggExczE4E.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-ElMTbg1WxDs6P3p86NKbfARYKg3pGh.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2026396718493761576",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2026396718493761576",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-FZXW49C29MkqbeafrFfDL1RYfT3JCP.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-F5ehlzm7XOJCGQjJBeY4M2ASq4yh09.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/400080043223052289",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/400080043223052289",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-FDeuelWaDZ8oY7R62nkRTgxd0HkdaP.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-k9d6ijF1ZD00Bs6KNFtpE6DlrU6xId.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/370324755926503424",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/370324755926503424",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-do5cag27yHbowtjuuygj34qKVQwY5q.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-G9M3cC2k76vwipvwQhQu3APaHZYDug.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894458326454313248",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894458326454313248",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-x1WaeFKaw9iGifYmnebepPtJvGO8M6.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-GCPr4vQC9LyhLTVzIxJQIfcMAWZkZH.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2027201516264689858",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2027201516264689858",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-yLYb2ALVVHgCvHWWmfC0zjIQPFIQRv.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-GNjGpBqQZABryH8F0HzjEAuw5dwcGF.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2024258135645405290",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2024258135645405290",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-P5yZzWE7xrtAE6IxVbIqQv16Qlnzmm.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-GQo5UUW7LetqhWuWSisJ9PVevsiuoI.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1973270185676251640",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1973270185676251640",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-nWXPLFb3oZ0LrzITpsYKY4Lvt1jOZT.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-GWXKQKuVxopGQJNRB3kUAQit8TIRq8.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/422904516850487296",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/422904516850487296",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-Gk3LYkZ57q5Q4EpiTdgSYgT02AkMF6.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-nNcAGGUZdI4lpsVUQnirdhx6PvcmlY.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/491758525480042497",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/491758525480042497",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-Gu9wxTmyh0ZjnBPcOyvvApN8C7tW19.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-d4lfuiMcTEuWMdoTUwawQoI3S8o6ew.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030010483051212815",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030010483051212815",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-HV61YhNSlEv1u5xDCAYRrU2zOw44Kn.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-NmId9nO3BocIrNI9G6joFVBcBG8XdM.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2024236203365531723",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2024236203365531723",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-YId37ETZwIDRp9NLnWiPCJD7IrP2fo.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-Hiie0o1T0IrGZb5Mavq6MJkm1FhdR9.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/427118543029952512",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/427118543029952512",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-Hsk5fexLjeHwhdiCJhGGcrB5wLBl1L.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-RXzL2td7MrLQNdtF6MPyQQYJ2tLRG2.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/500962472028020736",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/500962472028020736",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-IM8FUQbm4tGilOTIgDQhb97j1N60c8.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-m5a4ZSJweZ5Igmyp7L1a0NyLt14uCc.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/663843697319088128",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/663843697319088128",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-oyekn8tbhEt2FAiBRmyYDEYNJOQ1DL.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-IQNNmfX2rlhxe3VD3IkZtMZRKhHLML.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2025289850975355286",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2025289850975355286",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-IRMC0fLv62A5KKZiUD5H4FyR6vzvxY.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-zUgIudYsflqerEJ735RMH2eHOGJEq2.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2025290052272554192",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2025290052272554192",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-IkkSFKHuS769Vl8TMh9DzPpYkWGn8I.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-moNwPX3Ps2eZS4Yn34Vf9UzTsKuPbn.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/663841255768653824",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/663841255768653824",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-IsyE7RHvBkxu8TO3S2xf2OtaBY7Pr0.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-mJNmxMQkshODkxQT7vtu69p4IJWQW7.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2024263424016871642",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2024263424016871642",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-J0o7X2VzQ09BUNP5pg1XnvRbvsTQmQ.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-NOIr9LwuGn5INqhaUge9PYqtKBreA4.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/399560478021910529",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/399560478021910529",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-J2S9xdlghctOnsU5UCIErZXEOSInw8.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-kdgdeNgKhZtDfLBpfyJRRsRgKdW5FM.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030014147933466823",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030014147933466823",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-ySSPrZ3ZVTQ48r3choqT4oylbj7V6h.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-JOXtLxKXDJM7IXVzILy5iafbv9axNp.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/399556558822313984",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/399556558822313984",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-qjJu4v7V1borvwXljqk9JFdyDetod5.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-Jxxp2wCshS9fPt19jrfzFIbsJMdVXu.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030018609313952240",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030018609313952240",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-KPYq4ptKIRYxdZuUGpK4Zri2TpM28Z.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-PP9GrlRd7uR0KQzr9vrTqTpsbtSo1t.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2023910371480776843",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2023910371480776843",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-KVerKHrAqxEgiflfibAOOdMWzWXIWL.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-Of51FwY7AI8DBkFx9gn2Llzbhhh2XX.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894458186028970009",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894458186028970009",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-ckgHTe4VizGDIuofps4Pt3TKX1AZDA.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-KXJDogQTRXWLDn6sFzpLWdCB9Ko3hJ.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1994754025757999339",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1994754025757999339",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-pB6VfyCSPlBI5RIR0jCZZf36shbVEV.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-KYwu8zOX6msPxfPouARt3rwLGgDxM6.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2026435247512973502",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2026435247512973502",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-KdgFNIOm0xYPfiqzfGN6R6FQdCirBA.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-oIDQmtBXcf0GOpzLeKNHu96fQkjZiG.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2024542747407843688",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2024542747407843688",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-bRoAIda5qSQUQ4WnGEfgquGGoJwnq9.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-LxpVtLdkafulb8VCJ9MF3xSd9yNXaQ.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2028574812969337308",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2028574812969337308",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-THHYFzlmXU24j2Gj1A3MuZ6QkAfrrI.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-MTFSMjJF381C4oMNSmXQlxSxTb35wi.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1891591987406447067",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1891591987406447067",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-uAh1jfGR5HAt7tJrs9y3JpFN9FiimF.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-NP1a1xe0Cmdhm2bG7gMrrLmMLzP5MC.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/400033925633810432",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/400033925633810432",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-a8Yy88SPR8QgkvcqfqY2jowZHtASMK.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-NXlRttTz9UKSOEobWQUWrkE67JE6F7.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/429201917827620864",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/429201917827620864",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-NlfFLRdCdXMkaEiHkLz7YnesjNcOGi.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-vsHbKJu950R9ORkSADDsoJ00PoTOGz.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1935683938783207595",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1935683938783207595",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-tsWpfCQVmTxhUGZol9pNYIdcmi54CJ.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-O7TdJw0LwjBFN28DiKldgQur13ZrXA.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1891551195476472216",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1891551195476472216",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-OBeKEnCbGOGDpvTXEIzdFgL8hpMuG6.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-bImjvnFO79efqtqik3AWVextQG1F39.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2027449605965656566",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2027449605965656566",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-OFdJaSaisHvIKxh6Zgt8yTRdywG91C.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-x9H8zwwyS1VpPN2hKaD44CHKvkI0Bs.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/407484111394066432",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/407484111394066432",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-rZiI9a8WQZ2DHO2ec4gQKhxAxL5lD4.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-OpdpZmNQiJurajFQGIDkpqFm3NpqlA.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2028575800195240008",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2028575800195240008",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-RxFDSpro7XwUvLRc2JDWcNsLV5pcZh.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-PDgRXznbd4o1wy4uVzihFAtMhf01jF.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/399588701338357760",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/399588701338357760",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-POLRTxHFs7zP9ng2lNCPfQocAQiMp3.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-hcLCUg2h0OH0pn77dlpWpPSDq39A2P.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/428951468691824640",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/428951468691824640",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-PSGrHw3QF3FtqppCVfqmjIqZAb2pi8.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-plZosQN4rfY7TRv0CdLrfMV83gcNJl.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/451672788332331008",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/451672788332331008",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-PauHMo7pX9oa9jFrYCWzQGM9E3nIRS.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-cW9B9EpovHqAE9qJEcLm2Fn7F2tX3c.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/491760848122028033",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/491760848122028033",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-PrJ7dODc6ebUW3KxutFzMctlDHoNYP.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-Q6o0ggs8gqIyyrZCq9RCce4ikPU1yU.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/429204009799675904",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/429204009799675904",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-QSXcbB0542DadaBhtQF0PRkVGhFgJO.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-mfEfFJxcfmArYlFA3JK8ivHwLI3GfE.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/400067408842747904",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/400067408842747904",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-QeRtb5xsdCEC1wVTigpUcRlDxhnZpd.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-teBqj2QGQzJlFY9oc8VyKR5aOw4FWC.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2023966872488587370",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2023966872488587370",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-QyQbZMcrSUKV1OCGophT1yHcoVBcxc.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-tDOTK1goQcEd5xDfy3vqoyzYeyRyKk.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2028586222990266624",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2028586222990266624",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-u9o9duds8uMXWjaByP5XawelkXUMIt.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-R5nZHCfqE8tTNNGnHKdrp1yn4h7CAg.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/510912447172345856",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/510912447172345856",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-lIdKfhdiR7HMQJUWUPvasAhqLrtNKS.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-REEH2B5Zju6RGd4aii79Wm7QK2z7zU.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894458263069950187",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894458263069950187",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-kSy5pSPSYQo4I38P3wkYc3xIUt8ydF.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-RSvTauHhUKTJf785pHY3JoqsDTTFUp.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030020868571529574",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030020868571529574",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-UXMK6JzmkOeB4b3M4zTzXUqFUqb3mJ.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-RUhrqyEIml19yNdvpwZLwIDfEgnGsF.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/663843309702537216",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/663843309702537216",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-yyOAv3frc7AzX5AXD6kAzeaSZbfalh.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-RstP2rHqYLRtDi40ZBQOmVpIAxrUxl.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894458772505968861",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894458772505968861",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-STGI7FbGbozspAMjE5gu7E4i0oZ4dJ.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-zxe3cHb5ylIg8Hnnu82ofbSiMNiekj.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894458394796315008",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894458394796315008",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-Su5FiZS8CRwmMGkITWDL9E5WOhRQ9b.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-tJ2P3c8H6WFuOCO695VTtLOxSsgVOW.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2027101707746824443",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2027101707746824443",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-dxX0EsrTRaeycmJB35nM2lzloEbWaz.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-TYnV1YxxwqG7M6vOzA7mYElw8Fjyno.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1982153908261626302",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1982153908261626302",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-vKL284hDe6YggZMmOZ4sXbTF1Xf164.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-Tu3uvhQEaAQZjAF4IUaAe6It6waIkj.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030011824620319083",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030011824620319083",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-UNO7zEDVlzKPoQJdpAjmanx9DBvnmc.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-dw0ObRAFP2VEGyMV5S7VI0Mv74oSyF.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/488949803674370051",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/488949803674370051",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-umIcq7dZv8shFXcI6WZZqjt9l3Yexa.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-UcwhUKiGuDC9ZbPqSJ5eDyHInHX8Uv.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030018983533875598",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030018983533875598",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-rcuW6L6gWKiS3u4KGILemeCszC1I8W.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-V2SGAAHGF5jVS1afJL5IAUs1VlmAg1.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030015723238469885",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030015723238469885",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-VCAbFcVL6o0auLbkqYaiWtbwxEZHln.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-azO2ACZy96KeDrLzjs41lRo2X5MgCu.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2024261063118635301",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2024261063118635301",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-mtmfoxYoWpEoTKVyGrImJUdi4WPwC7.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-W62WffFG0KGQWWNS8q4VLGq693ezwr.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1973067827239100506",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1973067827239100506",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-WRlYMrCAtBYdt7wjQiUQfkbZhcKUM5.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-fuf6QUzR9kugxZpOB92Jxb5ShEu8Cs.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/427967765429776385",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/427967765429776385",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-YAXKwfHDxpNB3rurLzT2vuzeTRLPno.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-ZunyyJ8FFz894NGrRGQOS7OFTiZ8LN.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/491760320713486336",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/491760320713486336",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-YaCMsm06FTBejswaEvS1xI6dOvmbDh.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-pr4lSntEY45dG61U3lgSPoDtIRXryl.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2027449731593437437",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2027449731593437437",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-aPnDJqypK9OsayOH3apF2eYySNk7HH.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-aieNhPP1e9ooiAhNWPXfD0sHT65uy5.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1891531355307065620",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1891531355307065620",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-btH1xFdF40OpZEL3Yo4ULHefEUIfwZ.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-aeZpU6yiQHS1OwQzku5Yd1uGrA66N4.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1891502011868229782",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1891502011868229782",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-b1s3ZyVWO17HTOHcf00MlfF17fSr3L.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-k7Uz6QU6J4zU0F5dqjr6dTmOlcaCxL.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/491758249897517056",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/491758249897517056",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-bPbHoSGrsEp7PYQ9fFUs6jac8ynAdI.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-k26S7jxh0ecZM4m0H7NuIAbEioBlRp.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/423180743888478208",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/423180743888478208",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-bbUCZoEK3m6fe8ev2yheF8vO13eHLB.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-zj4UtxBA5Lx1DAQMlaXKqnLY2egOTX.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1894458559925997688",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1894458559925997688",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-biG5leBzIHxIwT5XYwbH3lgvqb2oi2.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-lnAd4oyFGvq0fQjKY3hrsXGzmE1Z2P.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/432531892257435648",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/432531892257435648",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-cT8fHdG76xOrgpBaqIYlzHL3LbyuCr.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-vQwMor7DLJPdRQbX5m7RIqMGGaepxx.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1892606265420861661",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1892606265420861661",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-cd2N0e4MBuDLKrTagX3kbWRzzXWKTc.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-pYU93zYQRBVl39lMwSvi3iHlZdAqph.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1988241620400034083",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1988241620400034083",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-d49gpWx5RFRj9tV47eshRKazI7FUHv.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-zT9oL11u1MhOcHUGVYIpFyt5hDxtKF.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1892631384675541462",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1892631384675541462",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-qj312aOixh4J63YlQAH7fWqH7sUNYB.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-dC1XJsFHUq48GMkXcPYxKejcbdOiFR.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1937119653505229191",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1937119653505229191",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-q7yvYgSY6mVO02qw6PXYafYXXh2zTt.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-dUA3OGnBBrt9ftfgRGafL1jHPs7u93.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2024259590557512005",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2024259590557512005",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-dbIkubjj48v4ipngGwhu1MleDaOdkd.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-rcJDjtfL9MltIjNDWcneTg8AhjcvuE.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1875600645480177941",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1875600645480177941",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-eAdCXZpOebdfaDdWBXesx5SUlm530o.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-hgGeCjlbCiVxgBZUTPC6hfxqs4fh0Q.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/733246583945494528",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/733246583945494528",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-kOQXon4QEgDWtRY2CXsp4T4hWIdS8X.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-eoYS7E2zK0J9ITDyQfz2B9NayjzcSo.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2027452627991019869",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2027452627991019869",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-y05wpVZTQBDPCkwLa1RlXcaNwQeMVM.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-fLBfVOzBJTBKxlFifPR8dyzPPYthnC.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1892605757276766329",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1892605757276766329",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-gGxgYlrVW01GvWAq6PN5d6srcSqrbL.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-twudLeCmLYe83oFqMT8Ow8EAclrUsb.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1970151496193900604",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1970151496193900604",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-ksNF2Ew7tt01duvVM9k4v66rDdy6GH.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-gHemY7S5bENhd2FpNxVxtBy0eALLVY.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2023944059224531407",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2023944059224531407",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-xuSvebFKIOJTlyw43D7wiVBg4EYsE8.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-hJKbiQCJwiZ7LytLxSIZpQ7LaEABbV.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/423771703853195264",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/423771703853195264",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-hNCpfbxLHDSp7MDm3F8NitSV8ILaZY.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-tdTP4ykg4E8G7SNUcNGUcLGxJOQBOG.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1891591587735728553",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1891591587735728553",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-hlSwlEdUs4XzRALtFba0sYcBjjWGW5.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-xWKCBcDETeCS21hhQ5BtycqTrNsVp0.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/400079761512603648",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/400079761512603648",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-jc82WlTGXTPT0KriVLM1yV6inA8Zp6.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-osfo5Yk1IMmvqyCwJGEP67uVULUDtf.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2024265213600543140",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2024265213600543140",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-jrsMTJRxZ8vdAMY6Yj5eYqBKseXC87.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-w5FOTe28e3eLNfJmCaAmR6dFDBI5FO.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030019660423242220",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030019660423242220",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-zgHW637Mdr6XTxeumdFGrZHhY10k7N.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-kerugxLAp3jZyvqLTrfE5XGItjX4QR.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/429199771589681152",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/429199771589681152",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-kmJhF4QcAUHYEUyWpxApq67SkBEsj2.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-y1GLKSfjFcadT0MAP7sxT4FTegvHjX.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2026423114825879760",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2026423114825879760",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-kur9m4B9kl6T3yL8CGoBah44WL36f7.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-oWaDX8ZLMsfWPm5RObVXaKBglSWZ7e.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/663841969853112320",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/663841969853112320",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-nL1WhoPUv77XJsiZIT8X9Y4zzlMwtU.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-wwjqWzoSLMVlydZvbXIUFw68pBu9ux.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2028718582637777199",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2028718582637777199",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-yKtGZRvbtoikwRxut0tE9a0JiycpXo.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-p7UAdcJ3veADkaVj09FLbxHOT0rydl.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1891549217564328108",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1891549217564328108",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-qkhTMOkuxjbLCNuF7ofkNaH1ZCTZdC.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-zth1T6Zv5tSQbRTyYhQCdVbmUontGv.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/427061858500370432",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/427061858500370432",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-s5SmpsI9aW2EnzLdciM1auNUzpbw8k.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-qz5V5JwFkHlltmfWOz2wyq9DETz635.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/2030007262824042732",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/2030007262824042732",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-qzPblPIWjxBydnn4xMNTVw7qRgaGkr.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-uc4dpzNDI0EycfaL5O1oNDxUnfU0iE.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/733291740715749381",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/733291740715749381",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-vuF8BhxGAxNT9fdMmPFbyGFxjsZFuR.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-rPT8RGTSosbZQpgbd6izhDuvecXN55.json"
+      ]
+    },
+    {
+      "key": "soofisafavi|https://x.com/ssafavi/status/1892606167920087046",
+      "authorKey": "soofisafavi",
+      "sourceUri": "https://x.com/ssafavi/status/1892606167920087046",
+      "total": 2,
+      "keep": "investors/soofisafavi/paragraph-zw7tpbszqq9Ja6hoH26FwFuOPO7es1.json",
+      "remove": [
+        "investors/soofisafavi/paragraph-rpndEk2KqxiqpHPh4ZccMm2LG7iNfR.json"
+      ]
+    }
+  ],
+  "deletePathnames": [
+    "investors/soofisafavi/paragraph-0EV0uLRepiGIdEn6UwXNUv94Zt8MrC.json",
+    "investors/soofisafavi/paragraph-1g2FozvmdPFYm2ZHsSSLAdPwNN8Btq.json",
+    "investors/soofisafavi/paragraph-1iVySar1MXuzeeh5AQQFuInVftwQDo.json",
+    "investors/soofisafavi/paragraph-1sW5LBWbKytNQVWlnG8SSerXEfcZ2T.json",
+    "investors/soofisafavi/paragraph-K3ghPyXEg4K8s1B8WvvVVYeUNhfkUM.json",
+    "investors/soofisafavi/paragraph-VLTqSbVC3lV5YdaK23iIXtTCJdf8qt.json",
+    "investors/soofisafavi/paragraph-29phI8Hbv2ElD5y7NWfvC9nECm16C7.json",
+    "investors/soofisafavi/paragraph-j2Exb24oFv8w3bVQpK90Ib756sixbN.json",
+    "investors/soofisafavi/paragraph-6wxL1orWfh5iEIMGOklVNEs53d6CYa.json",
+    "investors/soofisafavi/paragraph-JQqmLSoEm974WFLhr8maA7ov1bI6TQ.json",
+    "investors/soofisafavi/paragraph-IIX5Pfy1xMMNONccW9uqXBDJ5Z3EWD.json",
+    "investors/soofisafavi/paragraph-YAHXvD2LOuYf8ll6HPK1RKIRDfN5e5.json",
+    "investors/soofisafavi/paragraph-3gJRXm5jr91iHKYMHkoiDY7zgu5xAb.json",
+    "investors/soofisafavi/paragraph-lH6BVckjBfSGWHE3R8XMBcvwVIlIrt.json",
+    "investors/soofisafavi/paragraph-oQ34REJvxpjTqZtFjXh8DbZY5aVDUf.json",
+    "investors/soofisafavi/paragraph-3y00kYQXHCbG8kHi2wG8N4Ihe44l8A.json",
+    "investors/soofisafavi/paragraph-kUWGoiMWT8FocOInD4T4rGkvioRhLW.json",
+    "investors/soofisafavi/paragraph-4KC2vyxmluZLLyD9lWwqBitXOs90ic.json",
+    "investors/soofisafavi/paragraph-5PMd0ef1BkLBhBdiyDxsbHpDhlggFw.json",
+    "investors/soofisafavi/paragraph-5TSGx2CK7IN5kCGTNs3dLtZhmPmdcl.json",
+    "investors/soofisafavi/paragraph-5WJrcXqMOzlM9WhcrkJR6hPXwWrZSW.json",
+    "investors/soofisafavi/paragraph-5Y6BCCdlPIFZRxUyusLwGOe5Yen1bI.json",
+    "investors/soofisafavi/paragraph-5hQyPVP0EK7LMHLvNQuoBcB27J2yE9.json",
+    "investors/soofisafavi/paragraph-wDsVqtTzP2czzk0bRzgKUAoaxK9yM3.json",
+    "investors/soofisafavi/paragraph-yUjJ4Bo8kZ1E9LFVsFJ6oCa6PpDVUs.json",
+    "investors/soofisafavi/paragraph-5mNamOsyD2upNgvOUfGTvrFabfJZuz.json",
+    "investors/soofisafavi/paragraph-6PjwYQlvmWn8kl3vGLUeMddmJOHyEO.json",
+    "investors/soofisafavi/paragraph-YVW4IVWk2s2Rf6zllIjKQD3jT2Zy84.json",
+    "investors/soofisafavi/paragraph-73WNxzbz6QYyVrxkitSMRUQC7ClL5Q.json",
+    "investors/soofisafavi/paragraph-7cgCsEWa3ltjG5A1AZGeLLN5MWB65N.json",
+    "investors/soofisafavi/paragraph-KdaFEEc1vZ8rPf3rMaAHX1O9FC0plu.json",
+    "investors/soofisafavi/paragraph-yxPrku6QTX6UaHNa6xSIMqMpeRa9PC.json",
+    "investors/soofisafavi/paragraph-9fYUlWeBHUEtt0SBNJPhJGdcHDN1F5.json",
+    "investors/soofisafavi/paragraph-AGDo2doVMKXJjm5YC4fMCinAKZx3SJ.json",
+    "investors/soofisafavi/paragraph-ALq7bd7IUM4Jyq41po1Ep2yLmZm5QE.json",
+    "investors/soofisafavi/paragraph-wpKEgH3cRpb8439g9SU4puF2X8auVp.json",
+    "investors/soofisafavi/paragraph-yjQJifE0P39BAjAwMZTicrVADsk4kI.json",
+    "investors/soofisafavi/paragraph-Aw65tBKx4IOiX8SPmYMG3de0YsM0iF.json",
+    "investors/soofisafavi/paragraph-BFr0kpJsWjEfbUntTQrlmFPNvtcA69.json",
+    "investors/soofisafavi/paragraph-BHlXgSGHiaI4x0aiLVzDstbYcWXGoF.json",
+    "investors/soofisafavi/paragraph-jzybKcNLLOb9d4JCpRwbuYZngdnX5i.json",
+    "investors/soofisafavi/paragraph-KOlqnniOyjRQkfzE2TBQSvmBjE7tq0.json",
+    "investors/soofisafavi/paragraph-BqaD5maCisKzD1JWcPPvfPTfZVqOW2.json",
+    "investors/soofisafavi/paragraph-pGXqqlwTj32oVcOWfjo7jcOSkqzgi0.json",
+    "investors/soofisafavi/paragraph-cr7kvAqGPiX7MPQJ72zefOOaFTt5pC.json",
+    "investors/soofisafavi/paragraph-EBzozn0ysy6WHqhTIlDwmAsOaISwVW.json",
+    "investors/soofisafavi/paragraph-DM6HHwDsn77JRJ4rcR8OL0nT8xOVpD.json",
+    "investors/soofisafavi/paragraph-a3QAWg9PvDfBlU66xeMyjdIYw7bYyB.json",
+    "investors/soofisafavi/paragraph-EDE8QDAvtE8SCqVzVnXS18FkvNMLV9.json",
+    "investors/soofisafavi/paragraph-EGvFaFIOjzD09GzHgP9vK6qsfVcPYg.json",
+    "investors/soofisafavi/paragraph-EgTH460ZmSL1aL4v40Hd7l6PWIISKh.json",
+    "investors/soofisafavi/paragraph-ElMTbg1WxDs6P3p86NKbfARYKg3pGh.json",
+    "investors/soofisafavi/paragraph-F5ehlzm7XOJCGQjJBeY4M2ASq4yh09.json",
+    "investors/soofisafavi/paragraph-k9d6ijF1ZD00Bs6KNFtpE6DlrU6xId.json",
+    "investors/soofisafavi/paragraph-G9M3cC2k76vwipvwQhQu3APaHZYDug.json",
+    "investors/soofisafavi/paragraph-GCPr4vQC9LyhLTVzIxJQIfcMAWZkZH.json",
+    "investors/soofisafavi/paragraph-GNjGpBqQZABryH8F0HzjEAuw5dwcGF.json",
+    "investors/soofisafavi/paragraph-GQo5UUW7LetqhWuWSisJ9PVevsiuoI.json",
+    "investors/soofisafavi/paragraph-GWXKQKuVxopGQJNRB3kUAQit8TIRq8.json",
+    "investors/soofisafavi/paragraph-nNcAGGUZdI4lpsVUQnirdhx6PvcmlY.json",
+    "investors/soofisafavi/paragraph-d4lfuiMcTEuWMdoTUwawQoI3S8o6ew.json",
+    "investors/soofisafavi/paragraph-NmId9nO3BocIrNI9G6joFVBcBG8XdM.json",
+    "investors/soofisafavi/paragraph-Hiie0o1T0IrGZb5Mavq6MJkm1FhdR9.json",
+    "investors/soofisafavi/paragraph-RXzL2td7MrLQNdtF6MPyQQYJ2tLRG2.json",
+    "investors/soofisafavi/paragraph-m5a4ZSJweZ5Igmyp7L1a0NyLt14uCc.json",
+    "investors/soofisafavi/paragraph-IQNNmfX2rlhxe3VD3IkZtMZRKhHLML.json",
+    "investors/soofisafavi/paragraph-zUgIudYsflqerEJ735RMH2eHOGJEq2.json",
+    "investors/soofisafavi/paragraph-moNwPX3Ps2eZS4Yn34Vf9UzTsKuPbn.json",
+    "investors/soofisafavi/paragraph-mJNmxMQkshODkxQT7vtu69p4IJWQW7.json",
+    "investors/soofisafavi/paragraph-NOIr9LwuGn5INqhaUge9PYqtKBreA4.json",
+    "investors/soofisafavi/paragraph-kdgdeNgKhZtDfLBpfyJRRsRgKdW5FM.json",
+    "investors/soofisafavi/paragraph-JOXtLxKXDJM7IXVzILy5iafbv9axNp.json",
+    "investors/soofisafavi/paragraph-Jxxp2wCshS9fPt19jrfzFIbsJMdVXu.json",
+    "investors/soofisafavi/paragraph-PP9GrlRd7uR0KQzr9vrTqTpsbtSo1t.json",
+    "investors/soofisafavi/paragraph-Of51FwY7AI8DBkFx9gn2Llzbhhh2XX.json",
+    "investors/soofisafavi/paragraph-KXJDogQTRXWLDn6sFzpLWdCB9Ko3hJ.json",
+    "investors/soofisafavi/paragraph-KYwu8zOX6msPxfPouARt3rwLGgDxM6.json",
+    "investors/soofisafavi/paragraph-oIDQmtBXcf0GOpzLeKNHu96fQkjZiG.json",
+    "investors/soofisafavi/paragraph-LxpVtLdkafulb8VCJ9MF3xSd9yNXaQ.json",
+    "investors/soofisafavi/paragraph-MTFSMjJF381C4oMNSmXQlxSxTb35wi.json",
+    "investors/soofisafavi/paragraph-NP1a1xe0Cmdhm2bG7gMrrLmMLzP5MC.json",
+    "investors/soofisafavi/paragraph-NXlRttTz9UKSOEobWQUWrkE67JE6F7.json",
+    "investors/soofisafavi/paragraph-vsHbKJu950R9ORkSADDsoJ00PoTOGz.json",
+    "investors/soofisafavi/paragraph-O7TdJw0LwjBFN28DiKldgQur13ZrXA.json",
+    "investors/soofisafavi/paragraph-bImjvnFO79efqtqik3AWVextQG1F39.json",
+    "investors/soofisafavi/paragraph-x9H8zwwyS1VpPN2hKaD44CHKvkI0Bs.json",
+    "investors/soofisafavi/paragraph-OpdpZmNQiJurajFQGIDkpqFm3NpqlA.json",
+    "investors/soofisafavi/paragraph-PDgRXznbd4o1wy4uVzihFAtMhf01jF.json",
+    "investors/soofisafavi/paragraph-hcLCUg2h0OH0pn77dlpWpPSDq39A2P.json",
+    "investors/soofisafavi/paragraph-plZosQN4rfY7TRv0CdLrfMV83gcNJl.json",
+    "investors/soofisafavi/paragraph-cW9B9EpovHqAE9qJEcLm2Fn7F2tX3c.json",
+    "investors/soofisafavi/paragraph-Q6o0ggs8gqIyyrZCq9RCce4ikPU1yU.json",
+    "investors/soofisafavi/paragraph-mfEfFJxcfmArYlFA3JK8ivHwLI3GfE.json",
+    "investors/soofisafavi/paragraph-teBqj2QGQzJlFY9oc8VyKR5aOw4FWC.json",
+    "investors/soofisafavi/paragraph-tDOTK1goQcEd5xDfy3vqoyzYeyRyKk.json",
+    "investors/soofisafavi/paragraph-R5nZHCfqE8tTNNGnHKdrp1yn4h7CAg.json",
+    "investors/soofisafavi/paragraph-REEH2B5Zju6RGd4aii79Wm7QK2z7zU.json",
+    "investors/soofisafavi/paragraph-RSvTauHhUKTJf785pHY3JoqsDTTFUp.json",
+    "investors/soofisafavi/paragraph-RUhrqyEIml19yNdvpwZLwIDfEgnGsF.json",
+    "investors/soofisafavi/paragraph-RstP2rHqYLRtDi40ZBQOmVpIAxrUxl.json",
+    "investors/soofisafavi/paragraph-zxe3cHb5ylIg8Hnnu82ofbSiMNiekj.json",
+    "investors/soofisafavi/paragraph-tJ2P3c8H6WFuOCO695VTtLOxSsgVOW.json",
+    "investors/soofisafavi/paragraph-TYnV1YxxwqG7M6vOzA7mYElw8Fjyno.json",
+    "investors/soofisafavi/paragraph-Tu3uvhQEaAQZjAF4IUaAe6It6waIkj.json",
+    "investors/soofisafavi/paragraph-dw0ObRAFP2VEGyMV5S7VI0Mv74oSyF.json",
+    "investors/soofisafavi/paragraph-UcwhUKiGuDC9ZbPqSJ5eDyHInHX8Uv.json",
+    "investors/soofisafavi/paragraph-V2SGAAHGF5jVS1afJL5IAUs1VlmAg1.json",
+    "investors/soofisafavi/paragraph-azO2ACZy96KeDrLzjs41lRo2X5MgCu.json",
+    "investors/soofisafavi/paragraph-W62WffFG0KGQWWNS8q4VLGq693ezwr.json",
+    "investors/soofisafavi/paragraph-fuf6QUzR9kugxZpOB92Jxb5ShEu8Cs.json",
+    "investors/soofisafavi/paragraph-ZunyyJ8FFz894NGrRGQOS7OFTiZ8LN.json",
+    "investors/soofisafavi/paragraph-pr4lSntEY45dG61U3lgSPoDtIRXryl.json",
+    "investors/soofisafavi/paragraph-aieNhPP1e9ooiAhNWPXfD0sHT65uy5.json",
+    "investors/soofisafavi/paragraph-aeZpU6yiQHS1OwQzku5Yd1uGrA66N4.json",
+    "investors/soofisafavi/paragraph-k7Uz6QU6J4zU0F5dqjr6dTmOlcaCxL.json",
+    "investors/soofisafavi/paragraph-k26S7jxh0ecZM4m0H7NuIAbEioBlRp.json",
+    "investors/soofisafavi/paragraph-zj4UtxBA5Lx1DAQMlaXKqnLY2egOTX.json",
+    "investors/soofisafavi/paragraph-lnAd4oyFGvq0fQjKY3hrsXGzmE1Z2P.json",
+    "investors/soofisafavi/paragraph-vQwMor7DLJPdRQbX5m7RIqMGGaepxx.json",
+    "investors/soofisafavi/paragraph-pYU93zYQRBVl39lMwSvi3iHlZdAqph.json",
+    "investors/soofisafavi/paragraph-zT9oL11u1MhOcHUGVYIpFyt5hDxtKF.json",
+    "investors/soofisafavi/paragraph-dC1XJsFHUq48GMkXcPYxKejcbdOiFR.json",
+    "investors/soofisafavi/paragraph-dUA3OGnBBrt9ftfgRGafL1jHPs7u93.json",
+    "investors/soofisafavi/paragraph-rcJDjtfL9MltIjNDWcneTg8AhjcvuE.json",
+    "investors/soofisafavi/paragraph-hgGeCjlbCiVxgBZUTPC6hfxqs4fh0Q.json",
+    "investors/soofisafavi/paragraph-eoYS7E2zK0J9ITDyQfz2B9NayjzcSo.json",
+    "investors/soofisafavi/paragraph-fLBfVOzBJTBKxlFifPR8dyzPPYthnC.json",
+    "investors/soofisafavi/paragraph-twudLeCmLYe83oFqMT8Ow8EAclrUsb.json",
+    "investors/soofisafavi/paragraph-gHemY7S5bENhd2FpNxVxtBy0eALLVY.json",
+    "investors/soofisafavi/paragraph-hJKbiQCJwiZ7LytLxSIZpQ7LaEABbV.json",
+    "investors/soofisafavi/paragraph-tdTP4ykg4E8G7SNUcNGUcLGxJOQBOG.json",
+    "investors/soofisafavi/paragraph-xWKCBcDETeCS21hhQ5BtycqTrNsVp0.json",
+    "investors/soofisafavi/paragraph-osfo5Yk1IMmvqyCwJGEP67uVULUDtf.json",
+    "investors/soofisafavi/paragraph-w5FOTe28e3eLNfJmCaAmR6dFDBI5FO.json",
+    "investors/soofisafavi/paragraph-kerugxLAp3jZyvqLTrfE5XGItjX4QR.json",
+    "investors/soofisafavi/paragraph-y1GLKSfjFcadT0MAP7sxT4FTegvHjX.json",
+    "investors/soofisafavi/paragraph-oWaDX8ZLMsfWPm5RObVXaKBglSWZ7e.json",
+    "investors/soofisafavi/paragraph-wwjqWzoSLMVlydZvbXIUFw68pBu9ux.json",
+    "investors/soofisafavi/paragraph-p7UAdcJ3veADkaVj09FLbxHOT0rydl.json",
+    "investors/soofisafavi/paragraph-zth1T6Zv5tSQbRTyYhQCdVbmUontGv.json",
+    "investors/soofisafavi/paragraph-qz5V5JwFkHlltmfWOz2wyq9DETz635.json",
+    "investors/soofisafavi/paragraph-uc4dpzNDI0EycfaL5O1oNDxUnfU0iE.json",
+    "investors/soofisafavi/paragraph-rPT8RGTSosbZQpgbd6izhDuvecXN55.json",
+    "investors/soofisafavi/paragraph-rpndEk2KqxiqpHPh4ZccMm2LG7iNfR.json"
+  ],
+  "applySummary": {
+    "vectorsAttempted": 144,
+    "vectorsFailed": 0,
+    "blobsAttempted": 144,
+    "blobsFailed": 0
+  },
+  "vectorFailures": [],
+  "blobFailures": []
+}

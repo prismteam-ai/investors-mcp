@@ -26,6 +26,18 @@ function asText(value: unknown): string | undefined {
   return text.length > 0 ? text : undefined;
 }
 
+function asBoolean(value: unknown): boolean | undefined {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value !== 0;
+  const text = String(value ?? "")
+    .replace(/\s+/g, "")
+    .toLowerCase();
+  if (!text) return undefined;
+  if (["1", "true", "yes", "y", "on"].includes(text)) return true;
+  if (["0", "false", "no", "n", "off"].includes(text)) return false;
+  return undefined;
+}
+
 function asToneList(value: unknown): string[] | undefined {
   const rawRows = Array.isArray(value)
     ? value.map((row) => String(row ?? ""))
@@ -53,6 +65,9 @@ function toSettingsPatch(body: unknown): Partial<MonitorAutomationSettings> {
   const source = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
 
   const patch: Partial<MonitorAutomationSettings> = {};
+
+  const paused = asBoolean(source.paused);
+  if (paused !== undefined) patch.paused = paused;
 
   const pollIntervalMinutes = asInt(source.pollIntervalMinutes);
   if (pollIntervalMinutes !== undefined) patch.pollIntervalMinutes = pollIntervalMinutes;

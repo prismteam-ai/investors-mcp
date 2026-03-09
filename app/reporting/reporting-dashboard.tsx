@@ -118,6 +118,7 @@ type MonitorRunsReport = {
 type AutomationSettings = {
   version: 1;
   updatedAt: string;
+  paused: boolean;
   pollIntervalMinutes: number;
   defaultBatchSize: number;
   defaultMaxPostsPerAuthor: number;
@@ -539,6 +540,7 @@ export function ReportingDashboard({
           "content-type": "application/json",
         },
         body: JSON.stringify({
+          paused: settingsDraft.paused,
           pollIntervalMinutes,
           defaultBatchSize,
           defaultMaxPostsPerAuthor,
@@ -592,6 +594,63 @@ export function ReportingDashboard({
     topKInput,
     responseTonesInput,
   ]);
+
+  const toggleAutomationPaused = useCallback(async () => {
+    const token = automationToken.trim();
+    if (!token) {
+      setSettingsError("Enter an automation token to update pause state.");
+      setSettingsStatus("");
+      return;
+    }
+    if (!settingsDraft) {
+      setSettingsError("Load settings before updating pause state.");
+      setSettingsStatus("");
+      return;
+    }
+
+    const nextPaused = !settingsDraft.paused;
+    setSettingsSaving(true);
+    setSettingsError("");
+    setSettingsStatus("");
+
+    try {
+      const response = await fetch("/api/automation/settings", {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          paused: nextPaused,
+        }),
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message =
+          typeof payload?.message === "string"
+            ? payload.message
+            : `Failed to update pause state (HTTP ${response.status})`;
+        throw new Error(message);
+      }
+
+      const updated = (payload as { settings?: AutomationSettings }).settings;
+      if (!updated) {
+        throw new Error("Pause update returned no settings payload.");
+      }
+
+      setSettingsDraft(updated);
+      setSettingsStatus(
+        updated.paused
+          ? "Polling is paused. Scheduled polling will not run."
+          : "Polling resumed. Scheduled polling is active."
+      );
+    } catch (error) {
+      setSettingsError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setSettingsSaving(false);
+    }
+  }, [automationToken, settingsDraft]);
 
   const addAuthorAndIngest = useCallback(async () => {
     const token = automationToken.trim();
@@ -1277,11 +1336,21 @@ export function ReportingDashboard({
                 >
                   {settingsSaving ? "Saving..." : "Save Settings"}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => void toggleAutomationPaused()}
+                  disabled={settingsSaving || settingsLoading || !settingsDraft}
+                >
+                  {settingsDraft?.paused ? "Resume Polling" : "Pause Polling"}
+                </button>
               </div>
               {settingsError ? <p className={styles.settingsError}>{settingsError}</p> : null}
               {settingsStatus ? <p className={styles.settingsStatus}>{settingsStatus}</p> : null}
               {settingsDraft ? (
                 <>
+                  <p className={styles.settingsHint}>
+                    Polling status: <strong>{settingsDraft.paused ? "Paused" : "Active"}</strong>
+                  </p>
                   <div className={styles.settingsGrid}>
                     <label>
                       Poll Interval (minutes)

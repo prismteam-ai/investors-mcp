@@ -1096,6 +1096,39 @@ async function handleMonitor(req: Request): Promise<Response> {
     autoBackfillWindowHours > 0 ? Date.now() - autoBackfillWindowHours * 60 * 60 * 1000 : Number.NaN;
   const topK = parsePositiveInt(url.searchParams.get("topK"), settings.defaultTopK, 1, 20);
   const authorFilter = normalizeWhitespace(url.searchParams.get("author") || "").toLowerCase();
+  const recordSkippedPolls = parseBoolean(process.env.AUTOMATION_RECORD_SKIPPED_POLLS || null, false);
+
+  if (settings.paused && !forceRun && !authorFilter) {
+    const runSummary = {
+      startedAt,
+      finishedAt: new Date().toISOString(),
+      dryRun,
+      backfill,
+      ingestToRag,
+      forceRun,
+      paused: true,
+      batchSizeRequested: batchSize,
+      maxPostsPerAuthor,
+      topK,
+      pollIntervalMinutes: settings.pollIntervalMinutes,
+      skipped: true,
+      skipReason: "paused",
+      processedAuthorCount: 0,
+      processedAuthors: [],
+      stateBlobPath: "",
+    };
+
+    let runBlobPath = "";
+    if (recordSkippedPolls) {
+      runBlobPath = await saveBlobJson(RUNS_PREFIX, runSummary);
+    }
+
+    return jsonResponse(200, {
+      ok: true,
+      ...runSummary,
+      ...(runBlobPath ? { runBlobPath } : {}),
+    });
+  }
 
   const watchlist = await loadWatchlist();
   if (watchlist.length === 0) {
@@ -1148,7 +1181,6 @@ async function handleMonitor(req: Request): Promise<Response> {
 
   const pollIntervalMs = settings.pollIntervalMinutes * 60_000;
   const lastRunTs = Date.parse(state.lastRunStartedAt || state.updatedAt || "");
-  const recordSkippedPolls = parseBoolean(process.env.AUTOMATION_RECORD_SKIPPED_POLLS || null, false);
   if (
     !authorFilter &&
     !dryRun &&
