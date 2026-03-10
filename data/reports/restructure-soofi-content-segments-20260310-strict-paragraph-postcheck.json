@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-03-10T21:06:34.595Z",
+  "dryRun": true,
+  "origin": "https://investors-mcp.vercel.app",
+  "prefix": "investors/soofisafavi/",
+  "totals": {
+    "sourceGroups": 179,
+    "groupsNeedingMigration": 0,
+    "segmentsCreated": 0,
+    "legacyVectorsDeleted": 0,
+    "legacyBlobsDeleted": 0,
+    "groupsFailed": 0,
+    "groupsSkipped": 179,
+    "articleGroups": 18,
+    "articleGroupsEnriched": 0,
+    "articleGroupsWithFullFetchMiss": 0
+  },
+  "groups": []
+}

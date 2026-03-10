@@ -31,6 +31,13 @@ const STATE_PREFIX = "automation/x-monitor-state/";
 const STATE_LATEST_PATH = `${STATE_PREFIX}latest.json`;
 const RUNS_PREFIX = "automation/x-monitor-runs/";
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
+const DEFAULT_X_WEB_ARTICLE_ENTITY_QUERY_ID = "i1GUp3zg_bzMUQdEuT3XPg";
+const DEFAULT_X_WEB_ARTICLE_ENTITY_OPERATION = "ArticleEntityResultByRestId";
+const X_V2_TWEET_FIELDS = "article,created_at,entities,note_tweet,text";
+const X_V2_TWEET_EXPANSIONS = "article.cover_media,article.media_entities";
+let cachedDiscoveredXWebBearerToken: string | null | undefined = undefined;
+let cachedDiscoveredArticleEntityQueryId: string | null | undefined = undefined;
+const xWebGuestTokenByBearer = new Map<string, string>();
 
 type AuthorHandleMap = Record<string, string>;
 
@@ -73,6 +80,9 @@ type SoofiContextMatch = {
   sourceUri?: string;
   title?: string;
   contentType?: "post" | "article";
+  segmentType?: "post_full" | "article_full" | "article_paragraph";
+  segmentIndex?: number;
+  segmentCount?: number;
   date?: string;
   contentCreatedAt?: string;
   contentSnippet: string;
@@ -113,6 +123,18 @@ function jsonResponse(status: number, body: unknown): Response {
 
 function normalizeWhitespace(value: string): string {
   return value.replace(/\r/g, "").replace(/\s+/g, " ").trim();
+}
+
+function normalizeParagraphWhitespace(value: string): string {
+  return value
+    .replace(/\r/g, "")
+    .replace(/\t/g, " ")
+    .replace(/\u00a0/g, " ")
+    .replace(/[ ]{2,}/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n[ \t]+/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 function truncateToHeader(text: string, maxLength = 80): string {
@@ -211,6 +233,21 @@ function parseSoofiContextContentTypeScope(value: string | undefined): "post" | 
   return "article";
 }
 
+function parseSoofiContextSegmentTypeScope(
+  value: string | undefined
+): "post_full" | "article_full" | "article_paragraph" | "all" {
+  const normalized = normalizeWhitespace(String(value || "")).toLowerCase();
+  if (
+    normalized === "post_full" ||
+    normalized === "article_full" ||
+    normalized === "article_paragraph" ||
+    normalized === "all"
+  ) {
+    return normalized;
+  }
+  return "article_full";
+}
+
 function toNormalizedSet(values: string[] | undefined): Set<string> {
   if (!Array.isArray(values)) return new Set<string>();
   return new Set(values.map((value) => normalizeWhitespace(value)).filter(Boolean));
@@ -249,9 +286,14 @@ function statusIdFromHash(handle: string, text: string): string {
 }
 
 function markdownLinksToText(value: string): string {
-  return value.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (_whole, label) => {
-    if (/^Image\s+\d+/i.test(label)) return "";
-    return String(label || "");
+  return value.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (_whole, label, url) => {
+    const normalizedLabel = String(label || "");
+    const normalizedUrl = normalizeWhitespace(String(url || ""));
+    if (/^Image\s+\d+/i.test(normalizedLabel)) return "";
+    if (/(?:https?:\/\/)?x\.com\/i\/article\/\d+/i.test(normalizedUrl)) {
+      return `${normalizedLabel} ${normalizedUrl}`.trim();
+    }
+    return normalizedLabel;
   });
 }
 
@@ -274,6 +316,15 @@ function pickFirstString(values: unknown[]): string {
   for (const value of values) {
     if (typeof value !== "string") continue;
     const normalized = normalizeWhitespace(value);
+    if (normalized) return normalized;
+  }
+  return "";
+}
+
+function pickFirstParagraphString(values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value !== "string") continue;
+    const normalized = normalizeParagraphWhitespace(value);
     if (normalized) return normalized;
   }
   return "";
@@ -325,7 +376,9 @@ function buildTextFromXApiTweet(tweet: unknown): { header: string; text: string;
     : "";
 
   let body = article
-    ? pickFirstString([
+    ? pickFirstParagraphString([
+        article.plain_text,
+        article.plainText,
         article.body,
         article.text,
         article.content,
@@ -352,21 +405,23 @@ function buildTextFromXApiTweet(tweet: unknown): { header: string; text: string;
     body = deduped.join("\n\n");
   }
 
-  const noteTweetText = normalizeWhitespace(
+  const noteTweetText = normalizeParagraphWhitespace(
     String(
       row.note_tweet && typeof row.note_tweet === "object"
         ? ((row.note_tweet as Record<string, unknown>).text ?? "")
         : ""
     )
   );
-  const shortText = normalizeWhitespace(String(row.text ?? ""));
+  const shortText = normalizeParagraphWhitespace(String(row.text ?? ""));
   const fallbackTweetText = noteTweetText || shortText;
   if (!body && fallbackTweetText) {
     body = fallbackTweetText;
   }
 
   const content = articleTitle && body ? `${articleTitle}\n\n${body}` : articleTitle || body;
-  const normalizedContent = normalizeWhitespace(content);
+  const normalizedContent = article
+    ? normalizeParagraphWhitespace(content)
+    : normalizeWhitespace(content);
   if (!normalizedContent) return null;
 
   return {
@@ -374,6 +429,538 @@ function buildTextFromXApiTweet(tweet: unknown): { header: string; text: string;
     text: normalizedContent,
     contentType: article ? "article" : "post",
   };
+}
+
+function normalizeBearerToken(value: string): string {
+  const normalized = normalizeWhitespace(value || "");
+  if (!normalized) return "";
+  try {
+    const decoded = decodeURIComponent(normalized);
+    return normalizeWhitespace(decoded || normalized);
+  } catch {
+    return normalized;
+  }
+}
+
+function extractArticleRestIdFromText(value: string): string {
+  const text = String(value || "");
+  const patterns = [
+    /(?:https?:\/\/)?x\.com\/i\/article\/(\d{8,})/i,
+    /(?:https?:\/\/)?twitter\.com\/i\/article\/(\d{8,})/i,
+    /\/article\/(\d{8,})/i,
+  ];
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match?.[1]) return match[1];
+  }
+  return "";
+}
+
+function extractArticleRestIdFromTweet(tweet: Record<string, unknown>): string {
+  const article =
+    tweet.article && typeof tweet.article === "object"
+      ? (tweet.article as Record<string, unknown>)
+      : null;
+  if (!article) return "";
+
+  const directCandidates = [
+    article.rest_id,
+    article.id,
+    article.article_id,
+    article.entity_id,
+    article.id_str,
+  ];
+  for (const candidate of directCandidates) {
+    const value = normalizeWhitespace(String(candidate || ""));
+    if (/^\d{8,}$/.test(value)) return value;
+  }
+
+  const urlCandidates = [
+    article.url,
+    article.link,
+    article.canonical_url,
+    article.permalink,
+    article.short_url,
+    article.share_url,
+  ];
+  for (const candidate of urlCandidates) {
+    const restId = extractArticleRestIdFromText(String(candidate || ""));
+    if (restId) return restId;
+  }
+
+  const serialized = JSON.stringify(article);
+  return extractArticleRestIdFromText(serialized);
+}
+
+function shouldAttemptFullArticleFetch(articleText: string, articleRestId: string): boolean {
+  if (!articleRestId) return false;
+  const normalized = normalizeParagraphWhitespace(articleText || "");
+  if (!normalized) return true;
+  if (normalized.length < 1400) return true;
+  if (/[.…]\s*$/.test(normalized)) return true;
+  if (/\bthis page is not supported\b/i.test(normalized)) return true;
+  if (/(?:https?:\/\/)?x\.com\/i\/article\/\d+/i.test(normalized)) return true;
+  return false;
+}
+
+function isLikelyNarrativeText(value: string): boolean {
+  const normalized = normalizeParagraphWhitespace(value || "");
+  if (normalized.length < 30) return false;
+  if (/^https?:\/\//i.test(normalized)) return false;
+  if (/^x\.com\//i.test(normalized)) return false;
+  const words = normalized.split(/\s+/).filter(Boolean);
+  return words.length >= 6;
+}
+
+function dedupeNarrativeFragments(values: string[], limit = 12): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const value of values) {
+    const normalized = normalizeParagraphWhitespace(value || "");
+    if (!isLikelyNarrativeText(normalized)) continue;
+    const key = normalized.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(normalized);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+function toArticleEnrichmentFromUnknown(value: unknown): { header: string; text: string } | null {
+  const candidates: Record<string, unknown>[] = [];
+  const seen = new Set<unknown>();
+
+  const walk = (node: unknown): void => {
+    if (!node || typeof node !== "object") return;
+    if (seen.has(node)) return;
+    seen.add(node);
+
+    if (Array.isArray(node)) {
+      for (const entry of node) walk(entry);
+      return;
+    }
+
+    const row = node as Record<string, unknown>;
+    const keys = Object.keys(row);
+    if (
+      keys.some((key) =>
+        /(article|title|headline|plain_text|full_text|preview_text|summary|description|content|body|paragraph|rich)/i.test(
+          key
+        )
+      )
+    ) {
+      candidates.push(row);
+    }
+    for (const nested of Object.values(row)) walk(nested);
+  };
+
+  walk(value);
+
+  let best: { header: string; text: string } | null = null;
+  let bestLength = 0;
+  for (const candidate of candidates) {
+    const title = pickFirstString([
+      candidate.title,
+      candidate.headline,
+      candidate.name,
+      candidate.display_title,
+    ]);
+    let body = pickFirstParagraphString([
+      candidate.plain_text,
+      candidate.plainText,
+      candidate.body,
+      candidate.text,
+      candidate.content,
+      candidate.full_text,
+      candidate.preview_text,
+      candidate.summary,
+      candidate.description,
+      candidate.excerpt,
+      candidate.markdown,
+    ]);
+
+    if (!body) {
+      const fragments = dedupeNarrativeFragments(collectBodyStrings(candidate));
+      body = fragments.join("\n\n");
+    }
+
+    const combined = normalizeParagraphWhitespace(title && body ? `${title}\n\n${body}` : title || body);
+    if (!combined) continue;
+    if (combined.length <= bestLength) continue;
+    bestLength = combined.length;
+    best = {
+      header: title || truncateToHeader(combined),
+      text: combined,
+    };
+  }
+
+  if (!best) return null;
+  if (best.text.length < 80) return null;
+  if (/\bthis page is not supported\b/i.test(best.text)) return null;
+  if (/\bdon['’]t miss what['’]s happening\b/i.test(best.text)) return null;
+  return best;
+}
+
+function extractAssignedJsonPayload(html: string, marker: string): string {
+  const markerIndex = html.indexOf(marker);
+  if (markerIndex < 0) return "";
+  let index = markerIndex + marker.length;
+  while (index < html.length && /\s/.test(html[index])) index += 1;
+
+  const opening = html[index];
+  if (opening !== "{" && opening !== "[") return "";
+  const closing = opening === "{" ? "}" : "]";
+
+  let depth = 0;
+  let inString = false;
+  let stringQuote = "";
+  let escaping = false;
+  for (let i = index; i < html.length; i += 1) {
+    const char = html[i];
+    if (inString) {
+      if (escaping) {
+        escaping = false;
+        continue;
+      }
+      if (char === "\\") {
+        escaping = true;
+        continue;
+      }
+      if (char === stringQuote) {
+        inString = false;
+        stringQuote = "";
+      }
+      continue;
+    }
+
+    if (char === `"` || char === `'`) {
+      inString = true;
+      stringQuote = char;
+      continue;
+    }
+    if (char === opening) depth += 1;
+    if (char === closing) {
+      depth -= 1;
+      if (depth === 0) {
+        return html.slice(index, i + 1);
+      }
+    }
+  }
+  return "";
+}
+
+function parseMainBundleUrlFromArticleHtml(html: string): string {
+  const match = html.match(/https:\/\/abs\.twimg\.com\/responsive-web\/client-web\/main\.[a-f0-9]+a?\.js/i);
+  return normalizeWhitespace(match?.[0] || "");
+}
+
+function parseTwitterArticlesBundleHashFromArticleHtml(html: string): string {
+  const match = html.match(/"bundle\.TwitterArticles":"([a-f0-9]{7,8})"/i);
+  return normalizeWhitespace(match?.[1] || "");
+}
+
+async function discoverXWebBearerTokenFromArticlePage(articleRestId: string): Promise<string> {
+  if (cachedDiscoveredXWebBearerToken !== undefined) {
+    return cachedDiscoveredXWebBearerToken || "";
+  }
+
+  try {
+    const articleUrl = `https://x.com/i/article/${encodeURIComponent(articleRestId)}`;
+    const articleResponse = await fetch(articleUrl, {
+      headers: {
+        accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "user-agent":
+          "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
+      },
+      cache: "no-store",
+    });
+    if (!articleResponse.ok) {
+      cachedDiscoveredXWebBearerToken = null;
+      return "";
+    }
+
+    const html = await articleResponse.text();
+    const mainBundleUrl = parseMainBundleUrlFromArticleHtml(html);
+    if (!mainBundleUrl) {
+      cachedDiscoveredXWebBearerToken = null;
+      return "";
+    }
+
+    const mainResponse = await fetch(mainBundleUrl, {
+      headers: {
+        accept: "*/*",
+        "user-agent":
+          "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
+      },
+      cache: "no-store",
+    });
+    if (!mainResponse.ok) {
+      cachedDiscoveredXWebBearerToken = null;
+      return "";
+    }
+
+    const mainBundle = await mainResponse.text();
+    const match = mainBundle.match(/AAAA[A-Za-z0-9%_\-=]{60,}/);
+    const token = normalizeBearerToken(match?.[0] || "");
+    cachedDiscoveredXWebBearerToken = token || null;
+    return token;
+  } catch {
+    cachedDiscoveredXWebBearerToken = null;
+    return "";
+  }
+}
+
+async function discoverArticleEntityQueryIdFromArticlePage(articleRestId: string): Promise<string> {
+  if (cachedDiscoveredArticleEntityQueryId !== undefined) {
+    return cachedDiscoveredArticleEntityQueryId || "";
+  }
+
+  try {
+    const articleUrl = `https://x.com/i/article/${encodeURIComponent(articleRestId)}`;
+    const articleResponse = await fetch(articleUrl, {
+      headers: {
+        accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "user-agent":
+          "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
+      },
+      cache: "no-store",
+    });
+    if (!articleResponse.ok) {
+      cachedDiscoveredArticleEntityQueryId = null;
+      return "";
+    }
+
+    const html = await articleResponse.text();
+    const hash = parseTwitterArticlesBundleHashFromArticleHtml(html);
+    if (!hash) {
+      cachedDiscoveredArticleEntityQueryId = null;
+      return "";
+    }
+
+    const bundleUrl = `https://abs.twimg.com/responsive-web/client-web/bundle.TwitterArticles.${hash}a.js`;
+    const bundleResponse = await fetch(bundleUrl, {
+      headers: {
+        accept: "*/*",
+        "user-agent":
+          "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
+      },
+      cache: "no-store",
+    });
+    if (!bundleResponse.ok) {
+      cachedDiscoveredArticleEntityQueryId = null;
+      return "";
+    }
+
+    const bundle = await bundleResponse.text();
+    const match = bundle.match(/queryId:"([^"]+)",operationName:"ArticleEntityResultByRestId"/);
+    const queryId = normalizeWhitespace(match?.[1] || "");
+    cachedDiscoveredArticleEntityQueryId = queryId || null;
+    return queryId;
+  } catch {
+    cachedDiscoveredArticleEntityQueryId = null;
+    return "";
+  }
+}
+
+async function getXWebGuestToken(bearerToken: string): Promise<string> {
+  const normalized = normalizeBearerToken(bearerToken);
+  if (!normalized) return "";
+  const cached = xWebGuestTokenByBearer.get(normalized);
+  if (cached) return cached;
+
+  try {
+    const response = await fetch("https://api.x.com/1.1/guest/activate.json", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${normalized}`,
+        accept: "application/json",
+        "user-agent":
+          "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
+      },
+      cache: "no-store",
+    });
+    if (!response.ok) return "";
+    const json = (await response.json()) as { guest_token?: string };
+    const guestToken = normalizeWhitespace(String(json.guest_token || ""));
+    if (!guestToken) return "";
+    xWebGuestTokenByBearer.set(normalized, guestToken);
+    return guestToken;
+  } catch {
+    return "";
+  }
+}
+
+async function fetchArticleEntityFromXWeb(articleRestId: string): Promise<{ header: string; text: string } | null> {
+  const explicitQueryId = normalizeWhitespace(process.env.X_WEB_ARTICLE_ENTITY_QUERY_ID || "");
+  const operationName =
+    normalizeWhitespace(process.env.X_WEB_ARTICLE_ENTITY_OPERATION || "") ||
+    DEFAULT_X_WEB_ARTICLE_ENTITY_OPERATION;
+  const discoveredQueryId =
+    explicitQueryId || (await discoverArticleEntityQueryIdFromArticlePage(articleRestId)) || DEFAULT_X_WEB_ARTICLE_ENTITY_QUERY_ID;
+
+  const envWebBearer = normalizeBearerToken(process.env.X_WEB_BEARER_TOKEN || "");
+  const envApiBearer = normalizeBearerToken(process.env.X_BEARER_TOKEN || "");
+  const discoveredWebBearer = await discoverXWebBearerTokenFromArticlePage(articleRestId);
+  const bearerCandidates = Array.from(
+    new Set([envWebBearer, envApiBearer, discoveredWebBearer].filter(Boolean))
+  );
+  if (!bearerCandidates.length) return null;
+  const xAuthToken = normalizeWhitespace(process.env.X_AUTH_TOKEN || "");
+  const xCsrfToken = normalizeWhitespace(process.env.X_CT0 || process.env.X_CSRF_TOKEN || "");
+  const xCookieHeader =
+    xAuthToken && xCsrfToken ? `auth_token=${xAuthToken}; ct0=${xCsrfToken}` : "";
+
+  const features = {
+    profile_label_improvements_pcf_label_in_post_enabled: true,
+    responsive_web_profile_redirect_enabled: false,
+    rweb_tipjar_consumption_enabled: true,
+    verified_phone_label_enabled: false,
+    responsive_web_graphql_skip_user_profile_image_extensions_enabled: false,
+    responsive_web_graphql_timeline_navigation_enabled: true,
+  };
+  const fieldToggles = {
+    withPayments: false,
+    withAuxiliaryUserLabels: false,
+  };
+
+  const variableCandidates: Array<Record<string, string>> = [
+    { rest_id: articleRestId },
+    { restId: articleRestId },
+    { articleId: articleRestId },
+    { id: articleRestId },
+    { articleRestId },
+  ];
+
+  for (const bearerToken of bearerCandidates) {
+    const guestToken = await getXWebGuestToken(bearerToken);
+    const guestTokenCandidates = guestToken ? [guestToken, ""] : [""];
+
+    for (const guestTokenValue of guestTokenCandidates) {
+      for (const variables of variableCandidates) {
+        try {
+          const url = new URL(`https://x.com/i/api/graphql/${discoveredQueryId}/${operationName}`);
+          url.searchParams.set("variables", JSON.stringify(variables));
+          url.searchParams.set("features", JSON.stringify(features));
+          url.searchParams.set("fieldToggles", JSON.stringify(fieldToggles));
+
+          const headers: Record<string, string> = {
+            authorization: `Bearer ${bearerToken}`,
+            "x-twitter-active-user": "yes",
+            "x-twitter-client-language": "en",
+            accept: "application/json",
+            "user-agent":
+              "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
+          };
+          if (guestTokenValue) headers["x-guest-token"] = guestTokenValue;
+          if (xCookieHeader) headers.cookie = xCookieHeader;
+          if (xCsrfToken) headers["x-csrf-token"] = xCsrfToken;
+
+          const response = await fetch(url, {
+            headers,
+            cache: "no-store",
+          });
+          if (!response.ok) continue;
+
+          const json = await response.json();
+          const parsed = toArticleEnrichmentFromUnknown(json);
+          if (parsed && parsed.text.length >= 120) return parsed;
+        } catch {
+          // continue fallback chain
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
+async function fetchArticleEntityFromPublicPage(articleRestId: string): Promise<{ header: string; text: string } | null> {
+  try {
+    const articleUrl = `https://x.com/i/article/${encodeURIComponent(articleRestId)}`;
+    const response = await fetch(articleUrl, {
+      headers: {
+        accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "user-agent":
+          "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
+      },
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    const html = await response.text();
+    const statePayload = extractAssignedJsonPayload(html, "window.__INITIAL_STATE__=");
+    if (!statePayload) return null;
+    const state = JSON.parse(statePayload);
+    const parsed = toArticleEnrichmentFromUnknown(state);
+    if (!parsed || parsed.text.length < 120) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchFullArticleByRestId(articleRestId: string): Promise<{ header: string; text: string } | null> {
+  const fromEntityApi = await fetchArticleEntityFromXWeb(articleRestId);
+  if (fromEntityApi) return fromEntityApi;
+  return fetchArticleEntityFromPublicPage(articleRestId);
+}
+
+type XApiTweetsByIdsResponse = {
+  status?: number;
+  detail?: string;
+  title?: string;
+  data?: Array<Record<string, unknown>>;
+};
+
+async function fetchTweetsByIdsFromXApi(
+  ids: string[],
+  params: { bearerToken: string; baseUrl: string }
+): Promise<Map<string, Record<string, unknown>>> {
+  const out = new Map<string, Record<string, unknown>>();
+  const uniqueIds = Array.from(
+    new Set(
+      ids
+        .map((id) => normalizeWhitespace(id))
+        .filter((id) => /^\d+$/.test(id))
+    )
+  );
+  if (!uniqueIds.length) return out;
+
+  for (let i = 0; i < uniqueIds.length; i += 100) {
+    const chunk = uniqueIds.slice(i, i + 100);
+    const query = new URLSearchParams({
+      ids: chunk.join(","),
+      "tweet.fields": X_V2_TWEET_FIELDS,
+      expansions: X_V2_TWEET_EXPANSIONS,
+    });
+
+    const response = await fetch(`${params.baseUrl}/2/tweets?${query.toString()}`, {
+      headers: {
+        authorization: `Bearer ${params.bearerToken}`,
+        accept: "application/json",
+        "user-agent":
+          "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
+      },
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      throw new Error(`X API HTTP ${response.status}`);
+    }
+
+    const json = (await response.json()) as XApiTweetsByIdsResponse;
+    if (typeof json.status === "number" && json.status >= 400) {
+      const detail = normalizeWhitespace(String(json.detail || json.title || "X API failed"));
+      throw new Error(`X API ${json.status}: ${detail}`);
+    }
+
+    for (const tweet of json.data || []) {
+      const id = normalizeWhitespace(String(tweet.id || ""));
+      if (!id) continue;
+      out.set(id, tweet);
+    }
+  }
+
+  return out;
 }
 
 async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
@@ -404,44 +991,9 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
     /\/$/,
     ""
   );
-  const tweetsById = new Map<string, Record<string, unknown>>();
+  let tweetsById = new Map<string, Record<string, unknown>>();
   try {
-    for (let i = 0; i < ids.length; i += 100) {
-      const chunk = ids.slice(i, i + 100);
-      const query = new URLSearchParams({
-        ids: chunk.join(","),
-        "tweet.fields": "article,created_at,note_tweet,text",
-      });
-      const response = await fetch(`${baseUrl}/2/tweets?${query.toString()}`, {
-        headers: {
-          authorization: `Bearer ${bearerToken}`,
-          accept: "application/json",
-          "user-agent":
-            "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
-        },
-        cache: "no-store",
-      });
-      if (!response.ok) {
-        throw new Error(`X API HTTP ${response.status}`);
-      }
-
-      const json = (await response.json()) as {
-        status?: number;
-        detail?: string;
-        title?: string;
-        data?: Array<Record<string, unknown>>;
-      };
-      if (typeof json.status === "number" && json.status >= 400) {
-        const detail = normalizeWhitespace(String(json.detail || json.title || "X API failed"));
-        throw new Error(`X API ${json.status}: ${detail}`);
-      }
-
-      for (const tweet of json.data || []) {
-        const id = normalizeWhitespace(String(tweet.id || ""));
-        if (!id) continue;
-        tweetsById.set(id, tweet);
-      }
-    }
+    tweetsById = await fetchTweetsByIdsFromXApi(ids, { bearerToken, baseUrl });
   } catch (error) {
     console.warn("X API enrichment unavailable for monitor run; using fallback type inference.", {
       error: error instanceof Error ? error.message : String(error),
@@ -449,9 +1001,15 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
     return fallbackTyped;
   }
 
-  return fallbackTyped.map((post) => {
+  const fullArticleCache = new Map<string, { header: string; text: string } | null>();
+  const enriched: ParsedPost[] = [];
+
+  for (const post of fallbackTyped) {
     const tweet = tweetsById.get(post.statusId);
-    if (!tweet) return post;
+    if (!tweet) {
+      enriched.push(post);
+      continue;
+    }
 
     const built = buildTextFromXApiTweet(tweet);
     const createdAt = parseTwitterCreatedAt(String(tweet.created_at || ""));
@@ -459,7 +1017,7 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
     const date = contentCreatedAt ? contentCreatedAt.slice(0, 10) : post.date;
 
     if (!built) {
-      return {
+      enriched.push({
         ...post,
         date,
         contentCreatedAt,
@@ -467,21 +1025,50 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
           post.contentType === "article"
             ? "article"
             : inferContentType(post.sourceUri, post.text),
-      };
+      });
+      continue;
     }
 
-    return {
+    let finalHeader = built.header || post.header;
+    let finalText = built.text || post.text;
+    const inferredType =
+      built.contentType === "article"
+        ? "article"
+        : inferContentType(post.sourceUri, built.text || post.text);
+
+    if (inferredType === "article") {
+      const articleRestId = extractArticleRestIdFromTweet(tweet) || extractArticleRestIdFromText(finalText);
+      if (shouldAttemptFullArticleFetch(finalText, articleRestId)) {
+        if (!fullArticleCache.has(articleRestId)) {
+          // Primary path: X API v2 tweet fields (article/note/entities/text).
+          // Fallback path: X web entity/public page fetch by article rest id.
+          const xApiCandidate = buildTextFromXApiTweet(tweet);
+          if (xApiCandidate?.contentType === "article" && xApiCandidate.text.length > post.text.length + 40) {
+            fullArticleCache.set(articleRestId, { header: xApiCandidate.header, text: xApiCandidate.text });
+          } else {
+            const fullArticle = articleRestId ? await fetchFullArticleByRestId(articleRestId) : null;
+            fullArticleCache.set(articleRestId, fullArticle);
+          }
+        }
+        const fullArticle = fullArticleCache.get(articleRestId) || null;
+        if (fullArticle && fullArticle.text.length > finalText.length + 40) {
+          finalHeader = fullArticle.header || finalHeader;
+          finalText = fullArticle.text;
+        }
+      }
+    }
+
+    enriched.push({
       ...post,
-      header: built.header || post.header,
-      text: built.text || post.text,
+      header: finalHeader,
+      text: finalText,
       date,
       contentCreatedAt,
-      contentType:
-        built.contentType === "article"
-          ? "article"
-          : inferContentType(post.sourceUri, built.text || post.text),
-    };
-  });
+      contentType: inferredType === "article" ? "article" : "post",
+    });
+  }
+
+  return enriched;
 }
 
 async function readJsonFile<T>(relativePath: string): Promise<T> {
@@ -899,34 +1486,83 @@ async function loadAuthorSourceUriSet(authorNormalized: string): Promise<Set<str
   return sourceUris;
 }
 
-async function ingestPostIntoRag(post: ParsedPost, watch: WatchAuthor): Promise<void> {
-  const authorNormalized = normalizeAuthor(watch.author);
-  const indexedAt = new Date().toISOString();
-  const indexedAtTs = Date.parse(indexedAt);
+function splitArticleParagraphs(text: string, maxParagraphs = 200): string[] {
+  const normalized = String(text || "").replace(/\r/g, "\n").replace(/\u00a0/g, " ").trim();
+  if (!normalized) return [];
+
+  // Strict mode: only treat blank-line boundaries as paragraph breaks.
+  const paragraphs = normalized
+    .split(/\n\s*\n+/)
+    .map((block) => normalizeParagraphWhitespace(block).replace(/\n+/g, " ").trim())
+    .filter(Boolean);
+
+  if (paragraphs.length > 1) {
+    return paragraphs.slice(0, maxParagraphs);
+  }
+
+  const singleParagraph = normalizeParagraphWhitespace(normalized).replace(/\n+/g, " ").trim();
+  return singleParagraph ? [singleParagraph] : [];
+}
+
+async function ingestSegmentIntoRag(params: {
+  post: ParsedPost;
+  watch: WatchAuthor;
+  authorNormalized: string;
+  indexedAt: string;
+  indexedAtTs: number;
+  contentType: "post" | "article";
+  segmentType: "post_full" | "article_full" | "article_paragraph";
+  segmentIndex?: number;
+  segmentCount?: number;
+  content: string;
+  title: string;
+}): Promise<void> {
+  const {
+    post,
+    watch,
+    authorNormalized,
+    indexedAt,
+    indexedAtTs,
+    contentType,
+    segmentType,
+    segmentIndex,
+    segmentCount,
+    content,
+    title,
+  } = params;
+
   const dateTs = Date.parse(`${post.date}T00:00:00.000Z`);
   const contentCreatedAtTs = Date.parse(post.contentCreatedAt);
-  const contentType = post.contentType || inferContentType(post.sourceUri, post.text);
-
-  const textToEmbed = `${post.header}\n\n${post.text}`;
+  const textToEmbed = title ? `${title}\n\n${content}` : content;
   const embedding = await embedQuery(textToEmbed);
 
+  const blobPath =
+    segmentType === "article_full"
+      ? `investors/${authorNormalized}/article-full`
+      : segmentType === "article_paragraph"
+        ? `investors/${authorNormalized}/article-paragraph`
+        : `investors/${authorNormalized}/post`;
+
   const blobContent = {
-    content: post.text,
+    content,
     author: watch.author,
     company: watch.company || undefined,
     date: post.date,
     dateTs,
     contentCreatedAt: post.contentCreatedAt,
     contentCreatedAtTs,
-    title: post.header,
+    title,
     authors: [watch.author],
     contentType,
+    segmentType,
+    segmentIndex,
+    segmentCount,
     sourceUri: post.sourceUri,
     createdAt: indexedAt,
     createdAtTs: indexedAtTs,
+    kind: segmentType,
   };
 
-  const blobPath = `investors/${authorNormalized}/paragraph`;
   const blob = await putBlobJson(blobPath, blobContent);
 
   try {
@@ -942,17 +1578,77 @@ async function ingestPostIntoRag(post: ParsedPost, watch: WatchAuthor): Promise<
         contentCreatedAt: post.contentCreatedAt,
         contentCreatedAtTs,
         contentType,
-        title: post.header,
+        segmentType,
+        segmentIndex,
+        segmentCount,
+        title,
         sourceUri: post.sourceUri,
         createdAt: indexedAt,
         createdAtTs: indexedAtTs,
-        kind: "paragraph",
+        kind: segmentType,
       },
     });
   } catch (error) {
     await deleteBlobJson(blob.url).catch(() => undefined);
     throw error;
   }
+}
+
+async function ingestPostIntoRag(post: ParsedPost, watch: WatchAuthor): Promise<void> {
+  const authorNormalized = normalizeAuthor(watch.author);
+  const indexedAt = new Date().toISOString();
+  const indexedAtTs = Date.parse(indexedAt);
+  const contentType = post.contentType || inferContentType(post.sourceUri, post.text);
+
+  if (contentType === "article") {
+    const paragraphs = splitArticleParagraphs(post.text);
+    const paragraphRows = paragraphs.length ? paragraphs : [normalizeParagraphWhitespace(post.text)].filter(Boolean);
+    const segmentCount = paragraphRows.length || 1;
+
+    await ingestSegmentIntoRag({
+      post,
+      watch,
+      authorNormalized,
+      indexedAt,
+      indexedAtTs,
+      contentType: "article",
+      segmentType: "article_full",
+      segmentCount,
+      content: post.text,
+      title: post.header,
+    });
+
+    for (let index = 0; index < paragraphRows.length; index += 1) {
+      await ingestSegmentIntoRag({
+        post,
+        watch,
+        authorNormalized,
+        indexedAt,
+        indexedAtTs,
+        contentType: "article",
+        segmentType: "article_paragraph",
+        segmentIndex: index + 1,
+        segmentCount,
+        content: paragraphRows[index],
+        title: post.header,
+      });
+    }
+    return;
+  }
+
+  await ingestSegmentIntoRag({
+    post,
+    watch,
+    authorNormalized,
+    indexedAt,
+    indexedAtTs,
+    contentType: "post",
+    segmentType: "post_full",
+    segmentIndex: 1,
+    segmentCount: 1,
+    content: post.text,
+    title: post.header,
+  });
 }
 
 async function getSoofiContextMatches(
@@ -962,11 +1658,15 @@ async function getSoofiContextMatches(
   const contextContentTypeScope = parseSoofiContextContentTypeScope(
     process.env.AUTOMATION_SOOFI_CONTEXT_CONTENT_TYPE
   );
+  const contextSegmentTypeScope = parseSoofiContextSegmentTypeScope(
+    process.env.AUTOMATION_SOOFI_CONTEXT_SEGMENT_TYPE
+  );
   const embedding = await embedQuery(postText);
   const vectorResults = await queryInvestorVector({
     embedding,
     authorNormalized: "soofisafavi",
     contentType: contextContentTypeScope === "all" ? undefined : contextContentTypeScope,
+    segmentType: contextSegmentTypeScope === "all" ? undefined : contextSegmentTypeScope,
     topK,
   });
 
@@ -978,6 +1678,9 @@ async function getSoofiContextMatches(
         sourceUri?: string;
         title?: string;
         contentType?: string;
+        segmentType?: string;
+        segmentIndex?: number;
+        segmentCount?: number;
         date?: string;
         contentCreatedAt?: string;
       }>(
@@ -992,6 +1695,18 @@ async function getSoofiContextMatches(
           : metadataContentType === "article" || metadataContentType === "post"
             ? metadataContentType
             : undefined;
+      const blobSegmentType = String(blob?.segmentType || "").toLowerCase();
+      const metadataSegmentType = String(result.metadata.segmentType || "").toLowerCase();
+      const segmentType =
+        blobSegmentType === "post_full" ||
+        blobSegmentType === "article_full" ||
+        blobSegmentType === "article_paragraph"
+          ? blobSegmentType
+          : metadataSegmentType === "post_full" ||
+              metadataSegmentType === "article_full" ||
+              metadataSegmentType === "article_paragraph"
+            ? metadataSegmentType
+            : undefined;
       const date = normalizeWhitespace(
         String(blob?.date || result.metadata.date || "")
       );
@@ -1003,6 +1718,17 @@ async function getSoofiContextMatches(
         sourceUri: blob?.sourceUri,
         title: blob?.title,
         contentType,
+        segmentType,
+        segmentIndex: Number.isFinite(Number(blob?.segmentIndex))
+          ? Number(blob?.segmentIndex)
+          : Number.isFinite(Number(result.metadata.segmentIndex))
+            ? Number(result.metadata.segmentIndex)
+            : undefined,
+        segmentCount: Number.isFinite(Number(blob?.segmentCount))
+          ? Number(blob?.segmentCount)
+          : Number.isFinite(Number(result.metadata.segmentCount))
+            ? Number(result.metadata.segmentCount)
+            : undefined,
         date: date || undefined,
         contentCreatedAt: contentCreatedAt || undefined,
         contentSnippet: content.slice(0, 300),
@@ -1013,6 +1739,13 @@ async function getSoofiContextMatches(
         metadataContentType === "article" || metadataContentType === "post"
           ? metadataContentType
           : undefined;
+      const metadataSegmentType = String(result.metadata.segmentType || "").toLowerCase();
+      const segmentType =
+        metadataSegmentType === "post_full" ||
+        metadataSegmentType === "article_full" ||
+        metadataSegmentType === "article_paragraph"
+          ? metadataSegmentType
+          : undefined;
       const date = normalizeWhitespace(String(result.metadata.date || ""));
       const contentCreatedAt = normalizeWhitespace(String(result.metadata.contentCreatedAt || ""));
       matches.push({
@@ -1020,6 +1753,13 @@ async function getSoofiContextMatches(
         sourceUri: result.metadata.sourceUri as string | undefined,
         title: result.metadata.title as string | undefined,
         contentType,
+        segmentType,
+        segmentIndex: Number.isFinite(Number(result.metadata.segmentIndex))
+          ? Number(result.metadata.segmentIndex)
+          : undefined,
+        segmentCount: Number.isFinite(Number(result.metadata.segmentCount))
+          ? Number(result.metadata.segmentCount)
+          : undefined,
         date: date || undefined,
         contentCreatedAt: contentCreatedAt || undefined,
         contentSnippet: "",
@@ -1036,6 +1776,13 @@ function buildContextBlock(contextMatches: SoofiContextMatch[]): string {
       return [
         `Match ${index + 1} (score ${match.score.toFixed(4)}):`,
         match.contentType ? `Content Type: ${match.contentType}` : "Content Type: (unknown)",
+        match.segmentType
+          ? `Segment Type: ${match.segmentType}${
+              match.segmentIndex
+                ? ` (${match.segmentIndex}${match.segmentCount ? `/${match.segmentCount}` : ""})`
+                : ""
+            }`
+          : "Segment Type: (unknown)",
         match.contentCreatedAt
           ? `Posted At: ${match.contentCreatedAt}`
           : match.date
@@ -1389,9 +2136,9 @@ function buildAsanaTaskNotes(params: {
   } else {
     for (const match of contextMatches) {
       lines.push(
-        `- vectorScore=${match.score.toFixed(4)} | ${match.title || "(untitled)"} | ${
-          match.sourceUri || "(no source)"
-        }`
+        `- vectorScore=${match.score.toFixed(4)} | ${match.segmentType || "(segment?)"} | ${
+          match.title || "(untitled)"
+        } | ${match.sourceUri || "(no source)"}`
       );
       if (match.contentSnippet) {
         lines.push(`  snippet: ${match.contentSnippet}`);

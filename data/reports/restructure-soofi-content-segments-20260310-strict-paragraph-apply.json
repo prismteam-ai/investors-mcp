@@ -1,0 +1,1348 @@
+{
+  "generatedAt": "2026-03-10T21:04:19.868Z",
+  "dryRun": false,
+  "origin": "https://investors-mcp.vercel.app",
+  "prefix": "investors/soofisafavi/",
+  "totals": {
+    "sourceGroups": 179,
+    "groupsNeedingMigration": 18,
+    "segmentsCreated": 139,
+    "legacyVectorsDeleted": 139,
+    "legacyBlobsDeleted": 139,
+    "groupsFailed": 0,
+    "groupsSkipped": 161,
+    "articleGroups": 18,
+    "articleGroupsEnriched": 0,
+    "articleGroupsWithFullFetchMiss": 0
+  },
+  "groups": [
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2026423114825879760",
+      "contentType": "article",
+      "legacyRows": 7,
+      "structuredRows": 0,
+      "missingTargets": 7,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 6
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-1uNRhMckHpc3hvvvRl1AYkYpLh7FTf.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-F5WTxsNeTrXI52dseEIKWbtPfWp4HG.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-VZJ1Dx5u7MUKvzSZbmHAwFLMF6eN4u.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-XRoy5YCCZfiuO7xTNiWCqJSR0Ooius.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-btyx4VNp5q94L3lGpv2E0i0ZqsLPxz.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-lrFKB77eYZOT3F5h1EG2Ss9h6ebhFB.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-ysXp4vpj8J4OwC2m2PXyEWLgKnVQYx.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024263424016871642",
+      "contentType": "article",
+      "legacyRows": 7,
+      "structuredRows": 0,
+      "missingTargets": 7,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 6
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-7mGUegQX2beHvCvKMkO5xIacnsvrHe.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-3cu5beLTXlKRxBPYk6LxkiouCAaGiv.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-URlKCaIpP2siegvdYpYVqtWDeOg4DQ.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-Zz4yqVudkYjvfF92ScvW8o24V7ygXO.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-cABuWd8xInX6nsdVVl3xSodETgAUeu.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-eOixCwqRkdT33u4mfRsCNbqSp7SE94.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-yqScU0D0vR3Msb8fpuoi70rMdk0Yfx.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024542747407843688",
+      "contentType": "article",
+      "legacyRows": 7,
+      "structuredRows": 0,
+      "missingTargets": 7,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 6
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-CUqGh82tyJjfcp31ireHABRblRI6Cz.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-1rxCVA9VnZHcuYA8F2idEjzniNyhj4.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-B0ZXN7fpl87XlKLZWJRpSwDAkuY22R.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-L2PRVsFVExS4WWDP4KVJpW10JXll1a.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-Z7BSPD6vDjyJ0NZyuVvnOLKW8rHWfk.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-a2sQQPaocmjFTT38V0cKuvunLDTrx0.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-lP0JYflPlrJsmW2zu6eLoLZP7ffrWP.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024236203365531723",
+      "contentType": "article",
+      "legacyRows": 9,
+      "structuredRows": 0,
+      "missingTargets": 9,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 8,
+          "segmentCount": 8
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-G0OtoYt1w3g8rLbIBCi1hfeKV4Ciu4.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-JOEhz8jlJ7t8uKUxQZvyUpIq9WGO2D.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-U3hPQdTrMN0tvzOpVfWGGxBsgtLuCZ.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-aqWGuGNY9UwnfUi9s3nVt9nUi2EHjA.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-ftJjVU5sixzRbdO597aB97P1mJ144y.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-iH3ruoIzNZyqSNlIBItyNHoS3ch2uh.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-iq0y6BZkEW5lGiSgqjSQVpRSY2tQGb.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-kwemp3CKLr08QCnyuojPMgfK9k7EeQ.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-lDyfz3KmvILjga62ERInlnR964RTsE.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024265213600543140",
+      "contentType": "article",
+      "legacyRows": 7,
+      "structuredRows": 0,
+      "missingTargets": 7,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 6
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-LtmYkgVquFitmljb76G26JllppCG9s.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-8JhozQMrFYqyqtoLRPHvRFfr8QqMC6.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-KpqEdcKwWTV8Gn6VK7nodtWnxXdJXY.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-MfR74obOygSgmUS6d9fMvN5xBdlAWE.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-UPcf4d3VPwRCfeaPVF25caJnWj4T3q.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-c4P2UoUBo7wPHW1qmsFxnCfw7dIiYB.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-jyuvUpsLYx1zkkCwbZ5ZPcxav3eLbo.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024258135645405290",
+      "contentType": "article",
+      "legacyRows": 10,
+      "structuredRows": 0,
+      "missingTargets": 10,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 8,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 9,
+          "segmentCount": 9
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-Q8kmQZ9lA8dgNHE2T2K7ncHWdza1yw.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-1VFhuVQ9aYAtiPLUFPqHwKjlQ96JYP.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-1VFqXkfefrGMr0EpLsNGxc8lLDyz7L.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-2nwtoKZlKhu9K0GTDAlldBTzPohnJW.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-AVo0HhdiHrfN6HDU7NlLKB4OUCEQvA.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-EGc6RUx3volz9XgyS3fdQZXgkCVgmU.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-MoL86r08lAssYlku9hWugTyYKKXS4l.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-Py41HKHg4mZYuC9RqvIFSDAaocY8ae.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-SuPmha61A8Wo9319cz63j6xFFNmenB.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-v1lYCiTTmIYaG4tOvffB97JzK4DwkW.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2023910371480776843",
+      "contentType": "article",
+      "legacyRows": 8,
+      "structuredRows": 0,
+      "missingTargets": 8,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 7
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-RcZFBhpxbkCbmONMp7aqqieqc7rLQG.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-09CfbSZgn5BA4ADEMzBGAP2wl7CFfa.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-YLRPi9FqhePxcS61ZJaIlexqfG6bkU.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-YSPHLsGieYmCOC7zJOebzQWl9cNk2y.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-aIcvIiQD2MIiQ3f3RKOBvUsEAGAih6.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-gMMvBUmVw8qro2wULDlReyXKNkIEer.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-hElTiTDhveCXOX5Sf1onZAfE3UKYCc.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-wg2ncn3qiKWHF4wYS1j3bKiy7EIxRD.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2023966872488587370",
+      "contentType": "article",
+      "legacyRows": 7,
+      "structuredRows": 0,
+      "missingTargets": 7,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 6
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-S16ObfcbRcE1tzsAB6QtOLTUsiAftO.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-ArKZKFmBxl3Ap2pbwkIBKISESAOHpE.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-RPhl0LSspcjOlPhBoDww6zb07lmWZo.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-UIhdLdgId6OxQ30Hc7L3vb0fWVvKMD.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-c4ErFUU2gsRMf4BxfFaGEUvgnkQu2D.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-r8ZdkbvRigpy0w9unKUTKf4J15A8Dj.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-wewi59Bwdqsb3I0MHy9uGBjHbe3Ir2.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2029962288124547405",
+      "contentType": "article",
+      "legacyRows": 10,
+      "structuredRows": 0,
+      "missingTargets": 10,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 8,
+          "segmentCount": 9
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 9,
+          "segmentCount": 9
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-YCgpgjR4Y0lcIfNzhNbDFI5m3EeLz1.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-F3f0FMm8UCHnWb8wXTFS9iZATdZnf8.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-VGwoCjdHTCgXW0PcRKoYLcUHnKRXCQ.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-WMbWM3GCsvUfa0svFGxZncshwPPJLL.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-X1Xh327RfjQ3MwhBgnUPvV02LtK4w5.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-aSV9OklFrLJ4neE3Y8lovsWlLWvDhq.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-hxUnBl9um8PcA7c3ywmZ3zsZdImgov.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-oyiAuhVSpifwZ69ZdZ72wLWMJx14RT.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-qxA622vgxw8tjpl0Zw0K3nUMlmz3Rh.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-y5wIvZBuxcerqTd0XtcRldnxz51HnI.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024259590557512005",
+      "contentType": "article",
+      "legacyRows": 8,
+      "structuredRows": 0,
+      "missingTargets": 8,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 7
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-ZQVFQtXQEXcO5dZhTjnohjXBrnbFJG.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-GuPor8foX1GfNEcFmx4qkN2r7WrHZD.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-W6sIlTCOWzOAQmJDDZXS55fi1Xzy0x.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-btNrBQPSCZfINvXpPLY0Pg9i11De88.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-byBSP6Wf2n4CQYjARM7Uh2ymWU7CiX.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-lGFaDP4T1Cs4FgJVVvYr9j3UrTXqzb.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-nbttHLCP507Ezyx3q7jNVfvuFKQUoN.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-qHct4K1MA6atNnj2GMf4Q6HMwjUg62.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2028718582637777199",
+      "contentType": "article",
+      "legacyRows": 7,
+      "structuredRows": 0,
+      "missingTargets": 7,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 6
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-aT5qxcVKday073aPToDv2rFRYNmj9U.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-5SyngyDd1fiMXVszjCZAR5zO55e6tj.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-6osZD2qOIh5Q6Lc0UujkzfywEeNsZc.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-8z5s3vXBp7dPcrn4AZOG2HASWhObRb.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-G9D9bgbn6dtmN8NcrH18g4EwzceCsN.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-ZrOkYpwpnBnB8tnnIobPKZWivZCHXT.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-a4KeYOlqh7JDRBJVlcckNxxmXSaTEd.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024261063118635301",
+      "contentType": "article",
+      "legacyRows": 6,
+      "structuredRows": 0,
+      "missingTargets": 6,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 5
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 5
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 5
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 5
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 5
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 5
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-ekDcaZbDGgEIdtu1vfTZWP6dLPziEC.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-9wMLBXdvJE5lvNDdC3AkyA9QzfLJsn.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-D8wnwUQTKzZMcdVWsIipwPD3ZEPrfJ.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-XenUvXaI4X0LVDb8Ow3mH2dxlcSIlb.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-fRZynihn937Ivlp74AvpZYytXs1LfH.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-zNd1UHPMI8RH6kV3W0G5YDL0k1sni2.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2027201516264689858",
+      "contentType": "article",
+      "legacyRows": 9,
+      "structuredRows": 0,
+      "missingTargets": 9,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 8,
+          "segmentCount": 8
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-f5BWF9ZtjhCRrx4LHRemoVWYbbkt08.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-37owhjVAupGOuwPHiVdgREagrkPYcq.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-8OSYrv7VVy34fbcmG19E8vZJuZBvC1.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-IutdsehJnD8IlyRBuu86nZowSdve9C.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-JJ7aVTF5wMhrHeKgex4LzfZXuKDmXL.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-Pywoc05WDRs5lbvVJBFZT6cKL6UAxG.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-WBTgUuw1EjEdYmIXS4cYNf2CqaqaWB.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-niMBO7pVfi8v8YRu5lizEoV7Z2KDLr.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-o6Y6uTJNczzv1TWuQdOjqOzkHPydca.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/1901718215799066675",
+      "contentType": "article",
+      "legacyRows": 6,
+      "structuredRows": 0,
+      "missingTargets": 6,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 5
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 5
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 5
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 5
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 5
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 5
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-iCNGyzo4Sh8KKP0Bt1pj081rIcvwwf.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-0vUqiPcQBDM2rxZKPOSDpdKthV4IIu.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-YO3gmts54L9CRCfkqTJYCjL0PLFjeN.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-e3PI3mjCF9bLIkWGK8kT1ZlGQ78SAO.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-l9GSTM2E6wuZCxuGk5jmWLCpIrasSe.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-xzdg7rrjpt4uKbp6vYe6LSdDBfBkHU.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2023941925263352294",
+      "contentType": "article",
+      "legacyRows": 9,
+      "structuredRows": 0,
+      "missingTargets": 9,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 8
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 8,
+          "segmentCount": 8
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-jbfH113CrYBrnxGX88dA9am00ZFXnR.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-GAD7tDTfuCGf84ZvaWiyyLEWJpMeIO.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-Iw7px43brJ9IbiY4MTuqYuPAa54rsB.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-MpZg6FwnuO5yvrnKybW7WjlJZ0BOgI.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-P1wWMLzhOfd0C9KST8G1ubqzu9et8E.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-SqmZZwRaF45zzLf1Gtv3P2kHLpXGRF.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-jRQ46AWANJEH9kVLp3cP4f8vQdcpjK.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-pdkrqSCPx9qckqgyGoIW5spWxMANaK.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-rJdksqx5Q3RcjOWopFRpobbi5iO2A1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2023905247358337075",
+      "contentType": "article",
+      "legacyRows": 7,
+      "structuredRows": 0,
+      "missingTargets": 7,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 6
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-kfSIip8NM1DNjfJSyCahIQonmN3ZQG.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-K4ZIZStpOXn16A8SljTZkoy0FuFYdr.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-P6FymA7A8QHdQoz63qf2TQekOWbPyc.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-boBl70Y3RXc3so17qiBkhSJEpgnSI4.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-jawoTqTsmsWsop0eOXD1GMMEAestlo.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-oWcG9LZ7P8QP8TaWuHi71ifR6P6LqV.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-zKhWaTFMGPU4sDkZ5USjuS6fI9Xn8S.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2025261648542413124",
+      "contentType": "article",
+      "legacyRows": 8,
+      "structuredRows": 0,
+      "missingTargets": 8,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 7
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 7
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-maPy4aEtRt7tcMIOd7l2py9Q9fT9ul.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-6iKJAXxJV1tpmePQru1Ra5DOfveGhE.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-9vtxkJeKvVZ7cZ7wL0oAtmndKkOeXo.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-FmavOTDcY8hZ61gqcjbjruqdwHdmby.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-TejzA6GApWkmAbEsEAujI9Q2ziSWey.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-dpYS8UjCt0Q3fMI9gjz7NDkrTeHKTb.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-hkCG5fgF0U9gs3TawHoh8kHEO2mUaM.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-qsehmHFjOWJFYmh6AGFKCUKTMw4cTu.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2023944059224531407",
+      "contentType": "article",
+      "legacyRows": 7,
+      "structuredRows": 0,
+      "missingTargets": 7,
+      "created": [
+        {
+          "segmentType": "article_full",
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 6
+        },
+        {
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 6
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-vV25gtLkkQeCXTzfgMsBG070FioVOc.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-Aj2n8eKAKGroPFPJFw042R8Uyjznxe.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-KCLJNQIlF4zHELPyFNj7Z3r7IIDzC3.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-TAQEyhxKnLB9NSULx7ypP1cOYoQgha.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-diaz9S2vxpwLkUoXB8BzpCkyh6nJ1J.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-rbmJ9jLGjl17Rg2DeKjs070Z3FLoBP.json"
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-zGjSklC5jAg2F2UziTDz7PrJJoT2ZE.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    }
+  ]
+}
