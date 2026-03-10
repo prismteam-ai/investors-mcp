@@ -419,9 +419,7 @@ function buildTextFromXApiTweet(tweet: unknown): { header: string; text: string;
   }
 
   const content = articleTitle && body ? `${articleTitle}\n\n${body}` : articleTitle || body;
-  const normalizedContent = article
-    ? normalizeParagraphWhitespace(content)
-    : normalizeWhitespace(content);
+  const normalizedContent = normalizeParagraphWhitespace(content);
   if (!normalizedContent) return null;
 
   return {
@@ -1646,7 +1644,7 @@ async function ingestPostIntoRag(post: ParsedPost, watch: WatchAuthor): Promise<
     segmentType: "post_full",
     segmentIndex: 1,
     segmentCount: 1,
-    content: post.text,
+    content: normalizeParagraphWhitespace(post.text),
     title: post.header,
   });
 }

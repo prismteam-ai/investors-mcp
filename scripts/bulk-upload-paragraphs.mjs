@@ -32,6 +32,34 @@ import { dirname, join } from "path";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+function normalizeParagraphWhitespace(value) {
+  return String(value || "")
+    .replace(/\r/g, "")
+    .replace(/\t/g, " ")
+    .replace(/\u00a0/g, " ")
+    .replace(/[ ]{2,}/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n[ \t]+/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function splitArticleParagraphs(text, maxParagraphs = 200) {
+  const normalized = String(text || "").replace(/\r/g, "\n").replace(/\u00a0/g, " ").trim();
+  if (!normalized) return [];
+
+  // Strict mode: split only on blank-line boundaries.
+  const paragraphs = normalized
+    .split(/\n\s*\n+/)
+    .map((block) => normalizeParagraphWhitespace(block).replace(/\n+/g, " ").trim())
+    .filter(Boolean);
+
+  if (paragraphs.length > 1) return paragraphs.slice(0, maxParagraphs);
+
+  const singleParagraph = normalizeParagraphWhitespace(normalized).replace(/\n+/g, " ").trim();
+  return singleParagraph ? [singleParagraph] : [];
+}
+
 // Parse command line arguments
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -122,24 +150,75 @@ function loadParagraphs(inputPath) {
       // Extract content creation datetime from post when available
       const contentCreatedAt = post.contentCreatedAt;
 
-      for (const paragraph of post.paragraphs) {
-        // Skip very short paragraphs (likely headers or artifacts)
-        if (paragraph.text.length < 10) {
-          continue;
-        }
+      const sourceBlocks = (post.paragraphs || [])
+        .map((paragraph) => normalizeParagraphWhitespace(String(paragraph?.text || "")))
+        .filter(Boolean);
+      const fullSourceText = normalizeParagraphWhitespace(sourceBlocks.join("\n\n"));
+
+      if (fullSourceText.length < 10) {
+        continue;
+      }
+
+      const normalizedContentType = String(post.contentType || "").toLowerCase() === "article"
+        ? "article"
+        : "post";
+
+      if (normalizedContentType === "article") {
+        const fullArticleContent = fullSourceText;
+        const articleParagraphs = splitArticleParagraphs(fullArticleContent);
+        const normalizedParagraphs = articleParagraphs.length
+          ? articleParagraphs
+          : [fullArticleContent];
+        const segmentCount = normalizedParagraphs.length;
 
         paragraphs.push({
-          content: paragraph.text,
+          content: fullArticleContent,
           author: primaryAuthor,
           company: company,
-          contentType: post.contentType,
+          contentType: "article",
+          segmentType: "article_full",
+          segmentCount,
           date: date,
           contentCreatedAt: contentCreatedAt,
           title: post.header,
           authors: post.authors,
           sourceUri: post.sourceUri || authorData.sourceUri,
         });
+
+        for (let index = 0; index < normalizedParagraphs.length; index++) {
+          paragraphs.push({
+            content: normalizedParagraphs[index],
+            author: primaryAuthor,
+            company: company,
+            contentType: "article",
+            segmentType: "article_paragraph",
+            segmentIndex: index + 1,
+            segmentCount,
+            date: date,
+            contentCreatedAt: contentCreatedAt,
+            title: post.header,
+            authors: post.authors,
+            sourceUri: post.sourceUri || authorData.sourceUri,
+          });
+        }
+        continue;
       }
+
+      // Post content keeps one full record (entire post text, not first block only).
+      paragraphs.push({
+        content: fullSourceText,
+        author: primaryAuthor,
+        company: company,
+        contentType: "post",
+        segmentType: "post_full",
+        segmentIndex: 1,
+        segmentCount: 1,
+        date: date,
+        contentCreatedAt: contentCreatedAt,
+        title: post.header,
+        authors: post.authors,
+        sourceUri: post.sourceUri || authorData.sourceUri,
+      });
     }
   }
 
@@ -188,6 +267,9 @@ async function processBatches(client, paragraphs, options) {
             author: paragraph.author,
             company: paragraph.company,
             contentType: paragraph.contentType,
+            segmentType: paragraph.segmentType,
+            segmentIndex: paragraph.segmentIndex,
+            segmentCount: paragraph.segmentCount,
             date: paragraph.date,
             contentCreatedAt: paragraph.contentCreatedAt,
             title: paragraph.title,
