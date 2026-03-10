@@ -1,12 +1,19 @@
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { z } from "zod";
+import { list } from "@vercel/blob";
 import { embedQuery } from "@/lib/ai/embeddings";
 import { normalizeAuthor } from "@/lib/investors/normalizeAuthor";
 import { authorProfiles } from "@/lib/investors/authorProfiles";
 import { queryInvestorVector, upsertInvestorVector } from "@/lib/upstash/vectorIndex";
 import { getBlobJson } from "@/lib/blob/getBlobJson";
 import { putBlobJson, deleteBlobJson } from "@/lib/blob/putBlobJson";
+
+const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
+
+const contentTypeSchema = z
+  .enum(["post", "article"])
+  .describe("Content type filter ('post' or 'article')");
 
 const isoDateSchema = z
   .string()
@@ -42,6 +49,130 @@ function toIsoDateTimeEpochMs(isoDateTime: string): number {
   }
   return timestamp;
 }
+
+function normalizeContentType(value: unknown): "post" | "article" | undefined {
+  const normalized = String(value || "")
+    .replace(/\s+/g, "")
+    .toLowerCase();
+  if (normalized === "post") return "post";
+  if (normalized === "article") return "article";
+  return undefined;
+}
+
+function parseValidIsoDate(value: unknown): string {
+  const normalized = String(value || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return "";
+  const ts = Date.parse(`${normalized}T00:00:00.000Z`);
+  return Number.isFinite(ts) ? normalized : "";
+}
+
+function parseValidIsoDateTime(value: unknown): string {
+  const normalized = String(value || "").trim();
+  if (!normalized) return "";
+  const ts = Date.parse(normalized);
+  if (!Number.isFinite(ts)) return "";
+  return new Date(ts).toISOString();
+}
+
+function inferContentTypeFromRecord(record: {
+  contentType?: unknown;
+  sourceUri?: unknown;
+}): "post" | "article" | undefined {
+  const explicit = normalizeContentType(record.contentType);
+  if (explicit) return explicit;
+
+  const sourceUri = String(record.sourceUri || "").toLowerCase();
+  if (!sourceUri) return undefined;
+  if (sourceUri.includes("/i/article/")) return "article";
+  if (sourceUri.includes("/status/")) return "post";
+
+  try {
+    const host = new URL(sourceUri).hostname.replace(/^www\./, "");
+    if (host === "x.com" || host === "twitter.com") return "post";
+  } catch {
+    // ignore URL parse issues
+  }
+
+  return "article";
+}
+
+function stringWithin(value: string, from?: string, to?: string): boolean {
+  if (from && value < from) return false;
+  if (to && value > to) return false;
+  return true;
+}
+
+function dateWithin(value: string, from?: string, to?: string): boolean {
+  if (!value) return false;
+  return stringWithin(value, from, to);
+}
+
+function dateTimeWithin(value: string, from?: string, to?: string): boolean {
+  if (!value) return false;
+  return stringWithin(value, from, to);
+}
+
+function toExcerpt(content: string, maxLength = 280): string {
+  const normalized = content.replace(/\r/g, "").replace(/\s+/g, " ").trim();
+  if (normalized.length <= maxLength) return normalized;
+  return `${normalized.slice(0, maxLength)}...`;
+}
+
+async function listBlobPathnames(prefix: string): Promise<string[]> {
+  const pathnames: string[] = [];
+  let cursor: string | undefined;
+
+  while (true) {
+    let response: Awaited<ReturnType<typeof list>>;
+    try {
+      response = BLOB_TOKEN
+        ? await list({ token: BLOB_TOKEN, prefix, limit: 1000, cursor })
+        : await list({ prefix, limit: 1000, cursor });
+    } catch {
+      response = await list({ prefix, limit: 1000, cursor });
+    }
+    pathnames.push(...response.blobs.map((blob) => blob.pathname));
+    if (!response.hasMore || !response.cursor) break;
+    cursor = response.cursor;
+  }
+
+  return pathnames;
+}
+
+async function mapWithConcurrency<T, R>(
+  values: T[],
+  concurrency: number,
+  mapper: (value: T, index: number) => Promise<R>
+): Promise<R[]> {
+  if (values.length === 0) return [];
+  const results = new Array<R>(values.length);
+  let current = 0;
+
+  async function worker(): Promise<void> {
+    while (true) {
+      const index = current;
+      current += 1;
+      if (index >= values.length) break;
+      results[index] = await mapper(values[index], index);
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(values.length, concurrency) }, () => worker());
+  await Promise.all(workers);
+  return results;
+}
+
+type InvestorBlobRecord = {
+  content?: unknown;
+  author?: unknown;
+  company?: unknown;
+  date?: unknown;
+  contentCreatedAt?: unknown;
+  createdAt?: unknown;
+  title?: unknown;
+  sourceUri?: unknown;
+  contentType?: unknown;
+};
 
 /**
  * Verify bearer token for write operations.
@@ -99,7 +230,7 @@ const handler = createMcpHandler(
       "queryInvestorContent",
       {
         description:
-          "Query relevant investor content using semantic search. Returns matching documents from the knowledge base with their full content from blob storage. Supports filtering by author, company, publication date, and content/index creation datetime.",
+          "Query relevant investor content using semantic search. Returns matching documents from the knowledge base with their full content from blob storage. Supports filtering by author, company, content type, publication date, and content/index creation datetime.",
         inputSchema: {
           query: z
             .string()
@@ -113,6 +244,7 @@ const handler = createMcpHandler(
             .string()
             .optional()
             .describe("Optional company name to filter results (e.g., '16z', 'Y Combinator')"),
+          contentType: contentTypeSchema.optional(),
           dateFrom: isoDateSchema
             .optional()
             .describe("Optional publication date lower bound (inclusive, YYYY-MM-DD)"),
@@ -153,6 +285,7 @@ const handler = createMcpHandler(
           query,
           author,
           company,
+          contentType,
           dateFrom,
           dateTo,
           contentCreatedAtFrom,
@@ -218,6 +351,7 @@ const handler = createMcpHandler(
 
           // Normalize author if provided
           const authorNormalized = author ? normalizeAuthor(author) : undefined;
+          const normalizedContentType = normalizeContentType(contentType);
 
           // Generate embedding for the query
           const embedding = await embedQuery(query);
@@ -227,6 +361,7 @@ const handler = createMcpHandler(
             embedding,
             authorNormalized,
             company,
+            contentType: normalizedContentType,
             dateFromTs,
             dateToTs,
             contentCreatedAtFromTs,
@@ -304,6 +439,9 @@ const handler = createMcpHandler(
           if (company) {
             response.company = company;
           }
+          if (normalizedContentType) {
+            response.contentType = normalizedContentType;
+          }
           if (dateFrom) {
             response.dateFrom = dateFrom;
           }
@@ -348,6 +486,301 @@ const handler = createMcpHandler(
                     query,
                     author,
                     company,
+                    contentType,
+                    dateFrom,
+                    dateTo,
+                    contentCreatedAtFrom,
+                    contentCreatedAtTo,
+                    createdAtFrom,
+                    createdAtTo,
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+            isError: true,
+          };
+        }
+      }
+    );
+
+    // Investor content listing tool (exact filtering, pagination, and segmentation)
+    server.registerTool(
+      "listInvestorContent",
+      {
+        description:
+          "List investor records by exact filters (author/date/content type) with pagination. Use this when you need complete sets like 'all Soofi Safavi articles this year' instead of semantic top-K search.",
+        inputSchema: {
+          author: z
+            .string()
+            .min(1)
+            .describe("Author name to scope records (e.g., 'Soofi Safavi')"),
+          company: z
+            .string()
+            .optional()
+            .describe("Optional company filter"),
+          contentType: contentTypeSchema.optional(),
+          year: z
+            .number()
+            .int()
+            .min(2006)
+            .max(2100)
+            .optional()
+            .describe("Optional year shortcut; applied to date/contentCreatedAt if explicit ranges are omitted"),
+          dateFrom: isoDateSchema
+            .optional()
+            .describe("Optional publication date lower bound (inclusive, YYYY-MM-DD)"),
+          dateTo: isoDateSchema
+            .optional()
+            .describe("Optional publication date upper bound (inclusive, YYYY-MM-DD)"),
+          contentCreatedAtFrom: isoDateTimeSchema
+            .optional()
+            .describe("Optional original content datetime lower bound (inclusive)"),
+          contentCreatedAtTo: isoDateTimeSchema
+            .optional()
+            .describe("Optional original content datetime upper bound (inclusive)"),
+          createdAtFrom: isoDateTimeSchema
+            .optional()
+            .describe("Optional index-time datetime lower bound (inclusive)"),
+          createdAtTo: isoDateTimeSchema
+            .optional()
+            .describe("Optional index-time datetime upper bound (inclusive)"),
+          limit: z
+            .number()
+            .int()
+            .min(1)
+            .max(500)
+            .optional()
+            .describe("Max rows to return (default: 100)"),
+          offset: z
+            .number()
+            .int()
+            .min(0)
+            .optional()
+            .describe("Pagination offset (default: 0)"),
+          includeContent: z
+            .boolean()
+            .optional()
+            .describe("Include full content body in each returned row (default: false)"),
+          sortBy: z
+            .enum(["contentCreatedAt", "date", "createdAt", "title"])
+            .optional()
+            .describe("Sort field (default: contentCreatedAt)"),
+          sortOrder: z
+            .enum(["asc", "desc"])
+            .optional()
+            .describe("Sort order (default: desc)"),
+        },
+      },
+      async ({
+        author,
+        company,
+        contentType,
+        year,
+        dateFrom,
+        dateTo,
+        contentCreatedAtFrom,
+        contentCreatedAtTo,
+        createdAtFrom,
+        createdAtTo,
+        limit,
+        offset,
+        includeContent,
+        sortBy,
+        sortOrder,
+      }) => {
+        try {
+          const authorNormalized = normalizeAuthor(author);
+          const normalizedCompany = String(company || "").trim().toLowerCase();
+          const normalizedContentType = normalizeContentType(contentType);
+
+          let effectiveDateFrom = dateFrom || "";
+          let effectiveDateTo = dateTo || "";
+          let effectiveContentCreatedAtFrom = contentCreatedAtFrom || "";
+          let effectiveContentCreatedAtTo = contentCreatedAtTo || "";
+          const normalizedCreatedAtFrom = createdAtFrom ? normalizeIsoDateTime(createdAtFrom) : "";
+          const normalizedCreatedAtTo = createdAtTo ? normalizeIsoDateTime(createdAtTo) : "";
+
+          if (year !== undefined) {
+            if (!effectiveDateFrom) effectiveDateFrom = `${year}-01-01`;
+            if (!effectiveDateTo) effectiveDateTo = `${year}-12-31`;
+            if (!effectiveContentCreatedAtFrom) {
+              effectiveContentCreatedAtFrom = normalizeIsoDateTime(`${year}-01-01T00:00:00.000Z`);
+            }
+            if (!effectiveContentCreatedAtTo) {
+              effectiveContentCreatedAtTo = normalizeIsoDateTime(
+                `${year}-12-31T23:59:59.999Z`
+              );
+            }
+          }
+
+          if (
+            effectiveDateFrom &&
+            effectiveDateTo &&
+            toIsoDateEpochMs(effectiveDateFrom) > toIsoDateEpochMs(effectiveDateTo)
+          ) {
+            throw new Error("dateFrom must be less than or equal to dateTo");
+          }
+
+          if (
+            effectiveContentCreatedAtFrom &&
+            effectiveContentCreatedAtTo &&
+            toIsoDateTimeEpochMs(normalizeIsoDateTime(effectiveContentCreatedAtFrom)) >
+              toIsoDateTimeEpochMs(normalizeIsoDateTime(effectiveContentCreatedAtTo))
+          ) {
+            throw new Error(
+              "contentCreatedAtFrom must be less than or equal to contentCreatedAtTo"
+            );
+          }
+
+          if (
+            normalizedCreatedAtFrom &&
+            normalizedCreatedAtTo &&
+            toIsoDateTimeEpochMs(normalizedCreatedAtFrom) >
+              toIsoDateTimeEpochMs(normalizedCreatedAtTo)
+          ) {
+            throw new Error("createdAtFrom must be less than or equal to createdAtTo");
+          }
+
+          const prefix = `investors/${authorNormalized}/`;
+          const blobPathnames = await listBlobPathnames(prefix);
+          const rows = await mapWithConcurrency(
+            blobPathnames,
+            20,
+            async (pathname): Promise<Record<string, unknown> | null> => {
+              const blob = await getBlobJson<InvestorBlobRecord>(pathname).catch(() => null);
+              if (!blob) return null;
+
+              const rowAuthor = String(blob.author || author).trim();
+              const rowCompany = String(blob.company || "").trim();
+              const rowTitle = String(blob.title || "").trim();
+              const rowSourceUri = String(blob.sourceUri || "").trim();
+              const rowDateRaw = String(blob.date || "").trim();
+              const rowDate =
+                parseValidIsoDate(rowDateRaw) || parseValidIsoDate(rowDateRaw.slice(0, 10));
+              const rowContentCreatedAt = parseValidIsoDateTime(blob.contentCreatedAt);
+              const rowCreatedAt = parseValidIsoDateTime(blob.createdAt);
+              const rowContent = String(blob.content || "").trim();
+              const rowContentType = inferContentTypeFromRecord({
+                contentType: blob.contentType,
+                sourceUri: blob.sourceUri,
+              });
+
+              if (normalizedCompany && rowCompany.toLowerCase() !== normalizedCompany) return null;
+              if (normalizedContentType && rowContentType !== normalizedContentType) return null;
+              if (effectiveDateFrom || effectiveDateTo) {
+                if (!dateWithin(rowDate, effectiveDateFrom || undefined, effectiveDateTo || undefined)) {
+                  return null;
+                }
+              }
+              if (effectiveContentCreatedAtFrom || effectiveContentCreatedAtTo) {
+                if (
+                  !dateTimeWithin(
+                    rowContentCreatedAt,
+                    effectiveContentCreatedAtFrom || undefined,
+                    effectiveContentCreatedAtTo || undefined
+                  )
+                ) {
+                  return null;
+                }
+              }
+              if (normalizedCreatedAtFrom || normalizedCreatedAtTo) {
+                if (
+                  !dateTimeWithin(
+                    rowCreatedAt,
+                    normalizedCreatedAtFrom || undefined,
+                    normalizedCreatedAtTo || undefined
+                  )
+                ) {
+                  return null;
+                }
+              }
+
+              const row: Record<string, unknown> = {
+                key: pathname,
+                author: rowAuthor,
+                authorNormalized,
+                company: rowCompany || undefined,
+                title: rowTitle || undefined,
+                sourceUri: rowSourceUri || undefined,
+                date: rowDate || undefined,
+                contentCreatedAt: rowContentCreatedAt || undefined,
+                createdAt: rowCreatedAt || undefined,
+                contentType: rowContentType || undefined,
+              };
+
+              if (includeContent) {
+                row.content = rowContent;
+              } else {
+                row.excerpt = toExcerpt(rowContent);
+              }
+
+              return row;
+            }
+          );
+
+          const filteredRows = rows.filter((row): row is Record<string, unknown> => Boolean(row));
+          const sortField = sortBy || "contentCreatedAt";
+          const order = sortOrder || "desc";
+          filteredRows.sort((left, right) => {
+            const leftValue = String(left[sortField] || "");
+            const rightValue = String(right[sortField] || "");
+            if (leftValue === rightValue) return 0;
+            if (!leftValue) return 1;
+            if (!rightValue) return -1;
+            if (order === "asc") return leftValue < rightValue ? -1 : 1;
+            return leftValue > rightValue ? -1 : 1;
+          });
+
+          const pageLimit = limit ?? 100;
+          const pageOffset = offset ?? 0;
+          const pageRows = filteredRows.slice(pageOffset, pageOffset + pageLimit);
+
+          const response = {
+            author,
+            authorNormalized,
+            filters: {
+              company: company || undefined,
+              contentType: normalizedContentType,
+              year,
+              dateFrom: effectiveDateFrom || undefined,
+              dateTo: effectiveDateTo || undefined,
+              contentCreatedAtFrom: effectiveContentCreatedAtFrom || undefined,
+              contentCreatedAtTo: effectiveContentCreatedAtTo || undefined,
+              createdAtFrom: createdAtFrom || undefined,
+              createdAtTo: createdAtTo || undefined,
+            },
+            totalMatches: filteredRows.length,
+            returnedCount: pageRows.length,
+            offset: pageOffset,
+            limit: pageLimit,
+            sortBy: sortField,
+            sortOrder: order,
+            records: pageRows,
+          };
+
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(response, null, 2),
+              },
+            ],
+          };
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    error: errorMessage,
+                    author,
+                    company,
+                    contentType,
+                    year,
                     dateFrom,
                     dateTo,
                     contentCreatedAtFrom,
@@ -387,6 +820,9 @@ const handler = createMcpHandler(
             .max(200)
             .optional()
             .describe("Optional company/organization name (e.g., '16z', 'Y Combinator')"),
+          contentType: contentTypeSchema
+            .optional()
+            .describe("Optional content type classification"),
           date: z
             .string()
             .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -414,7 +850,7 @@ const handler = createMcpHandler(
         },
       },
       async (
-        { content, author, company, date, contentCreatedAt, title, authors, sourceUri },
+        { content, author, company, contentType, date, contentCreatedAt, title, authors, sourceUri },
         extra
       ) => {
         const authInfo = extra.authInfo as AuthInfo | undefined;
@@ -451,6 +887,7 @@ const handler = createMcpHandler(
           const contentCreatedAtTs = normalizedContentCreatedAt
             ? toIsoDateTimeEpochMs(normalizedContentCreatedAt)
             : undefined;
+          const normalizedContentType = normalizeContentType(contentType);
 
           const textToEmbed = title ? `${title}\n\n${content}` : content;
           const embedding = await embedQuery(textToEmbed);
@@ -459,6 +896,7 @@ const handler = createMcpHandler(
             content,
             author,
             company,
+            contentType: normalizedContentType,
             date,
             dateTs,
             contentCreatedAt: normalizedContentCreatedAt,
@@ -481,6 +919,7 @@ const handler = createMcpHandler(
                 blobKey: blobResult.pathname,
                 authorNormalized,
                 company,
+                contentType: normalizedContentType,
                 date,
                 dateTs,
                 contentCreatedAt: normalizedContentCreatedAt,
@@ -513,6 +952,7 @@ const handler = createMcpHandler(
                     blobUrl: blobResult.url,
                     authorNormalized,
                     company,
+                    contentType: normalizedContentType,
                     date,
                     dateTs,
                     contentCreatedAt: normalizedContentCreatedAt,

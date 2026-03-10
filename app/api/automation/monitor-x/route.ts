@@ -64,6 +64,7 @@ type ParsedPost = {
   header: string;
   date: string;
   contentCreatedAt: string;
+  contentType: "post" | "article";
   canonicalSource: boolean;
 };
 
@@ -71,6 +72,9 @@ type SoofiContextMatch = {
   score: number;
   sourceUri?: string;
   title?: string;
+  contentType?: "post" | "article";
+  date?: string;
+  contentCreatedAt?: string;
   contentSnippet: string;
 };
 
@@ -89,6 +93,15 @@ type ProcessedPost = {
 type ToneDraft = {
   tone: string;
   text: string;
+};
+
+type ContextualComparison = {
+  relevanceScore: number;
+  summary: string;
+  sharedThemes: string[];
+  sharedPerspectives: string[];
+  bestMatchTitle?: string;
+  bestMatchSourceUri?: string;
 };
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -148,6 +161,56 @@ function parseNonNegativeInt(
   return parsed;
 }
 
+function clampRelevanceScore(value: unknown, fallback: number): number {
+  const parsed = Number.parseFloat(String(value ?? ""));
+  if (!Number.isFinite(parsed)) return fallback;
+  const rounded = Math.round(parsed);
+  if (rounded < 1) return 1;
+  if (rounded > 100) return 100;
+  return rounded;
+}
+
+function normalizeStringList(value: unknown, maxLength: number): string[] {
+  const rows = Array.isArray(value)
+    ? value
+    : typeof value === "string"
+      ? value.split(/\r?\n|,/)
+      : [];
+  const deduped: string[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const cleaned = normalizeWhitespace(String(row || "")).slice(0, maxLength);
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(cleaned);
+    if (deduped.length >= 6) break;
+  }
+  return deduped;
+}
+
+function normalizeVectorScoreTo100(rawScore: number): number {
+  if (!Number.isFinite(rawScore)) return 1;
+  if (rawScore >= 0 && rawScore <= 1) {
+    return clampRelevanceScore(Math.round(1 + rawScore * 99), 1);
+  }
+  if (rawScore >= -1 && rawScore <= 1) {
+    return clampRelevanceScore(Math.round(1 + ((rawScore + 1) / 2) * 99), 1);
+  }
+  if (rawScore > 1 && rawScore <= 100) {
+    return clampRelevanceScore(Math.round(rawScore), 1);
+  }
+  if (rawScore > 100) return 100;
+  return 1;
+}
+
+function parseSoofiContextContentTypeScope(value: string | undefined): "post" | "article" | "all" {
+  const normalized = normalizeWhitespace(String(value || "")).toLowerCase();
+  if (normalized === "post" || normalized === "article" || normalized === "all") return normalized;
+  return "article";
+}
+
 function toNormalizedSet(values: string[] | undefined): Set<string> {
   if (!Array.isArray(values)) return new Set<string>();
   return new Set(values.map((value) => normalizeWhitespace(value)).filter(Boolean));
@@ -189,6 +252,235 @@ function markdownLinksToText(value: string): string {
   return value.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (_whole, label) => {
     if (/^Image\s+\d+/i.test(label)) return "";
     return String(label || "");
+  });
+}
+
+function parseTwitterCreatedAt(value: string): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toISOString();
+}
+
+function inferContentType(sourceUri: string, text: string): "post" | "article" {
+  const normalizedSource = normalizeWhitespace(sourceUri).toLowerCase();
+  const normalizedText = normalizeWhitespace(text).toLowerCase();
+  if (normalizedSource.includes("/i/article/")) return "article";
+  if (/(?:https?:\/\/)?x\.com\/i\/article\/[a-z0-9]+/i.test(normalizedText)) return "article";
+  return "post";
+}
+
+function pickFirstString(values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value !== "string") continue;
+    const normalized = normalizeWhitespace(value);
+    if (normalized) return normalized;
+  }
+  return "";
+}
+
+function collectBodyStrings(value: unknown, parentKey = "", out: string[] = []): string[] {
+  if (typeof value === "string") {
+    const normalized = normalizeWhitespace(value);
+    if (!normalized) return out;
+    if (
+      normalized.length >= 30 ||
+      /^(text|body|content|summary|description|excerpt|paragraph)$/i.test(parentKey)
+    ) {
+      out.push(normalized);
+    }
+    return out;
+  }
+
+  if (!value || typeof value !== "object") {
+    return out;
+  }
+
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      collectBodyStrings(entry, parentKey, out);
+    }
+    return out;
+  }
+
+  for (const [key, nested] of Object.entries(value)) {
+    if (/^(id|url|uri|media|cover|image|video|photo|entity|entities)$/i.test(key)) {
+      continue;
+    }
+    collectBodyStrings(nested, key, out);
+  }
+
+  return out;
+}
+
+function buildTextFromXApiTweet(tweet: unknown): { header: string; text: string; contentType: "post" | "article" } | null {
+  const row = (tweet && typeof tweet === "object" ? tweet : {}) as Record<string, unknown>;
+  const article =
+    row.article && typeof row.article === "object"
+      ? (row.article as Record<string, unknown>)
+      : null;
+
+  const articleTitle = article
+    ? pickFirstString([article.title, article.headline, article.name])
+    : "";
+
+  let body = article
+    ? pickFirstString([
+        article.body,
+        article.text,
+        article.content,
+        article.full_text,
+        article.preview_text,
+        article.summary,
+        article.description,
+        article.excerpt,
+      ])
+    : "";
+
+  if (article && !body) {
+    const fragments = collectBodyStrings(article);
+    const deduped: string[] = [];
+    const seen = new Set<string>();
+    for (const fragment of fragments) {
+      const key = fragment.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (articleTitle && key === articleTitle.toLowerCase()) continue;
+      deduped.push(fragment);
+      if (deduped.length >= 8) break;
+    }
+    body = deduped.join("\n\n");
+  }
+
+  const noteTweetText = normalizeWhitespace(
+    String(
+      row.note_tweet && typeof row.note_tweet === "object"
+        ? ((row.note_tweet as Record<string, unknown>).text ?? "")
+        : ""
+    )
+  );
+  const shortText = normalizeWhitespace(String(row.text ?? ""));
+  const fallbackTweetText = noteTweetText || shortText;
+  if (!body && fallbackTweetText) {
+    body = fallbackTweetText;
+  }
+
+  const content = articleTitle && body ? `${articleTitle}\n\n${body}` : articleTitle || body;
+  const normalizedContent = normalizeWhitespace(content);
+  if (!normalizedContent) return null;
+
+  return {
+    header: articleTitle || truncateToHeader(normalizedContent),
+    text: normalizedContent,
+    contentType: article ? "article" : "post",
+  };
+}
+
+async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
+  if (!posts.length) return posts;
+
+  // Always set a best-effort fallback type, even without X API.
+  const fallbackTyped = posts.map((post) => ({
+    ...post,
+    contentType: inferContentType(post.sourceUri, post.text),
+  }));
+
+  const bearerToken = normalizeWhitespace(process.env.X_BEARER_TOKEN || "");
+  if (!bearerToken) {
+    return fallbackTyped;
+  }
+
+  const ids = Array.from(
+    new Set(
+      fallbackTyped
+        .map((post) => normalizeWhitespace(post.statusId))
+        .filter((id) => /^\d+$/.test(id))
+    )
+  );
+
+  if (!ids.length) return fallbackTyped;
+
+  const baseUrl = normalizeWhitespace(process.env.X_MONITOR_X_API_ORIGIN || "https://api.x.com").replace(
+    /\/$/,
+    ""
+  );
+  const tweetsById = new Map<string, Record<string, unknown>>();
+  try {
+    for (let i = 0; i < ids.length; i += 100) {
+      const chunk = ids.slice(i, i + 100);
+      const query = new URLSearchParams({
+        ids: chunk.join(","),
+        "tweet.fields": "article,created_at,note_tweet,text",
+      });
+      const response = await fetch(`${baseUrl}/2/tweets?${query.toString()}`, {
+        headers: {
+          authorization: `Bearer ${bearerToken}`,
+          accept: "application/json",
+          "user-agent":
+            "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
+        },
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        throw new Error(`X API HTTP ${response.status}`);
+      }
+
+      const json = (await response.json()) as {
+        status?: number;
+        detail?: string;
+        title?: string;
+        data?: Array<Record<string, unknown>>;
+      };
+      if (typeof json.status === "number" && json.status >= 400) {
+        const detail = normalizeWhitespace(String(json.detail || json.title || "X API failed"));
+        throw new Error(`X API ${json.status}: ${detail}`);
+      }
+
+      for (const tweet of json.data || []) {
+        const id = normalizeWhitespace(String(tweet.id || ""));
+        if (!id) continue;
+        tweetsById.set(id, tweet);
+      }
+    }
+  } catch (error) {
+    console.warn("X API enrichment unavailable for monitor run; using fallback type inference.", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return fallbackTyped;
+  }
+
+  return fallbackTyped.map((post) => {
+    const tweet = tweetsById.get(post.statusId);
+    if (!tweet) return post;
+
+    const built = buildTextFromXApiTweet(tweet);
+    const createdAt = parseTwitterCreatedAt(String(tweet.created_at || ""));
+    const contentCreatedAt = createdAt || post.contentCreatedAt;
+    const date = contentCreatedAt ? contentCreatedAt.slice(0, 10) : post.date;
+
+    if (!built) {
+      return {
+        ...post,
+        date,
+        contentCreatedAt,
+        contentType:
+          post.contentType === "article"
+            ? "article"
+            : inferContentType(post.sourceUri, post.text),
+      };
+    }
+
+    return {
+      ...post,
+      header: built.header || post.header,
+      text: built.text || post.text,
+      date,
+      contentCreatedAt,
+      contentType:
+        built.contentType === "article"
+          ? "article"
+          : inferContentType(post.sourceUri, built.text || post.text),
+    };
   });
 }
 
@@ -401,6 +693,7 @@ async function fetchLatestPostsForAuthor(
         header: truncateToHeader(text),
         date,
         contentCreatedAt,
+        contentType: inferContentType(`https://x.com/${expectedHandle}/status/${statusId}`, text),
         canonicalSource: true,
       });
     });
@@ -458,6 +751,7 @@ async function fetchLatestPostsForAuthor(
         header: truncateToHeader(text),
         date: contentCreatedAt.slice(0, 10),
         contentCreatedAt,
+        contentType: inferContentType(`https://x.com/${expectedHandle}/status/${statusId}`, text),
         canonicalSource: true,
       });
     };
@@ -530,7 +824,7 @@ async function fetchLatestPostsForAuthor(
       const html = await response.text();
       const parsed = dedupeBySource(parseTwStalkerHtml(html));
       if (parsed.length > 0) {
-        return parsed.slice(0, maxPosts);
+        return await enrichPostsFromXApi(parsed.slice(0, maxPosts));
       }
     } else if (![403, 429].includes(response.status)) {
       primaryError = `Primary fetch HTTP ${response.status}`;
@@ -557,7 +851,7 @@ async function fetchLatestPostsForAuthor(
       const fallbackMarkdown = await fallbackResponse.text();
       const fallbackPosts = dedupeBySource(parseJinaMarkdownFallback(fallbackMarkdown));
       if (fallbackPosts.length > 0) {
-        return fallbackPosts.slice(0, maxPosts);
+        return await enrichPostsFromXApi(fallbackPosts.slice(0, maxPosts));
       }
       fallbackError = "Fallback parsed 0 posts";
     }
@@ -611,6 +905,7 @@ async function ingestPostIntoRag(post: ParsedPost, watch: WatchAuthor): Promise<
   const indexedAtTs = Date.parse(indexedAt);
   const dateTs = Date.parse(`${post.date}T00:00:00.000Z`);
   const contentCreatedAtTs = Date.parse(post.contentCreatedAt);
+  const contentType = post.contentType || inferContentType(post.sourceUri, post.text);
 
   const textToEmbed = `${post.header}\n\n${post.text}`;
   const embedding = await embedQuery(textToEmbed);
@@ -625,6 +920,7 @@ async function ingestPostIntoRag(post: ParsedPost, watch: WatchAuthor): Promise<
     contentCreatedAtTs,
     title: post.header,
     authors: [watch.author],
+    contentType,
     sourceUri: post.sourceUri,
     createdAt: indexedAt,
     createdAtTs: indexedAtTs,
@@ -645,6 +941,7 @@ async function ingestPostIntoRag(post: ParsedPost, watch: WatchAuthor): Promise<
         dateTs,
         contentCreatedAt: post.contentCreatedAt,
         contentCreatedAtTs,
+        contentType,
         title: post.header,
         sourceUri: post.sourceUri,
         createdAt: indexedAt,
@@ -662,31 +959,69 @@ async function getSoofiContextMatches(
   postText: string,
   topK: number
 ): Promise<SoofiContextMatch[]> {
+  const contextContentTypeScope = parseSoofiContextContentTypeScope(
+    process.env.AUTOMATION_SOOFI_CONTEXT_CONTENT_TYPE
+  );
   const embedding = await embedQuery(postText);
   const vectorResults = await queryInvestorVector({
     embedding,
     authorNormalized: "soofisafavi",
+    contentType: contextContentTypeScope === "all" ? undefined : contextContentTypeScope,
     topK,
   });
 
   const matches: SoofiContextMatch[] = [];
   for (const result of vectorResults) {
     try {
-      const blob = await getBlobJson<{ content?: string; sourceUri?: string; title?: string }>(
+      const blob = await getBlobJson<{
+        content?: string;
+        sourceUri?: string;
+        title?: string;
+        contentType?: string;
+        date?: string;
+        contentCreatedAt?: string;
+      }>(
         result.metadata.blobKey
       );
       const content = normalizeWhitespace(blob?.content || "");
+      const blobContentType = String(blob?.contentType || "").toLowerCase();
+      const metadataContentType = String(result.metadata.contentType || "").toLowerCase();
+      const contentType =
+        blobContentType === "article" || blobContentType === "post"
+          ? blobContentType
+          : metadataContentType === "article" || metadataContentType === "post"
+            ? metadataContentType
+            : undefined;
+      const date = normalizeWhitespace(
+        String(blob?.date || result.metadata.date || "")
+      );
+      const contentCreatedAt = normalizeWhitespace(
+        String(blob?.contentCreatedAt || result.metadata.contentCreatedAt || "")
+      );
       matches.push({
         score: result.score,
         sourceUri: blob?.sourceUri,
         title: blob?.title,
+        contentType,
+        date: date || undefined,
+        contentCreatedAt: contentCreatedAt || undefined,
         contentSnippet: content.slice(0, 300),
       });
     } catch {
+      const metadataContentType = String(result.metadata.contentType || "").toLowerCase();
+      const contentType =
+        metadataContentType === "article" || metadataContentType === "post"
+          ? metadataContentType
+          : undefined;
+      const date = normalizeWhitespace(String(result.metadata.date || ""));
+      const contentCreatedAt = normalizeWhitespace(String(result.metadata.contentCreatedAt || ""));
       matches.push({
         score: result.score,
         sourceUri: result.metadata.sourceUri as string | undefined,
         title: result.metadata.title as string | undefined,
+        contentType,
+        date: date || undefined,
+        contentCreatedAt: contentCreatedAt || undefined,
         contentSnippet: "",
       });
     }
@@ -700,6 +1035,12 @@ function buildContextBlock(contextMatches: SoofiContextMatch[]): string {
     .map((match, index) => {
       return [
         `Match ${index + 1} (score ${match.score.toFixed(4)}):`,
+        match.contentType ? `Content Type: ${match.contentType}` : "Content Type: (unknown)",
+        match.contentCreatedAt
+          ? `Posted At: ${match.contentCreatedAt}`
+          : match.date
+            ? `Date: ${match.date}`
+            : "Date: (unknown)",
         match.title ? `Title: ${match.title}` : "Title: (none)",
         match.sourceUri ? `Source: ${match.sourceUri}` : "Source: (none)",
         `Snippet: ${match.contentSnippet || "(none)"}`,
@@ -734,16 +1075,112 @@ function parseToneDraftsFromJson(rawText: string): ToneDraft[] {
   return drafts;
 }
 
+function fallbackContextualComparison(contextMatches: SoofiContextMatch[]): ContextualComparison {
+  if (!contextMatches.length) {
+    return {
+      relevanceScore: 1,
+      summary:
+        "No clear thematic or perspective overlap was found because no Soofi context matches were returned.",
+      sharedThemes: [],
+      sharedPerspectives: [],
+    };
+  }
+
+  const topMatch = contextMatches[0];
+  const topScore = normalizeVectorScoreTo100(topMatch.score);
+  return {
+    relevanceScore: topScore,
+    summary:
+      "Similarity inferred from semantic retrieval. Confirm overlap by checking thesis and perspective alignment.",
+    sharedThemes: [],
+    sharedPerspectives: [],
+    bestMatchTitle: topMatch.title || undefined,
+    bestMatchSourceUri: topMatch.sourceUri || undefined,
+  };
+}
+
+function buildContextualComparisonBlock(comparison: ContextualComparison): string {
+  return [
+    `Contextual relevance score (1-100): ${comparison.relevanceScore}`,
+    `Shared themes: ${
+      comparison.sharedThemes.length ? comparison.sharedThemes.join("; ") : "(none identified)"
+    }`,
+    `Shared perspectives: ${
+      comparison.sharedPerspectives.length
+        ? comparison.sharedPerspectives.join("; ")
+        : "(none identified)"
+    }`,
+    `Comparison summary: ${comparison.summary || "(none)"}`,
+    comparison.bestMatchTitle ? `Best matching Soofi article: ${comparison.bestMatchTitle}` : "",
+    comparison.bestMatchSourceUri ? `Best match source: ${comparison.bestMatchSourceUri}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+function parseDraftPayloadFromJson(rawText: string): {
+  toneDrafts: ToneDraft[];
+  contextualComparison?: ContextualComparison;
+} {
+  const firstBrace = rawText.indexOf("{");
+  const lastBrace = rawText.lastIndexOf("}");
+  if (firstBrace === -1 || lastBrace <= firstBrace) {
+    return { toneDrafts: [] };
+  }
+
+  const jsonSlice = rawText.slice(firstBrace, lastBrace + 1);
+  const parsed = JSON.parse(jsonSlice) as {
+    responses?: Array<{ tone?: unknown; text?: unknown }>;
+    relevance?: {
+      score?: unknown;
+      summary?: unknown;
+      sharedThemes?: unknown;
+      sharedPerspectives?: unknown;
+      bestMatchTitle?: unknown;
+      bestMatchSourceUri?: unknown;
+    };
+  };
+
+  const toneDrafts = parseToneDraftsFromJson(jsonSlice);
+  const relevance = parsed.relevance;
+  if (!relevance || typeof relevance !== "object") {
+    return { toneDrafts };
+  }
+
+  const score = clampRelevanceScore(relevance.score, 1);
+  const summary = normalizeWhitespace(String(relevance.summary || ""));
+  const sharedThemes = normalizeStringList(relevance.sharedThemes, 120);
+  const sharedPerspectives = normalizeStringList(relevance.sharedPerspectives, 120);
+  const bestMatchTitle = normalizeWhitespace(String(relevance.bestMatchTitle || "")).slice(0, 240);
+  const bestMatchSourceUri = normalizeWhitespace(String(relevance.bestMatchSourceUri || "")).slice(0, 400);
+
+  return {
+    toneDrafts,
+    contextualComparison: {
+      relevanceScore: score,
+      summary:
+        summary ||
+        "No explicit rationale was returned. Use shared themes/perspectives and best match for context.",
+      sharedThemes,
+      sharedPerspectives,
+      bestMatchTitle: bestMatchTitle || undefined,
+      bestMatchSourceUri: bestMatchSourceUri || undefined,
+    },
+  };
+}
+
 async function draftSoofiResponseForTone(params: {
   watch: WatchAuthor;
   post: ParsedPost;
   contextMatches: SoofiContextMatch[];
+  contextualComparison: ContextualComparison;
   settings: MonitorAutomationSettings;
   tone: string;
 }): Promise<string> {
-  const { watch, post, contextMatches, settings, tone } = params;
+  const { watch, post, contextMatches, contextualComparison, settings, tone } = params;
   const modelId = settings.modelId || process.env.RAG_AUTOREPLY_MODEL || "openai/gpt-4.1-mini";
   const contextBlock = buildContextBlock(contextMatches);
+  const comparisonBlock = buildContextualComparisonBlock(contextualComparison);
 
   const basePrompt = renderMonitorPromptTemplate(settings.draftPromptTemplate, {
     targetAuthor: watch.author,
@@ -755,6 +1192,9 @@ async function draftSoofiResponseForTone(params: {
   });
   const prompt = [
     basePrompt,
+    "",
+    "Contextual comparison (themes + perspective overlap):",
+    comparisonBlock,
     "",
     "Additional task:",
     `Draft exactly one response in this tone: ${tone}`,
@@ -787,7 +1227,7 @@ async function draftSoofiToneResponses(params: {
   post: ParsedPost;
   contextMatches: SoofiContextMatch[];
   settings: MonitorAutomationSettings;
-}): Promise<ToneDraft[]> {
+}): Promise<{ toneDrafts: ToneDraft[]; contextualComparison: ContextualComparison }> {
   const { watch, post, contextMatches, settings } = params;
   const modelId = settings.modelId || process.env.RAG_AUTOREPLY_MODEL || "openai/gpt-4.1-mini";
   const configuredTones =
@@ -801,6 +1241,7 @@ async function draftSoofiToneResponses(params: {
   const toneList = tones.length > 0 ? tones : DEFAULT_RESPONSE_TONES.slice(0, 5);
 
   const contextBlock = buildContextBlock(contextMatches);
+  const fallbackComparison = fallbackContextualComparison(contextMatches);
   const basePrompt = renderMonitorPromptTemplate(settings.draftPromptTemplate, {
     targetAuthor: watch.author,
     targetHandle: watch.handle,
@@ -813,18 +1254,28 @@ async function draftSoofiToneResponses(params: {
   const multiPrompt = [
     basePrompt,
     "",
+    "First task: compare the target post against Soofi context strictly by thematic and perspective alignment.",
+    "Assign one contextual relevance score from 1-100:",
+    "- 1 = no meaningful overlap in perspective/theme",
+    "- 50 = some overlap but materially different framing",
+    "- 100 = highly similar thesis and perspective",
+    "",
     "Additional task:",
     "Create one response per tone below.",
     toneBlock,
     "",
     "Output format requirements:",
-    '- Return strict JSON only, with schema: {"responses":[{"tone":"...", "text":"..."}]}',
+    '- Return strict JSON only, with schema: {"relevance":{"score":74,"summary":"...","sharedThemes":["..."],"sharedPerspectives":["..."],"bestMatchTitle":"...","bestMatchSourceUri":"..."},"responses":[{"tone":"...", "text":"..."}]}',
+    "- relevance.score must be an integer between 1 and 100.",
+    "- relevance.summary should explain why the perspectives/themes are similar or different.",
+    "- sharedThemes and sharedPerspectives should be concise lists.",
     "- Use each tone label exactly once.",
     "- Max 700 characters per response.",
     "- No hashtags. No emojis.",
   ].join("\n");
 
   const byTone = new Map<string, string>();
+  let contextualComparison = fallbackComparison;
   try {
     const result = await generateText({
       model: gateway.languageModel(modelId),
@@ -833,7 +1284,14 @@ async function draftSoofiToneResponses(params: {
       system: settings.draftSystemPrompt,
       prompt: multiPrompt,
     });
-    for (const parsed of parseToneDraftsFromJson(result.text)) {
+    const parsedPayload = parseDraftPayloadFromJson(result.text);
+    if (parsedPayload.contextualComparison) {
+      contextualComparison = {
+        ...fallbackComparison,
+        ...parsedPayload.contextualComparison,
+      };
+    }
+    for (const parsed of parsedPayload.toneDrafts) {
       const key = parsed.tone.toLowerCase();
       if (!key || byTone.has(key)) continue;
       byTone.set(key, parsed.text);
@@ -850,6 +1308,7 @@ async function draftSoofiToneResponses(params: {
           watch,
           post,
           contextMatches,
+          contextualComparison,
           settings,
           tone,
         });
@@ -863,21 +1322,25 @@ async function draftSoofiToneResponses(params: {
     }
   }
 
-  return toneList.map((tone) => ({
-    tone,
-    text:
-      byTone.get(tone.toLowerCase()) ||
-      "Strong point. The key unlock is shared state plus practical adoption.",
-  }));
+  return {
+    toneDrafts: toneList.map((tone) => ({
+      tone,
+      text:
+        byTone.get(tone.toLowerCase()) ||
+        "Strong point. The key unlock is shared state plus practical adoption.",
+    })),
+    contextualComparison,
+  };
 }
 
 function buildAsanaTaskNotes(params: {
   watch: WatchAuthor;
   post: ParsedPost;
   contextMatches: SoofiContextMatch[];
+  contextualComparison: ContextualComparison;
   toneDrafts: ToneDraft[];
 }): string {
-  const { watch, post, contextMatches, toneDrafts } = params;
+  const { watch, post, contextMatches, contextualComparison, toneDrafts } = params;
   const primaryDraft = toneDrafts[0]?.text || "";
 
   const lines = [
@@ -886,6 +1349,26 @@ function buildAsanaTaskNotes(params: {
     `Author: ${watch.author} (@${watch.handle})`,
     `Source URI: ${post.sourceUri}`,
     `Posted At: ${post.contentCreatedAt}`,
+    "",
+    "Contextual Relevance (themes + perspective overlap):",
+    `Relevance Score (1-100): ${contextualComparison.relevanceScore}`,
+    `Summary: ${contextualComparison.summary || "(none)"}`,
+    `Shared Themes: ${
+      contextualComparison.sharedThemes.length
+        ? contextualComparison.sharedThemes.join("; ")
+        : "(none identified)"
+    }`,
+    `Shared Perspectives: ${
+      contextualComparison.sharedPerspectives.length
+        ? contextualComparison.sharedPerspectives.join("; ")
+        : "(none identified)"
+    }`,
+    contextualComparison.bestMatchTitle
+      ? `Best Matching Soofi Article: ${contextualComparison.bestMatchTitle}`
+      : "Best Matching Soofi Article: (none)",
+    contextualComparison.bestMatchSourceUri
+      ? `Best Match Source: ${contextualComparison.bestMatchSourceUri}`
+      : "Best Match Source: (none)",
     "",
     "Original Post:",
     post.text,
@@ -906,7 +1389,7 @@ function buildAsanaTaskNotes(params: {
   } else {
     for (const match of contextMatches) {
       lines.push(
-        `- score=${match.score.toFixed(4)} | ${match.title || "(untitled)"} | ${
+        `- vectorScore=${match.score.toFixed(4)} | ${match.title || "(untitled)"} | ${
           match.sourceUri || "(no source)"
         }`
       );
@@ -959,6 +1442,7 @@ async function createAsanaTask(params: {
   post: ParsedPost;
   toneDrafts: ToneDraft[];
   contextMatches: SoofiContextMatch[];
+  contextualComparison: ContextualComparison;
   dryRun: boolean;
 }): Promise<AsanaResult> {
   if (params.dryRun) {
@@ -1381,7 +1865,7 @@ async function handleMonitor(req: Request): Promise<Response> {
         } else {
           try {
             const contextMatches = await getSoofiContextMatches(post.text, topK);
-            const toneDrafts = await draftSoofiToneResponses({
+            const { toneDrafts, contextualComparison } = await draftSoofiToneResponses({
               watch,
               post,
               contextMatches,
@@ -1392,6 +1876,7 @@ async function handleMonitor(req: Request): Promise<Response> {
               post,
               toneDrafts,
               contextMatches,
+              contextualComparison,
               dryRun,
             });
           } catch (error) {

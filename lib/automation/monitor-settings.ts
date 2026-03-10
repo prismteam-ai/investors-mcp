@@ -29,10 +29,11 @@ const DEFAULT_PROMPT_TEMPLATE = [
   "{{contextBlock}}",
   "",
   "Task:",
-  "1) Infer the main theme in the target post.",
-  "2) Draft one reply in Soofi's voice (max 700 chars).",
-  "3) Keep it useful and specific. No hashtags. No emojis.",
-  "4) Return only the drafted reply text.",
+  "1) Infer the target post's main themes and perspective.",
+  "2) Compare those themes/perspective with the Soofi context above.",
+  "3) Draft one reply in Soofi's voice (max 700 chars).",
+  "4) Keep it useful and specific. No hashtags. No emojis.",
+  "5) Return only the drafted reply text.",
 ].join("\n");
 
 export const DEFAULT_RESPONSE_TONES = [

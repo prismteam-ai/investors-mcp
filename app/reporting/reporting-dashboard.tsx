@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import styles from "./reporting-dashboard.module.css";
 import authorXHandles from "@/data/config/author-x-handles.json";
 
@@ -181,6 +182,18 @@ const KNOWN_AUTHOR_BY_HANDLE: Record<string, string> = Object.fromEntries(
     .filter(([handle, author]) => Boolean(handle && author))
 );
 
+const OPENAI_DRAFT_MODEL_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: "openai/gpt-5", label: "GPT-5 (openai/gpt-5)" },
+  { value: "openai/gpt-5-mini", label: "GPT-5 Mini (openai/gpt-5-mini)" },
+  { value: "openai/gpt-5-nano", label: "GPT-5 Nano (openai/gpt-5-nano)" },
+  { value: "openai/gpt-4.1", label: "GPT-4.1 (openai/gpt-4.1)" },
+  { value: "openai/gpt-4.1-mini", label: "GPT-4.1 Mini (openai/gpt-4.1-mini)" },
+  { value: "openai/gpt-4.1-nano", label: "GPT-4.1 Nano (openai/gpt-4.1-nano)" },
+  { value: "openai/gpt-4o", label: "GPT-4o (openai/gpt-4o)" },
+  { value: "openai/gpt-4o-mini", label: "GPT-4o Mini (openai/gpt-4o-mini)" },
+];
+const POLLING_TAB_AUTO_REFRESH_MS = 30_000;
+
 function formatDate(value: string): string {
   if (!value) return "-";
   const date = new Date(value.length === 10 ? `${value}T00:00:00.000Z` : value);
@@ -296,6 +309,7 @@ export function ReportingDashboard({
   monitorRunsReport?: MonitorRunsReport;
   initialTab?: "authors" | "replies" | "polling";
 }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("uniqueSources");
   const [descending, setDescending] = useState(true);
@@ -328,6 +342,18 @@ export function ReportingDashboard({
   const [addAuthorPostsInput, setAddAuthorPostsInput] = useState("20");
   const [addAuthorSubmitting, setAddAuthorSubmitting] = useState(false);
   const [addAuthorStatus, setAddAuthorStatus] = useState("");
+
+  const draftModelOptions = useMemo(() => {
+    const options = [...OPENAI_DRAFT_MODEL_OPTIONS];
+    const currentModel = settingsDraft?.modelId?.trim();
+    if (currentModel && !options.some((option) => option.value === currentModel)) {
+      options.unshift({
+        value: currentModel,
+        label: `${currentModel} (Current)`,
+      });
+    }
+    return options;
+  }, [settingsDraft?.modelId]);
 
   const managedHandleByAuthor = useMemo<Record<string, string>>(() => {
     const map: Record<string, string> = {};
@@ -1050,6 +1076,17 @@ export function ReportingDashboard({
     setShowAllPollingRuns(true);
   }, [activeTab, showAllPollingRuns, monitorRunsReport, monitorRunRows.length]);
 
+  useEffect(() => {
+    if (activeTab !== "pollingRuns") return;
+
+    const intervalId = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      router.refresh();
+    }, POLLING_TAB_AUTO_REFRESH_MS);
+
+    return () => window.clearInterval(intervalId);
+  }, [activeTab, router]);
+
   const togglePollingRunDetails = useCallback((key: string) => {
     setExpandedPollingRunKeys((previous) => ({
       ...previous,
@@ -1230,7 +1267,7 @@ export function ReportingDashboard({
                   const targetLabel = hasKnownAuthorName ? row.resolvedKnownAuthor : `@${row.handle}`;
                   return (
                     <tr key={row.handle}>
-                      <td>
+                      <td className={styles.linkCell}>
                         <a
                           className={styles.cellLinkCompact}
                           href={`https://x.com/${row.handle}`}
@@ -1244,7 +1281,7 @@ export function ReportingDashboard({
                       <td>
                         {formatDate(row.firstReplyDate)} to {formatDate(row.lastReplyDate)}
                       </td>
-                      <td>
+                      <td className={row.sourceExamples?.length ? styles.linkCell : undefined}>
                         {row.sourceExamples?.length ? (
                           <details className={styles.replyLinks}>
                             <summary>Open ({row.sourceExamples.length})</summary>
@@ -1395,8 +1432,7 @@ export function ReportingDashboard({
                   </div>
                   <label>
                     Draft Model
-                    <input
-                      type="text"
+                    <select
                       value={settingsDraft.modelId}
                       onChange={(event) =>
                         setSettingsDraft({
@@ -1404,8 +1440,13 @@ export function ReportingDashboard({
                           modelId: event.target.value,
                         })
                       }
-                      placeholder="openai/gpt-4.1-mini"
-                    />
+                    >
+                      {draftModelOptions.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                   <label>
                     System Prompt
@@ -1661,7 +1702,9 @@ export function ReportingDashboard({
                             const normalizedHandle = normalizeHandleInput(authorRow.handle || "");
                             return (
                               <tr key={authorRowKey} className={styles.pollingLineItemRow}>
-                                <td className={styles.mono}>
+                                <td
+                                  className={`${styles.mono} ${normalizedHandle ? styles.linkCell : ""}`.trim()}
+                                >
                                   {normalizedHandle ? (
                                     <a
                                       className={styles.cellLinkCompact}
@@ -1883,9 +1926,12 @@ export function ReportingDashboard({
                     authorType === "company" ? "Company account" : "Person account";
                   const authorHandle =
                     AUTHOR_X_HANDLES[row.author] || managedHandleByAuthor[row.author.toLowerCase()] || "";
+                  const hasCompanyLink = row.companies.some((company) =>
+                    Boolean(COMPANY_X_HANDLES[company.toLowerCase()] || "")
+                  );
                   return (
                     <tr key={row.author}>
-                      <td>
+                      <td className={authorHandle ? styles.linkCell : undefined}>
                         {authorHandle ? (
                           <a
                             className={styles.cellLink}
@@ -1923,7 +1969,7 @@ export function ReportingDashboard({
                           </span>
                         )}
                       </td>
-                      <td>
+                      <td className={hasCompanyLink ? styles.linkCell : undefined}>
                         {row.companies.length > 0 ? (
                           (() => {
                             if (row.companies.length === 1) {

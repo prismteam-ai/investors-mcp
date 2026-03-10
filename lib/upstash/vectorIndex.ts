@@ -4,6 +4,7 @@ export interface VectorMetadata {
   blobKey: string;
   authorNormalized?: string;
   company?: string;
+  contentType?: string;
   title?: string;
   sourceUri?: string;
   date?: string;
@@ -26,6 +27,7 @@ export interface QueryInvestorVectorParams {
   embedding: number[];
   authorNormalized?: string;
   company?: string;
+  contentType?: string;
   dateFromTs?: number;
   dateToTs?: number;
   contentCreatedAtFromTs?: number;
@@ -89,6 +91,7 @@ export async function queryInvestorVector({
   embedding,
   authorNormalized,
   company,
+  contentType,
   dateFromTs,
   dateToTs,
   contentCreatedAtFromTs,
@@ -118,6 +121,9 @@ export async function queryInvestorVector({
   }
   if (company) {
     filters.push(`company = '${escapeFilterValue(company)}'`);
+  }
+  if (contentType) {
+    filters.push(`contentType = '${escapeFilterValue(contentType)}'`);
   }
   if (dateFromTs !== undefined) {
     filters.push(`dateTs >= ${dateFromTs}`);

@@ -196,7 +196,7 @@ function toSourceUri(handle, statusId) {
   return `https://x.com/${handle}/status/${statusId}`;
 }
 
-function buildPost({ text, statusId, handle, author, contentCreatedAt }) {
+function buildPost({ text, statusId, handle, author, contentCreatedAt, contentType = "post" }) {
   const normalizedText = normalizeWhitespace(text);
   if (!statusId || normalizedText.length < 10) {
     return null;
@@ -209,6 +209,7 @@ function buildPost({ text, statusId, handle, author, contentCreatedAt }) {
     sourceUri: toSourceUri(handle, statusId),
     header: truncateToHeader(normalizedText),
     authors: [author],
+    contentType,
     date,
     contentCreatedAt: createdAt || undefined,
     paragraphs: [{ text: normalizedText }],
@@ -276,6 +277,7 @@ function parseApiTweet(tweet, options) {
     handle,
     author: options.author,
     contentCreatedAt,
+    contentType: tweet?.article ? "article" : "post",
   });
 }
 
@@ -357,6 +359,11 @@ function dedupeAndSortPosts(posts) {
 
     // Keep the richer record if one has missing contentCreatedAt.
     if (!existing.contentCreatedAt && post.contentCreatedAt) {
+      byUri.set(post.sourceUri, post);
+      continue;
+    }
+
+    if (!existing.contentType && post.contentType) {
       byUri.set(post.sourceUri, post);
     }
   }
@@ -468,6 +475,7 @@ function buildSyndicationText(article) {
   return {
     header: title || truncateToHeader(normalized),
     text: normalized,
+    contentType: "article",
   };
 }
 
@@ -522,6 +530,7 @@ function buildTextFromXApiTweet(tweet) {
   return {
     header: articleTitle || truncateToHeader(normalizedContent),
     text: normalizedContent,
+    contentType: article ? "article" : "post",
   };
 }
 
@@ -651,6 +660,7 @@ async function enrichArticleStubPosts(posts, options) {
         for (const entry of matchedEntries) {
           entry.post.header = built.header;
           entry.post.paragraphs = [{ text: built.text }];
+          entry.post.contentType = built.contentType || "article";
           xApiEnrichedPosts += 1;
         }
 
@@ -709,6 +719,7 @@ async function enrichArticleStubPosts(posts, options) {
 
     entry.post.header = built.header;
     entry.post.paragraphs = [{ text: built.text }];
+    entry.post.contentType = built.contentType || "article";
     syndicationEnriched += 1;
 
     if (options.verbose) {

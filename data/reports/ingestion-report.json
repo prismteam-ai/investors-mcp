@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-03-09T18:36:11.183Z",
+  "generatedAt": "2026-03-10T02:06:45.537Z",
   "prefix": "investors/",
   "totals": {
     "authors": 46,
@@ -582,8 +582,8 @@
       "publishDateTo": "2026-02-12",
       "contentCreatedAtFrom": "2020-01-27T00:00:00.000Z",
       "contentCreatedAtTo": "2026-02-12T23:20:17.546Z",
-      "indexedAtFrom": "2026-01-09T14:16:53.409Z",
-      "indexedAtTo": "2026-02-24T19:29:51.954Z",
+      "indexedAtFrom": "2026-03-10T02:04:12.297Z",
+      "indexedAtTo": "2026-03-10T02:04:48.019Z",
       "uniquePublishDates": 156,
       "missingDateFields": 0,
       "publishDates": [
@@ -2404,8 +2404,8 @@
       "publishDateTo": "2026-03-06",
       "contentCreatedAtFrom": "2012-09-21T17:42:51.000Z",
       "contentCreatedAtTo": "2026-03-06T20:41:05.688Z",
-      "indexedAtFrom": "2026-03-09T18:35:02.778Z",
-      "indexedAtTo": "2026-03-09T18:35:22.676Z",
+      "indexedAtFrom": "2026-03-10T01:40:39.627Z",
+      "indexedAtTo": "2026-03-10T01:40:57.147Z",
       "uniquePublishDates": 76,
       "missingDateFields": 0,
       "publishDates": [
