@@ -170,6 +170,181 @@ function toExcerpt(content: string, maxLength = 280): string {
   return `${normalized.slice(0, maxLength)}...`;
 }
 
+function extractLeadingMentionHandles(content: unknown): string[] {
+  let text = String(content || "")
+    .replace(/\r/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return [];
+
+  text = text.replace(/^[\s"'([{<]+/, "");
+  text = text.replace(/^([.]+)\s*/, "");
+
+  const handles: string[] = [];
+  while (true) {
+    const match = text.match(/^@([A-Za-z0-9_]{1,15})\b/);
+    if (!match) break;
+    handles.push(match[1].toLowerCase());
+    text = text.slice(match[0].length).replace(/^[\s,.:;!?/\\\-)\]]+/, "");
+  }
+
+  return Array.from(new Set(handles));
+}
+
+function extractStatusIdFromSourceUri(sourceUri: string): string {
+  const normalized = String(sourceUri || "").trim();
+  const match = normalized.match(/\/status\/(\d{8,25})/i);
+  return match?.[1] || "";
+}
+
+function extractStatusTargetsFromRequest(request: string): {
+  targetUrls: string[];
+  targetStatusIds: string[];
+  targetHandles: string[];
+  quotedSnippet: string;
+} {
+  const normalized = String(request || "");
+  const urls = Array.from(
+    normalized.matchAll(
+      /https?:\/\/(?:www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status\/(\d{8,25})/gi
+    )
+  );
+  const targetUrls = urls.map((row) => row[0]);
+  const targetStatusIds = Array.from(
+    new Set(
+      urls
+        .map((row) => String(row[2] || "").trim())
+        .concat(
+          Array.from(normalized.matchAll(/\b(\d{15,25})\b/g)).map((row) =>
+            String(row[1] || "").trim()
+          )
+        )
+        .filter(Boolean)
+    )
+  );
+  const targetHandles = Array.from(
+    new Set(
+      urls
+        .map((row) => String(row[1] || "").toLowerCase())
+        .concat(
+          Array.from(normalized.matchAll(/@([A-Za-z0-9_]{1,15})\b/g)).map((row) =>
+            String(row[1] || "").toLowerCase()
+          )
+        )
+        .filter((handle) => Boolean(handle) && !["soofi", "ssafavi", "soofisafavi"].includes(handle))
+    )
+  );
+
+  const quotedSnippet =
+    normalized.match(/"([^"]{6,300})"/)?.[1]?.trim() ||
+    normalized.match(/'([^']{6,300})'/)?.[1]?.trim() ||
+    "";
+
+  return { targetUrls, targetStatusIds, targetHandles, quotedSnippet };
+}
+
+function normalizeUtcDateStart(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+}
+
+function parseTimeframeFromRequest(request: string): {
+  fromIso?: string;
+  toIso?: string;
+  label: string;
+} | null {
+  const raw = String(request || "").trim();
+  const text = raw.toLowerCase();
+  const now = new Date();
+
+  const betweenMatch = text.match(/\bbetween\s+(\d{4}-\d{2}-\d{2})\s+(?:and|to)\s+(\d{4}-\d{2}-\d{2})\b/);
+  if (betweenMatch) {
+    const from = `${betweenMatch[1]}T00:00:00.000Z`;
+    const to = `${betweenMatch[2]}T23:59:59.999Z`;
+    if (Number.isFinite(Date.parse(from)) && Number.isFinite(Date.parse(to))) {
+      return { fromIso: from, toIso: to, label: `between ${betweenMatch[1]} and ${betweenMatch[2]}` };
+    }
+  }
+
+  const sinceMatch = text.match(/\bsince\s+(\d{4}-\d{2}-\d{2})\b/);
+  if (sinceMatch) {
+    const from = `${sinceMatch[1]}T00:00:00.000Z`;
+    if (Number.isFinite(Date.parse(from))) {
+      return { fromIso: from, toIso: now.toISOString(), label: `since ${sinceMatch[1]}` };
+    }
+  }
+
+  const relativeMatch = text.match(
+    /\b(?:within|last|past)\s+(\d+)\s*(minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|m|h|d|w|y)\b/
+  );
+  if (relativeMatch) {
+    const amount = Math.max(1, Number.parseInt(relativeMatch[1], 10));
+    const unit = relativeMatch[2];
+    const from = new Date(now.getTime());
+    if (/^(minutes?|mins?|m)$/i.test(unit)) {
+      from.setUTCMinutes(from.getUTCMinutes() - amount);
+    } else if (/^(hours?|hrs?|h)$/i.test(unit)) {
+      from.setUTCHours(from.getUTCHours() - amount);
+    } else if (/^(days?|d)$/i.test(unit)) {
+      from.setUTCDate(from.getUTCDate() - amount);
+    } else if (/^(weeks?|w)$/i.test(unit)) {
+      from.setUTCDate(from.getUTCDate() - amount * 7);
+    } else if (/^(months?)$/i.test(unit)) {
+      from.setUTCMonth(from.getUTCMonth() - amount);
+    } else if (/^(years?|y)$/i.test(unit)) {
+      from.setUTCFullYear(from.getUTCFullYear() - amount);
+    }
+    return {
+      fromIso: from.toISOString(),
+      toIso: now.toISOString(),
+      label: `last ${amount} ${unit}`,
+    };
+  }
+
+  if (/\btoday\b/.test(text)) {
+    return {
+      fromIso: normalizeUtcDateStart(now).toISOString(),
+      toIso: now.toISOString(),
+      label: "today",
+    };
+  }
+
+  if (/\byesterday\b/.test(text)) {
+    const startToday = normalizeUtcDateStart(now);
+    const startYesterday = new Date(startToday.getTime() - 24 * 60 * 60 * 1000);
+    return {
+      fromIso: startYesterday.toISOString(),
+      toIso: new Date(startToday.getTime() - 1).toISOString(),
+      label: "yesterday",
+    };
+  }
+
+  if (/\bthis week\b/.test(text)) {
+    const startToday = normalizeUtcDateStart(now);
+    const dayOfWeek = (startToday.getUTCDay() + 6) % 7; // Monday = 0
+    const weekStart = new Date(startToday.getTime() - dayOfWeek * 24 * 60 * 60 * 1000);
+    return { fromIso: weekStart.toISOString(), toIso: now.toISOString(), label: "this week" };
+  }
+
+  if (/\bthis month\b/.test(text)) {
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+    return { fromIso: monthStart.toISOString(), toIso: now.toISOString(), label: "this month" };
+  }
+
+  if (/\bthis year\b/.test(text)) {
+    const yearStart = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+    return { fromIso: yearStart.toISOString(), toIso: now.toISOString(), label: "this year" };
+  }
+
+  return null;
+}
+
+function detectDidRespondIntent(request: string): boolean {
+  const text = String(request || "").toLowerCase();
+  if (/\b(did|has)\s+soofi\b.*\b(respond|reply|replied)\b/.test(text)) return true;
+  if (/\bsoofi\b.*\brespond(ed|s)?\s+to\b/.test(text)) return true;
+  return false;
+}
+
 async function listBlobPathnames(prefix: string): Promise<string[]> {
   const pathnames: string[] = [];
   let cursor: string | undefined;
@@ -229,6 +404,13 @@ type InvestorBlobRecord = {
   segmentIndex?: unknown;
   segmentCount?: unknown;
   authors?: unknown;
+  interactionType?: unknown;
+  interactionParentStatusId?: unknown;
+  interactionParentAuthorHandle?: unknown;
+  interactionConversationId?: unknown;
+  interactionInReplyToUserId?: unknown;
+  interactionReferencedStatusIds?: unknown;
+  interactionDetectionMethod?: unknown;
 };
 
 /**
@@ -873,6 +1055,380 @@ const handler = createMcpHandler(
                     contentCreatedAtTo,
                     createdAtFrom,
                     createdAtTo,
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+            isError: true,
+          };
+        }
+      }
+    );
+
+    server.registerTool(
+      "querySoofiResponses",
+      {
+        description:
+          "Natural-language query tool for Soofi responses. Examples: 'did soofi respond to this post https://x.com/.../status/...', 'query all of soofi's responses within last 7 days'.",
+        inputSchema: {
+          request: z
+            .string()
+            .min(1)
+            .describe("Natural-language request about Soofi responses"),
+          author: z
+            .string()
+            .optional()
+            .describe("Optional author override (default: Soofi Safavi)"),
+          limit: z
+            .number()
+            .int()
+            .min(1)
+            .max(200)
+            .optional()
+            .describe("Max responses to return (default: 50)"),
+          includeContent: z
+            .boolean()
+            .optional()
+            .describe("Include full response content instead of excerpt"),
+        },
+      },
+      async ({ request, author, limit, includeContent }) => {
+        try {
+          const responseAuthor = String(author || "Soofi Safavi").trim() || "Soofi Safavi";
+          const authorNormalized = normalizeAuthor(responseAuthor);
+          const prefix = `investors/${authorNormalized}/`;
+          const blobPathnames = await listBlobPathnames(prefix);
+
+          type SoofiResponseRow = {
+            key: string;
+            sourceUri: string;
+            statusId: string;
+            title: string;
+            content: string;
+            excerpt: string;
+            replyHandles: string[];
+            interactionType: "original" | "reply" | "quote" | "repost" | "unknown" | "";
+            parentStatusId: string;
+            parentAuthorHandle: string;
+            interactionConversationId: string;
+            interactionDetectionMethod: "x_api_metadata" | "heuristic" | "";
+            responseDetection: "metadata" | "heuristic";
+            date: string;
+            contentCreatedAt: string;
+            createdAt: string;
+            sortTs: number;
+          };
+
+          const rows = await mapWithConcurrency(
+            blobPathnames,
+            20,
+            async (pathname): Promise<SoofiResponseRow | null> => {
+              const blob = await getBlobJson<InvestorBlobRecord>(pathname).catch(() => null);
+              if (!blob) return null;
+
+              const rowContent = String(blob.content || "").trim();
+              if (!rowContent) return null;
+              const rowContentType = inferContentTypeFromRecord({
+                contentType: blob.contentType,
+                segmentType: blob.segmentType,
+                kind: blob.kind,
+                sourceUri: blob.sourceUri,
+              });
+              const rowSegmentType = inferSegmentTypeFromRecord({
+                segmentType: blob.segmentType,
+                kind: blob.kind,
+                contentType: blob.contentType,
+              });
+              if (rowContentType !== "post") return null;
+              if (rowSegmentType && rowSegmentType !== "post_full") return null;
+
+              const interactionTypeRaw = String(blob.interactionType || "").trim().toLowerCase();
+              const interactionType: SoofiResponseRow["interactionType"] =
+                interactionTypeRaw === "reply" ||
+                interactionTypeRaw === "quote" ||
+                interactionTypeRaw === "repost" ||
+                interactionTypeRaw === "original" ||
+                interactionTypeRaw === "unknown"
+                  ? interactionTypeRaw
+                  : "";
+              const parentStatusId = String(blob.interactionParentStatusId || "").trim();
+              const parentAuthorHandle = String(blob.interactionParentAuthorHandle || "")
+                .trim()
+                .toLowerCase();
+              const interactionConversationId = String(blob.interactionConversationId || "").trim();
+              const interactionDetectionMethodRaw = String(blob.interactionDetectionMethod || "")
+                .trim()
+                .toLowerCase();
+              const interactionDetectionMethod: SoofiResponseRow["interactionDetectionMethod"] =
+                interactionDetectionMethodRaw === "x_api_metadata" ||
+                interactionDetectionMethodRaw === "heuristic"
+                  ? interactionDetectionMethodRaw
+                  : "";
+
+              const heuristicReplyHandles = extractLeadingMentionHandles(rowContent);
+              const isMetadataResponse = interactionType === "reply" || interactionType === "quote";
+              const isHeuristicResponse = !isMetadataResponse && heuristicReplyHandles.length > 0;
+              if (!isMetadataResponse && !isHeuristicResponse) return null;
+
+              const replyHandles = Array.from(
+                new Set(
+                  [parentAuthorHandle, ...heuristicReplyHandles]
+                    .map((value) => value.trim().toLowerCase())
+                    .filter(Boolean)
+                )
+              );
+
+              const sourceUri = String(blob.sourceUri || "").trim();
+              const contentCreatedAt = parseValidIsoDateTime(blob.contentCreatedAt);
+              const dateRaw = String(blob.date || "").trim();
+              const date = parseValidIsoDate(dateRaw) || parseValidIsoDate(dateRaw.slice(0, 10));
+              const createdAt = parseValidIsoDateTime(blob.createdAt);
+              const fallbackDateIso = date ? `${date}T00:00:00.000Z` : "";
+              const sortIso = contentCreatedAt || fallbackDateIso || createdAt;
+              const sortTs = Number.isFinite(Date.parse(sortIso)) ? Date.parse(sortIso) : 0;
+
+              return {
+                key: pathname,
+                sourceUri,
+                statusId: extractStatusIdFromSourceUri(sourceUri),
+                title: String(blob.title || "").trim(),
+                content: rowContent,
+                excerpt: toExcerpt(rowContent, 320),
+                replyHandles,
+                interactionType,
+                parentStatusId,
+                parentAuthorHandle,
+                interactionConversationId,
+                interactionDetectionMethod,
+                responseDetection: isMetadataResponse ? "metadata" : "heuristic",
+                date,
+                contentCreatedAt,
+                createdAt,
+                sortTs,
+              };
+            }
+          );
+
+          const dedupedBySource = new Map<string, SoofiResponseRow>();
+          for (const row of rows) {
+            if (!row) continue;
+            const dedupeKey =
+              row.sourceUri.trim().toLowerCase() ||
+              (row.statusId ? `status:${row.statusId}` : row.key.toLowerCase());
+            const existing = dedupedBySource.get(dedupeKey);
+            if (!existing || row.sortTs > existing.sortTs) {
+              dedupedBySource.set(dedupeKey, row);
+            }
+          }
+          const allResponseRows = Array.from(dedupedBySource.values()).sort(
+            (left, right) => right.sortTs - left.sortTs
+          );
+
+          const timeframe = parseTimeframeFromRequest(request);
+          const fromTs = timeframe?.fromIso ? Date.parse(timeframe.fromIso) : Number.NEGATIVE_INFINITY;
+          const toTs = timeframe?.toIso ? Date.parse(timeframe.toIso) : Number.POSITIVE_INFINITY;
+          const responseRows = allResponseRows.filter(
+            (row) => Number.isFinite(row.sortTs) && row.sortTs >= fromTs && row.sortTs <= toTs
+          );
+
+          const targets = extractStatusTargetsFromRequest(request);
+          const didRespondIntent = detectDidRespondIntent(request);
+          const hasTarget =
+            targets.targetUrls.length > 0 ||
+            targets.targetStatusIds.length > 0 ||
+            targets.targetHandles.length > 0 ||
+            targets.quotedSnippet.length > 0;
+
+          if (didRespondIntent) {
+            if (!hasTarget) {
+              return {
+                content: [
+                  {
+                    type: "text",
+                    text: JSON.stringify(
+                      {
+                        error:
+                          "No target post identifier found. Provide an X post URL, status ID, handle, or quoted snippet.",
+                        request,
+                        examples: [
+                          "did soofi respond to this post https://x.com/jbrukh/status/2030779376137109952",
+                          "did soofi respond to @jbrukh in the last 7 days",
+                        ],
+                      },
+                      null,
+                      2
+                    ),
+                  },
+                ],
+                isError: true,
+              };
+            }
+
+            const targetStatusIds = new Set(
+              targets.targetStatusIds.map((value) => String(value || "").trim()).filter(Boolean)
+            );
+            const matched = responseRows
+              .map((row) => {
+                const contentLower = row.content.toLowerCase();
+                const reasons: string[] = [];
+                for (const targetUrl of targets.targetUrls) {
+                  if (contentLower.includes(targetUrl.toLowerCase())) {
+                    reasons.push(`target-url:${targetUrl}`);
+                  }
+                }
+                if (row.parentStatusId && targetStatusIds.has(row.parentStatusId)) {
+                  reasons.push(`parent-status-id:${row.parentStatusId}`);
+                }
+                for (const statusId of targetStatusIds) {
+                  if (new RegExp(`/status/${statusId}\\b`, "i").test(contentLower)) {
+                    reasons.push(`target-status-id:${statusId}`);
+                  }
+                }
+                for (const handle of targets.targetHandles) {
+                  if (row.parentAuthorHandle === handle.toLowerCase()) {
+                    reasons.push(`parent-author-handle:@${handle}`);
+                  }
+                  if (row.replyHandles.includes(handle.toLowerCase())) {
+                    reasons.push(`reply-handle:@${handle}`);
+                  }
+                }
+                if (
+                  targets.quotedSnippet &&
+                  contentLower.includes(targets.quotedSnippet.toLowerCase())
+                ) {
+                  reasons.push("quoted-snippet");
+                }
+                if (!reasons.length) return null;
+                return { row, reasons };
+              })
+              .filter((row): row is { row: SoofiResponseRow; reasons: string[] } => Boolean(row))
+              .sort((left, right) => right.row.sortTs - left.row.sortTs);
+
+            const matchLimit = limit ?? 25;
+            const matches = matched.slice(0, matchLimit).map(({ row, reasons }) => ({
+              sourceUri: row.sourceUri || undefined,
+              statusId: row.statusId || undefined,
+              contentCreatedAt: row.contentCreatedAt || undefined,
+              date: row.date || undefined,
+              interactionType: row.interactionType || undefined,
+              parentStatusId: row.parentStatusId || undefined,
+              parentAuthorHandle: row.parentAuthorHandle ? `@${row.parentAuthorHandle}` : undefined,
+              interactionDetectionMethod: row.interactionDetectionMethod || undefined,
+              responseDetection: row.responseDetection,
+              replyHandles: row.replyHandles,
+              matchReasons: reasons,
+              ...(includeContent ? { content: row.content } : { excerpt: row.excerpt }),
+            }));
+
+            return {
+              content: [
+                {
+                  type: "text",
+                  text: JSON.stringify(
+                    {
+                      request,
+                      author: responseAuthor,
+                      authorNormalized,
+                      mode: "didRespondToPost",
+                      timeframe: timeframe || { label: "all-time" },
+                      didRespond: matches.length > 0,
+                      totalMatches: matched.length,
+                      returnedMatches: matches.length,
+                      target: {
+                        urls: targets.targetUrls,
+                        statusIds: targets.targetStatusIds,
+                        handles: targets.targetHandles.map((handle) => `@${handle}`),
+                        quotedSnippet: targets.quotedSnippet || undefined,
+                      },
+                      matches,
+                    },
+                    null,
+                    2
+                  ),
+                },
+              ],
+            };
+          }
+
+          const listLimit = limit ?? 50;
+          const rowsToReturn = responseRows.slice(0, listLimit).map((row) => ({
+            sourceUri: row.sourceUri || undefined,
+            statusId: row.statusId || undefined,
+            contentCreatedAt: row.contentCreatedAt || undefined,
+            date: row.date || undefined,
+            interactionType: row.interactionType || undefined,
+            parentStatusId: row.parentStatusId || undefined,
+            parentAuthorHandle: row.parentAuthorHandle ? `@${row.parentAuthorHandle}` : undefined,
+            interactionDetectionMethod: row.interactionDetectionMethod || undefined,
+            responseDetection: row.responseDetection,
+            replyHandles: row.replyHandles,
+            ...(includeContent ? { content: row.content } : { excerpt: row.excerpt }),
+          }));
+
+          const byTargetHandle = new Map<string, number>();
+          for (const row of responseRows) {
+            if (row.parentAuthorHandle) {
+              byTargetHandle.set(
+                row.parentAuthorHandle,
+                (byTargetHandle.get(row.parentAuthorHandle) || 0) + 1
+              );
+              continue;
+            }
+            for (const handle of row.replyHandles) {
+              byTargetHandle.set(handle, (byTargetHandle.get(handle) || 0) + 1);
+            }
+          }
+          const topTargets = Array.from(byTargetHandle.entries())
+            .sort((left, right) => right[1] - left[1])
+            .slice(0, 10)
+            .map(([handle, count]) => ({ handle: `@${handle}`, count }));
+
+          const hasTimeframeHint = /\b(within|last|past|since|between|today|yesterday|this week|this month|this year)\b/i.test(
+            request
+          );
+
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    request,
+                    author: responseAuthor,
+                    authorNormalized,
+                    mode: "listResponses",
+                    timeframe: timeframe || { label: "all-time" },
+                    ...(hasTimeframeHint && !timeframe
+                      ? {
+                          timeframeWarning:
+                            "A timeframe hint was detected but could not be parsed. Supported examples: 'last 24h', 'last 7 days', 'since 2026-01-01', 'between 2026-02-01 and 2026-02-29'.",
+                        }
+                      : {}),
+                    totalResponsesInScope: responseRows.length,
+                    returnedCount: rowsToReturn.length,
+                    limit: listLimit,
+                    topReplyTargets: topTargets,
+                    responses: rowsToReturn,
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+          };
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    error: errorMessage,
+                    request,
+                    author: author || "Soofi Safavi",
                   },
                   null,
                   2

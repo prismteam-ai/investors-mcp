@@ -32,8 +32,10 @@ const RUNS_PREFIX = "automation/x-monitor-runs/";
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 const DEFAULT_X_WEB_ARTICLE_ENTITY_QUERY_ID = "i1GUp3zg_bzMUQdEuT3XPg";
 const DEFAULT_X_WEB_ARTICLE_ENTITY_OPERATION = "ArticleEntityResultByRestId";
-const X_V2_TWEET_FIELDS = "article,author_id,created_at,entities,note_tweet,referenced_tweets,text";
-const X_V2_TWEET_EXPANSIONS = "author_id,article.cover_media,article.media_entities";
+const X_V2_TWEET_FIELDS =
+  "article,author_id,conversation_id,created_at,entities,in_reply_to_user_id,note_tweet,referenced_tweets,text";
+const X_V2_TWEET_EXPANSIONS =
+  "author_id,article.cover_media,article.media_entities,referenced_tweets.id,referenced_tweets.id.author_id";
 const DRAFT_SYSTEM_PROMPT =
   "You draft concise, high-signal responses for Soofi Safavi on X. Match his tone: direct, thesis-driven, and practical. Avoid hype and avoid claims not supported by provided context. Do not mirror the target author's wording. Ground each response in a specific point from the provided Soofi context.";
 let cachedDiscoveredXWebBearerToken: string | null | undefined = undefined;
@@ -87,10 +89,22 @@ type ParsedPost = {
   contentType: "post" | "article";
   canonicalSource: boolean;
   referencedStatuses?: ReferencedStatus[];
+  interaction?: {
+    type: "original" | "reply" | "quote" | "repost" | "unknown";
+    parentStatusId?: string;
+    parentAuthorHandle?: string;
+    conversationId?: string;
+    inReplyToUserId?: string;
+    referencedStatusIds?: string[];
+    detectionMethod: "x_api_metadata" | "heuristic";
+  };
   referenceIngestOnly?: boolean;
+  referenceTaskOnly?: boolean;
   references?: PostReferenceAttribution[];
   targetWatch?: WatchAuthor;
 };
+
+type PostInteraction = NonNullable<ParsedPost["interaction"]>;
 
 type SoofiContextMatch = {
   score: number;
@@ -388,6 +402,109 @@ function extractReferencedStatusesFromTweet(
   walk(tweet);
   const deduped = mergeReferencedStatuses(out).filter((row) => row.statusId !== ownId);
   return deduped;
+}
+
+function buildInteractionFromTweet(
+  tweet: Record<string, unknown>,
+  referencedStatuses: ReferencedStatus[],
+  usersById?: Map<string, { id: string; username?: string; name?: string }>,
+  allTweetsById?: Map<string, Record<string, unknown>>
+): ParsedPost["interaction"] {
+  const referencedTweets =
+    tweet.referenced_tweets && Array.isArray(tweet.referenced_tweets)
+      ? (tweet.referenced_tweets as Array<Record<string, unknown>>)
+      : [];
+  const referencedStatusIds: string[] = [];
+  let parentStatusId = "";
+  let interactionType: PostInteraction["type"] = "original";
+
+  for (const row of referencedTweets) {
+    const id = normalizeWhitespace(String(row.id || ""));
+    if (!id) continue;
+    if (!referencedStatusIds.includes(id)) referencedStatusIds.push(id);
+    const rowType = normalizeWhitespace(String(row.type || "")).toLowerCase();
+    if (!parentStatusId && rowType === "replied_to") {
+      parentStatusId = id;
+      interactionType = "reply";
+      continue;
+    }
+    if (!parentStatusId && rowType === "quoted") {
+      parentStatusId = id;
+      interactionType = "quote";
+      continue;
+    }
+    if (!parentStatusId && rowType === "retweeted") {
+      parentStatusId = id;
+      interactionType = "repost";
+      continue;
+    }
+    if (!parentStatusId && rowType) {
+      parentStatusId = id;
+      interactionType = "unknown";
+    }
+  }
+
+  for (const row of referencedStatuses) {
+    const id = normalizeWhitespace(row.statusId);
+    if (!id) continue;
+    if (!referencedStatusIds.includes(id)) referencedStatusIds.push(id);
+  }
+
+  const byStatusHandle = new Map(
+    referencedStatuses
+      .map((row) => [normalizeWhitespace(row.statusId), normalizeWhitespace(row.handle || "").toLowerCase()] as const)
+      .filter(([id]) => Boolean(id))
+  );
+
+  let parentAuthorHandle = parentStatusId ? byStatusHandle.get(parentStatusId) || "" : "";
+  const inReplyToUserId = normalizeWhitespace(String(tweet.in_reply_to_user_id || ""));
+  if (!parentAuthorHandle && inReplyToUserId && usersById?.has(inReplyToUserId)) {
+    parentAuthorHandle = normalizeWhitespace(String(usersById.get(inReplyToUserId)?.username || "")).toLowerCase();
+  }
+  if (!parentAuthorHandle && parentStatusId && allTweetsById?.has(parentStatusId)) {
+    const parentTweet = allTweetsById.get(parentStatusId) || {};
+    const parentAuthorId = normalizeWhitespace(String(parentTweet.author_id || ""));
+    if (parentAuthorId && usersById?.has(parentAuthorId)) {
+      parentAuthorHandle = normalizeWhitespace(String(usersById.get(parentAuthorId)?.username || "")).toLowerCase();
+    }
+  }
+
+  const conversationId = normalizeWhitespace(String(tweet.conversation_id || ""));
+  return {
+    type: interactionType,
+    ...(parentStatusId ? { parentStatusId } : {}),
+    ...(parentAuthorHandle ? { parentAuthorHandle } : {}),
+    ...(conversationId ? { conversationId } : {}),
+    ...(inReplyToUserId ? { inReplyToUserId } : {}),
+    ...(referencedStatusIds.length ? { referencedStatusIds } : {}),
+    detectionMethod: "x_api_metadata",
+  };
+}
+
+function buildHeuristicInteractionFromText(
+  text: string,
+  referencedStatuses: ReferencedStatus[]
+): ParsedPost["interaction"] | undefined {
+  const referencedStatusIds = Array.from(
+    new Set(
+      referencedStatuses
+        .map((row) => normalizeWhitespace(row.statusId))
+        .filter(Boolean)
+    )
+  );
+  const first = referencedStatuses[0];
+  const parentStatusId = normalizeWhitespace(first?.statusId || "");
+  const parentAuthorHandle = normalizeWhitespace(first?.handle || "").toLowerCase();
+  if (!referencedStatusIds.length && !/@[A-Za-z0-9_]{1,15}\b/.test(String(text || ""))) {
+    return undefined;
+  }
+  return {
+    type: parentStatusId ? "unknown" : "original",
+    ...(parentStatusId ? { parentStatusId } : {}),
+    ...(parentAuthorHandle ? { parentAuthorHandle } : {}),
+    ...(referencedStatusIds.length ? { referencedStatusIds } : {}),
+    detectionMethod: "heuristic",
+  };
 }
 
 function mergeReferenceAttributions(values: PostReferenceAttribution[]): PostReferenceAttribution[] {
@@ -1049,6 +1166,7 @@ type XApiTweetsByIdsResponse = {
   data?: Array<Record<string, unknown>>;
   includes?: {
     users?: Array<Record<string, unknown>>;
+    tweets?: Array<Record<string, unknown>>;
   };
 };
 
@@ -1057,9 +1175,11 @@ async function fetchTweetsByIdsFromXApi(
   params: { bearerToken: string; baseUrl: string }
 ): Promise<{
   tweetsById: Map<string, Record<string, unknown>>;
+  allTweetsById: Map<string, Record<string, unknown>>;
   usersById: Map<string, { id: string; username?: string; name?: string }>;
 }> {
   const tweetsById = new Map<string, Record<string, unknown>>();
+  const allTweetsById = new Map<string, Record<string, unknown>>();
   const usersById = new Map<string, { id: string; username?: string; name?: string }>();
   const uniqueIds = Array.from(
     new Set(
@@ -1069,7 +1189,7 @@ async function fetchTweetsByIdsFromXApi(
     )
   );
   if (!uniqueIds.length) {
-    return { tweetsById, usersById };
+    return { tweetsById, allTweetsById, usersById };
   }
 
   for (let i = 0; i < uniqueIds.length; i += 100) {
@@ -1104,6 +1224,13 @@ async function fetchTweetsByIdsFromXApi(
       const id = normalizeWhitespace(String(tweet.id || ""));
       if (!id) continue;
       tweetsById.set(id, tweet);
+      allTweetsById.set(id, tweet);
+    }
+
+    for (const tweet of json.includes?.tweets || []) {
+      const id = normalizeWhitespace(String(tweet.id || ""));
+      if (!id) continue;
+      if (!allTweetsById.has(id)) allTweetsById.set(id, tweet);
     }
 
     for (const user of json.includes?.users || []) {
@@ -1119,7 +1246,7 @@ async function fetchTweetsByIdsFromXApi(
     }
   }
 
-  return { tweetsById, usersById };
+  return { tweetsById, allTweetsById, usersById };
 }
 
 async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
@@ -1151,9 +1278,13 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
     ""
   );
   let tweetsById = new Map<string, Record<string, unknown>>();
+  let allTweetsById = new Map<string, Record<string, unknown>>();
+  let usersById = new Map<string, { id: string; username?: string; name?: string }>();
   try {
     const fetchResult = await fetchTweetsByIdsFromXApi(ids, { bearerToken, baseUrl });
     tweetsById = fetchResult.tweetsById;
+    allTweetsById = fetchResult.allTweetsById;
+    usersById = fetchResult.usersById;
   } catch (error) {
     console.warn("X API enrichment unavailable for monitor run; using fallback type inference.", {
       error: error instanceof Error ? error.message : String(error),
@@ -1168,8 +1299,10 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
     const tweet = tweetsById.get(post.statusId);
     if (!tweet) {
       const referencedStatuses = mergeReferencedStatuses(parseStatusLinksFromText(post.text));
+      const heuristicInteraction = buildHeuristicInteractionFromText(post.text, referencedStatuses);
       enriched.push({
         ...post,
+        ...(heuristicInteraction ? { interaction: heuristicInteraction } : {}),
         ...(referencedStatuses.length ? { referencedStatuses } : {}),
       });
       continue;
@@ -1189,6 +1322,7 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
           post.contentType === "article"
             ? "article"
             : inferContentType(post.sourceUri, post.text),
+        interaction: buildInteractionFromTweet(tweet, [], usersById, allTweetsById),
       });
       continue;
     }
@@ -1233,6 +1367,7 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
       date,
       contentCreatedAt,
       contentType: inferredType === "article" ? "article" : "post",
+      interaction: buildInteractionFromTweet(tweet, referencedStatuses, usersById, allTweetsById),
       ...(referencedStatuses.length ? { referencedStatuses } : {}),
     });
   }
@@ -1248,13 +1383,51 @@ async function fetchReferencedOriginalPosts(params: {
   const { sourcePosts, sourceWatch, watchByHandle } = params;
   if (!sourcePosts.length) return [];
 
+  const maxChainDepth = parsePositiveInt(process.env.X_REFERENCE_CHAIN_MAX_DEPTH || null, 8, 1, 20);
+  const maxChainStatuses = parsePositiveInt(
+    process.env.X_REFERENCE_CHAIN_MAX_STATUSES || null,
+    500,
+    1,
+    2500
+  );
+
   const byReferencedStatus = new Map<
     string,
     {
       handles: Set<string>;
       references: PostReferenceAttribution[];
+      depth: number;
     }
   >();
+  const pendingStatusIds = new Set<string>();
+  const fetchedStatusIds = new Set<string>();
+  const referencedTaskOnlyByStatus = new Map<string, ParsedPost>();
+
+  const queueReferencedStatus = (params: {
+    statusId: string;
+    depth: number;
+    hintedHandle?: string;
+    reference: PostReferenceAttribution;
+  }): void => {
+    const statusId = normalizeWhitespace(params.statusId);
+    if (!/^\d+$/.test(statusId)) return;
+    if (fetchedStatusIds.has(statusId)) return;
+    const existing = byReferencedStatus.get(statusId);
+    if (!existing) {
+      byReferencedStatus.set(statusId, {
+        handles: new Set<string>(),
+        references: [params.reference],
+        depth: params.depth,
+      });
+    } else {
+      existing.references.push(params.reference);
+      if (params.depth < existing.depth) existing.depth = params.depth;
+    }
+    if (params.hintedHandle) {
+      byReferencedStatus.get(statusId)?.handles.add(params.hintedHandle.toLowerCase());
+    }
+    pendingStatusIds.add(statusId);
+  };
 
   for (const post of sourcePosts) {
     const referencedStatuses = mergeReferencedStatuses([
@@ -1264,27 +1437,21 @@ async function fetchReferencedOriginalPosts(params: {
     for (const referenced of referencedStatuses) {
       const referencedStatusId = normalizeWhitespace(referenced.statusId);
       if (!referencedStatusId || referencedStatusId === post.statusId) continue;
-      const bucket =
-        byReferencedStatus.get(referencedStatusId) ||
-        {
-          handles: new Set<string>(),
-          references: [] as PostReferenceAttribution[],
-        };
-      if (referenced.handle) {
-        bucket.handles.add(referenced.handle.toLowerCase());
-      }
-      bucket.references.push({
-        author: sourceWatch.author,
-        handle: sourceWatch.handle.toLowerCase(),
-        sourceUri: post.sourceUri,
-        statusId: post.statusId,
+      queueReferencedStatus({
+        statusId: referencedStatusId,
+        depth: 1,
+        hintedHandle: referenced.handle,
+        reference: {
+          author: sourceWatch.author,
+          handle: sourceWatch.handle.toLowerCase(),
+          sourceUri: post.sourceUri,
+          statusId: post.statusId,
+        },
       });
-      byReferencedStatus.set(referencedStatusId, bucket);
     }
   }
 
-  const ids = Array.from(byReferencedStatus.keys()).filter((id) => /^\d+$/.test(id));
-  if (!ids.length) return [];
+  if (!pendingStatusIds.size) return [];
 
   const bearerToken = normalizeWhitespace(process.env.X_BEARER_TOKEN || "");
   if (!bearerToken) return [];
@@ -1293,68 +1460,114 @@ async function fetchReferencedOriginalPosts(params: {
     ""
   );
 
-  let fetched:
-    | {
-        tweetsById: Map<string, Record<string, unknown>>;
-        usersById: Map<string, { id: string; username?: string; name?: string }>;
+  while (pendingStatusIds.size > 0 && fetchedStatusIds.size < maxChainStatuses) {
+    const remainingCapacity = maxChainStatuses - fetchedStatusIds.size;
+    const ids = Array.from(pendingStatusIds)
+      .filter((id) => /^\d+$/.test(id))
+      .slice(0, Math.max(0, remainingCapacity));
+    if (!ids.length) break;
+    for (const id of ids) pendingStatusIds.delete(id);
+
+    let fetched:
+      | {
+          tweetsById: Map<string, Record<string, unknown>>;
+          allTweetsById: Map<string, Record<string, unknown>>;
+          usersById: Map<string, { id: string; username?: string; name?: string }>;
+        }
+      | null = null;
+    try {
+      fetched = await fetchTweetsByIdsFromXApi(ids, { bearerToken, baseUrl });
+    } catch (error) {
+      console.warn("X API referenced-post fetch failed; skipping referenced traversal for this run.", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      break;
+    }
+    if (!fetched) break;
+
+    for (const statusId of ids) {
+      fetchedStatusIds.add(statusId);
+      const tweet = fetched.tweetsById.get(statusId);
+      if (!tweet) continue;
+
+      const built = buildTextFromXApiTweet(tweet);
+      if (!built) continue;
+
+      const bucket = byReferencedStatus.get(statusId);
+      if (!bucket) continue;
+
+      const authorId = normalizeWhitespace(String(tweet.author_id || ""));
+      const user = authorId ? fetched.usersById.get(authorId) : undefined;
+      const handleFromUser = normalizeWhitespace(String(user?.username || "")).toLowerCase();
+      const handleFromRef = Array.from(bucket.handles.values())[0] || "";
+      const resolvedHandle = handleFromUser || handleFromRef;
+      const mappedWatch = resolvedHandle ? watchByHandle.get(resolvedHandle.toLowerCase()) : undefined;
+      const fallbackAuthor =
+        normalizeWhitespace(String(user?.name || "")) || resolvedHandle || `x-user-${statusId}`;
+      const targetWatch: WatchAuthor = mappedWatch || {
+        author: fallbackAuthor,
+        handle: resolvedHandle,
+        company: "",
+      };
+      const sourceUri = resolvedHandle
+        ? `https://x.com/${resolvedHandle}/status/${statusId}`
+        : `https://x.com/i/status/${statusId}`;
+      const contentCreatedAt =
+        parseTwitterCreatedAt(String(tweet.created_at || "")) ||
+        statusIdToIso(statusId);
+      const text = built.text;
+
+      // Referenced chain posts are only task candidates when author is not targeted.
+      if (!mappedWatch) {
+        const references = mergeReferenceAttributions(bucket.references);
+        const existing = referencedTaskOnlyByStatus.get(statusId);
+        if (!existing) {
+          referencedTaskOnlyByStatus.set(statusId, {
+            statusId,
+            sourceUri,
+            text,
+            header: built.header || truncateToHeader(text),
+            date: contentCreatedAt.slice(0, 10),
+            contentCreatedAt,
+            contentType: built.contentType === "article" ? "article" : inferContentType(sourceUri, text),
+            canonicalSource: false,
+            interaction: buildInteractionFromTweet(tweet, [], fetched.usersById, fetched.allTweetsById),
+            referenceIngestOnly: true,
+            referenceTaskOnly: true,
+            references,
+            targetWatch,
+          });
+        } else {
+          existing.references = mergeReferenceAttributions([...(existing.references || []), ...references]);
+        }
       }
-    | null = null;
-  try {
-    fetched = await fetchTweetsByIdsFromXApi(ids, { bearerToken, baseUrl });
-  } catch (error) {
-    console.warn("X API referenced-post fetch failed; skipping referenced ingestion for this run.", {
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return [];
-  }
-  if (!fetched) return [];
 
-  const out: ParsedPost[] = [];
-  for (const statusId of ids) {
-    const tweet = fetched.tweetsById.get(statusId);
-    if (!tweet) continue;
-    const built = buildTextFromXApiTweet(tweet);
-    if (!built) continue;
-
-    const bucket = byReferencedStatus.get(statusId);
-    if (!bucket) continue;
-
-    const authorId = normalizeWhitespace(String(tweet.author_id || ""));
-    const user = authorId ? fetched.usersById.get(authorId) : undefined;
-    const handleFromUser = normalizeWhitespace(String(user?.username || "")).toLowerCase();
-    const handleFromRef = Array.from(bucket.handles.values())[0] || "";
-    const resolvedHandle = handleFromUser || handleFromRef;
-    const mappedWatch = resolvedHandle ? watchByHandle.get(resolvedHandle.toLowerCase()) : undefined;
-    const fallbackAuthor = normalizeWhitespace(String(user?.name || "")) || resolvedHandle || `x-user-${statusId}`;
-    const targetWatch: WatchAuthor = mappedWatch || {
-      author: fallbackAuthor,
-      handle: resolvedHandle,
-      company: "",
-    };
-
-    const sourceUri = resolvedHandle
-      ? `https://x.com/${resolvedHandle}/status/${statusId}`
-      : `https://x.com/i/status/${statusId}`;
-    const contentCreatedAt =
-      parseTwitterCreatedAt(String(tweet.created_at || "")) ||
-      statusIdToIso(statusId);
-    const text = built.text;
-    out.push({
-      statusId,
-      sourceUri,
-      text,
-      header: built.header || truncateToHeader(text),
-      date: contentCreatedAt.slice(0, 10),
-      contentCreatedAt,
-      contentType: built.contentType === "article" ? "article" : inferContentType(sourceUri, text),
-      canonicalSource: false,
-      referenceIngestOnly: true,
-      references: mergeReferenceAttributions(bucket.references),
-      targetWatch,
-    });
+      if (bucket.depth >= maxChainDepth) continue;
+      const referencedStatuses = mergeReferencedStatuses([
+        ...extractReferencedStatusesFromTweet(tweet, statusId),
+        ...parseStatusLinksFromText(text),
+      ]);
+      const attributionHandle = normalizeWhitespace(targetWatch.handle).toLowerCase();
+      const attributionAuthor = normalizeWhitespace(targetWatch.author) || attributionHandle || "reference";
+      for (const referenced of referencedStatuses) {
+        const referencedStatusId = normalizeWhitespace(referenced.statusId);
+        if (!referencedStatusId || referencedStatusId === statusId) continue;
+        queueReferencedStatus({
+          statusId: referencedStatusId,
+          depth: bucket.depth + 1,
+          hintedHandle: referenced.handle,
+          reference: {
+            author: attributionAuthor,
+            handle: attributionHandle,
+            sourceUri,
+            statusId,
+          },
+        });
+      }
+    }
   }
 
-  return out;
+  return Array.from(referencedTaskOnlyByStatus.values());
 }
 
 async function readJsonFile<T>(relativePath: string): Promise<T> {
@@ -1970,6 +2183,13 @@ async function ingestSegmentIntoRag(params: {
     segmentIndex,
     segmentCount,
     sourceUri: post.sourceUri,
+    interactionType: post.interaction?.type || undefined,
+    interactionParentStatusId: post.interaction?.parentStatusId || undefined,
+    interactionParentAuthorHandle: post.interaction?.parentAuthorHandle || undefined,
+    interactionConversationId: post.interaction?.conversationId || undefined,
+    interactionInReplyToUserId: post.interaction?.inReplyToUserId || undefined,
+    interactionReferencedStatusIds: post.interaction?.referencedStatusIds || undefined,
+    interactionDetectionMethod: post.interaction?.detectionMethod || undefined,
     references: references && references.length ? references : undefined,
     referencedByAuthors:
       references && references.length
@@ -2005,6 +2225,13 @@ async function ingestSegmentIntoRag(params: {
         segmentCount,
         title,
         sourceUri: post.sourceUri,
+        interactionType: post.interaction?.type || undefined,
+        interactionParentStatusId: post.interaction?.parentStatusId || undefined,
+        interactionParentAuthorHandle: post.interaction?.parentAuthorHandle || undefined,
+        interactionConversationId: post.interaction?.conversationId || undefined,
+        interactionInReplyToUserId: post.interaction?.inReplyToUserId || undefined,
+        interactionReferencedStatusIds: post.interaction?.referencedStatusIds || undefined,
+        interactionDetectionMethod: post.interaction?.detectionMethod || undefined,
         references: references && references.length ? references : undefined,
         referencedByAuthors:
           references && references.length
@@ -3126,8 +3353,8 @@ async function handleMonitor(req: Request): Promise<Response> {
     });
   }
 
-  const watchByHandle = new Map<string, WatchAuthor>(
-    filtered.map((watch) => [watch.handle.toLowerCase(), watch] as const)
+  const targetedWatchByHandle = new Map<string, WatchAuthor>(
+    watchlist.map((watch) => [watch.handle.toLowerCase(), watch] as const)
   );
 
   const pollIntervalMs = settings.pollIntervalMinutes * 60_000;
@@ -3317,36 +3544,40 @@ async function handleMonitor(req: Request): Promise<Response> {
       const referencedOriginalPosts = await fetchReferencedOriginalPosts({
         sourcePosts: newPosts,
         sourceWatch: watch,
-        watchByHandle,
+        watchByHandle: targetedWatchByHandle,
       });
       const postsToProcess = [...newPosts, ...referencedOriginalPosts];
 
       const processedPosts: ProcessedPost[] = [];
       for (const post of postsToProcess) {
         const ingestWatch = post.targetWatch || watch;
-        const ingestAuthorNormalized = normalizeAuthorForBlobPath(
-          ingestWatch.author,
-          post.statusId
-        );
-        const existingUris =
-          existingSourceUriCache.get(ingestAuthorNormalized) ||
-          (await loadAuthorSourceUriSet(ingestAuthorNormalized));
-        existingSourceUriCache.set(ingestAuthorNormalized, existingUris);
         const sourceKey = post.sourceUri.toLowerCase();
         const statusKey = normalizeWhitespace(post.statusId);
-        const alreadyInRag = existingUris.has(sourceKey);
         let ingestedToRag = false;
         let ragSkippedReason: string | undefined;
-        if (alreadyInRag) {
-          ragSkippedReason = "already-in-rag";
-        } else if (!dryRun && ingestToRag) {
-          await ingestPostIntoRag(post, ingestWatch);
-          existingUris.add(sourceKey);
-          ingestedToRag = true;
-        } else if (dryRun) {
-          ragSkippedReason = "dry-run";
-        } else if (!ingestToRag) {
-          ragSkippedReason = "ingest-disabled";
+        if (post.referenceTaskOnly) {
+          ragSkippedReason = "reference-task-only";
+        } else {
+          const ingestAuthorNormalized = normalizeAuthorForBlobPath(
+            ingestWatch.author,
+            post.statusId
+          );
+          const existingUris =
+            existingSourceUriCache.get(ingestAuthorNormalized) ||
+            (await loadAuthorSourceUriSet(ingestAuthorNormalized));
+          existingSourceUriCache.set(ingestAuthorNormalized, existingUris);
+          const alreadyInRag = existingUris.has(sourceKey);
+          if (alreadyInRag) {
+            ragSkippedReason = "already-in-rag";
+          } else if (!dryRun && ingestToRag) {
+            await ingestPostIntoRag(post, ingestWatch);
+            existingUris.add(sourceKey);
+            ingestedToRag = true;
+          } else if (dryRun) {
+            ragSkippedReason = "dry-run";
+          } else if (!ingestToRag) {
+            ragSkippedReason = "ingest-disabled";
+          }
         }
 
         let asana: AsanaResult = { created: false, reason: "not-attempted" };
