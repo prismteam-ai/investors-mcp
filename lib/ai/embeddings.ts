@@ -1,12 +1,8 @@
 import { embed } from "ai";
-import { createGateway } from "@ai-sdk/gateway";
+import { createPreferredGateway } from "@/lib/ai/gateway";
 
 const EMBEDDING_MODEL = "openai/text-embedding-3-large";
-if (process.env.AI_GATEWAY_API_KEY) {
-  // Prefer Vercel runtime OIDC when an invalid/stale static gateway key is present.
-  delete process.env.AI_GATEWAY_API_KEY;
-}
-const gateway = createGateway();
+const gateway = createPreferredGateway();
 
 const MAX_EMBED_RETRIES = 5;
 const MIN_EMBED_CHARS = 500;

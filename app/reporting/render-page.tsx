@@ -103,10 +103,43 @@ function inferStructuredSegmentFromBlobPath(pathname: string, prefix: string): s
   const relativePath = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : pathname;
   const fileName = relativePath.split("/").pop() || relativePath;
   const normalized = fileName.toLowerCase();
+  if (normalized === "_schema-v2-ready.json" || normalized === "_schema-v2-pending.json") {
+    return "schema_marker";
+  }
   if (/^post(?:-[^.]+)?\.json$/.test(normalized)) return "post_full";
-  if (/^article-full(?:-[^.]+)?\.json$/.test(normalized)) return "article_full";
-  if (/^article-paragraph(?:-[^.]+)?\.json$/.test(normalized)) return "article_paragraph";
+  if (/^article-full(?:-[^.]+)?\.json$/.test(normalized)) {
+    return "article_full";
+  }
+  if (/^article-paragraph(?:-[^.]+)?\.json$/.test(normalized)) {
+    return "article_paragraph";
+  }
   return "";
+}
+
+async function loadSchemaMarkerStatus(
+  authorNormalized: string,
+  token: string
+): Promise<BackfillStatus | null> {
+  const markerPrefix = `investors/${authorNormalized}/_schema-v2-`;
+  try {
+    const page = await list({
+      token,
+      prefix: markerPrefix,
+      limit: 10,
+    });
+    if (!page.blobs.length) return null;
+    const hasReady = page.blobs.some((blob) =>
+      blob.pathname.endsWith("_schema-v2-ready.json")
+    );
+    if (hasReady) return "Ready";
+    const hasPending = page.blobs.some((blob) =>
+      blob.pathname.endsWith("_schema-v2-pending.json")
+    );
+    if (hasPending) return "Pending";
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 async function loadBackfillStatusByAuthor(authors: string[]): Promise<Map<string, BackfillStatus>> {
@@ -124,6 +157,14 @@ async function loadBackfillStatusByAuthor(authors: string[]): Promise<Map<string
   );
 
   const statuses = await mapWithConcurrency(uniqueAuthors, 6, async (authorNormalized) => {
+    const markerStatus = await loadSchemaMarkerStatus(authorNormalized, token);
+    if (markerStatus) {
+      return {
+        authorNormalized,
+        status: markerStatus,
+      };
+    }
+
     const prefix = `investors/${authorNormalized}/`;
     let cursor: string | undefined = undefined;
     let hasAny = false;
@@ -145,8 +186,9 @@ async function loadBackfillStatusByAuthor(authors: string[]): Promise<Map<string
       if (!page) break;
 
       for (const blob of page.blobs) {
-        hasAny = true;
         const segment = inferStructuredSegmentFromBlobPath(blob.pathname, prefix);
+        if (segment === "schema_marker") continue;
+        hasAny = true;
         if (!segment) {
           hasLegacy = true;
           break;

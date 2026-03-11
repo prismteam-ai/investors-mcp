@@ -3,10 +3,10 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { load } from "cheerio";
 import { generateText } from "ai";
-import { createGateway } from "@ai-sdk/gateway";
 import { head, list, put } from "@vercel/blob";
 import fallbackAuthorHandles from "@/data/config/author-x-handles.json";
 import fallbackIngestionReport from "@/data/reports/ingestion-report.json";
+import { createPreferredGateway } from "@/lib/ai/gateway";
 import { embedQuery } from "@/lib/ai/embeddings";
 import { getBlobJson } from "@/lib/blob/getBlobJson";
 import { deleteBlobJson, putBlobJson } from "@/lib/blob/putBlobJson";
@@ -24,7 +24,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-const gateway = createGateway();
+const gateway = createPreferredGateway();
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
 const STATE_PREFIX = "automation/x-monitor-state/";
 const STATE_LATEST_PATH = `${STATE_PREFIX}latest.json`;
@@ -2842,11 +2842,36 @@ function buildAsanaSimilarityTaskNotes(params: {
   topSimilarArticles: SoofiArticleRecommendation[];
 }): string {
   const { post, topSimilarArticles } = params;
+  const uniqueReferences = Array.from(
+    new Map(
+      (post.references || []).map((row) => [
+        `${normalizeWhitespace(row.sourceUri).toLowerCase()}|${normalizeWhitespace(row.statusId)}`,
+        row,
+      ])
+    ).values()
+  );
   const lines = [
     "Source post/article:",
     post.sourceUri,
     "",
     `Type: ${post.contentType}`,
+    ...(post.referenceIngestOnly
+      ? ["Trigger: Targeted author replied/referenced another post"]
+      : []),
+    ...(uniqueReferences.length
+      ? [
+          "",
+          "Targeted author linked post(s):",
+          ...uniqueReferences.slice(0, 8).map((row) => {
+            const by = row.author
+              ? `${row.author} (@${row.handle})`
+              : row.handle
+                ? `@${row.handle}`
+                : "(unknown)";
+            return `- ${by}: ${row.sourceUri}`;
+          }),
+        ]
+      : []),
     "",
     "Top 3 similar Soofi Safavi articles (similarity score 1-100):",
   ];

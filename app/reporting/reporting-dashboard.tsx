@@ -179,6 +179,7 @@ const KNOWN_AUTHOR_BY_HANDLE: Record<string, string> = Object.fromEntries(
 );
 
 const POLLING_TAB_AUTO_REFRESH_MS = 30_000;
+const AUTHORS_TAB_AUTO_REFRESH_MS = 30_000;
 
 function formatDate(value: string): string {
   if (!value) return "-";
@@ -717,12 +718,13 @@ export function ReportingDashboard({
       setAddAuthorName("");
       setAddAuthorHandle("");
       setAddAuthorCompany("");
+      router.refresh();
     } catch (error) {
       setWatchlistError(error instanceof Error ? error.message : String(error));
     } finally {
       setAddAuthorSubmitting(false);
     }
-  }, [automationToken, addAuthorName, addAuthorHandle, addAuthorCompany, addAuthorPostsInput]);
+  }, [automationToken, addAuthorName, addAuthorHandle, addAuthorCompany, addAuthorPostsInput, router]);
 
   const fallbackTab = useMemo<ReportTab>(() => {
     if (initialTab === "replies") return "soofiResponses";
@@ -1020,6 +1022,17 @@ export function ReportingDashboard({
       if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
       router.refresh();
     }, POLLING_TAB_AUTO_REFRESH_MS);
+
+    return () => window.clearInterval(intervalId);
+  }, [activeTab, router]);
+
+  useEffect(() => {
+    if (activeTab !== "authors") return;
+
+    const intervalId = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      router.refresh();
+    }, AUTHORS_TAB_AUTO_REFRESH_MS);
 
     return () => window.clearInterval(intervalId);
   }, [activeTab, router]);
