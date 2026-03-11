@@ -16,14 +16,13 @@ import { isAutomationAuthorized } from "@/lib/automation/auth";
 import {
   DEFAULT_RESPONSE_TONES,
   loadMonitorSettings,
-  renderMonitorPromptTemplate,
   type MonitorAutomationSettings,
 } from "@/lib/automation/monitor-settings";
 import { loadManagedWatchAuthors } from "@/lib/automation/watchlist";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const gateway = createGateway();
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
@@ -33,8 +32,10 @@ const RUNS_PREFIX = "automation/x-monitor-runs/";
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 const DEFAULT_X_WEB_ARTICLE_ENTITY_QUERY_ID = "i1GUp3zg_bzMUQdEuT3XPg";
 const DEFAULT_X_WEB_ARTICLE_ENTITY_OPERATION = "ArticleEntityResultByRestId";
-const X_V2_TWEET_FIELDS = "article,created_at,entities,note_tweet,text";
-const X_V2_TWEET_EXPANSIONS = "article.cover_media,article.media_entities";
+const X_V2_TWEET_FIELDS = "article,author_id,created_at,entities,note_tweet,referenced_tweets,text";
+const X_V2_TWEET_EXPANSIONS = "author_id,article.cover_media,article.media_entities";
+const DRAFT_SYSTEM_PROMPT =
+  "You draft concise, high-signal responses for Soofi Safavi on X. Match his tone: direct, thesis-driven, and practical. Avoid hype and avoid claims not supported by provided context. Do not mirror the target author's wording. Ground each response in a specific point from the provided Soofi context.";
 let cachedDiscoveredXWebBearerToken: string | null | undefined = undefined;
 let cachedDiscoveredArticleEntityQueryId: string | null | undefined = undefined;
 const xWebGuestTokenByBearer = new Map<string, string>();
@@ -52,6 +53,18 @@ type WatchAuthor = {
   author: string;
   handle: string;
   company: string;
+};
+
+type PostReferenceAttribution = {
+  author: string;
+  handle: string;
+  sourceUri: string;
+  statusId: string;
+};
+
+type ReferencedStatus = {
+  statusId: string;
+  handle?: string;
 };
 
 type MonitorState = {
@@ -73,6 +86,10 @@ type ParsedPost = {
   contentCreatedAt: string;
   contentType: "post" | "article";
   canonicalSource: boolean;
+  referencedStatuses?: ReferencedStatus[];
+  referenceIngestOnly?: boolean;
+  references?: PostReferenceAttribution[];
+  targetWatch?: WatchAuthor;
 };
 
 type SoofiContextMatch = {
@@ -96,6 +113,8 @@ type ProcessedPost = {
   sourceUri: string;
   statusId: string;
   ingestedToRag: boolean;
+  ingestedAuthor?: string;
+  referenceIngestOnly?: boolean;
   ragSkippedReason?: string;
   asana: AsanaResult;
 };
@@ -114,6 +133,18 @@ type ContextualComparison = {
   bestMatchSourceUri?: string;
 };
 
+type SoofiArticleSimilarity = {
+  score: number;
+  title: string;
+  sourceUri: string;
+  excerpt: string;
+};
+
+type SoofiArticleRecommendation = SoofiArticleSimilarity & {
+  whyRecommended: string;
+  suggestedResponse: string;
+};
+
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body, null, 2), {
     status,
@@ -123,6 +154,15 @@ function jsonResponse(status: number, body: unknown): Response {
 
 function normalizeWhitespace(value: string): string {
   return value.replace(/\r/g, "").replace(/\s+/g, " ").trim();
+}
+
+function normalizeAuthorForBlobPath(author: string, fallbackStatusId = ""): string {
+  const normalized = normalizeAuthor(normalizeWhitespace(author || ""));
+  const cleaned = normalized.replace(/[^a-z0-9_-]/g, "");
+  if (cleaned) return cleaned;
+  const fallback = normalizeWhitespace(fallbackStatusId).replace(/[^0-9]/g, "");
+  if (fallback) return `xuser${fallback}`;
+  return "unknownauthor";
 }
 
 function normalizeParagraphWhitespace(value: string): string {
@@ -271,6 +311,105 @@ function statusIdToIso(statusId: string): string {
 function extractStatusId(urlOrPath: string): string | null {
   const match = urlOrPath.match(/\/status\/(\d+)/);
   return match ? match[1] : null;
+}
+
+function parseStatusLinksFromText(value: string): ReferencedStatus[] {
+  const text = String(value || "");
+  const pattern = /(?:https?:\/\/)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status\/(\d+)/gi;
+  const out: ReferencedStatus[] = [];
+  const seen = new Set<string>();
+  for (const match of text.matchAll(pattern)) {
+    const handle = normalizeWhitespace(String(match[1] || "")).toLowerCase();
+    const statusId = normalizeWhitespace(String(match[2] || ""));
+    if (!statusId) continue;
+    if (seen.has(statusId)) continue;
+    seen.add(statusId);
+    out.push({ statusId, ...(handle ? { handle } : {}) });
+  }
+  return out;
+}
+
+function mergeReferencedStatuses(values: ReferencedStatus[]): ReferencedStatus[] {
+  const byId = new Map<string, ReferencedStatus>();
+  for (const row of values) {
+    const statusId = normalizeWhitespace(row.statusId);
+    if (!statusId) continue;
+    const existing = byId.get(statusId);
+    if (!existing) {
+      byId.set(statusId, {
+        statusId,
+        ...(row.handle ? { handle: row.handle.toLowerCase() } : {}),
+      });
+      continue;
+    }
+    if (!existing.handle && row.handle) {
+      existing.handle = row.handle.toLowerCase();
+    }
+  }
+  return Array.from(byId.values());
+}
+
+function extractReferencedStatusesFromTweet(
+  tweet: Record<string, unknown>,
+  ownStatusId: string
+): ReferencedStatus[] {
+  const out: ReferencedStatus[] = [];
+  const ownId = normalizeWhitespace(ownStatusId);
+
+  const referencedTweets =
+    tweet.referenced_tweets && Array.isArray(tweet.referenced_tweets)
+      ? (tweet.referenced_tweets as Array<Record<string, unknown>>)
+      : [];
+  for (const row of referencedTweets) {
+    const id = normalizeWhitespace(String(row.id || ""));
+    if (!id || id === ownId) continue;
+    out.push({ statusId: id });
+  }
+
+  const seen = new Set<unknown>();
+  const walk = (node: unknown): void => {
+    if (node === null || node === undefined) return;
+    if (typeof node === "string") {
+      out.push(...parseStatusLinksFromText(node));
+      return;
+    }
+    if (typeof node !== "object") return;
+    if (seen.has(node)) return;
+    seen.add(node);
+    if (Array.isArray(node)) {
+      for (const entry of node) walk(entry);
+      return;
+    }
+    for (const nested of Object.values(node as Record<string, unknown>)) {
+      walk(nested);
+    }
+  };
+
+  walk(tweet);
+  const deduped = mergeReferencedStatuses(out).filter((row) => row.statusId !== ownId);
+  return deduped;
+}
+
+function mergeReferenceAttributions(values: PostReferenceAttribution[]): PostReferenceAttribution[] {
+  const out: PostReferenceAttribution[] = [];
+  const seen = new Set<string>();
+  for (const row of values) {
+    const sourceUri = normalizeWhitespace(row.sourceUri);
+    const statusId = normalizeWhitespace(row.statusId);
+    if (!sourceUri || !statusId) continue;
+    const handle = normalizeWhitespace(row.handle).toLowerCase();
+    const author = normalizeWhitespace(row.author);
+    const key = `${sourceUri.toLowerCase()}|${statusId}|${handle}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      sourceUri,
+      statusId,
+      handle,
+      author: author || handle || "reference",
+    });
+  }
+  return out;
 }
 
 function handleFromText(handleText: string): string {
@@ -908,13 +1047,20 @@ type XApiTweetsByIdsResponse = {
   detail?: string;
   title?: string;
   data?: Array<Record<string, unknown>>;
+  includes?: {
+    users?: Array<Record<string, unknown>>;
+  };
 };
 
 async function fetchTweetsByIdsFromXApi(
   ids: string[],
   params: { bearerToken: string; baseUrl: string }
-): Promise<Map<string, Record<string, unknown>>> {
-  const out = new Map<string, Record<string, unknown>>();
+): Promise<{
+  tweetsById: Map<string, Record<string, unknown>>;
+  usersById: Map<string, { id: string; username?: string; name?: string }>;
+}> {
+  const tweetsById = new Map<string, Record<string, unknown>>();
+  const usersById = new Map<string, { id: string; username?: string; name?: string }>();
   const uniqueIds = Array.from(
     new Set(
       ids
@@ -922,7 +1068,9 @@ async function fetchTweetsByIdsFromXApi(
         .filter((id) => /^\d+$/.test(id))
     )
   );
-  if (!uniqueIds.length) return out;
+  if (!uniqueIds.length) {
+    return { tweetsById, usersById };
+  }
 
   for (let i = 0; i < uniqueIds.length; i += 100) {
     const chunk = uniqueIds.slice(i, i + 100);
@@ -930,6 +1078,7 @@ async function fetchTweetsByIdsFromXApi(
       ids: chunk.join(","),
       "tweet.fields": X_V2_TWEET_FIELDS,
       expansions: X_V2_TWEET_EXPANSIONS,
+      "user.fields": "id,name,username",
     });
 
     const response = await fetch(`${params.baseUrl}/2/tweets?${query.toString()}`, {
@@ -954,11 +1103,23 @@ async function fetchTweetsByIdsFromXApi(
     for (const tweet of json.data || []) {
       const id = normalizeWhitespace(String(tweet.id || ""));
       if (!id) continue;
-      out.set(id, tweet);
+      tweetsById.set(id, tweet);
+    }
+
+    for (const user of json.includes?.users || []) {
+      const id = normalizeWhitespace(String(user.id || ""));
+      if (!id) continue;
+      const username = normalizeWhitespace(String(user.username || "")).toLowerCase();
+      const name = normalizeWhitespace(String(user.name || ""));
+      usersById.set(id, {
+        id,
+        ...(username ? { username } : {}),
+        ...(name ? { name } : {}),
+      });
     }
   }
 
-  return out;
+  return { tweetsById, usersById };
 }
 
 async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
@@ -991,7 +1152,8 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
   );
   let tweetsById = new Map<string, Record<string, unknown>>();
   try {
-    tweetsById = await fetchTweetsByIdsFromXApi(ids, { bearerToken, baseUrl });
+    const fetchResult = await fetchTweetsByIdsFromXApi(ids, { bearerToken, baseUrl });
+    tweetsById = fetchResult.tweetsById;
   } catch (error) {
     console.warn("X API enrichment unavailable for monitor run; using fallback type inference.", {
       error: error instanceof Error ? error.message : String(error),
@@ -1005,7 +1167,11 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
   for (const post of fallbackTyped) {
     const tweet = tweetsById.get(post.statusId);
     if (!tweet) {
-      enriched.push(post);
+      const referencedStatuses = mergeReferencedStatuses(parseStatusLinksFromText(post.text));
+      enriched.push({
+        ...post,
+        ...(referencedStatuses.length ? { referencedStatuses } : {}),
+      });
       continue;
     }
 
@@ -1033,6 +1199,10 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
       built.contentType === "article"
         ? "article"
         : inferContentType(post.sourceUri, built.text || post.text);
+    const referencedStatuses = mergeReferencedStatuses([
+      ...extractReferencedStatusesFromTweet(tweet, post.statusId),
+      ...parseStatusLinksFromText(built.text || post.text),
+    ]);
 
     if (inferredType === "article") {
       const articleRestId = extractArticleRestIdFromTweet(tweet) || extractArticleRestIdFromText(finalText);
@@ -1063,10 +1233,128 @@ async function enrichPostsFromXApi(posts: ParsedPost[]): Promise<ParsedPost[]> {
       date,
       contentCreatedAt,
       contentType: inferredType === "article" ? "article" : "post",
+      ...(referencedStatuses.length ? { referencedStatuses } : {}),
     });
   }
 
   return enriched;
+}
+
+async function fetchReferencedOriginalPosts(params: {
+  sourcePosts: ParsedPost[];
+  sourceWatch: WatchAuthor;
+  watchByHandle: Map<string, WatchAuthor>;
+}): Promise<ParsedPost[]> {
+  const { sourcePosts, sourceWatch, watchByHandle } = params;
+  if (!sourcePosts.length) return [];
+
+  const byReferencedStatus = new Map<
+    string,
+    {
+      handles: Set<string>;
+      references: PostReferenceAttribution[];
+    }
+  >();
+
+  for (const post of sourcePosts) {
+    const referencedStatuses = mergeReferencedStatuses([
+      ...(post.referencedStatuses || []),
+      ...parseStatusLinksFromText(post.text),
+    ]);
+    for (const referenced of referencedStatuses) {
+      const referencedStatusId = normalizeWhitespace(referenced.statusId);
+      if (!referencedStatusId || referencedStatusId === post.statusId) continue;
+      const bucket =
+        byReferencedStatus.get(referencedStatusId) ||
+        {
+          handles: new Set<string>(),
+          references: [] as PostReferenceAttribution[],
+        };
+      if (referenced.handle) {
+        bucket.handles.add(referenced.handle.toLowerCase());
+      }
+      bucket.references.push({
+        author: sourceWatch.author,
+        handle: sourceWatch.handle.toLowerCase(),
+        sourceUri: post.sourceUri,
+        statusId: post.statusId,
+      });
+      byReferencedStatus.set(referencedStatusId, bucket);
+    }
+  }
+
+  const ids = Array.from(byReferencedStatus.keys()).filter((id) => /^\d+$/.test(id));
+  if (!ids.length) return [];
+
+  const bearerToken = normalizeWhitespace(process.env.X_BEARER_TOKEN || "");
+  if (!bearerToken) return [];
+  const baseUrl = normalizeWhitespace(process.env.X_MONITOR_X_API_ORIGIN || "https://api.x.com").replace(
+    /\/$/,
+    ""
+  );
+
+  let fetched:
+    | {
+        tweetsById: Map<string, Record<string, unknown>>;
+        usersById: Map<string, { id: string; username?: string; name?: string }>;
+      }
+    | null = null;
+  try {
+    fetched = await fetchTweetsByIdsFromXApi(ids, { bearerToken, baseUrl });
+  } catch (error) {
+    console.warn("X API referenced-post fetch failed; skipping referenced ingestion for this run.", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return [];
+  }
+  if (!fetched) return [];
+
+  const out: ParsedPost[] = [];
+  for (const statusId of ids) {
+    const tweet = fetched.tweetsById.get(statusId);
+    if (!tweet) continue;
+    const built = buildTextFromXApiTweet(tweet);
+    if (!built) continue;
+
+    const bucket = byReferencedStatus.get(statusId);
+    if (!bucket) continue;
+
+    const authorId = normalizeWhitespace(String(tweet.author_id || ""));
+    const user = authorId ? fetched.usersById.get(authorId) : undefined;
+    const handleFromUser = normalizeWhitespace(String(user?.username || "")).toLowerCase();
+    const handleFromRef = Array.from(bucket.handles.values())[0] || "";
+    const resolvedHandle = handleFromUser || handleFromRef;
+    const mappedWatch = resolvedHandle ? watchByHandle.get(resolvedHandle.toLowerCase()) : undefined;
+    const fallbackAuthor = normalizeWhitespace(String(user?.name || "")) || resolvedHandle || `x-user-${statusId}`;
+    const targetWatch: WatchAuthor = mappedWatch || {
+      author: fallbackAuthor,
+      handle: resolvedHandle,
+      company: "",
+    };
+
+    const sourceUri = resolvedHandle
+      ? `https://x.com/${resolvedHandle}/status/${statusId}`
+      : `https://x.com/i/status/${statusId}`;
+    const contentCreatedAt =
+      parseTwitterCreatedAt(String(tweet.created_at || "")) ||
+      statusIdToIso(statusId);
+    const text = built.text;
+    out.push({
+      statusId,
+      sourceUri,
+      text,
+      header: built.header || truncateToHeader(text),
+      date: contentCreatedAt.slice(0, 10),
+      contentCreatedAt,
+      contentType: built.contentType === "article" ? "article" : inferContentType(sourceUri, text),
+      canonicalSource: false,
+      referenceIngestOnly: true,
+      references: mergeReferenceAttributions(bucket.references),
+      targetWatch,
+    });
+  }
+
+  return out;
 }
 
 async function readJsonFile<T>(relativePath: string): Promise<T> {
@@ -1394,6 +1682,120 @@ async function fetchLatestPostsForAuthor(
     return deduped;
   };
 
+  const fetchFromXApiTimeline = async (): Promise<ParsedPost[]> => {
+    const bearerToken = normalizeWhitespace(process.env.X_BEARER_TOKEN || "");
+    if (!bearerToken) return [];
+
+    const baseUrl = normalizeWhitespace(process.env.X_MONITOR_X_API_ORIGIN || "https://api.x.com").replace(
+      /\/$/,
+      ""
+    );
+    const userAgent =
+      "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)";
+
+    const userResponse = await fetch(
+      `${baseUrl}/2/users/by/username/${encodeURIComponent(expectedHandle)}?user.fields=id,username,name`,
+      {
+        headers: {
+          authorization: `Bearer ${bearerToken}`,
+          accept: "application/json",
+          "user-agent": userAgent,
+        },
+        cache: "no-store",
+      }
+    );
+    if (!userResponse.ok) {
+      throw new Error(`X timeline user lookup HTTP ${userResponse.status}`);
+    }
+    const userJson = (await userResponse.json()) as {
+      status?: number;
+      detail?: string;
+      data?: { id?: string };
+    };
+    if (typeof userJson.status === "number" && userJson.status >= 400) {
+      const detail = normalizeWhitespace(String(userJson.detail || "X timeline user lookup failed"));
+      throw new Error(`X timeline user lookup ${userJson.status}: ${detail}`);
+    }
+    const userId = normalizeWhitespace(String(userJson.data?.id || ""));
+    if (!userId) return [];
+
+    const maxResults = Math.min(Math.max(maxPosts, 5), 100);
+    const query = new URLSearchParams({
+      max_results: String(maxResults),
+      exclude: "retweets",
+      "tweet.fields": X_V2_TWEET_FIELDS,
+      expansions: X_V2_TWEET_EXPANSIONS,
+      "user.fields": "id,name,username",
+    });
+    const timelineResponse = await fetch(`${baseUrl}/2/users/${userId}/tweets?${query.toString()}`, {
+      headers: {
+        authorization: `Bearer ${bearerToken}`,
+        accept: "application/json",
+        "user-agent": userAgent,
+      },
+      cache: "no-store",
+    });
+    if (!timelineResponse.ok) {
+      throw new Error(`X timeline fetch HTTP ${timelineResponse.status}`);
+    }
+    const timelineJson = (await timelineResponse.json()) as XApiTweetsByIdsResponse;
+    if (typeof timelineJson.status === "number" && timelineJson.status >= 400) {
+      const detail = normalizeWhitespace(String(timelineJson.detail || timelineJson.title || "X timeline failed"));
+      throw new Error(`X timeline ${timelineJson.status}: ${detail}`);
+    }
+
+    const posts: ParsedPost[] = [];
+    const seen = new Set<string>();
+    for (const tweet of timelineJson.data || []) {
+      const statusId = normalizeWhitespace(String(tweet.id || ""));
+      if (!/^\d+$/.test(statusId) || seen.has(statusId)) continue;
+      seen.add(statusId);
+
+      const built = buildTextFromXApiTweet(tweet);
+      const fallbackText = normalizeParagraphWhitespace(String(tweet.text || ""));
+      const text = normalizeParagraphWhitespace(built?.text || fallbackText);
+      if (text.length < 2) continue;
+
+      const createdAt =
+        parseTwitterCreatedAt(String(tweet.created_at || "")) ||
+        statusIdToIso(statusId);
+
+      posts.push({
+        statusId,
+        sourceUri: `https://x.com/${expectedHandle}/status/${statusId}`,
+        text,
+        header: built?.header || truncateToHeader(text),
+        date: createdAt.slice(0, 10),
+        contentCreatedAt: createdAt,
+        contentType:
+          built?.contentType === "article"
+            ? "article"
+            : inferContentType(`https://x.com/${expectedHandle}/status/${statusId}`, text),
+        canonicalSource: false,
+      });
+
+      if (posts.length >= maxPosts) break;
+    }
+
+    return posts;
+  };
+
+  let cachedXApiTimelinePosts: ParsedPost[] | null = null;
+  let xApiTimelineError = "";
+  const getXApiTimelinePosts = async (): Promise<ParsedPost[]> => {
+    if (cachedXApiTimelinePosts) return cachedXApiTimelinePosts;
+    try {
+      cachedXApiTimelinePosts = dedupeBySource(await fetchFromXApiTimeline());
+      if (cachedXApiTimelinePosts.length === 0) {
+        xApiTimelineError = "X API timeline parsed 0 posts";
+      }
+    } catch (error) {
+      xApiTimelineError = error instanceof Error ? error.message : String(error);
+      cachedXApiTimelinePosts = [];
+    }
+    return cachedXApiTimelinePosts;
+  };
+
   let primaryError = "";
   try {
     const response = await fetch(url, {
@@ -1409,7 +1811,9 @@ async function fetchLatestPostsForAuthor(
       const html = await response.text();
       const parsed = dedupeBySource(parseTwStalkerHtml(html));
       if (parsed.length > 0) {
-        return await enrichPostsFromXApi(parsed.slice(0, maxPosts));
+        const xApiTimelinePosts = await getXApiTimelinePosts();
+        const merged = dedupeBySource([...xApiTimelinePosts, ...parsed]).slice(0, maxPosts);
+        return await enrichPostsFromXApi(merged);
       }
     } else if (![403, 429].includes(response.status)) {
       primaryError = `Primary fetch HTTP ${response.status}`;
@@ -1436,7 +1840,9 @@ async function fetchLatestPostsForAuthor(
       const fallbackMarkdown = await fallbackResponse.text();
       const fallbackPosts = dedupeBySource(parseJinaMarkdownFallback(fallbackMarkdown));
       if (fallbackPosts.length > 0) {
-        return await enrichPostsFromXApi(fallbackPosts.slice(0, maxPosts));
+        const xApiTimelinePosts = await getXApiTimelinePosts();
+        const merged = dedupeBySource([...xApiTimelinePosts, ...fallbackPosts]).slice(0, maxPosts);
+        return await enrichPostsFromXApi(merged);
       }
       fallbackError = "Fallback parsed 0 posts";
     }
@@ -1444,15 +1850,21 @@ async function fetchLatestPostsForAuthor(
     fallbackError = error instanceof Error ? error.message : String(error);
   }
 
+  const xApiPosts = await getXApiTimelinePosts();
+  if (xApiPosts.length > 0) {
+    return await enrichPostsFromXApi(xApiPosts.slice(0, maxPosts));
+  }
+
   console.warn(
     `No parseable posts for @${watch.handle}; returning empty list.`,
-    JSON.stringify({ primaryError, fallbackError })
+    JSON.stringify({ primaryError, fallbackError, xApiTimelineError })
   );
   return [];
 }
 
 async function loadAuthorSourceUriSet(authorNormalized: string): Promise<Set<string>> {
-  const prefix = `investors/${authorNormalized}/`;
+  const safeAuthorNormalized = normalizeAuthorForBlobPath(authorNormalized);
+  const prefix = `investors/${safeAuthorNormalized}/`;
   const blobs: Awaited<ReturnType<typeof list>>["blobs"] = [];
   let cursor: string | undefined = undefined;
 
@@ -1514,6 +1926,7 @@ async function ingestSegmentIntoRag(params: {
   segmentCount?: number;
   content: string;
   title: string;
+  references?: PostReferenceAttribution[];
 }): Promise<void> {
   const {
     post,
@@ -1527,6 +1940,7 @@ async function ingestSegmentIntoRag(params: {
     segmentCount,
     content,
     title,
+    references,
   } = params;
 
   const dateTs = Date.parse(`${post.date}T00:00:00.000Z`);
@@ -1556,6 +1970,16 @@ async function ingestSegmentIntoRag(params: {
     segmentIndex,
     segmentCount,
     sourceUri: post.sourceUri,
+    references: references && references.length ? references : undefined,
+    referencedByAuthors:
+      references && references.length
+        ? Array.from(new Set(references.map((row) => row.author).filter(Boolean)))
+        : undefined,
+    referencedByHandles:
+      references && references.length
+        ? Array.from(new Set(references.map((row) => row.handle).filter(Boolean)))
+        : undefined,
+    ingestMode: post.referenceIngestOnly ? "referenced" : "direct",
     createdAt: indexedAt,
     createdAtTs: indexedAtTs,
     kind: segmentType,
@@ -1581,6 +2005,16 @@ async function ingestSegmentIntoRag(params: {
         segmentCount,
         title,
         sourceUri: post.sourceUri,
+        references: references && references.length ? references : undefined,
+        referencedByAuthors:
+          references && references.length
+            ? Array.from(new Set(references.map((row) => row.author).filter(Boolean)))
+            : undefined,
+        referencedByHandles:
+          references && references.length
+            ? Array.from(new Set(references.map((row) => row.handle).filter(Boolean)))
+            : undefined,
+        ingestMode: post.referenceIngestOnly ? "referenced" : "direct",
         createdAt: indexedAt,
         createdAtTs: indexedAtTs,
         kind: segmentType,
@@ -1593,7 +2027,7 @@ async function ingestSegmentIntoRag(params: {
 }
 
 async function ingestPostIntoRag(post: ParsedPost, watch: WatchAuthor): Promise<void> {
-  const authorNormalized = normalizeAuthor(watch.author);
+  const authorNormalized = normalizeAuthorForBlobPath(watch.author, post.statusId);
   const indexedAt = new Date().toISOString();
   const indexedAtTs = Date.parse(indexedAt);
   const contentType = post.contentType || inferContentType(post.sourceUri, post.text);
@@ -1614,6 +2048,7 @@ async function ingestPostIntoRag(post: ParsedPost, watch: WatchAuthor): Promise<
       segmentCount,
       content: post.text,
       title: post.header,
+      references: post.references,
     });
 
     for (let index = 0; index < paragraphRows.length; index += 1) {
@@ -1629,6 +2064,7 @@ async function ingestPostIntoRag(post: ParsedPost, watch: WatchAuthor): Promise<
         segmentCount,
         content: paragraphRows[index],
         title: post.header,
+        references: post.references,
       });
     }
     return;
@@ -1646,6 +2082,7 @@ async function ingestPostIntoRag(post: ParsedPost, watch: WatchAuthor): Promise<
     segmentCount: 1,
     content: normalizeParagraphWhitespace(post.text),
     title: post.header,
+    references: post.references,
   });
 }
 
@@ -1794,6 +2231,34 @@ function buildContextBlock(contextMatches: SoofiContextMatch[]): string {
     .join("\n\n");
 }
 
+function buildFixedDraftPrompt(params: {
+  watch: WatchAuthor;
+  post: ParsedPost;
+  contextBlock: string;
+}): string {
+  const { watch, post, contextBlock } = params;
+  return [
+    `Target author: ${watch.author} (@${watch.handle})`,
+    `Target post URL: ${post.sourceUri}`,
+    "",
+    "Target post text:",
+    post.text,
+    "",
+    "Relevant Soofi context from RAG:",
+    contextBlock || "(no context found)",
+    "",
+    "Task:",
+    "1) Infer the target post's main themes and perspective.",
+    "2) Compare those themes/perspective with the Soofi context above.",
+    "3) Draft one reply in Soofi's voice (max 700 chars).",
+    "4) Do not restate or paraphrase the target post text.",
+    "5) Anchor the reply in at least one concrete idea from Soofi context (for example: thesis, mechanism, tradeoff, or practical example).",
+    "6) Reference the related Soofi article title or source when available.",
+    "7) Keep it useful and specific. No hashtags. No emojis.",
+    "8) Return only the drafted reply text.",
+  ].join("\n");
+}
+
 function parseToneDraftsFromJson(rawText: string): ToneDraft[] {
   const firstBrace = rawText.indexOf("{");
   const lastBrace = rawText.lastIndexOf("}");
@@ -1927,14 +2392,7 @@ async function draftSoofiResponseForTone(params: {
   const contextBlock = buildContextBlock(contextMatches);
   const comparisonBlock = buildContextualComparisonBlock(contextualComparison);
 
-  const basePrompt = renderMonitorPromptTemplate(settings.draftPromptTemplate, {
-    targetAuthor: watch.author,
-    targetHandle: watch.handle,
-    targetCompany: watch.company || "",
-    targetPostUrl: post.sourceUri,
-    targetPostText: post.text,
-    contextBlock: contextBlock || "(no context found)",
-  });
+  const basePrompt = buildFixedDraftPrompt({ watch, post, contextBlock });
   const prompt = [
     basePrompt,
     "",
@@ -1943,6 +2401,9 @@ async function draftSoofiResponseForTone(params: {
     "",
     "Additional task:",
     `Draft exactly one response in this tone: ${tone}`,
+    "Do not repeat, paraphrase, or lightly reword the target post.",
+    "Anchor the response in at least one specific detail from the related Soofi context (thesis, mechanism, tradeoff, or concrete example).",
+    "Reference the best matching Soofi article title or source URI when available.",
     "Max 700 characters. No hashtags. No emojis.",
     "Return only the drafted response text.",
   ].join("\n");
@@ -1952,7 +2413,7 @@ async function draftSoofiResponseForTone(params: {
       model: gateway.languageModel(modelId),
       temperature: 0.35,
       maxOutputTokens: 260,
-      system: settings.draftSystemPrompt,
+      system: DRAFT_SYSTEM_PROMPT,
       prompt,
     });
 
@@ -1987,14 +2448,7 @@ async function draftSoofiToneResponses(params: {
 
   const contextBlock = buildContextBlock(contextMatches);
   const fallbackComparison = fallbackContextualComparison(contextMatches);
-  const basePrompt = renderMonitorPromptTemplate(settings.draftPromptTemplate, {
-    targetAuthor: watch.author,
-    targetHandle: watch.handle,
-    targetCompany: watch.company || "",
-    targetPostUrl: post.sourceUri,
-    targetPostText: post.text,
-    contextBlock: contextBlock || "(no context found)",
-  });
+  const basePrompt = buildFixedDraftPrompt({ watch, post, contextBlock });
   const toneBlock = toneList.map((tone, index) => `${index + 1}. ${tone}`).join("\n");
   const multiPrompt = [
     basePrompt,
@@ -2015,6 +2469,8 @@ async function draftSoofiToneResponses(params: {
     "- relevance.summary should explain why the perspectives/themes are similar or different.",
     "- sharedThemes and sharedPerspectives should be concise lists.",
     "- Use each tone label exactly once.",
+    "- Each response must add a precise point from Soofi context and not restate the target post.",
+    "- Each response should reference the best matching Soofi article title or source URI when available.",
     "- Max 700 characters per response.",
     "- No hashtags. No emojis.",
   ].join("\n");
@@ -2026,7 +2482,7 @@ async function draftSoofiToneResponses(params: {
       model: gateway.languageModel(modelId),
       temperature: 0.4,
       maxOutputTokens: 900,
-      system: settings.draftSystemPrompt,
+      system: DRAFT_SYSTEM_PROMPT,
       prompt: multiPrompt,
     });
     const parsedPayload = parseDraftPayloadFromJson(result.text);
@@ -2087,6 +2543,14 @@ function buildAsanaTaskNotes(params: {
 }): string {
   const { watch, post, contextMatches, contextualComparison, toneDrafts } = params;
   const primaryDraft = toneDrafts[0]?.text || "";
+  const uniqueReferences = Array.from(
+    new Map(
+      (post.references || []).map((row) => [
+        `${normalizeWhitespace(row.sourceUri).toLowerCase()}|${normalizeWhitespace(row.statusId)}`,
+        row,
+      ])
+    ).values()
+  );
 
   const lines = [
     "Automation: X post response drafting",
@@ -2094,6 +2558,20 @@ function buildAsanaTaskNotes(params: {
     `Author: ${watch.author} (@${watch.handle})`,
     `Source URI: ${post.sourceUri}`,
     `Posted At: ${post.contentCreatedAt}`,
+    ...(post.referenceIngestOnly ? ["Ingest Mode: Referenced original post"] : []),
+    ...(uniqueReferences.length
+      ? [
+          "Referenced By:",
+          ...uniqueReferences.slice(0, 8).map((row) => {
+            const by = row.author
+              ? `${row.author} (@${row.handle})`
+              : row.handle
+                ? `@${row.handle}`
+                : "(unknown)";
+            return `- ${by}: ${row.sourceUri}`;
+          }),
+        ]
+      : []),
     "",
     "Contextual Relevance (themes + perspective overlap):",
     `Relevance Score (1-100): ${contextualComparison.relevanceScore}`,
@@ -2182,12 +2660,214 @@ async function createAsanaSubtasks(params: {
   }
 }
 
+async function getTopSoofiArticleSimilarities(
+  postText: string,
+  topK: number
+): Promise<SoofiArticleSimilarity[]> {
+  const embedding = await embedQuery(postText);
+  const vectorResults = await queryInvestorVector({
+    embedding,
+    authorNormalized: "soofisafavi",
+    contentType: "article",
+    segmentType: "article_full",
+    topK,
+  });
+
+  const bySource = new Map<string, SoofiArticleSimilarity>();
+  for (const result of vectorResults) {
+    const fallbackSourceUri = normalizeWhitespace(String(result.metadata?.sourceUri || ""));
+    let blob: { sourceUri?: string; title?: string; content?: string } | null = null;
+    try {
+      blob = await getBlobJson<{ sourceUri?: string; title?: string; content?: string }>(
+        result.metadata.blobKey
+      );
+    } catch {
+      blob = null;
+    }
+
+    const sourceUri = normalizeWhitespace(String(blob?.sourceUri || fallbackSourceUri));
+    if (!sourceUri) continue;
+
+    const titleFromBlob = normalizeWhitespace(String(blob?.title || ""));
+    const content = normalizeWhitespace(String(blob?.content || ""));
+    const title = titleFromBlob || truncateToHeader(content || sourceUri);
+    const excerpt = content ? truncateToHeader(content, 320) : "";
+    const score = normalizeVectorScoreTo100(result.score);
+    const key = sourceUri.toLowerCase();
+    const existing = bySource.get(key);
+    if (!existing || score > existing.score) {
+      bySource.set(key, {
+        score,
+        title,
+        sourceUri,
+        excerpt,
+      });
+    }
+  }
+
+  return Array.from(bySource.values())
+    .sort((left, right) => right.score - left.score)
+    .slice(0, 3);
+}
+
+function parseAsanaRecommendationPayload(rawText: string): Array<{
+  sourceUri: string;
+  whyRecommended: string;
+  suggestedResponse: string;
+}> {
+  const firstBrace = rawText.indexOf("{");
+  const lastBrace = rawText.lastIndexOf("}");
+  if (firstBrace === -1 || lastBrace <= firstBrace) return [];
+
+  const parsed = JSON.parse(rawText.slice(firstBrace, lastBrace + 1)) as {
+    recommendations?: Array<{
+      sourceUri?: unknown;
+      whyRecommended?: unknown;
+      suggestedResponse?: unknown;
+    }>;
+  };
+
+  const rows = Array.isArray(parsed.recommendations) ? parsed.recommendations : [];
+  const out: Array<{ sourceUri: string; whyRecommended: string; suggestedResponse: string }> = [];
+
+  for (const row of rows) {
+    const sourceUri = normalizeWhitespace(String(row?.sourceUri || ""));
+    const whyRecommended = normalizeWhitespace(String(row?.whyRecommended || "")).slice(0, 300);
+    const suggestedResponse = normalizeWhitespace(String(row?.suggestedResponse || "")).slice(0, 700);
+    if (!sourceUri) continue;
+    if (!whyRecommended) continue;
+    if (!suggestedResponse) continue;
+    out.push({
+      sourceUri,
+      whyRecommended,
+      suggestedResponse,
+    });
+  }
+
+  return out;
+}
+
+async function buildSoofiArticleRecommendationsForAsana(params: {
+  post: ParsedPost;
+  topSimilarArticles: SoofiArticleSimilarity[];
+}): Promise<SoofiArticleRecommendation[]> {
+  const { post, topSimilarArticles } = params;
+  if (!topSimilarArticles.length) return [];
+
+  const modelId =
+    process.env.AUTOMATION_ASANA_RECOMMENDATION_MODEL ||
+    process.env.RAG_AUTOREPLY_MODEL ||
+    "openai/gpt-4.1-mini";
+  const articleBlock = topSimilarArticles
+    .map((row, index) =>
+      [
+        `Article ${index + 1}:`,
+        `sourceUri: ${row.sourceUri}`,
+        `title: ${row.title}`,
+        `similarityScore: ${row.score}`,
+        `excerpt: ${row.excerpt || "(none)"}`,
+      ].join("\n")
+    )
+    .join("\n\n");
+  const prompt = [
+    "You are preparing notes for an Asana task.",
+    "For each candidate Soofi article, provide:",
+    "1) whyRecommended: one concise sentence explaining why this article is relevant to the target post.",
+    "2) suggestedResponse: one concise Soofi-style reply to the target post that explicitly references the article title or URL and a concrete point from that article.",
+    "",
+    "Constraints:",
+    "- Keep each whyRecommended under 35 words.",
+    "- Keep each suggestedResponse under 320 characters.",
+    "- Do not restate or paraphrase the target post.",
+    "- Make the response precise and grounded in the candidate article content.",
+    "- No hashtags.",
+    "- No emojis.",
+    "",
+    "Return strict JSON only with this schema:",
+    '{"recommendations":[{"sourceUri":"...","whyRecommended":"...","suggestedResponse":"..."}]}',
+    "",
+    "Target post text:",
+    post.text,
+    "",
+    "Candidate articles:",
+    articleBlock,
+  ].join("\n");
+
+  let parsedRows: Array<{
+    sourceUri: string;
+    whyRecommended: string;
+    suggestedResponse: string;
+  }> = [];
+  let llmFailureReason = "";
+  try {
+    const result = await generateText({
+      model: gateway.languageModel(modelId),
+      temperature: 0.2,
+      maxOutputTokens: 800,
+      prompt,
+    });
+    parsedRows = parseAsanaRecommendationPayload(result.text);
+    if (parsedRows.length === 0) {
+      llmFailureReason = "invalid or empty model output";
+    }
+  } catch (error) {
+    llmFailureReason = normalizeWhitespace(error instanceof Error ? error.message : String(error));
+    console.warn("Asana recommendation generation failed.", {
+      error: llmFailureReason,
+      sourceUri: post.sourceUri,
+    });
+  }
+
+  const bySource = new Map(
+    parsedRows.map((row) => [normalizeWhitespace(row.sourceUri).toLowerCase(), row] as const)
+  );
+
+  return topSimilarArticles.map((article) => {
+    const key = article.sourceUri.toLowerCase();
+    const matched = bySource.get(key);
+    const reason = llmFailureReason || "missing recommendation output for this article";
+    return {
+      ...article,
+      whyRecommended:
+        matched?.whyRecommended || `LLM generation failed: ${reason}.`,
+      suggestedResponse:
+        matched?.suggestedResponse ||
+        "LLM generation failed: no suggested response was produced.",
+    };
+  });
+}
+
+function buildAsanaSimilarityTaskNotes(params: {
+  post: ParsedPost;
+  topSimilarArticles: SoofiArticleRecommendation[];
+}): string {
+  const { post, topSimilarArticles } = params;
+  const lines = [
+    "Source post/article:",
+    post.sourceUri,
+    "",
+    `Type: ${post.contentType}`,
+    "",
+    "Top 3 similar Soofi Safavi articles (similarity score 1-100):",
+  ];
+
+  if (topSimilarArticles.length === 0) {
+    lines.push("- none found");
+  } else {
+    for (const [index, row] of topSimilarArticles.entries()) {
+      lines.push(`${index + 1}. [${row.score}] ${row.title}`);
+      lines.push(`   ${row.sourceUri}`);
+      lines.push(`   Why recommended: ${row.whyRecommended}`);
+      lines.push(`   Suggested Soofi response: ${row.suggestedResponse}`);
+    }
+  }
+
+  return lines.join("\n");
+}
+
 async function createAsanaTask(params: {
   watch: WatchAuthor;
   post: ParsedPost;
-  toneDrafts: ToneDraft[];
-  contextMatches: SoofiContextMatch[];
-  contextualComparison: ContextualComparison;
   dryRun: boolean;
 }): Promise<AsanaResult> {
   if (params.dryRun) {
@@ -2201,11 +2881,33 @@ async function createAsanaTask(params: {
   }
 
   const taskName = `Draft response: ${params.watch.author} - ${params.post.header}`;
-  const notes = buildAsanaTaskNotes(params);
+  const similarityTopK = parsePositiveInt(
+    process.env.AUTOMATION_ASANA_SIMILARITY_TOPK || null,
+    40,
+    3,
+    200
+  );
+  let topSimilarArticles: SoofiArticleSimilarity[] = [];
+  try {
+    topSimilarArticles = await getTopSoofiArticleSimilarities(params.post.text, similarityTopK);
+  } catch (error) {
+    console.warn("Soofi article similarity lookup failed for Asana task notes.", {
+      error: error instanceof Error ? error.message : String(error),
+      sourceUri: params.post.sourceUri,
+    });
+  }
+  const topArticleRecommendations = await buildSoofiArticleRecommendationsForAsana({
+    post: params.post,
+    topSimilarArticles,
+  });
+  const taskNotes = buildAsanaSimilarityTaskNotes({
+    post: params.post,
+    topSimilarArticles: topArticleRecommendations,
+  });
 
   const payload: Record<string, unknown> = {
     name: taskName,
-    notes,
+    notes: taskNotes,
     projects: [projectGid],
   };
 
@@ -2263,15 +2965,6 @@ async function createAsanaTask(params: {
         `Asana addTaskToSection failed: HTTP ${sectionResponse.status} ${sectionBody.slice(0, 500)}`
       );
     }
-  }
-
-  const toneDrafts = params.toneDrafts.slice(0, 5);
-  if (toneDrafts.length > 0) {
-    await createAsanaSubtasks({
-      accessToken,
-      parentTaskGid: gid,
-      toneDrafts,
-    });
   }
 
   return {
@@ -2408,6 +3101,10 @@ async function handleMonitor(req: Request): Promise<Response> {
     });
   }
 
+  const watchByHandle = new Map<string, WatchAuthor>(
+    filtered.map((watch) => [watch.handle.toLowerCase(), watch] as const)
+  );
+
   const pollIntervalMs = settings.pollIntervalMinutes * 60_000;
   const lastRunTs = Date.parse(state.lastRunStartedAt || state.updatedAt || "");
   if (
@@ -2466,6 +3163,21 @@ async function handleMonitor(req: Request): Promise<Response> {
   }
 
   const existingSourceUriCache = new Map<string, Set<string>>();
+  const globalAsanaTaskedSourceUris = new Set<string>();
+  const globalAsanaTaskedStatusIds = new Set<string>();
+  for (const rows of Object.values(state.asanaTaskedSourceUrisByHandle || {})) {
+    for (const row of rows || []) {
+      const normalized = normalizeWhitespace(String(row || "")).toLowerCase();
+      if (normalized) globalAsanaTaskedSourceUris.add(normalized);
+    }
+  }
+  for (const rows of Object.values(state.asanaTaskedStatusIdsByHandle || {})) {
+    for (const row of rows || []) {
+      const normalized = normalizeWhitespace(String(row || ""));
+      if (normalized) globalAsanaTaskedStatusIds.add(normalized);
+    }
+  }
+
   const processedAuthors: Array<{
     author: string;
     handle: string;
@@ -2478,7 +3190,6 @@ async function handleMonitor(req: Request): Promise<Response> {
 
   for (const watch of batch) {
     const handleKey = watch.handle.toLowerCase();
-    const authorNormalized = normalizeAuthor(watch.author);
     const asanaTaskedByHandle =
       state.asanaTaskedSourceUrisByHandle || (state.asanaTaskedSourceUrisByHandle = {});
     const asanaTaskedStatusByHandle =
@@ -2489,7 +3200,11 @@ async function handleMonitor(req: Request): Promise<Response> {
     try {
       let fetchedPosts = await fetchLatestPostsForAuthor(watch, maxPostsPerAuthor);
       let latestStatus = fetchedPosts[0]?.statusId;
-      const lastSeen = state.lastSeenStatusIdByHandle[handleKey] || "";
+      let lastSeen = state.lastSeenStatusIdByHandle[handleKey] || "";
+      if (authorFilter && backfill && forceRun) {
+        // Explicit targeted backfills should replay historical scope regardless of saved cursor.
+        lastSeen = "";
+      }
 
       if (!latestStatus) {
         processedAuthors.push({
@@ -2574,14 +3289,24 @@ async function handleMonitor(req: Request): Promise<Response> {
       }
 
       const newPosts = [...newPostsNewestFirst].reverse();
-
-      const existingUris =
-        existingSourceUriCache.get(authorNormalized) ||
-        (await loadAuthorSourceUriSet(authorNormalized));
-      existingSourceUriCache.set(authorNormalized, existingUris);
+      const referencedOriginalPosts = await fetchReferencedOriginalPosts({
+        sourcePosts: newPosts,
+        sourceWatch: watch,
+        watchByHandle,
+      });
+      const postsToProcess = [...newPosts, ...referencedOriginalPosts];
 
       const processedPosts: ProcessedPost[] = [];
-      for (const post of newPosts) {
+      for (const post of postsToProcess) {
+        const ingestWatch = post.targetWatch || watch;
+        const ingestAuthorNormalized = normalizeAuthorForBlobPath(
+          ingestWatch.author,
+          post.statusId
+        );
+        const existingUris =
+          existingSourceUriCache.get(ingestAuthorNormalized) ||
+          (await loadAuthorSourceUriSet(ingestAuthorNormalized));
+        existingSourceUriCache.set(ingestAuthorNormalized, existingUris);
         const sourceKey = post.sourceUri.toLowerCase();
         const statusKey = normalizeWhitespace(post.statusId);
         const alreadyInRag = existingUris.has(sourceKey);
@@ -2590,7 +3315,7 @@ async function handleMonitor(req: Request): Promise<Response> {
         if (alreadyInRag) {
           ragSkippedReason = "already-in-rag";
         } else if (!dryRun && ingestToRag) {
-          await ingestPostIntoRag(post, watch);
+          await ingestPostIntoRag(post, ingestWatch);
           existingUris.add(sourceKey);
           ingestedToRag = true;
         } else if (dryRun) {
@@ -2600,28 +3325,24 @@ async function handleMonitor(req: Request): Promise<Response> {
         }
 
         let asana: AsanaResult = { created: false, reason: "not-attempted" };
-        const alreadyTaskedBySource = asanaTaskedSourceUris.has(sourceKey);
-        const alreadyTaskedByStatus = statusKey ? asanaTaskedStatusIds.has(statusKey) : false;
+        const taskWatch = post.targetWatch || watch;
+        const alreadyTaskedBySource =
+          asanaTaskedSourceUris.has(sourceKey) || globalAsanaTaskedSourceUris.has(sourceKey);
+        const alreadyTaskedByStatus = statusKey
+          ? asanaTaskedStatusIds.has(statusKey) || globalAsanaTaskedStatusIds.has(statusKey)
+          : false;
         if (!dryRun && (alreadyTaskedBySource || alreadyTaskedByStatus)) {
           asana = { created: false, reason: "already-tasked" };
           // Backfill both dedupe indexes so a partial old state self-heals.
           asanaTaskedSourceUris.add(sourceKey);
+          globalAsanaTaskedSourceUris.add(sourceKey);
           if (statusKey) asanaTaskedStatusIds.add(statusKey);
+          if (statusKey) globalAsanaTaskedStatusIds.add(statusKey);
         } else {
           try {
-            const contextMatches = await getSoofiContextMatches(post.text, topK);
-            const { toneDrafts, contextualComparison } = await draftSoofiToneResponses({
-              watch,
-              post,
-              contextMatches,
-              settings,
-            });
             asana = await createAsanaTask({
-              watch,
+              watch: taskWatch,
               post,
-              toneDrafts,
-              contextMatches,
-              contextualComparison,
               dryRun,
             });
           } catch (error) {
@@ -2637,13 +3358,17 @@ async function handleMonitor(req: Request): Promise<Response> {
 
         if (!dryRun && asana.created) {
           asanaTaskedSourceUris.add(sourceKey);
+          globalAsanaTaskedSourceUris.add(sourceKey);
           if (statusKey) asanaTaskedStatusIds.add(statusKey);
+          if (statusKey) globalAsanaTaskedStatusIds.add(statusKey);
         }
 
         processedPosts.push({
           sourceUri: post.sourceUri,
           statusId: post.statusId,
           ingestedToRag,
+          ingestedAuthor: ingestWatch.author,
+          referenceIngestOnly: post.referenceIngestOnly,
           asana,
           ragSkippedReason,
         });

@@ -1,0 +1,2046 @@
+{
+  "ok": true,
+  "startedAt": "2026-03-11T04:25:25.371Z",
+  "finishedAt": "2026-03-11T04:26:33.034Z",
+  "dryRun": false,
+  "backfill": true,
+  "ingestToRag": true,
+  "forceRun": true,
+  "batchSizeRequested": 1,
+  "maxPostsPerAuthor": 100,
+  "topK": 4,
+  "pollIntervalMinutes": 2,
+  "processedAuthorCount": 1,
+  "processedAuthors": [
+    {
+      "author": "Diogo Monica",
+      "handle": "diogomonica",
+      "fetchedPosts": 100,
+      "newPostsDetected": 100,
+      "skippedAsBootstrap": false,
+      "processedPosts": [
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1976216496134324733",
+          "statusId": "1976216496134324733",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1976291217601159335",
+          "statusId": "1976291217601159335",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1976654287406330188",
+          "statusId": "1976654287406330188",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1977810329523593250",
+          "statusId": "1977810329523593250",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1977811357509812372",
+          "statusId": "1977811357509812372",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1978110278723162140",
+          "statusId": "1978110278723162140",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1978458092607058002",
+          "statusId": "1978458092607058002",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1978479214073704742",
+          "statusId": "1978479214073704742",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1978479858649813020",
+          "statusId": "1978479858649813020",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1978495641614516347",
+          "statusId": "1978495641614516347",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1978544914750111756",
+          "statusId": "1978544914750111756",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1978544916943794266",
+          "statusId": "1978544916943794266",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1978555042555650236",
+          "statusId": "1978555042555650236",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1978555195077394784",
+          "statusId": "1978555195077394784",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1980313954259022257",
+          "statusId": "1980313954259022257",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1982376468270440630",
+          "statusId": "1982376468270440630",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1982376491435618633",
+          "statusId": "1982376491435618633",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1982548841275777260",
+          "statusId": "1982548841275777260",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1982728149788991570",
+          "statusId": "1982728149788991570",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1983064043930759231",
+          "statusId": "1983064043930759231",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1986695564222751227",
+          "statusId": "1986695564222751227",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1986695725573427659",
+          "statusId": "1986695725573427659",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1987917660978581819",
+          "statusId": "1987917660978581819",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1987917664409284908",
+          "statusId": "1987917664409284908",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1988938729998999750",
+          "statusId": "1988938729998999750",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1998051661701587020",
+          "statusId": "1998051661701587020",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2003543573397127675",
+          "statusId": "2003543573397127675",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2004820090609684766",
+          "statusId": "2004820090609684766",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2004825283661275178",
+          "statusId": "2004825283661275178",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2006291899452367314",
+          "statusId": "2006291899452367314",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2006530928777326744",
+          "statusId": "2006530928777326744",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2006713385682178115",
+          "statusId": "2006713385682178115",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2007492770878107801",
+          "statusId": "2007492770878107801",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2007731446069567881",
+          "statusId": "2007731446069567881",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2008208328590229700",
+          "statusId": "2008208328590229700",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2010361108629176424",
+          "statusId": "2010361108629176424",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2010363677447270533",
+          "statusId": "2010363677447270533",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2010681728881348685",
+          "statusId": "2010681728881348685",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2010758748273590639",
+          "statusId": "2010758748273590639",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2011132156249096271",
+          "statusId": "2011132156249096271",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2011132158472306803",
+          "statusId": "2011132158472306803",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2012212023161917728",
+          "statusId": "2012212023161917728",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2012910383384715632",
+          "statusId": "2012910383384715632",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2013604857131753479",
+          "statusId": "2013604857131753479",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2014334527804498271",
+          "statusId": "2014334527804498271",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2014338353932443755",
+          "statusId": "2014338353932443755",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2014434197046255624",
+          "statusId": "2014434197046255624",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2014441283121553901",
+          "statusId": "2014441283121553901",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2014993481832276212",
+          "statusId": "2014993481832276212",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2016137507327639645",
+          "statusId": "2016137507327639645",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2016159849101590859",
+          "statusId": "2016159849101590859",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2019452516786925756",
+          "statusId": "2019452516786925756",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2019452713566892529",
+          "statusId": "2019452713566892529",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2020581634844533180",
+          "statusId": "2020581634844533180",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2020581761517039880",
+          "statusId": "2020581761517039880",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2020582504454062341",
+          "statusId": "2020582504454062341",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2021613502071296371",
+          "statusId": "2021613502071296371",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022269078740594727",
+          "statusId": "2022269078740594727",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022607635447759211",
+          "statusId": "2022607635447759211",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022646481371697510",
+          "statusId": "2022646481371697510",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022646564863230327",
+          "statusId": "2022646564863230327",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022646627857764486",
+          "statusId": "2022646627857764486",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022646660464349243",
+          "statusId": "2022646660464349243",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022652999278170141",
+          "statusId": "2022652999278170141",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022653183680815185",
+          "statusId": "2022653183680815185",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022674743368008155",
+          "statusId": "2022674743368008155",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022674958393241839",
+          "statusId": "2022674958393241839",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022675202732363784",
+          "statusId": "2022675202732363784",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022676584457736667",
+          "statusId": "2022676584457736667",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022726300239302759",
+          "statusId": "2022726300239302759",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2022733364973670671",
+          "statusId": "2022733364973670671",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2023012599944958124",
+          "statusId": "2023012599944958124",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2023348165790114013",
+          "statusId": "2023348165790114013",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2023480901460783212",
+          "statusId": "2023480901460783212",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2024448298380337620",
+          "statusId": "2024448298380337620",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2024454149354770811",
+          "statusId": "2024454149354770811",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2024526274484658620",
+          "statusId": "2024526274484658620",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2024529927047876875",
+          "statusId": "2024529927047876875",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2025003451407601887",
+          "statusId": "2025003451407601887",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2025196818414305697",
+          "statusId": "2025196818414305697",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2025316828134662357",
+          "statusId": "2025316828134662357",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2025317061816139962",
+          "statusId": "2025317061816139962",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2025542149631066494",
+          "statusId": "2025542149631066494",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2025575114746863900",
+          "statusId": "2025575114746863900",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2025652651980202160",
+          "statusId": "2025652651980202160",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2026014626589429775",
+          "statusId": "2026014626589429775",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2026297822262476918",
+          "statusId": "2026297822262476918",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2026500482362192188",
+          "statusId": "2026500482362192188",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2027163494823702710",
+          "statusId": "2027163494823702710",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2027163596875276627",
+          "statusId": "2027163596875276627",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2027164868638568831",
+          "statusId": "2027164868638568831",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2027489032612286845",
+          "statusId": "2027489032612286845",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2027560998400381123",
+          "statusId": "2027560998400381123",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2027565971687313812",
+          "statusId": "2027565971687313812",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2028805645252587998",
+          "statusId": "2028805645252587998",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2028806086824702283",
+          "statusId": "2028806086824702283",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2028925082307879320",
+          "statusId": "2028925082307879320",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2029838574376399345",
+          "statusId": "2029838574376399345",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2030552593638785348",
+          "statusId": "2030552593638785348",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2031035919973707777",
+          "statusId": "2031035919973707777",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/pmddomingos/status/1976214973702602918",
+          "statusId": "1976214973702602918",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Pedro Domingos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/brunoswerneck/status/1976653948812698007",
+          "statusId": "1976653948812698007",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Bruno Werneck de Almeida",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/ethena/status/1977755200153878709",
+          "statusId": "1977755200153878709",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Ethena",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/mcarrica/status/1977779764904747266",
+          "statusId": "1977779764904747266",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Martin Carrica",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/moshaikh/status/1978091395706397037",
+          "statusId": "1978091395706397037",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mo Shaikh",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/intangiblecoins/status/1978453706719785242",
+          "statusId": "1978453706719785242",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Alex Thorn",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/usocc/status/1978467568529653928",
+          "statusId": "1978467568529653928",
+          "ingestedToRag": true,
+          "ingestedAuthor": "OCC",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/tbpn/status/1978472706929741945",
+          "statusId": "1978472706929741945",
+          "ingestedToRag": true,
+          "ingestedAuthor": "TBPN",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1978544914750111756",
+          "statusId": "1978544914750111756",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/aggrnews/status/1978541849406038127",
+          "statusId": "1978541849406038127",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Aggr News",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/whale_alert/status/1978539763301744815",
+          "statusId": "1978539763301744815",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Whale Alert",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/_dmc/status/1982181220688568789",
+          "statusId": "1982181220688568789",
+          "ingestedToRag": true,
+          "ingestedAuthor": "0xdmc",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1982376468270440630",
+          "statusId": "1982376468270440630",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/c0dew1zard/status/1982542709668647351",
+          "statusId": "1982542709668647351",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mike 🇵🇹",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/patife/status/1982719578548609415",
+          "statusId": "1982719578548609415",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Humberto",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/bitwise/status/1982927182901993968",
+          "statusId": "1982927182901993968",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Bitwise",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1986695564222751227",
+          "statusId": "1986695564222751227",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/1987917660978581819",
+          "statusId": "1987917660978581819",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/levelsio/status/1988933075016069496",
+          "statusId": "1988933075016069496",
+          "ingestedToRag": true,
+          "ingestedAuthor": "@levelsio",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/_r_netsec/status/1997708458716795238",
+          "statusId": "1997708458716795238",
+          "ingestedToRag": true,
+          "ingestedAuthor": "/r/netsec",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/eu_commission/status/2004462313508950137",
+          "statusId": "2004462313508950137",
+          "ingestedToRag": true,
+          "ingestedAuthor": "European Commission",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/francediplo_en/status/2003837797778792810",
+          "statusId": "2003837797778792810",
+          "ingestedToRag": true,
+          "ingestedAuthor": "France Diplomacy 🇫🇷🇪🇺",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/acrossthemersey/status/2006190839387623832",
+          "statusId": "2006190839387623832",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jammer",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/visegrad24/status/2006421822804492469",
+          "statusId": "2006421822804492469",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Visegrád 24",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/nyprepper1/status/2007327615070392726",
+          "statusId": "2007327615070392726",
+          "ingestedToRag": true,
+          "ingestedAuthor": "NYPrepper",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/unusual_whales/status/2007656229829595426",
+          "statusId": "2007656229829595426",
+          "ingestedToRag": true,
+          "ingestedAuthor": "unusual_whales",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/endwokeness/status/2008031475057439076",
+          "statusId": "2008031475057439076",
+          "ingestedToRag": true,
+          "ingestedAuthor": "End Wokeness",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/rleshner/status/2010361752551092460",
+          "statusId": "2010361752551092460",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Robert Leshner",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/l_earnings/status/2010420190312575163",
+          "statusId": "2010420190312575163",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Dan",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/ruiapereira/status/2010753578084765849",
+          "statusId": "2010753578084765849",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Rui Afonso Pereira",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2011132156249096271",
+          "statusId": "2011132156249096271",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/ekang426/status/2012672325188018529",
+          "statusId": "2012672325188018529",
+          "ingestedToRag": true,
+          "ingestedAuthor": "ericakang.eth.near",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/euinc_petition/status/2013569417934713192",
+          "statusId": "2013569417934713192",
+          "ingestedToRag": true,
+          "ingestedAuthor": "EU–INC",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/sawyermerritt/status/2013998338790535320",
+          "statusId": "2013998338790535320",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Sawyer Merritt",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/0xmadisonn/status/2013642105172721725",
+          "statusId": "2013642105172721725",
+          "ingestedToRag": true,
+          "ingestedAuthor": "maddie",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/bitwise/status/2014337581530407293",
+          "statusId": "2014337581530407293",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Bitwise",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/rleshner/status/2014359522534412797",
+          "statusId": "2014359522534412797",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Robert Leshner",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shl0ms/status/2014411588187369670",
+          "statusId": "2014411588187369670",
+          "ingestedToRag": true,
+          "ingestedAuthor": "𒐪",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/anchorage/status/2016134813057728931",
+          "statusId": "2016134813057728931",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Anchorage Digital ⚓️",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/paoloardoino/status/2016153180984242233",
+          "statusId": "2016153180984242233",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Paolo Ardoino 🤖",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2019452516786925756",
+          "statusId": "2019452516786925756",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2020581634844533180",
+          "statusId": "2020581634844533180",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2020581761517039880",
+          "statusId": "2020581761517039880",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/clashreport/status/2021635954381881528",
+          "statusId": "2021635954381881528",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Clash Report",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/kobeissiletter/status/2022400407344157120",
+          "statusId": "2022400407344157120",
+          "ingestedToRag": true,
+          "ingestedAuthor": "The Kobeissi Letter",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/artemtam/status/2022626935868665987",
+          "statusId": "2022626935868665987",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Artem Tamoian",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/ganwin2/status/2022637271053447206",
+          "statusId": "2022637271053447206",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Ganwin",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/dielan_b/status/2022645784467116129",
+          "statusId": "2022645784467116129",
+          "ingestedToRag": true,
+          "ingestedAuthor": "dielan | Lindo.sats",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/ratatapumm/status/2022646219705606158",
+          "statusId": "2022646219705606158",
+          "ingestedToRag": true,
+          "ingestedAuthor": "F REDPILLED C 🇮🇱🎗",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/dielan_b/status/2022647038815453374",
+          "statusId": "2022647038815453374",
+          "ingestedToRag": true,
+          "ingestedAuthor": "dielan | Lindo.sats",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/indiehedgefund/status/2022650626212352256",
+          "statusId": "2022650626212352256",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Indie Hedge Fund",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/marc02200/status/2022674416988258652",
+          "statusId": "2022674416988258652",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Marc ₿",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/symanic1/status/2022672749362328043",
+          "statusId": "2022672749362328043",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Symsoft 💎 ⚡",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/eduardolegion_7/status/2022666516777533948",
+          "statusId": "2022666516777533948",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Eduardito 🇵🇹",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/karluskap/status/2022308334557155516",
+          "statusId": "2022308334557155516",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Karli Bonne’ 🇺🇸",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/sruiruim/status/2022716124912087387",
+          "statusId": "2022716124912087387",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Conde de Contar",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/cruzdavidmiguel/status/2022733141685752164",
+          "statusId": "2022733141685752164",
+          "ingestedToRag": true,
+          "ingestedAuthor": "MeversusMe",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/mert/status/2022988621671014562",
+          "statusId": "2022988621671014562",
+          "ingestedToRag": true,
+          "ingestedAuthor": "mert",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gregisenberg/status/2023077800152838389",
+          "statusId": "2023077800152838389",
+          "ingestedToRag": true,
+          "ingestedAuthor": "GREG ISENBERG",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/henriquepreze/status/2023382882459480167",
+          "statusId": "2023382882459480167",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Henrique Sardinha",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/burkov/status/2023822767284490263",
+          "statusId": "2023822767284490263",
+          "ingestedToRag": true,
+          "ingestedAuthor": "BURKOV",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/contraben/status/2024182864506761617",
+          "statusId": "2024182864506761617",
+          "ingestedToRag": true,
+          "ingestedAuthor": "ben",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/anchorage/status/2024515584688607428",
+          "statusId": "2024515584688607428",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Anchorage Digital ⚓️",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/ariannasimpson/status/2023877685504864640",
+          "statusId": "2023877685504864640",
+          "ingestedToRag": true,
+          "ingestedAuthor": "AriannaSimpson.eth",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/haunventures/status/2025005993500049916",
+          "statusId": "2025005993500049916",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Haun Ventures",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jeffmonster/status/2025277379409584419",
+          "statusId": "2025277379409584419",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jeffrey Howard",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/mikulaja/status/2025238913166565652",
+          "statusId": "2025238913166565652",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jason Mikula",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/dscape/status/2025512773799526632",
+          "statusId": "2025512773799526632",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Nuno Job",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/palmerluckey/status/2025042621450867100",
+          "statusId": "2025042621450867100",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Palmer Luckey",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/noahpompan/status/2025648619983163677",
+          "statusId": "2025648619983163677",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Noah Pompan",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/hajarnismohit/status/2025928558317556157",
+          "statusId": "2025928558317556157",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mohit Hajarnis",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jeremybanon/status/2026296017180676592",
+          "statusId": "2026296017180676592",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jeremy Banon",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/avichal/status/2026363700656091483",
+          "statusId": "2026363700656091483",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Avichal - Electric ϟ Capital",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/diogomonica/status/2027163494823702710",
+          "statusId": "2027163494823702710",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Diogo Monica",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/mfariacastro/status/2027035173036965942",
+          "statusId": "2027035173036965942",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Miguel Faria e Castro",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/marcelolebre/status/2027487984472174817",
+          "statusId": "2027487984472174817",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Marcelo Lebre",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/megatron_ron/status/2027486124348948652",
+          "statusId": "2027486124348948652",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Megatron",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/palmerluckey/status/2027523839295689179",
+          "statusId": "2027523839295689179",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Palmer Luckey",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/_talkingtokens/status/2028802574812340254",
+          "statusId": "2028802574812340254",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Talking Tokens Podcast",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/foxnews/status/2028892377985724509",
+          "statusId": "2028892377985724509",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Fox News",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/the_culturist_/status/2029278185569845682",
+          "statusId": "2029278185569845682",
+          "ingestedToRag": true,
+          "ingestedAuthor": "The Culturist",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/alexwg/status/2030217301929132323",
+          "statusId": "2030217301929132323",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Dr. Alex Wissner-Gross",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/omeragoldberg/status/2030709090112913511",
+          "statusId": "2030709090112913511",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Omer Goldberg",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        }
+      ]
+    }
+  ],
+  "stateBlobPath": "automation/x-monitor-state/1773203192755.json",
+  "runBlobPath": "automation/x-monitor-runs/1773203193034.json"
+}

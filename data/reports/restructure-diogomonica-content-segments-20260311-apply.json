@@ -1,0 +1,2246 @@
+{
+  "generatedAt": "2026-03-11T04:32:22.120Z",
+  "dryRun": false,
+  "origin": "https://investors-mcp.vercel.app",
+  "prefix": "investors/diogomonica/",
+  "totals": {
+    "sourceGroups": 115,
+    "groupsNeedingMigration": 106,
+    "segmentsCreated": 106,
+    "legacyVectorsDeleted": 106,
+    "legacyBlobsDeleted": 106,
+    "groupsFailed": 0,
+    "groupsSkipped": 9,
+    "articleGroups": 0,
+    "articleGroupsEnriched": 0,
+    "articleGroupsWithFullFetchMiss": 0
+  },
+  "groups": [
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2026500482362192188",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-14SussVDZQEP7VI4XGdxX8yh7j9991.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1988938729998999750",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-1TmYjuL4jQpabMeQaCLPeFDcaDwVqS.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1986695564222751227",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-1kBHTCoLQRk5VlRiQS2sZFWraAkwoH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1968598374497571140",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-29sIBT8SQ3N9CiZh0Ce08OPAfQOEJM.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2025652651980202160",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-2TGqv5CPAp2VQqpeAWuqMMPfp9WKcx.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022269078740594727",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-39NJKgmTu4XtEIdbCMhXY1wVHMjdTn.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2014993481832276212",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-3BM2DE3FveRQLfx9rayPZJ0jHSqpdc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022733364973670671",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-3I4jWh3oh3kfb48poksEJ0VJPeEcgv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2014441283121553901",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-3cJzQf4gWdb0fWV8TXoOTyRrxdeR9A.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2004825283661275178",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-4L95iQy1eiYLwzSl8AiFPz5ABSgwIo.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1967890211045781779",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-4bVrGvjPvrOjDkLZMQHkxsHNnjiXL2.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2006713385682178115",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-68HfyisUn8Q4on4OQmUw6zZ3goAirn.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2003543573397127675",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-6qk2ll7tEFxWNsd2StzKO1g5JDC7fX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022675202732363784",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-6rgcLnGJkUMI3HerwaHLMUyHZxyeRB.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2027489032612286845",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-7Cw2WNvLhwacwuP34weVYTmYQVoIvH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1967890247389442167",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-7s1f641tlU7LIdwoVwZrYZ6wuOqKRf.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2014338353932443755",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-89eTrWX1l4OLdkevXmeW5DTcdB6h3p.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1982548841275777260",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-8JTtQACutAzYKE4hEkzjyxKqHEw6KA.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2029838574376399345",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-8VhwDnAZeb7Qs58IqfwixMcexUpmbz.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2013604857131753479",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-8xXbratv0dh0YFfHn5kz9ZsA88t7UG.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2020581761517039880",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-92oHTnUkOmn3nDFtzSWq9DEaadtVYQ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1971045276011102495",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-9HI759Mt5yRoiNj9csMGxM5UL3iKeG.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1972542320844357832",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-9TxL2JR4P8Em3ksjCCvY7RpmhmvUcL.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2031035919973707777",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-A0fUGRsusgmo5OJBhGdcxEJCxyRNhg.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2010681728881348685",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-AoVfmvXXNx4ZqTODcbd4aCHxBA4LSx.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022646660464349243",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-BQyzKzW9M30sc0fNMsnn9BcKHKW5Kx.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1967875263456481286",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-BbWUXQ20z0zwAXv7ADN81l2OZ7pAUK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2006291899452367314",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-BbfW9lHvYksuegsM9oIeSkPqMJsbfM.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022726300239302759",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-DSmkB7ddMsnwwObLWVCRneDQvORnCl.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2012212023161917728",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-DnrQyMAUFcsqTW4rvlIXXX8SPbhASN.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022646627857764486",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-DuIAyYeCBWQJmv2BPS2P28Ct6GD0Q8.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022607635447759211",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-EGI8mHcHjIqOLifBls9o8at3xGTI4A.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2028805645252587998",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-EPQ49fzjLiXaQRnw5LWVAFmNg0EXil.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1976654287406330188",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-ErhWbYipWbtBodaAytGlTMP0NzPbNz.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2010758748273590639",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-FHHYg6jEQ9XePWlPf7WWr9uubj2TGP.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1968254106277142542",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-Gmv8iDiCJVZ7QNkw1zzE2fqbqtTIlp.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2021613502071296371",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-HQ2JqgbdDZ6NXDd1a2wHU0YoCeGJG6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1976216496134324733",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-J7nvGTWfCByIbQOgqyT8ZKNuBGxrQl.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022674743368008155",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-KXzQjCHcf5lqFsHCsDYyI0qocfr7bT.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022676584457736667",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-Ka6XvoX6VfTpoVLlIaakuZkTJQSwkQ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2027565971687313812",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-KdbOlerbDe4SxqqZKVYJVEhjqtMe2T.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1980313954259022257",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-KoZmXNC9TpmUjyl2g0nZNHRD5Gddkt.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1977811357509812372",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-MfGOzczoqlwKvijH8B2aIBdK21eQls.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2004820090609684766",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-Nee6y5ZlHZIY1ajLY6xI0O9k0HCzak.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1978555042555650236",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-OFOCxXiPCDblZWmHOwuX8LPDw3IE0U.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1982728149788991570",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-PIAGiuKOyvBrKYqMSLrXTWMtkTJZlC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1975088871018025063",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-QK6KCoybMvonSq1XGyKkP6ouLf5g1j.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2012910383384715632",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-QP7xo9I2JBkmGf0S90dNuf0oa4oBWI.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2011132158472306803",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-RUEHnAfMrEnidV9nKWyPtguCCiUDEu.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2025003451407601887",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-Ra843oLHhWsaEHMVYEK6Wb61iCfd5a.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022646564863230327",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-RuHZpEIYwP5ueMKPApizxpgvfz3KzK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1978555195077394784",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-SDgxhNyqf7t5hcDyXaxBw5cJXoQT5e.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2008208328590229700",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-ScWZUfQFLPBr5NGzdlFD6uYPAuqCh1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022646481371697510",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-SdQxZSF8hpc7JkAeEga25eTjjkPwO7.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1982376468270440630",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-UEHACcMZFiCMcMDxgnU4s66C46q9wH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2026297822262476918",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-UVBvG0CuQTcJi0uSX9SQ4L5YHjtnwD.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1978110278723162140",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-UpP0t2kJqtiNPkqLJXpFWVVIlbsp8G.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2023480901460783212",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-VSjH0Z5AWC1Ccg2Q3S158JTnmjLeOh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1987917660978581819",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-Vt9XyNE4nRFgM21rmTRcy3tjfLWlqn.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1968616512228573279",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-X0Ss9AqfvqeTrHvSu7xdyKy725UrDq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1976291217601159335",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-XA51IBr0HFVEB5CSmAixA2O6i3PjQR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1978495641614516347",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-YdVIDut03MnezrPtUvCF8hDmMsKFrj.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1973546631355310347",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-YeNXItvjHDuSqc6bldZxLTiH2MEJZn.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2024526274484658620",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-YhxtwHI1xw4fYuSYXpyIbNGfrU4nX2.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2014434197046255624",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-aU8hN1SBbFpZC1HuQJYOQAdZMbHowM.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1967890259213160906",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-bn5GkVFXgFJIUMHiwMUqfsIhVwkPcQ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1978479858649813020",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-c0sMkWbSb2ZYhZicsxaVzu9J3wRRVv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1982376491435618633",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-c2VeqIVmpjG1SDgHmxwgxnuYKbNlyJ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2024529927047876875",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-cAIT1JQRMYFCnqCCzZHv5WK35z08qW.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2028925082307879320",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-cTWJtcIKSXWd9qHrsUwiLQA2hHvu9S.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1986695725573427659",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-cbqKnTQYLThslEjIDoH5t2ub33B4eV.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1998051661701587020",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-cmV8tUOtQWvZpUwmj3XFeb4s7Z38GL.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1983064043930759231",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-czE1V1qWyDUMp5ipszif0mD2LXbgT4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2019452516786925756",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-e1rSDxDJ82FqcYmXr8ksh6VFrVJN13.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1975088277272334527",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-esVlKquHc0ckFg212TKZk4NpmXaOR4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2010363677447270533",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-fXnYKes5l4Eu74MP6NV52dfc0KWLZR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2023348165790114013",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-fznhZ7pLBflvroO2qGb5T3DapTdQq0.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2016137507327639645",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-gXxlq4vcN1tcuy3Lczq3X4MIsUp9vs.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2024448298380337620",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-gzq0pfkQdws15AjiurvP1x5y3ZF1Ek.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022674958393241839",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-hLaV8qfnPT7SkH75uYC1uKu7uIPioC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1973402538578969018",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-iiexoRk5DCNvLDKrU5lnSVDERRdgGK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022652999278170141",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-jQ6Y9GqNwjdOiMgTC1zVwtsFC9RDNh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2020581634844533180",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-kB7VHLafUSof8YiSM7zcFAih5IcLas.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2025316828134662357",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-kzOOHrjLpJ6n2Rjbznf67A2bgzXyNj.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2022653183680815185",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-lCdUPdOq3iPy3w2dFw1keAvWTTUTWq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2019452713566892529",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-lERoPJreZmoJ13SY5ZUXVM7vGY98iH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2006530928777326744",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-lYtJ4dzYJgX7O0Ubd0Dgz843RccIBR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2028806086824702283",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-lfSXMUXp60zywOXIo0l0twNkPJKsQX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2025542149631066494",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-lzfE9KqRUT0UMLYSeyNpgAXXq1qxgL.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2024454149354770811",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-nIksjaU7dU3FMkixmd4L1SpCR9YMc4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2020582504454062341",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-nTbxhVJUJYphLN6OWrCccWHC10HhYt.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1987917664409284908",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-nwwzZdx6JCPeNSS2PWss2ZradKrxfJ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2014334527804498271",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-o13OtRhJ2qFPW9qjhUJ6S1KVS1Bwl9.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2025575114746863900",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-pAsm0h4MwSaKErPiAvNssnaJjdBUnr.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2023012599944958124",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-q1Vsq6jITCPYg4TiSrWs9jj1VR04PP.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2027163494823702710",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-r6KtjbjW1M88PkMF1gAUDhM0tMfPjb.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1967940141370183909",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-rZhBfDqSrfhaRwnj7UdCKLnvZqvgh0.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2011132156249096271",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-rzc6FSIvceDWTSNt9r3dGl1Llvskl3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1970478692918009996",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-tEFZ9AqCQIK9GMlaWG4gKXgLjpWK4m.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1978479214073704742",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-uhszaxFPEXgw9gGU76kFFVMdW7UABX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2025196818414305697",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-v2eyysTz0z5L0GJQsV2fTmM8rY9BUg.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2025317061816139962",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-ws2mWPwofCQDi0QDE969xogOkpL0Fp.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2027163596875276627",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-xVLxTQdY6UoumkqEcBLRUXNPWKUrAt.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1978544916943794266",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-yNk4CtcVil60gyrSTXF4MPYcYJjopa.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/2030552593638785348",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-yea4VKZediiMdFquRGP7MJ9xKS8iLt.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/diogomonica/status/1978544914750111756",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/diogomonica/paragraph-yh8kZkKZXpeYzaVhGztEVAHIDnhgLl.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    }
+  ]
+}

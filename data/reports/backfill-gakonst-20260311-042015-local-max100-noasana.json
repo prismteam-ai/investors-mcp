@@ -1,0 +1,1609 @@
+{
+  "ok": true,
+  "startedAt": "2026-03-11T04:20:41.855Z",
+  "finishedAt": "2026-03-11T04:21:26.961Z",
+  "dryRun": false,
+  "backfill": true,
+  "ingestToRag": true,
+  "forceRun": true,
+  "batchSizeRequested": 1,
+  "maxPostsPerAuthor": 100,
+  "topK": 4,
+  "pollIntervalMinutes": 2,
+  "processedAuthorCount": 1,
+  "processedAuthors": [
+    {
+      "author": "Georgios Konstantopoulos",
+      "handle": "gakonst",
+      "fetchedPosts": 93,
+      "newPostsDetected": 93,
+      "skippedAsBootstrap": false,
+      "processedPosts": [
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021310980127387680",
+          "statusId": "2021310980127387680",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021311112868712696",
+          "statusId": "2021311112868712696",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021311172532699177",
+          "statusId": "2021311172532699177",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021332930774364442",
+          "statusId": "2021332930774364442",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021625105567428755",
+          "statusId": "2021625105567428755",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2022057970956481009",
+          "statusId": "2022057970956481009",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2022062974131917212",
+          "statusId": "2022062974131917212",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2022134135377285276",
+          "statusId": "2022134135377285276",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2022360342027030661",
+          "statusId": "2022360342027030661",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023121840898728254",
+          "statusId": "2023121840898728254",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023535727963951143",
+          "statusId": "2023535727963951143",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023536042805215361",
+          "statusId": "2023536042805215361",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023538353363431629",
+          "statusId": "2023538353363431629",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023573128090357805",
+          "statusId": "2023573128090357805",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023816283549319669",
+          "statusId": "2023816283549319669",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024196679495537122",
+          "statusId": "2024196679495537122",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024196995364376599",
+          "statusId": "2024196995364376599",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024197435363668364",
+          "statusId": "2024197435363668364",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024198633487552895",
+          "statusId": "2024198633487552895",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024288752462696661",
+          "statusId": "2024288752462696661",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024536721682288763",
+          "statusId": "2024536721682288763",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024547976627241171",
+          "statusId": "2024547976627241171",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024908568756191408",
+          "statusId": "2024908568756191408",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024911972287066236",
+          "statusId": "2024911972287066236",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024912962771877947",
+          "statusId": "2024912962771877947",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024948175078105328",
+          "statusId": "2024948175078105328",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024953356549325114",
+          "statusId": "2024953356549325114",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026049107689890114",
+          "statusId": "2026049107689890114",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026196434199146863",
+          "statusId": "2026196434199146863",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026326101765882093",
+          "statusId": "2026326101765882093",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026348661563863505",
+          "statusId": "2026348661563863505",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026359763626508662",
+          "statusId": "2026359763626508662",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026380728716636334",
+          "statusId": "2026380728716636334",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026380961521541328",
+          "statusId": "2026380961521541328",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026392343772119238",
+          "statusId": "2026392343772119238",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026743272916529586",
+          "statusId": "2026743272916529586",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026744073340825880",
+          "statusId": "2026744073340825880",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026747805805719610",
+          "statusId": "2026747805805719610",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026748259054829859",
+          "statusId": "2026748259054829859",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2026765279003553928",
+          "statusId": "2026765279003553928",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027103657570062429",
+          "statusId": "2027103657570062429",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027103659004493943",
+          "statusId": "2027103659004493943",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027166804309921959",
+          "statusId": "2027166804309921959",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027174963082592755",
+          "statusId": "2027174963082592755",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027426005439377600",
+          "statusId": "2027426005439377600",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027426117704142901",
+          "statusId": "2027426117704142901",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027504239027900559",
+          "statusId": "2027504239027900559",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027511142437032426",
+          "statusId": "2027511142437032426",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027511360687628792",
+          "statusId": "2027511360687628792",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027518069275549989",
+          "statusId": "2027518069275549989",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027523634160668936",
+          "statusId": "2027523634160668936",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2028188886594404497",
+          "statusId": "2028188886594404497",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2028259674458579224",
+          "statusId": "2028259674458579224",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2028535725625671807",
+          "statusId": "2028535725625671807",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2028543459775398149",
+          "statusId": "2028543459775398149",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2028572784100860324",
+          "statusId": "2028572784100860324",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2028608244340724060",
+          "statusId": "2028608244340724060",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2028613026727989295",
+          "statusId": "2028613026727989295",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2028620494761848915",
+          "statusId": "2028620494761848915",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2028963522412200029",
+          "statusId": "2028963522412200029",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029646242448560413",
+          "statusId": "2029646242448560413",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029646915651129642",
+          "statusId": "2029646915651129642",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029648102437871833",
+          "statusId": "2029648102437871833",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029649487665532973",
+          "statusId": "2029649487665532973",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029650099778044355",
+          "statusId": "2029650099778044355",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029650871756411299",
+          "statusId": "2029650871756411299",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029652720651751820",
+          "statusId": "2029652720651751820",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029668351174398242",
+          "statusId": "2029668351174398242",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029668356094304344",
+          "statusId": "2029668356094304344",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029720884429438998",
+          "statusId": "2029720884429438998",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2030078329160880417",
+          "statusId": "2030078329160880417",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2030413825145786427",
+          "statusId": "2030413825145786427",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2030535860219961585",
+          "statusId": "2030535860219961585",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2030701906298105867",
+          "statusId": "2030701906298105867",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2030703505099636852",
+          "statusId": "2030703505099636852",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031015726006624414",
+          "statusId": "2031015726006624414",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031017223591215550",
+          "statusId": "2031017223591215550",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031033825770537059",
+          "statusId": "2031033825770537059",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031041528072986703",
+          "statusId": "2031041528072986703",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031054053946568876",
+          "statusId": "2031054053946568876",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031061519769940278",
+          "statusId": "2031061519769940278",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031099792043180363",
+          "statusId": "2031099792043180363",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031101592825733499",
+          "statusId": "2031101592825733499",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031134846911991833",
+          "statusId": "2031134846911991833",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031171590151614712",
+          "statusId": "2031171590151614712",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031171673249194380",
+          "statusId": "2031171673249194380",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031419145372446893",
+          "statusId": "2031419145372446893",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031422365931024585",
+          "statusId": "2031422365931024585",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031437889578643874",
+          "statusId": "2031437889578643874",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031438037440451066",
+          "statusId": "2031438037440451066",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031440662395265226",
+          "statusId": "2031440662395265226",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031476871666479559",
+          "statusId": "2031476871666479559",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031491901791379503",
+          "statusId": "2031491901791379503",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/ashtom/status/2021255786966708280",
+          "statusId": "2021255786966708280",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Thomas Dohmke",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021310980127387680",
+          "statusId": "2021310980127387680",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2021311112868712696",
+          "statusId": "2021311112868712696",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/marek_/status/2021332130903765129",
+          "statusId": "2021332130903765129",
+          "ingestedToRag": true,
+          "ingestedAuthor": "marek.celo.eth 🦇🌳",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2022057970956481009",
+          "statusId": "2022057970956481009",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/banteg/status/2022128005217472942",
+          "statusId": "2022128005217472942",
+          "ingestedToRag": true,
+          "ingestedAuthor": "banteg",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023535727963951143",
+          "statusId": "2023535727963951143",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2023536042805215361",
+          "statusId": "2023536042805215361",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/toly/status/2023456984675348905",
+          "statusId": "2023456984675348905",
+          "ingestedToRag": true,
+          "ingestedAuthor": "toly 🇺🇸",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/openai/status/2024193883748651102",
+          "statusId": "2024193883748651102",
+          "ingestedToRag": true,
+          "ingestedAuthor": "OpenAI",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/0xalpo/status/2024196291354624141",
+          "statusId": "2024196291354624141",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alpin Yukseloglu",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024196679495537122",
+          "statusId": "2024196679495537122",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/justinwangx/status/2024195683369308450",
+          "statusId": "2024195683369308450",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Justin",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2014429110534369413",
+          "statusId": "2014429110534369413",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/0xalpo/status/2024292024095260696",
+          "statusId": "2024292024095260696",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Alpin Yukseloglu",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/noahzweben/status/2024676751188939056",
+          "statusId": "2024676751188939056",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Noah Zweben",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/giuliorebuffo/status/2024911114455183621",
+          "statusId": "2024911114455183621",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Giulio Rebuffo",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024908568756191408",
+          "statusId": "2024908568756191408",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2024547976627241171",
+          "statusId": "2024547976627241171",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/stripe/status/2026294241450979364",
+          "statusId": "2026294241450979364",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Stripe",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/raulvk/status/2026271724015116611",
+          "statusId": "2026271724015116611",
+          "ingestedToRag": true,
+          "ingestedAuthor": "raulk.eth • p2p/acc",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/wminshew/status/2026376929360884152",
+          "statusId": "2026376929360884152",
+          "ingestedToRag": true,
+          "ingestedAuthor": "will minshew",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/noahzweben/status/2026371260805271615",
+          "statusId": "2026371260805271615",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Noah Zweben",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/_jxom/status/2026743370685776232",
+          "statusId": "2026743370685776232",
+          "ingestedToRag": true,
+          "ingestedAuthor": "jxom",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/lightclients/status/2026761882552705204",
+          "statusId": "2026761882552705204",
+          "ingestedToRag": true,
+          "ingestedAuthor": "ً",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027103657570062429",
+          "statusId": "2027103657570062429",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/snowmaker/status/2027295226491228447",
+          "statusId": "2027295226491228447",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jared Friedman",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027504239027900559",
+          "statusId": "2027504239027900559",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2027511142437032426",
+          "statusId": "2027511142437032426",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/ralexstokes/status/2027517917747941638",
+          "statusId": "2027517917747941638",
+          "ingestedToRag": true,
+          "ingestedAuthor": "stokes",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/ralexstokes/status/2027519730698145795",
+          "statusId": "2027519730698145795",
+          "ingestedToRag": true,
+          "ingestedAuthor": "stokes",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/evanchipman/status/2028198553668243768",
+          "statusId": "2028198553668243768",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Evan Chipman",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/1225340772423290880",
+          "statusId": "1225340772423290880",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/bankless/status/2029542447815037079",
+          "statusId": "2029542447815037079",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Bankless",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/mitsuhiko/status/2025843509652009186",
+          "statusId": "2025843509652009186",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Armin Ronacher ⇌",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029649487665532973",
+          "statusId": "2029649487665532973",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029668351174398242",
+          "statusId": "2029668351174398242",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2029720884429438998",
+          "statusId": "2029720884429438998",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2030535860219961585",
+          "statusId": "2030535860219961585",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/lefterisjp/status/2030962012675530982",
+          "statusId": "2030962012675530982",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Lefteris Karapetsas",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/tempo/status/2030719078646636561",
+          "statusId": "2030719078646636561",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Tempo",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/andreaslbigger/status/2031035964609478957",
+          "statusId": "2031035964609478957",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Andreas Bigger",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031099792043180363",
+          "statusId": "2031099792043180363",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/harpaljadeja/status/2031018144589091011",
+          "statusId": "2031018144589091011",
+          "ingestedToRag": true,
+          "ingestedAuthor": "harpaljadeja.eth (evm/acc) 🇮🇳",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/gakonst/status/2031171590151614712",
+          "statusId": "2031171590151614712",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Georgios Konstantopoulos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hanni_abu/status/2031356993378623736",
+          "statusId": "2031356993378623736",
+          "ingestedToRag": true,
+          "ingestedAuthor": "hanniabu.eth (Ξ, α)",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/lukolejnik/status/2031257644724342957",
+          "statusId": "2031257644724342957",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Lukasz Olejnik",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/peter_szilagyi/status/2031437848746807633",
+          "statusId": "2031437848746807633",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Péter Szilágyi",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/giuliorebuffo/status/2031449142719848788",
+          "statusId": "2031449142719848788",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Giulio Rebuffo",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        }
+      ]
+    }
+  ],
+  "stateBlobPath": "automation/x-monitor-state/1773202886751.json",
+  "runBlobPath": "automation/x-monitor-runs/1773202886961.json"
+}

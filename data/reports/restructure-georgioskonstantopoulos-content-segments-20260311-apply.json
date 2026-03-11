@@ -1,0 +1,3212 @@
+{
+  "generatedAt": "2026-03-11T04:26:59.986Z",
+  "dryRun": false,
+  "origin": "https://investors-mcp.vercel.app",
+  "prefix": "investors/georgioskonstantopoulos/",
+  "totals": {
+    "sourceGroups": 170,
+    "groupsNeedingMigration": 152,
+    "segmentsCreated": 152,
+    "legacyVectorsDeleted": 152,
+    "legacyBlobsDeleted": 152,
+    "groupsFailed": 0,
+    "groupsSkipped": 18,
+    "articleGroups": 0,
+    "articleGroupsEnriched": 0,
+    "articleGroupsWithFullFetchMiss": 0
+  },
+  "groups": [
+    {
+      "sourceUri": "https://x.com/gakonst/status/2012418630101708940",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-01PAjpqdK3UQXkQ3mSto6MrxeZP3Cv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2028572784100860324",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-0zlGCTrhhVAAkIt0dMlQGuIAYZLPBo.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2014390978703130847",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-11XlJcpllfzDVSD95CEJEKPnXLQhoG.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011109362165825942",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-11fFFtrsJjUiafyb1PVI9LMX50Zpu3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2016904498946724198",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-16AuIJXarfMUfKVPuEbBFSYlUGge9b.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019546356600434937",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-1Q4xeqkaP3ByiAmIMGVyI1gnTtF8CF.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2010468009387888958",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-1ShVWF1jzlCMoCk3TM6UPbmADBElVy.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2026049107689890114",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-1TFNSNEwWPZZ0lG7TopU5ori5eYBA5.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2021311172532699177",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-1pClDu8eETRldmwvb6mDbWBgjCEJ3W.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019110748098818178",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-27fycNil15fx6YSYiCYZdJB35tFiNp.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2020880744487195012",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-337rcOkJLWBLmqgOI9EIFAvYbMf0mj.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2020966493031133496",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-41rk5VjsCRUeNf2dJwuD7NjScQ1s25.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2029646242448560413",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-48gEvWCrbv1y3jyQabBLUeOFtULmw6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2027426005439377600",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-4TwsHPTLE4k38soeYA6LnrMHnHivAX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2027504239027900559",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-5Pjl4rLcPNd6xc6nZFY4kB1vakwzmT.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011010204150669459",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-5rdrWQUU1AQ1I6JCbjPBUyZmNJSoJX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011010100736278940",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-6BUYUylbrXMesNLNIQwp0K48vpY4PU.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2030413825145786427",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-7Jz0fwexUmeXCdngSmZOYntOTrimOB.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011485801121558973",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-8CYjpMtFusSNDHl7m1Ae4i6QVGUODX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011494334848229534",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-8M68ZjtOQN0LEITnDjyzIruIUAUE2K.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2026359763626508662",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-8VOBxzbdLZQACri8BzJCvzciGtxJ9x.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2022360342027030661",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-9GH4vyGPbZHcIFf8WBY9gPcI0Ictta.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2029668356094304344",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-9Y4CxJZ60MNS2uUD0H1crgLbLV5gEL.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019551336493457495",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-9coSCZiHbvnC2ohtr5tF7Pwx2mtGpV.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2028259674458579224",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-A94Pe0GCJJUwbuI1kiURhyEvYmAaEv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2031171590151614712",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-AkHM5u0bHijLfhWfG3rx4HCJ2W15wv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2015972845764087983",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-ApTWyQgOYKtj8QNyZbJGIAR1bEfWPD.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2027103657570062429",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-Ayc53hOn1OTvUkMARWpft60c8yQODw.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024198633487552895",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-B2WgOPXpwlgMN4bcHKHtD6rF2DCcmv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2023121840898728254",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-BPwM6qTxXWT9yd8t7SQDFfUQa4Esl7.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024197435363668364",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-CMHNDxkpLPaFnPu4KlUnIbpg1d6Izt.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2020897970665779318",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-CT4eDqxUjCaxtxMwkavUZ3bmE9KUVu.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2014838599997653263",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-CvI5T1nbFvswkRUVtAojKKR2JrSXFy.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2021075849840296186",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-Df7fNkdIbDVIy1KCzDwkKbnsP0hU3l.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2018775528510304732",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-FFS1S9MlSSkimeZ2YbRDXI85ddY1Ye.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2014442206392971736",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-FnrTrreOl23JQTOm8p5catoGvri9uM.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024196679495537122",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-Fvjpwk3fFOrAAl8QMX101IAcitXPHu.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024908568756191408",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-GX0tLKTFsdX3LZQeJZIXJ74fnhQE7S.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2030535860219961585",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-HBeDHN61LxQaMeJFljGfpRO1is9YEu.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2018774808662835378",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-HNxmtPf1BUC3xQUk6PfciSbFi9FOG6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2020315027883049281",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-HWU4bhuUrmHX4tYLkiaospB1UCIJQC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2029649487665532973",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-HXNIYMHRyV4ekHGnoF8XMbFNMhSP9A.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/1225350289575862272",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-JSUrysC5mqWRZlTIZmmrJsdjWEcejU.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2027511142437032426",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-JWIrGbzhkfSFBwJ0iZOFr0BDKZwDfO.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2031054053946568876",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-K3Q9W9S96cXqwg4bNGXkJrjrEeb0Ca.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2010084336662655029",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-KF67FK4L37kJi2BByOVWeiBJa7ffYj.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019901939396591868",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-KSH0me07cKA54IYNMfE4oHNBIxSVec.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2013682919831920791",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-KuyDT5MIbzAyLoPRIjNiBvIPDjNenf.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2027103659004493943",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-LrKeHzjuonWjpL3pC1495M6W5BtRVS.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024196995364376599",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-LubpbKJYoPXk5OqpaNJPBuAkbhn1dK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024948175078105328",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-M5h52fgUj6S5Hszg6fPygag4ftLruA.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2029648102437871833",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-MPEEiGA07ixMJ4ecTCZyFa0juIXyPf.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011486003068862587",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-Mm6zGagPRtTZZh3i2nNr7DO1Lyi5IG.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011592065902092590",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-N58LMjGcO4LYNGaK5ZXYZBtqVZtIE1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2028620494761848915",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-N8XPhxeEQrtLH6jJ1OmPBQMJs51UMT.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2026380961521541328",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-NNBBLlUywZZuwbiEFnWP45FsfQR83D.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2010164642971299847",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-ORw1GFr9PC8SfRnTI7AKNT5RntsJH9.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024547976627241171",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-OitsHsSZBBgcCY8UUT4UU5hJN6xAmm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2031099792043180363",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-Oq55X13sw3sRtG70b68dr8Dok72XvH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024911972287066236",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-PSFqlXbLfnC9qbgeCqrUcwsbLlnikh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/1833653075258875944",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-PpvYClb2O6SSBoiReDTyqmcw32sk40.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2027174963082592755",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-Qzg2ZZuuXswtO2CWaHJ9M0fRc92YWv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2010084163098161543",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-RoSlLOT8dNgLErW3m5eZaBcKaFmLfC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2023536042805215361",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-RtmaflpCLTdS7Pa6ECDZHqZ5A46dd3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024953356549325114",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-SjBVTu1ED6P3OYxKditkVly0miNnGF.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2023535727963951143",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-T6IKXDSqQNxNwkauZKwQ0t0RX9G7Pk.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2014429110534369413",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-T8iAov2EKfZRZOyIzry74wlfYIVFbC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2021310980127387680",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-TFLx3zKSG7HXwYmoKO33g1Qzvzxpgo.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2016912681530511851",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-TceGss5dc0Dyg6FWiI37zI62CiiqFC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2014437142622257261",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-V1kmvWLegixpotPjjIYakRYhCB02bh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019905134038512099",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-VcTUS7Bk6iphhzr8Jr2keMC0KQV8Q9.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2029668351174398242",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-VcWghIsaATlVKsRfLwefvQCVwLuQlm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2026392343772119238",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-VqiR8mLhhMwjjNvk7knr7pjSLpzANd.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2018762949020778931",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-Wp2mOk7Ma9weFf8bcqbUYFvdPMAnx3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011104114370076998",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-XKg0dLmsxL2sIcw29iBoOxrRv7xKKT.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019820789927903334",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-Y1sQmKZgiHPgWlvHkw9RdzqvsyDEz3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2027518069275549989",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-Y3b2i4PPAMwCn5oZOdz82pjtICJBic.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2010865955979595990",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-YJMgzp8wJFTVxLQW2riaaE54nLJVMQ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2014767013596639456",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-YTA6MJ2ab9wZuVCR9WXSNRRlWAvHch.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2030703505099636852",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-YXiv4VecyNn8uzSuYsJsY2iBKSaVTx.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2029720884429438998",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-YlihMC9i4oEruV4xZfJu30DnQW7w9W.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2018762947926040874",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-YstYCmpdil8kOtJtAFRBkiqVYlIxwF.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2015172274723446804",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-Yv4A5dvVOOKXcrfkHLq8GTdMTcmem6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2020966491534000160",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-ZD09jSwqJYVU8HbnHigkg5DLmqeAUf.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2029646915651129642",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-aT3UMyvDz6Ol19duQx21wFtag50XN3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2031015726006624414",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-acUM3uGv4OQIvVnkrEouXeAdZlu0ue.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2027166804309921959",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-b7xWq83abzh2urs2aUhWC1kH4dsVDo.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2017353860847964329",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-bA2ZlIVt3dDTaBFLwPSOQY51cpI6ev.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2029652720651751820",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-bZDpHyBRJqZLBUNgl1dpKFGVqLQ4GJ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2028608244340724060",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-baflC6MKGnNud5EJ2DjqX9ESD6DWMB.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2016904497600352501",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-c2UvjZO2PyUTOgPZfXusJ5hgrjtxZH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2031017223591215550",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-caZSaMukyQo668Kt7CBCs8gPRXJgN1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011011822527132024",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-cjtCzV5OVwhShQQK0RKWshb041ZBJL.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011104307354235216",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-cs8uetfJQXN5z7i95RKc6KwAbn8lp5.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2016562486213038551",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-dJRG0NMnCWKHpMq54lLboUP5UVf4QU.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2026196434199146863",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-eaO352p9XdZazY0xxvE369BgrTN9hI.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2027523634160668936",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-eiy6ZdMFJ1ngPlfrBzJMjufUMJMH1v.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011008643026563243",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-fX9Uw3PRVln2iQ7jGrZLL29XLMaKYT.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024288752462696661",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-favvHAatQGS0KUvpdkdIQFi92Z9iaw.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2028188886594404497",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-fbYkmO8kKYxDuWSGCyfMvSFQEX1jMb.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2027426117704142901",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-ff6yDmGdrlDNcXTJHMHU7aEZCjBwx6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2022057970956481009",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-g5PFBv7G8gr7P4tQWFJxnyjl35ZQXL.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2015826902314012743",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-g8IgTpF9WXNYET9VJadNCw7VXSYKrp.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2016594422612554075",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-gK3garaMBTeScNb3mLHCKuOXbe0hvl.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2016676164128161902",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-gmSB7e9bLsYFNxA8BILSLUKjVnq26r.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2013057295752613964",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-h78n4hkDLnPH8fEUO0GBcSiqoSeZjc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2030701906298105867",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-hghELOeUUpK9JpRqlcVanaHcdglhRr.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019157426440925204",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-hmWpAm3oTNTMqpkaJJZVnlXGJt2GJj.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2018777080075555312",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-i2Z0qWaOnH6ui3TiIcbsLGyLTMJWTK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2031101592825733499",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-iUFZVaSkug4EKCQionBt0Y54ojcosB.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/1833651897364013549",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-if8V3PdzMvS6CZQW2eqZxPji4YyDiH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011153662333370833",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-imHgKcfp4EYGrdm6JxEnwfZH2b1uc3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2018763746655760640",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-j8WdgF1MHYJzg1URycCJXWNzQk3XlV.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2030078329160880417",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-jSzBfP0JXgUSnC10UnRSq5rHnE5cMS.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2023538353363431629",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-kf7s7tLjG6gp7YMvCQsRErRCQxw8Rj.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2031033825770537059",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-kj5AFriG3NjrhCHiz9gwcqkveAiYE8.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2010393131066466540",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-kqemNgjsx8rLl6B8Ru5JUQhQZPvnKm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011153664103313817",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-lQ7JVlG2SaBVBV0JoqGMAYjdDsms4W.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2029650871756411299",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-laoh7BdlytfD5tP4XYTGtF47E8s4iI.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2031171673249194380",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-loLrTYeKRtEfVbgyWGv8Au43LokfgK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2018764371732873698",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-lrZ3S6usUBRUuA0sMPgr1mqdZ2tgos.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019544258483745213",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-lxfFcjoOGVrNYmg0ueBfXElo7lajDo.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2014402446928576977",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-mBzGsGR772I8CmENcdYYVcoC7ecks8.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2028535725625671807",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-mDRnSJmi3fGlX4Q2AVSxLJvfNNsKld.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2021332930774364442",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-mtP4ij70Y8kWZJoRZiUa8QwN1A4soc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019601369263665160",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-mtX0js2bmYy21QL5YDztT74GmKXjFk.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2023816283549319669",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-mvV6MCcYh8YPK0C66ZJRlEfvFfyN6b.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2028543459775398149",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-nRGWBC5Hv11rhTGmPrY5f8GygJgJej.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2028963522412200029",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-oMpuTx7N5TAHb9h4Tp8oqAoOR72qKA.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2020314495810494770",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-ojmKGmzxBSko3G65SoHOgifCz3LY0p.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2029650099778044355",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-okZer7kou06ZoOI7AfjQg5KlhHM0ej.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024912962771877947",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-olEg1HwabRWlCHbhRdaiyhps8NmSPi.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2031041528072986703",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-p1deHUVbTyZvJhE7Nch507f1gmGkDK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2022134135377285276",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-p3Bh2gUMfZr7LUobVLfWevM1FaEbaa.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2018759337792123373",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-phBCc7tkrHIPH03wpJ6DNZJNv9gIkt.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2010082444482146473",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-q2foiQ2PODB5vxLumOI2T4BIA8uLVc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019818458205286591",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-r13hMorIhPbIDTEJHqHvdV5UEfseBC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/1225352274039406593",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-rKATxLleiW9qI3Jw7KaWwwYfhgZ2wq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/1833651129751912575",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-rowDbGaumAKymX7rY83s1pN8SO3eke.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2027511360687628792",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-s5EOqbx3xHRF5R9ZNo1WBwnQNcmTF6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2015972846846280036",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-sySGXVIADFLP9RGRA7eEJPZLfxTYOm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2028613026727989295",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-uFO67KHJ5srTnxfRgfLpxlpm9DLopc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2021625105567428755",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-vA7VJhRrUBx6nfSetVuaj31i8hoLXF.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2011134303078670412",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-vRNzc7CIE7ENunO6k2SFFEz8e3PnVE.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2020876053263388974",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-wk2RkvU2NPf0SM5SaC4zHAqp5Lmh6N.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2031134846911991833",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-xGIqL9IYWwuxKU7QU0nS3CjM881sgF.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/1225340772423290880",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-xRTY1LBgkHsKFjH2Wxh8jgjrkNd3Pb.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2026380728716636334",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-y5BTjvBHwiRDZiArxd1UttjPFlSceN.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2010392948282962173",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-yPj297IP2e4rz2bqPC3Tb5FzaecXKV.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019092371502469320",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-yQQrNPKG9tlBlAXTUaj1PnpTvF7DX9.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2024536721682288763",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-z1aB2qAV6c1lPJcHl1PjLAx6EVEe0u.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/gakonst/status/2019091640473030763",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/georgioskonstantopoulos/paragraph-z4XRLY3xSGQ8Jw51xLH5obV2CjI9Zt.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    }
+  ]
+}

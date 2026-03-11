@@ -1,0 +1,1764 @@
+{
+  "ok": true,
+  "startedAt": "2026-03-11T04:22:46.926Z",
+  "finishedAt": "2026-03-11T04:23:49.934Z",
+  "dryRun": false,
+  "backfill": true,
+  "ingestToRag": true,
+  "forceRun": true,
+  "batchSizeRequested": 1,
+  "maxPostsPerAuthor": 100,
+  "topK": 4,
+  "pollIntervalMinutes": 2,
+  "processedAuthorCount": 1,
+  "processedAuthors": [
+    {
+      "author": "Chris Perkins",
+      "handle": "perkinscr97",
+      "fetchedPosts": 95,
+      "newPostsDetected": 95,
+      "skippedAsBootstrap": false,
+      "processedPosts": [
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2024968416247877712",
+          "statusId": "2024968416247877712",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025058879843828144",
+          "statusId": "2025058879843828144",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025213689545035810",
+          "statusId": "2025213689545035810",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025214518398238759",
+          "statusId": "2025214518398238759",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025355593016398149",
+          "statusId": "2025355593016398149",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025378545938133346",
+          "statusId": "2025378545938133346",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025438291021930834",
+          "statusId": "2025438291021930834",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025581216733241570",
+          "statusId": "2025581216733241570",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025595567183679837",
+          "statusId": "2025595567183679837",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025598407830601795",
+          "statusId": "2025598407830601795",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025600064194809970",
+          "statusId": "2025600064194809970",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025601565369708624",
+          "statusId": "2025601565369708624",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025611466116682200",
+          "statusId": "2025611466116682200",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025624047917146216",
+          "statusId": "2025624047917146216",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025631822156034071",
+          "statusId": "2025631822156034071",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025633761350627372",
+          "statusId": "2025633761350627372",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025635173493088352",
+          "statusId": "2025635173493088352",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025651683280163300",
+          "statusId": "2025651683280163300",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025781659266687481",
+          "statusId": "2025781659266687481",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025792392956084718",
+          "statusId": "2025792392956084718",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025931961684910282",
+          "statusId": "2025931961684910282",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025934512018882962",
+          "statusId": "2025934512018882962",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025958867201343610",
+          "statusId": "2025958867201343610",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2026025220436635853",
+          "statusId": "2026025220436635853",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2026288466976194772",
+          "statusId": "2026288466976194772",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2026337816490205528",
+          "statusId": "2026337816490205528",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2026361803085607081",
+          "statusId": "2026361803085607081",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2026498553695146297",
+          "statusId": "2026498553695146297",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2026826564600553708",
+          "statusId": "2026826564600553708",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027130316612157504",
+          "statusId": "2027130316612157504",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027152562168770928",
+          "statusId": "2027152562168770928",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027203951481790870",
+          "statusId": "2027203951481790870",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027217964554956896",
+          "statusId": "2027217964554956896",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027348120560890079",
+          "statusId": "2027348120560890079",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027464179045761283",
+          "statusId": "2027464179045761283",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027535133134193056",
+          "statusId": "2027535133134193056",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027562195714748787",
+          "statusId": "2027562195714748787",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027563762677404125",
+          "statusId": "2027563762677404125",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027566077916381474",
+          "statusId": "2027566077916381474",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027567235963703805",
+          "statusId": "2027567235963703805",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027574821068931226",
+          "statusId": "2027574821068931226",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027762651749646643",
+          "statusId": "2027762651749646643",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027765628380033164",
+          "statusId": "2027765628380033164",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027788874852778072",
+          "statusId": "2027788874852778072",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027835947828527139",
+          "statusId": "2027835947828527139",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027838697278759128",
+          "statusId": "2027838697278759128",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2027923004353565107",
+          "statusId": "2027923004353565107",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2028181574206800272",
+          "statusId": "2028181574206800272",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2028213179126628857",
+          "statusId": "2028213179126628857",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2028218317136347335",
+          "statusId": "2028218317136347335",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2028234056966480167",
+          "statusId": "2028234056966480167",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2028582187894009988",
+          "statusId": "2028582187894009988",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2028826535671517408",
+          "statusId": "2028826535671517408",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2028852157521265008",
+          "statusId": "2028852157521265008",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2028859999686959279",
+          "statusId": "2028859999686959279",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2028862639170798023",
+          "statusId": "2028862639170798023",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2028957027553177678",
+          "statusId": "2028957027553177678",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2028973712322486275",
+          "statusId": "2028973712322486275",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029022181514944877",
+          "statusId": "2029022181514944877",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029228180188332390",
+          "statusId": "2029228180188332390",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029254138807058518",
+          "statusId": "2029254138807058518",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029271104355799474",
+          "statusId": "2029271104355799474",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029273069894750642",
+          "statusId": "2029273069894750642",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029275088671961373",
+          "statusId": "2029275088671961373",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029278146374017063",
+          "statusId": "2029278146374017063",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029389421682786578",
+          "statusId": "2029389421682786578",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029395565465808910",
+          "statusId": "2029395565465808910",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029579579946365146",
+          "statusId": "2029579579946365146",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029590915824624082",
+          "statusId": "2029590915824624082",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029600942132236550",
+          "statusId": "2029600942132236550",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029617184440291410",
+          "statusId": "2029617184440291410",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029642906475069764",
+          "statusId": "2029642906475069764",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029677797120299361",
+          "statusId": "2029677797120299361",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029678000363438526",
+          "statusId": "2029678000363438526",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029954499805098234",
+          "statusId": "2029954499805098234",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2030168282821693486",
+          "statusId": "2030168282821693486",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2030257264444269050",
+          "statusId": "2030257264444269050",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2030312037142938048",
+          "statusId": "2030312037142938048",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2030474808472043907",
+          "statusId": "2030474808472043907",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2030482101745930384",
+          "statusId": "2030482101745930384",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2030523660780400778",
+          "statusId": "2030523660780400778",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2030708671102275672",
+          "statusId": "2030708671102275672",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2030767246189248756",
+          "statusId": "2030767246189248756",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2030974589627507105",
+          "statusId": "2030974589627507105",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2030975499669795157",
+          "statusId": "2030975499669795157",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2031001118499627233",
+          "statusId": "2031001118499627233",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2031129819887612353",
+          "statusId": "2031129819887612353",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2031360147440677291",
+          "statusId": "2031360147440677291",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2031369020541137117",
+          "statusId": "2031369020541137117",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2031374798115287221",
+          "statusId": "2031374798115287221",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2031434302060118103",
+          "statusId": "2031434302060118103",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2031442553514377302",
+          "statusId": "2031442553514377302",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2031455756361306536",
+          "statusId": "2031455756361306536",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2031456840752497060",
+          "statusId": "2031456840752497060",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2031514177005658471",
+          "statusId": "2031514177005658471",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/eduard_ko85716/status/2024964974821425401",
+          "statusId": "2024964974821425401",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Joshua St🎨",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/bagleykslsports/status/2025062391403401277",
+          "statusId": "2025062391403401277",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Cole Bagley",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/bmnrbullz/status/2024971958345974166",
+          "statusId": "2024971958345974166",
+          "ingestedToRag": true,
+          "ingestedAuthor": "BMNR Bullz",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/garrettmb/status/2025217698481803279",
+          "statusId": "2025217698481803279",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Garrett Bastardi",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/johndavittontv/status/2025315332135571905",
+          "statusId": "2025315332135571905",
+          "ingestedToRag": true,
+          "ingestedAuthor": "John Davitt",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/toly/status/2025586512176574742",
+          "statusId": "2025586512176574742",
+          "ingestedToRag": true,
+          "ingestedAuthor": "toly 🇺🇸",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/goodstephv/status/2025594191170978240",
+          "statusId": "2025594191170978240",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Steph Vaughan",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/aixbt_agent/status/2025611260054945957",
+          "statusId": "2025611260054945957",
+          "ingestedToRag": true,
+          "ingestedAuthor": "aixbt",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/bscnews/status/2025423553051729982",
+          "statusId": "2025423553051729982",
+          "ingestedToRag": true,
+          "ingestedAuthor": "BSCN",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/renyaakc/status/2025632525599625698",
+          "statusId": "2025632525599625698",
+          "ingestedToRag": true,
+          "ingestedAuthor": "kateryna 🇵🇸🇲🇽",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2025631822156034071",
+          "statusId": "2025631822156034071",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/schrodingerscou/status/2025651087923908792",
+          "statusId": "2025651087923908792",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Schrödingers Cow",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/kobeissiletter/status/2025599677224124660",
+          "statusId": "2025599677224124660",
+          "ingestedToRag": true,
+          "ingestedAuthor": "The Kobeissi Letter",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/aggtornado/status/2025932882846368236",
+          "statusId": "2025932882846368236",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Tarek | Yalgamers",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/aixbt_agent/status/2025958328430715034",
+          "statusId": "2025958328430715034",
+          "ingestedToRag": true,
+          "ingestedAuthor": "aixbt",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/milkroad/status/2025991940165210549",
+          "statusId": "2025991940165210549",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Milk Road",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/westcoastwalka/status/2026333354812219686",
+          "statusId": "2026333354812219686",
+          "ingestedToRag": true,
+          "ingestedAuthor": "WestCoastWalker",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/crainbf/status/2026323816008278204",
+          "statusId": "2026323816008278204",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Brian Fabian Crain",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jseyff/status/2027121720792859030",
+          "statusId": "2027121720792859030",
+          "ingestedToRag": true,
+          "ingestedAuthor": "James Seyffart",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/bitsandbips/status/2027104796130333116",
+          "statusId": "2027104796130333116",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Bits + Bips",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/patrickjwitt/status/2027224053593878539",
+          "statusId": "2027224053593878539",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Patrick Witt",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/kenashe/status/2027447846127993186",
+          "statusId": "2027447846127993186",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Zzz",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/patmcafeeshow/status/2027460751783325921",
+          "statusId": "2027460751783325921",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Pat McAfee",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/frankluntz/status/2027541139658809672",
+          "statusId": "2027541139658809672",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Frank Luntz",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/davidsacks/status/2027546838593585305",
+          "statusId": "2027546838593585305",
+          "ingestedToRag": true,
+          "ingestedAuthor": "David Sacks",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/pbrody/status/2027392553226740068",
+          "statusId": "2027392553226740068",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Paul Brody prbrody.eth",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/bitcoinmagazine/status/2027502743254945836",
+          "statusId": "2027502743254945836",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Bitcoin Magazine",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/geodnet/status/2027551323932262704",
+          "statusId": "2027551323932262704",
+          "ingestedToRag": true,
+          "ingestedAuthor": "GEODNET",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/santiagoroel/status/2027738901155074150",
+          "statusId": "2027738901155074150",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Santiago R Santos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/marionawfal/status/2027775875018809442",
+          "statusId": "2027775875018809442",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mario Nawfal",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/navyfb/status/2027810946106716422",
+          "statusId": "2027810946106716422",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Navy Football",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/rawdawg_sports/status/2027525322397085923",
+          "statusId": "2027525322397085923",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Raw Dawg Sports",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/navybasketball/status/2028138190285275274",
+          "statusId": "2028138190285275274",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Navy Men’s Basketball",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/andrewfenton/status/2028216204054446363",
+          "statusId": "2028216204054446363",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Andrew Fenton",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/beausecurity/status/2028074010605469933",
+          "statusId": "2028074010605469933",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Beau",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/cointelegraph/status/2028761269063262670",
+          "statusId": "2028761269063262670",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Cointelegraph",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/data_republican/status/2028797482025500988",
+          "statusId": "2028797482025500988",
+          "ingestedToRag": true,
+          "ingestedAuthor": "MOMof DataRepublican",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/econclubny/status/2028966187732807999",
+          "statusId": "2028966187732807999",
+          "ingestedToRag": true,
+          "ingestedAuthor": "The Economic Club of New York",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/subjectiveviews/status/2028983832095920631",
+          "statusId": "2028983832095920631",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Subjective Views",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/usnasupe/status/2029208296532406681",
+          "statusId": "2029208296532406681",
+          "ingestedToRag": true,
+          "ingestedAuthor": "USNA Superintendent",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/danspuller/status/2029270786280919177",
+          "statusId": "2029270786280919177",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Dan Spuller",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/superstateinc/status/2029181444128686560",
+          "statusId": "2029181444128686560",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Superstate",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/growing_daniel/status/2029079092222673326",
+          "statusId": "2029079092222673326",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Daniel",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/anchormanch4sd/status/2029277902412402993",
+          "statusId": "2029277902412402993",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Ron Burgundy",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/etherealize_io/status/2029285758562123873",
+          "statusId": "2029285758562123873",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Etherealize",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/okx/status/2029545419382960387",
+          "statusId": "2029545419382960387",
+          "ingestedToRag": true,
+          "ingestedAuthor": "OKX",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/bitsandbips/status/2029588219570819571",
+          "statusId": "2029588219570819571",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Bits + Bips",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/backpack/status/2029544960463114430",
+          "statusId": "2029544960463114430",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Backpack 🎒",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/madvincent666/status/2029642739856404633",
+          "statusId": "2029642739856404633",
+          "ingestedToRag": true,
+          "ingestedAuthor": "MAD Vincent 🎒",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/perkinscr97/status/2029677797120299361",
+          "statusId": "2029677797120299361",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Chris Perkins",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/trustlessstate/status/2030115689961279689",
+          "statusId": "2030115689961279689",
+          "ingestedToRag": true,
+          "ingestedAuthor": "David Hoffman",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/millercwl/status/2030045677338997085",
+          "statusId": "2030045677338997085",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Miller",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/johnjdagostino/status/2030285368558231768",
+          "statusId": "2030285368558231768",
+          "ingestedToRag": true,
+          "ingestedAuthor": "John D'agostino",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/navalinstitute/status/2030297691784089784",
+          "statusId": "2030297691784089784",
+          "ingestedToRag": true,
+          "ingestedAuthor": "U.S. Naval Institute",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/muyaoshen/status/2030302444501053793",
+          "statusId": "2030302444501053793",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Muyao",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/joshkale/status/2030664543492349972",
+          "statusId": "2030664543492349972",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Josh Kale",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/pineanalytics/status/2030842961693495667",
+          "statusId": "2030842961693495667",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Pine Analytics",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/johnjdagostino/status/2030834708620497404",
+          "statusId": "2030834708620497404",
+          "ingestedToRag": true,
+          "ingestedAuthor": "John D'agostino",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/mikeippolito_/status/2031189471165813134",
+          "statusId": "2031189471165813134",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mippo 🟪",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/chairmanselig/status/2031361754081489181",
+          "statusId": "2031361754081489181",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mike Selig",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/eleanorterrett/status/2031423766635352385",
+          "statusId": "2031423766635352385",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Eleanor Terrett",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alexandergrieve/status/2031379047205208474",
+          "statusId": "2031379047205208474",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alexander Grieve",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/realjoewright/status/2031364142448169123",
+          "statusId": "2031364142448169123",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Joe Wright 🇺🇸⚓️🏴‍☠️",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          }
+        }
+      ]
+    }
+  ],
+  "stateBlobPath": "automation/x-monitor-state/1773203029742.json",
+  "runBlobPath": "automation/x-monitor-runs/1773203029934.json"
+}

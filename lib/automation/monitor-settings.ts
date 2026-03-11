@@ -15,27 +15,6 @@ const TOP_K_MAX = 20;
 const RESPONSE_TONES_MIN = 3;
 const RESPONSE_TONES_MAX = 5;
 
-const DEFAULT_SYSTEM_PROMPT =
-  "You draft concise, high-signal responses for Soofi Safavi on X. Match his tone: direct, thesis-driven, and practical. Avoid hype and avoid claims not supported by provided context.";
-
-const DEFAULT_PROMPT_TEMPLATE = [
-  "Target author: {{targetAuthor}} (@{{targetHandle}})",
-  "Target post URL: {{targetPostUrl}}",
-  "",
-  "Target post text:",
-  "{{targetPostText}}",
-  "",
-  "Relevant Soofi context from RAG:",
-  "{{contextBlock}}",
-  "",
-  "Task:",
-  "1) Infer the target post's main themes and perspective.",
-  "2) Compare those themes/perspective with the Soofi context above.",
-  "3) Draft one reply in Soofi's voice (max 700 chars).",
-  "4) Keep it useful and specific. No hashtags. No emojis.",
-  "5) Return only the drafted reply text.",
-].join("\n");
-
 export const DEFAULT_RESPONSE_TONES = [
   "agree",
   "agree and clarify",
@@ -53,8 +32,6 @@ export type MonitorAutomationSettings = {
   defaultMaxPostsPerAuthor: number;
   defaultTopK: number;
   modelId: string;
-  draftSystemPrompt: string;
-  draftPromptTemplate: string;
   responseTones: string[];
 };
 
@@ -67,8 +44,6 @@ export const DEFAULT_MONITOR_SETTINGS: MonitorAutomationSettings = {
   defaultMaxPostsPerAuthor: 20,
   defaultTopK: 6,
   modelId: process.env.RAG_AUTOREPLY_MODEL || "openai/gpt-4.1-mini",
-  draftSystemPrompt: DEFAULT_SYSTEM_PROMPT,
-  draftPromptTemplate: DEFAULT_PROMPT_TEMPLATE,
   responseTones: DEFAULT_RESPONSE_TONES,
 };
 
@@ -163,8 +138,6 @@ function normalizeSettings(input: unknown, fallbackUpdatedAt: string): MonitorAu
     ),
     defaultTopK: clampInt(source.defaultTopK, defaults.defaultTopK, TOP_K_MIN, TOP_K_MAX),
     modelId: cleanText(source.modelId, defaults.modelId).slice(0, 120),
-    draftSystemPrompt: cleanText(source.draftSystemPrompt, defaults.draftSystemPrompt).slice(0, 4000),
-    draftPromptTemplate: cleanText(source.draftPromptTemplate, defaults.draftPromptTemplate).slice(0, 20000),
     responseTones: normalizeResponseTones(source.responseTones, defaults.responseTones),
   };
 }
@@ -224,16 +197,6 @@ export async function loadMonitorSettings(): Promise<MonitorAutomationSettings> 
   } catch {
     return normalizeSettings({}, nowIso);
   }
-}
-
-export function renderMonitorPromptTemplate(
-  template: string,
-  values: Record<string, string>
-): string {
-  return template.replace(/\{\{([a-zA-Z0-9_]+)\}\}/g, (_whole, key) => {
-    const value = values[key];
-    return typeof value === "string" ? value : "";
-  });
 }
 
 export async function saveMonitorSettings(

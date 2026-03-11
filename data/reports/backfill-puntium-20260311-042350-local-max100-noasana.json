@@ -1,0 +1,1568 @@
+{
+  "ok": true,
+  "startedAt": "2026-03-11T04:23:50.236Z",
+  "finishedAt": "2026-03-11T04:25:25.084Z",
+  "dryRun": false,
+  "backfill": true,
+  "ingestToRag": true,
+  "forceRun": true,
+  "batchSizeRequested": 1,
+  "maxPostsPerAuthor": 100,
+  "topK": 4,
+  "pollIntervalMinutes": 2,
+  "processedAuthorCount": 1,
+  "processedAuthors": [
+    {
+      "author": "Ken Deeter",
+      "handle": "puntium",
+      "fetchedPosts": 96,
+      "newPostsDetected": 96,
+      "skippedAsBootstrap": false,
+      "processedPosts": [
+        {
+          "sourceUri": "https://x.com/puntium/status/1962907514384884140",
+          "statusId": "1962907514384884140",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1962907872943353976",
+          "statusId": "1962907872943353976",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1963036051905380593",
+          "statusId": "1963036051905380593",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1963283322811138391",
+          "statusId": "1963283322811138391",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1963304843340288020",
+          "statusId": "1963304843340288020",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1963640941212049564",
+          "statusId": "1963640941212049564",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1963641485074538725",
+          "statusId": "1963641485074538725",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1968403657218826744",
+          "statusId": "1968403657218826744",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1968404272409887006",
+          "statusId": "1968404272409887006",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1968409003219955918",
+          "statusId": "1968409003219955918",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1970547980299313383",
+          "statusId": "1970547980299313383",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1974204789186777095",
+          "statusId": "1974204789186777095",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1974205544002171089",
+          "statusId": "1974205544002171089",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1978179072137081022",
+          "statusId": "1978179072137081022",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1979040660532662281",
+          "statusId": "1979040660532662281",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1979227399159189913",
+          "statusId": "1979227399159189913",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1982955925045686436",
+          "statusId": "1982955925045686436",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1982957707301888105",
+          "statusId": "1982957707301888105",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1983938234188231032",
+          "statusId": "1983938234188231032",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1983987622696644918",
+          "statusId": "1983987622696644918",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1983995525256114450",
+          "statusId": "1983995525256114450",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1984027174102561255",
+          "statusId": "1984027174102561255",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1987256325362028695",
+          "statusId": "1987256325362028695",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1987266005333397799",
+          "statusId": "1987266005333397799",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1987270188740592020",
+          "statusId": "1987270188740592020",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1987270615045398706",
+          "statusId": "1987270615045398706",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1989387551233474960",
+          "statusId": "1989387551233474960",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1989413586410840438",
+          "statusId": "1989413586410840438",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1991195741864308892",
+          "statusId": "1991195741864308892",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1991952351238980047",
+          "statusId": "1991952351238980047",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1996792519976538608",
+          "statusId": "1996792519976538608",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2001399787036512650",
+          "statusId": "2001399787036512650",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2001694556572803116",
+          "statusId": "2001694556572803116",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2003560052461043939",
+          "statusId": "2003560052461043939",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2003561003406299300",
+          "statusId": "2003561003406299300",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2003562415343173895",
+          "statusId": "2003562415343173895",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2008651530791268715",
+          "statusId": "2008651530791268715",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2008652470495629630",
+          "statusId": "2008652470495629630",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2008656330777870630",
+          "statusId": "2008656330777870630",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2010767756048691622",
+          "statusId": "2010767756048691622",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2010768315791131020",
+          "statusId": "2010768315791131020",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2012244992857715167",
+          "statusId": "2012244992857715167",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2013506833139355690",
+          "statusId": "2013506833139355690",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2013646485901189233",
+          "statusId": "2013646485901189233",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2014053277093208164",
+          "statusId": "2014053277093208164",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2014801711077142983",
+          "statusId": "2014801711077142983",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2014802106121912752",
+          "statusId": "2014802106121912752",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2014828450167832729",
+          "statusId": "2014828450167832729",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2014828906109665666",
+          "statusId": "2014828906109665666",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2015529955543965750",
+          "statusId": "2015529955543965750",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2015531798734991678",
+          "statusId": "2015531798734991678",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2015581067764482255",
+          "statusId": "2015581067764482255",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2015582088402268412",
+          "statusId": "2015582088402268412",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2017393643825598732",
+          "statusId": "2017393643825598732",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2017393784640966895",
+          "statusId": "2017393784640966895",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2018110945365807556",
+          "statusId": "2018110945365807556",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2018121029504413703",
+          "statusId": "2018121029504413703",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2018401012697243832",
+          "statusId": "2018401012697243832",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2018540634899181569",
+          "statusId": "2018540634899181569",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2018542933943939276",
+          "statusId": "2018542933943939276",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2018567875020431745",
+          "statusId": "2018567875020431745",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2018746523413250068",
+          "statusId": "2018746523413250068",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2019644389635813756",
+          "statusId": "2019644389635813756",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2019925973077225491",
+          "statusId": "2019925973077225491",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2020917718854312020",
+          "statusId": "2020917718854312020",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2020928682257416500",
+          "statusId": "2020928682257416500",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2021390106813399295",
+          "statusId": "2021390106813399295",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2021792217858478485",
+          "statusId": "2021792217858478485",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2024230985609703671",
+          "statusId": "2024230985609703671",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2026095917707968538",
+          "statusId": "2026095917707968538",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2026705761074835467",
+          "statusId": "2026705761074835467",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2027121817085952025",
+          "statusId": "2027121817085952025",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2027186351641362663",
+          "statusId": "2027186351641362663",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2027531418340077975",
+          "statusId": "2027531418340077975",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2027538768857829785",
+          "statusId": "2027538768857829785",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2028609798431027412",
+          "statusId": "2028609798431027412",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2028631236781252984",
+          "statusId": "2028631236781252984",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2028631691187868102",
+          "statusId": "2028631691187868102",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2028636153491157193",
+          "statusId": "2028636153491157193",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2029620951642690027",
+          "statusId": "2029620951642690027",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2029711891552182428",
+          "statusId": "2029711891552182428",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2029713849516183605",
+          "statusId": "2029713849516183605",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2029714292099138011",
+          "statusId": "2029714292099138011",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2030033282696712379",
+          "statusId": "2030033282696712379",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2030087384369631508",
+          "statusId": "2030087384369631508",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2030088099343315449",
+          "statusId": "2030088099343315449",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2030090974475829504",
+          "statusId": "2030090974475829504",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2030097008497938670",
+          "statusId": "2030097008497938670",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2030337916371890630",
+          "statusId": "2030337916371890630",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2030340160186147201",
+          "statusId": "2030340160186147201",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2030341774741586324",
+          "statusId": "2030341774741586324",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2031048027335713207",
+          "statusId": "2031048027335713207",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2031086406844792924",
+          "statusId": "2031086406844792924",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2031141653722050676",
+          "statusId": "2031141653722050676",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2031418142376034326",
+          "statusId": "2031418142376034326",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2031422357815148906",
+          "statusId": "2031422357815148906",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/infinifi/status/1962905028022145174",
+          "statusId": "1962905028022145174",
+          "ingestedToRag": true,
+          "ingestedAuthor": "infiniFi",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/etherealize_io/status/1963231321561399488",
+          "statusId": "1963231321561399488",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Etherealize",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/_seal_org/status/1963637225737928977",
+          "statusId": "1963637225737928977",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Security Alliance",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/mariashen/status/1963640842834317425",
+          "statusId": "1963640842834317425",
+          "ingestedToRag": true,
+          "ingestedAuthor": "mariaa.eth 🐸",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/denis_ka101/status/1968403933539225702",
+          "statusId": "1968403933539225702",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Deniska",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/juvenilelad/status/1968408728538886416",
+          "statusId": "1968408728538886416",
+          "ingestedToRag": true,
+          "ingestedAuthor": "persie",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/infinifi/status/1970538241548804390",
+          "statusId": "1970538241548804390",
+          "ingestedToRag": true,
+          "ingestedAuthor": "infiniFi",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/zeuuss_01/status/1974205002173337677",
+          "statusId": "1974205002173337677",
+          "ingestedToRag": true,
+          "ingestedAuthor": "ZEUS⚡️",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/avichal/status/1978176073490718886",
+          "statusId": "1978176073490718886",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Avichal - Electric ϟ Capital",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/evanjconrad/status/1979221387131945386",
+          "statusId": "1979221387131945386",
+          "ingestedToRag": true,
+          "ingestedAuthor": "evan conrad",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/frax/status/1982893254476746827",
+          "statusId": "1982893254476746827",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Frax",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/samkazemian/status/1983937364016927079",
+          "statusId": "1983937364016927079",
+          "ingestedToRag": true,
+          "ingestedAuthor": "sam.frax",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/infinifi/status/1983957510730985556",
+          "statusId": "1983957510730985556",
+          "ingestedToRag": true,
+          "ingestedAuthor": "infiniFi",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/infinifi/status/1983992856575639696",
+          "statusId": "1983992856575639696",
+          "ingestedToRag": true,
+          "ingestedAuthor": "infiniFi",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/evanjconrad/status/1984008445616648646",
+          "statusId": "1984008445616648646",
+          "ingestedToRag": true,
+          "ingestedAuthor": "evan conrad",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/samczsun/status/1987220760423973262",
+          "statusId": "1987220760423973262",
+          "ingestedToRag": true,
+          "ingestedAuthor": "samczsun",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/angello3400prmr/status/1987256832780353904",
+          "statusId": "1987256832780353904",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Angello3400 🥷",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/aviiweb3/status/1987258054728163570",
+          "statusId": "1987258054728163570",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Avii",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/curtis0x/status/1991942354463547578",
+          "statusId": "1991942354463547578",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Curtis Spencer",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/infinit_labs/status/2001261203629527425",
+          "statusId": "2001261203629527425",
+          "ingestedToRag": true,
+          "ingestedAuthor": "INFINIT",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/infinit_labs/status/2001623490709934463",
+          "statusId": "2001623490709934463",
+          "ingestedToRag": true,
+          "ingestedAuthor": "INFINIT",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/mariashen/status/2003560460843663482",
+          "statusId": "2003560460843663482",
+          "ingestedToRag": true,
+          "ingestedAuthor": "mariaa.eth 🐸",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/2003561003406299300",
+          "statusId": "2003561003406299300",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/mariashen/status/2008651945960239455",
+          "statusId": "2008651945960239455",
+          "ingestedToRag": true,
+          "ingestedAuthor": "mariaa.eth 🐸",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/mariashen/status/2008653023611154831",
+          "statusId": "2008653023611154831",
+          "ingestedToRag": true,
+          "ingestedAuthor": "mariaa.eth 🐸",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/ripchillpill/status/2010767845416648953",
+          "statusId": "2010767845416648953",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Chill Pill 🔮 (Bald)",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/electriccapital/status/2014035733166612725",
+          "statusId": "2014035733166612725",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Electric Capital ⚡️",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/denis_ka101/status/2014801908800635048",
+          "statusId": "2014801908800635048",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Deniska",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/paulg/status/2014743675746562463",
+          "statusId": "2014743675746562463",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Paul Graham",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/aaleks_crypt/status/2015533129461620919",
+          "statusId": "2015533129461620919",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Aalexxx™",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/mariashen/status/2017391914358608017",
+          "statusId": "2017391914358608017",
+          "ingestedToRag": true,
+          "ingestedAuthor": "mariaa.eth 🐸",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/0xren_cf/status/2017723323581440115",
+          "statusId": "2017723323581440115",
+          "ingestedToRag": true,
+          "ingestedAuthor": "ren (wassie arc)",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shawkymesbah/status/2018542116616724986",
+          "statusId": "2018542116616724986",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Shawky",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/delba_oliveira/status/2020515010985005255",
+          "statusId": "2020515010985005255",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Delba",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/elizlaraki/status/2026059787570749835",
+          "statusId": "2026059787570749835",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Elizabeth Laraki",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/tomhschmidt/status/2027008424597152177",
+          "statusId": "2027008424597152177",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Tom Schmidt ＞|＜",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/puntium/status/1786466547688714392",
+          "statusId": "1786466547688714392",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ken Deeter",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/washingtonpost/status/2028561066880270635",
+          "statusId": "2028561066880270635",
+          "ingestedToRag": true,
+          "ingestedAuthor": "The Washington Post",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/xiaaweb3/status/2028631377730560057",
+          "statusId": "2028631377730560057",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Xia",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/soundmonies/status/2029713336233808194",
+          "statusId": "2029713336233808194",
+          "ingestedToRag": true,
+          "ingestedAuthor": "KG",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/proshopguymf1/status/2029713986699264279",
+          "statusId": "2029713986699264279",
+          "ingestedToRag": true,
+          "ingestedAuthor": "ProShopGuyMF (Mike McMahon)",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/ssafavi/status/2030003174765912260",
+          "statusId": "2030003174765912260",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Soofi Safavi",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/jaibhavnani/status/2030082898381160723",
+          "statusId": "2030082898381160723",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jai Bhavnani",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/natalie_avfieb/status/2030117068163666385",
+          "statusId": "2030117068163666385",
+          "ingestedToRag": true,
+          "ingestedAuthor": "ナタリー 🌙",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        }
+      ]
+    }
+  ],
+  "stateBlobPath": "automation/x-monitor-state/1773203124791.json",
+  "runBlobPath": "automation/x-monitor-runs/1773203125084.json"
+}
