@@ -1,0 +1,1385 @@
+{
+  "generatedAt": "2026-03-10T19:07:24.199Z",
+  "dryRun": true,
+  "origin": "https://investors-mcp.vercel.app",
+  "prefix": "investors/soofisafavi/",
+  "totals": {
+    "sourceGroups": 179,
+    "groupsNeedingMigration": 18,
+    "segmentsCreated": 0,
+    "legacyVectorsDeleted": 0,
+    "legacyBlobsDeleted": 0,
+    "groupsFailed": 0,
+    "groupsSkipped": 161,
+    "articleGroups": 18,
+    "articleGroupsEnriched": 6,
+    "articleGroupsWithFullFetchMiss": 12
+  },
+  "groups": [
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2028718582637777199",
+      "contentType": "article",
+      "legacyRows": 3,
+      "structuredRows": 0,
+      "missingTargets": 3,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2028718582637777199",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 2,
+          "contentLength": 264
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 2,
+          "contentLength": 190
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 2,
+          "contentLength": 73
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-1P3yGa7D3dgs8ogWYmBDO8e5dQzTHX.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-D1Ts5zRsqfiem5NqRzLHlneLnfiJVZ.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-tqlQsnt3aRAV6KJgeL1f3z9ARDGbcK.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2029962288124547405",
+      "contentType": "article",
+      "legacyRows": 3,
+      "structuredRows": 0,
+      "missingTargets": 3,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2029962288124547405",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 2,
+          "contentLength": 276
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 2,
+          "contentLength": 190
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 2,
+          "contentLength": 85
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-2vVW6qCLxDN4dAJ7WgP1k6FmG63Xuf.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-bKusCbsdxi21BN4wvqgAuNOyvAJTmJ.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-lheh9n3zjlDIDYfiFdwfHmVp2wSJ5p.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024263424016871642",
+      "contentType": "article",
+      "legacyRows": 2,
+      "structuredRows": 0,
+      "missingTargets": 17,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": true,
+        "articleRestId": "2024263424016871642",
+        "statusId": "2024263424016871642",
+        "error": ""
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 16,
+          "contentLength": 7218
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 16,
+          "contentLength": 174
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 16,
+          "contentLength": 173
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 16,
+          "contentLength": 239
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 16,
+          "contentLength": 191
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 16,
+          "contentLength": 234
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 16,
+          "contentLength": 208
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 16,
+          "contentLength": 147
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 8,
+          "segmentCount": 16,
+          "contentLength": 202
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 9,
+          "segmentCount": 16,
+          "contentLength": 156
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 10,
+          "segmentCount": 16,
+          "contentLength": 120
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 11,
+          "segmentCount": 16,
+          "contentLength": 184
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 12,
+          "segmentCount": 16,
+          "contentLength": 195
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 13,
+          "segmentCount": 16,
+          "contentLength": 206
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 14,
+          "segmentCount": 16,
+          "contentLength": 214
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 15,
+          "segmentCount": 16,
+          "contentLength": 109
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 16,
+          "segmentCount": 16,
+          "contentLength": 234
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-5u9X16Htd3PzcACl7vSKudUKXNcyQ0.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-f0kycYvFC2ZpRCUDTLKz17bZtNiMnY.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2023905247358337075",
+      "contentType": "article",
+      "legacyRows": 3,
+      "structuredRows": 0,
+      "missingTargets": 3,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2023905247358337075",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 2,
+          "contentLength": 248
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 2,
+          "contentLength": 133
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 2,
+          "contentLength": 114
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-A13thwzvP4lnC5LQDngUGbUcAzcsDq.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-NZ6AOAla4H7U3WYqAbzUkwT6ibrc6f.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-xDNerrhwAr6OvFcEecMPvmy2LRuWDf.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2023966872488587370",
+      "contentType": "article",
+      "legacyRows": 2,
+      "structuredRows": 0,
+      "missingTargets": 2,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2023966872488587370",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 1,
+          "contentLength": 216
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 1,
+          "contentLength": 216
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-CySOn1htPdYFSjzVTaMHRSFtIuESwh.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-tXXDgOTV8dbIyRv74bHGwVI6WjgqTh.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024265213600543140",
+      "contentType": "article",
+      "legacyRows": 2,
+      "structuredRows": 0,
+      "missingTargets": 2,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2024265213600543140",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 1,
+          "contentLength": 236
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 1,
+          "contentLength": 236
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-GGww4dS0wK0bMtOZrfpbK8H4O3orLW.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-TDGUxFXdPsPQZsyZZ3XkgaAGwNmEAn.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2026423114825879760",
+      "contentType": "article",
+      "legacyRows": 2,
+      "structuredRows": 0,
+      "missingTargets": 2,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2026423114825879760",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 1,
+          "contentLength": 217
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 1,
+          "contentLength": 217
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-QESPUeQMlfIRUx7oXdxFSEFuk9g2zk.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-Ns4vS8AGRt7nBHH2xcRiGypqy94pma.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2023944059224531407",
+      "contentType": "article",
+      "legacyRows": 3,
+      "structuredRows": 0,
+      "missingTargets": 3,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2023944059224531407",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 2,
+          "contentLength": 264
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 2,
+          "contentLength": 136
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 2,
+          "contentLength": 127
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-SLlDoVvXLTm8ctZGfZ5jz5QbOXqF26.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-Mnrqk6ERqHnsXkIfhtzWOVbXO1tlpN.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-bQ3ygjxLmqTqb3otslYLgTj1WDUOKM.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2023910371480776843",
+      "contentType": "article",
+      "legacyRows": 3,
+      "structuredRows": 0,
+      "missingTargets": 3,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2023910371480776843",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 2,
+          "contentLength": 254
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 2,
+          "contentLength": 234
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 2,
+          "contentLength": 19
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-UxVLYd0UVa0yXtuIfru4g3IjtZo6pf.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-95BtOK2HdIGu8ceFDULVRjKhHvP4Vh.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-kH0XHx9G2mr4eVZoRzceS3ahYvL9Lq.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024542747407843688",
+      "contentType": "article",
+      "legacyRows": 2,
+      "structuredRows": 0,
+      "missingTargets": 17,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": true,
+        "articleRestId": "2024542747407843688",
+        "statusId": "2024542747407843688",
+        "error": ""
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 16,
+          "contentLength": 5517
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 16,
+          "contentLength": 140
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 16,
+          "contentLength": 215
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 16,
+          "contentLength": 137
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 16,
+          "contentLength": 258
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 16,
+          "contentLength": 102
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 16,
+          "contentLength": 292
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 16,
+          "contentLength": 220
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 8,
+          "segmentCount": 16,
+          "contentLength": 189
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 9,
+          "segmentCount": 16,
+          "contentLength": 160
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 10,
+          "segmentCount": 16,
+          "contentLength": 129
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 11,
+          "segmentCount": 16,
+          "contentLength": 183
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 12,
+          "segmentCount": 16,
+          "contentLength": 225
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 13,
+          "segmentCount": 16,
+          "contentLength": 216
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 14,
+          "segmentCount": 16,
+          "contentLength": 213
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 15,
+          "segmentCount": 16,
+          "contentLength": 237
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 16,
+          "segmentCount": 16,
+          "contentLength": 146
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-fHNZrql3OhKxd296UGWPKUFzmQkHrn.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-canlvgABXwVaI3SmfpwnkA4bWtOI7e.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2025261648542413124",
+      "contentType": "article",
+      "legacyRows": 2,
+      "structuredRows": 0,
+      "missingTargets": 2,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2025261648542413124",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 1,
+          "contentLength": 223
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 1,
+          "contentLength": 223
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-j63EXc3EJbBqZNMMDgy7WGcTdVwQPl.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-JwQ2U9txnOhlsVw4vBfGgidrkPdrQA.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/1901718215799066675",
+      "contentType": "article",
+      "legacyRows": 3,
+      "structuredRows": 0,
+      "missingTargets": 5,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": true,
+        "articleRestId": "1901718215799066675",
+        "statusId": "1901718215799066675",
+        "error": ""
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 4,
+          "contentLength": 731
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 4,
+          "contentLength": 160
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 4,
+          "contentLength": 141
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 4,
+          "contentLength": 233
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 4,
+          "contentLength": 194
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-lqvVvN7OoXN1xEUtVijH6UyNkWtOPL.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-9KMlkHLSxP4CssMlPGqN5opwl5Ky21.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-Ypbjd4fnPOBuYCbcNtUqzhv4hIv8Tf.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2027201516264689858",
+      "contentType": "article",
+      "legacyRows": 2,
+      "structuredRows": 0,
+      "missingTargets": 2,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2027201516264689858",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 1,
+          "contentLength": 219
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 1,
+          "contentLength": 219
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-pMTg5Bc0fllFfn9JQzsXSuZLzrzDHM.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-ExxiCWlGDHri50XeD5JwnNfvNpHvjt.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024236203365531723",
+      "contentType": "article",
+      "legacyRows": 3,
+      "structuredRows": 0,
+      "missingTargets": 3,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2024236203365531723",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 2,
+          "contentLength": 250
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 2,
+          "contentLength": 130
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 2,
+          "contentLength": 119
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-paXUaDuepKZume3e9cn2AijXNDsXgB.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-7h7OlX4evlf0wtFBX5dm88mHKOg2cj.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-SoCVt370zVB8NkF1I4BkVpZL5chTJm.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2023941925263352294",
+      "contentType": "article",
+      "legacyRows": 3,
+      "structuredRows": 0,
+      "missingTargets": 3,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": false,
+        "articleRestId": "72488416",
+        "statusId": "2023941925263352294",
+        "error": "full article fetch unavailable (guest/tombstone or missing article id)"
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 2,
+          "contentLength": 251
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 2,
+          "contentLength": 156
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 2,
+          "contentLength": 94
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-psZpydhw3s9UUSp7vL79MJEeEecyXH.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-N3EB2y9Kt6OSAAaakySzNKRT9HIRPh.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-U5tnAl5QLKPipn66PcsKwsyXdDhoRa.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024259590557512005",
+      "contentType": "article",
+      "legacyRows": 2,
+      "structuredRows": 0,
+      "missingTargets": 17,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": true,
+        "articleRestId": "2024259590557512005",
+        "statusId": "2024259590557512005",
+        "error": ""
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 16,
+          "contentLength": 6361
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 16,
+          "contentLength": 173
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 16,
+          "contentLength": 220
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 16,
+          "contentLength": 82
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 16,
+          "contentLength": 370
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 16,
+          "contentLength": 223
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 16,
+          "contentLength": 182
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 16,
+          "contentLength": 230
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 8,
+          "segmentCount": 16,
+          "contentLength": 173
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 9,
+          "segmentCount": 16,
+          "contentLength": 290
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 10,
+          "segmentCount": 16,
+          "contentLength": 155
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 11,
+          "segmentCount": 16,
+          "contentLength": 137
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 12,
+          "segmentCount": 16,
+          "contentLength": 202
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 13,
+          "segmentCount": 16,
+          "contentLength": 222
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 14,
+          "segmentCount": 16,
+          "contentLength": 225
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 15,
+          "segmentCount": 16,
+          "contentLength": 185
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 16,
+          "segmentCount": 16,
+          "contentLength": 520
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-qDtf3Xrichoc5AH9OgCsZ9cz0hci6E.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-9rtek0cqpyBOagzw1uwAfXNIeFZInX.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024261063118635301",
+      "contentType": "article",
+      "legacyRows": 2,
+      "structuredRows": 0,
+      "missingTargets": 17,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": true,
+        "articleRestId": "2024261063118635301",
+        "statusId": "2024261063118635301",
+        "error": ""
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 16,
+          "contentLength": 3991
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 16,
+          "contentLength": 205
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 16,
+          "contentLength": 173
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 16,
+          "contentLength": 185
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 16,
+          "contentLength": 139
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 16,
+          "contentLength": 323
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 16,
+          "contentLength": 177
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 16,
+          "contentLength": 240
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 8,
+          "segmentCount": 16,
+          "contentLength": 151
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 9,
+          "segmentCount": 16,
+          "contentLength": 109
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 10,
+          "segmentCount": 16,
+          "contentLength": 274
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 11,
+          "segmentCount": 16,
+          "contentLength": 189
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 12,
+          "segmentCount": 16,
+          "contentLength": 201
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 13,
+          "segmentCount": 16,
+          "contentLength": 186
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 14,
+          "segmentCount": 16,
+          "contentLength": 195
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 15,
+          "segmentCount": 16,
+          "contentLength": 185
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 16,
+          "segmentCount": 16,
+          "contentLength": 232
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-rROqSpA02xffiaZLQ5rIGc5aumeFvW.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-5BJ6Us6GYo3G9N8IFjloqz6Id5nUBP.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/ssafavi/status/2024258135645405290",
+      "contentType": "article",
+      "legacyRows": 2,
+      "structuredRows": 0,
+      "missingTargets": 17,
+      "fullFetch": {
+        "attempted": true,
+        "enriched": true,
+        "articleRestId": "2024258135645405290",
+        "statusId": "2024258135645405290",
+        "error": ""
+      },
+      "created": [
+        {
+          "dryRun": true,
+          "segmentType": "article_full",
+          "segmentCount": 16,
+          "contentLength": 4363
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 1,
+          "segmentCount": 16,
+          "contentLength": 143
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 2,
+          "segmentCount": 16,
+          "contentLength": 196
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 3,
+          "segmentCount": 16,
+          "contentLength": 211
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 4,
+          "segmentCount": 16,
+          "contentLength": 144
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 5,
+          "segmentCount": 16,
+          "contentLength": 190
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 6,
+          "segmentCount": 16,
+          "contentLength": 208
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 7,
+          "segmentCount": 16,
+          "contentLength": 237
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 8,
+          "segmentCount": 16,
+          "contentLength": 207
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 9,
+          "segmentCount": 16,
+          "contentLength": 151
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 10,
+          "segmentCount": 16,
+          "contentLength": 222
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 11,
+          "segmentCount": 16,
+          "contentLength": 195
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 12,
+          "segmentCount": 16,
+          "contentLength": 173
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 13,
+          "segmentCount": 16,
+          "contentLength": 188
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 14,
+          "segmentCount": 16,
+          "contentLength": 237
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 15,
+          "segmentCount": 16,
+          "contentLength": 209
+        },
+        {
+          "dryRun": true,
+          "segmentType": "article_paragraph",
+          "segmentIndex": 16,
+          "segmentCount": 16,
+          "contentLength": 232
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/soofisafavi/article-full-smKuuyVBMFzivFJmaOO8ypiXuJjMY0.json",
+          "dryRun": true
+        },
+        {
+          "pathname": "investors/soofisafavi/article-paragraph-xQeKVHgxoUMEYXvsX828vJGS5aGbtA.json",
+          "dryRun": true
+        }
+      ],
+      "failed": false,
+      "error": ""
+    }
+  ]
+}

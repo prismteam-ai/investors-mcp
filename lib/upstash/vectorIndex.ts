@@ -5,6 +5,9 @@ export interface VectorMetadata {
   authorNormalized?: string;
   company?: string;
   contentType?: string;
+  segmentType?: string;
+  segmentIndex?: number;
+  segmentCount?: number;
   title?: string;
   sourceUri?: string;
   date?: string;
@@ -28,6 +31,7 @@ export interface QueryInvestorVectorParams {
   authorNormalized?: string;
   company?: string;
   contentType?: string;
+  segmentType?: string;
   dateFromTs?: number;
   dateToTs?: number;
   contentCreatedAtFromTs?: number;
@@ -92,6 +96,7 @@ export async function queryInvestorVector({
   authorNormalized,
   company,
   contentType,
+  segmentType,
   dateFromTs,
   dateToTs,
   contentCreatedAtFromTs,
@@ -124,6 +129,9 @@ export async function queryInvestorVector({
   }
   if (contentType) {
     filters.push(`contentType = '${escapeFilterValue(contentType)}'`);
+  }
+  if (segmentType) {
+    filters.push(`segmentType = '${escapeFilterValue(segmentType)}'`);
   }
   if (dateFromTs !== undefined) {
     filters.push(`dateTs >= ${dateFromTs}`);

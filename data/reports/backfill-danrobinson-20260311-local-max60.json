@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "startedAt": "2026-03-11T02:37:30.037Z",
+  "finishedAt": "2026-03-11T02:37:51.260Z",
+  "dryRun": false,
+  "backfill": true,
+  "ingestToRag": true,
+  "forceRun": true,
+  "batchSizeRequested": 1,
+  "maxPostsPerAuthor": 60,
+  "topK": 4,
+  "pollIntervalMinutes": 2,
+  "processedAuthorCount": 1,
+  "processedAuthors": [
+    {
+      "author": "Dan Robinson",
+      "handle": "danrobinson",
+      "fetchedPosts": 0,
+      "newPostsDetected": 0,
+      "skippedAsBootstrap": false,
+      "processedPosts": [],
+      "error": "Vercel Blob: pathname cannot contain \"//\", please encode it if needed"
+    }
+  ],
+  "stateBlobPath": "automation/x-monitor-state/1773196670994.json",
+  "runBlobPath": "automation/x-monitor-runs/1773196671260.json"
+}

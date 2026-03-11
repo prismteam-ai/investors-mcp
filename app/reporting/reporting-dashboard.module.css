@@ -694,6 +694,28 @@
   color: var(--link);
 }
 
+.backfillStatusBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.4rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 0.73rem;
+  letter-spacing: 0.02em;
+}
+
+.backfillStatusReady {
+  color: color-mix(in oklab, #138a36 88%, var(--ink));
+  background: color-mix(in oklab, #138a36 14%, transparent);
+}
+
+.backfillStatusPending {
+  color: color-mix(in oklab, #9a5f00 88%, var(--ink));
+  background: color-mix(in oklab, #d18a00 16%, transparent);
+}
+
 .linkCell {
   transition: background-color 120ms ease, box-shadow 120ms ease;
 }

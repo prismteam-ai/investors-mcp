@@ -24,6 +24,7 @@ type AuthorIngestionDelta = {
   indexedAtFrom: string;
   indexedAtTo: string;
 };
+type BackfillStatus = "Ready" | "Pending";
 type MonitorRunsLoadResult = {
   report?: MonitorRunsReport;
   authorDeltas: Map<string, AuthorIngestionDelta>;
@@ -92,6 +93,81 @@ function normalizeSpace(value: unknown): string {
     .replace(/\r/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function normalizeAuthor(value: string): string {
+  return normalizeSpace(value).replace(/\s+/g, "").toLowerCase();
+}
+
+function inferStructuredSegmentFromBlobPath(pathname: string, prefix: string): string {
+  const relativePath = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : pathname;
+  const fileName = relativePath.split("/").pop() || relativePath;
+  const normalized = fileName.toLowerCase();
+  if (/^post(?:-[^.]+)?\.json$/.test(normalized)) return "post_full";
+  if (/^article-full(?:-[^.]+)?\.json$/.test(normalized)) return "article_full";
+  if (/^article-paragraph(?:-[^.]+)?\.json$/.test(normalized)) return "article_paragraph";
+  return "";
+}
+
+async function loadBackfillStatusByAuthor(authors: string[]): Promise<Map<string, BackfillStatus>> {
+  const statusByAuthor = new Map<string, BackfillStatus>();
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token || !authors.length) {
+    for (const author of authors) {
+      statusByAuthor.set(normalizeAuthor(author), "Pending");
+    }
+    return statusByAuthor;
+  }
+
+  const uniqueAuthors = Array.from(
+    new Set(authors.map((author) => normalizeAuthor(author)).filter(Boolean))
+  );
+
+  const statuses = await mapWithConcurrency(uniqueAuthors, 6, async (authorNormalized) => {
+    const prefix = `investors/${authorNormalized}/`;
+    let cursor: string | undefined = undefined;
+    let hasAny = false;
+    let hasLegacy = false;
+
+    while (true) {
+      let page: Awaited<ReturnType<typeof list>> | null = null;
+      try {
+        page = await list({
+          token,
+          prefix,
+          limit: 1000,
+          cursor,
+        });
+      } catch {
+        page = null;
+      }
+
+      if (!page) break;
+
+      for (const blob of page.blobs) {
+        hasAny = true;
+        const segment = inferStructuredSegmentFromBlobPath(blob.pathname, prefix);
+        if (!segment) {
+          hasLegacy = true;
+          break;
+        }
+      }
+      if (hasLegacy) break;
+      if (!page.hasMore || !page.cursor) break;
+      cursor = page.cursor;
+    }
+
+    return {
+      authorNormalized,
+      status: hasAny && !hasLegacy ? ("Ready" as const) : ("Pending" as const),
+    };
+  });
+
+  for (const row of statuses) {
+    statusByAuthor.set(row.authorNormalized, row.status);
+  }
+
+  return statusByAuthor;
 }
 
 function parseIsoOrDate(value: unknown): { iso: string; ts: number } | null {
@@ -370,6 +446,19 @@ function mergeIngestionReportWithDeltas(
       uniqueSources: rows.reduce((acc, row) => acc + row.uniqueSources, 0),
     },
     authors: rows,
+  };
+}
+
+function applyBackfillStatusToReport(
+  report: IngestionReport,
+  statusByAuthor: Map<string, BackfillStatus>
+): IngestionReport {
+  return {
+    ...report,
+    authors: report.authors.map((row) => ({
+      ...row,
+      backfillStatus: statusByAuthor.get(normalizeAuthor(row.author)) || "Pending",
+    })),
   };
 }
 
@@ -731,7 +820,11 @@ export async function ReportingDashboardData({
           "data/reports/x-monitor-runs-report.json"
         ).catch(() => monitorRunsLoad.report);
 
-  const report = mergeIngestionReportWithDeltas(baseReport, monitorRunsLoad.authorDeltas);
+  const reportWithDeltas = mergeIngestionReportWithDeltas(baseReport, monitorRunsLoad.authorDeltas);
+  const backfillStatusByAuthor = await loadBackfillStatusByAuthor(
+    reportWithDeltas.authors.map((row) => row.author)
+  );
+  const report = applyBackfillStatusToReport(reportWithDeltas, backfillStatusByAuthor);
 
   return (
     <ReportingDashboard

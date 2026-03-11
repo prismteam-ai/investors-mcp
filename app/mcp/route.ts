@@ -15,6 +15,12 @@ const contentTypeSchema = z
   .enum(["post", "article"])
   .describe("Content type filter ('post' or 'article')");
 
+const segmentTypeSchema = z
+  .enum(["post_full", "article_full", "article_paragraph"])
+  .describe(
+    "Segmentation type: post_full for posts, article_full for whole article embeddings, article_paragraph for paragraph-level article embeddings"
+  );
+
 const isoDateSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -59,6 +65,18 @@ function normalizeContentType(value: unknown): "post" | "article" | undefined {
   return undefined;
 }
 
+function normalizeSegmentType(
+  value: unknown
+): "post_full" | "article_full" | "article_paragraph" | undefined {
+  const normalized = String(value || "")
+    .replace(/\s+/g, "")
+    .toLowerCase();
+  if (normalized === "post_full") return "post_full";
+  if (normalized === "article_full") return "article_full";
+  if (normalized === "article_paragraph") return "article_paragraph";
+  return undefined;
+}
+
 function parseValidIsoDate(value: unknown): string {
   const normalized = String(value || "").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return "";
@@ -76,8 +94,20 @@ function parseValidIsoDateTime(value: unknown): string {
 
 function inferContentTypeFromRecord(record: {
   contentType?: unknown;
+  segmentType?: unknown;
+  kind?: unknown;
   sourceUri?: unknown;
 }): "post" | "article" | undefined {
+  const segmentType = normalizeSegmentType(record.segmentType);
+  if (segmentType === "post_full") return "post";
+  if (segmentType === "article_full" || segmentType === "article_paragraph") return "article";
+
+  const kind = String(record.kind || "")
+    .replace(/\s+/g, "")
+    .toLowerCase();
+  if (kind === "post_full" || kind === "post") return "post";
+  if (kind === "article_full" || kind === "article_paragraph") return "article";
+
   const explicit = normalizeContentType(record.contentType);
   if (explicit) return explicit;
 
@@ -94,6 +124,28 @@ function inferContentTypeFromRecord(record: {
   }
 
   return "article";
+}
+
+function inferSegmentTypeFromRecord(record: {
+  segmentType?: unknown;
+  kind?: unknown;
+  contentType?: unknown;
+}): "post_full" | "article_full" | "article_paragraph" | undefined {
+  const explicitSegmentType = normalizeSegmentType(record.segmentType);
+  if (explicitSegmentType) return explicitSegmentType;
+
+  const kind = String(record.kind || "")
+    .replace(/\s+/g, "")
+    .toLowerCase();
+  if (kind === "post_full") return "post_full";
+  if (kind === "article_full") return "article_full";
+  if (kind === "article_paragraph" || kind === "paragraph") return "article_paragraph";
+  if (kind === "post") return "post_full";
+
+  const contentType = normalizeContentType(record.contentType);
+  if (contentType === "post") return "post_full";
+  if (contentType === "article") return "article_full";
+  return undefined;
 }
 
 function stringWithin(value: string, from?: string, to?: string): boolean {
@@ -172,6 +224,11 @@ type InvestorBlobRecord = {
   title?: unknown;
   sourceUri?: unknown;
   contentType?: unknown;
+  kind?: unknown;
+  segmentType?: unknown;
+  segmentIndex?: unknown;
+  segmentCount?: unknown;
+  authors?: unknown;
 };
 
 /**
@@ -230,7 +287,7 @@ const handler = createMcpHandler(
       "queryInvestorContent",
       {
         description:
-          "Query relevant investor content using semantic search. Returns matching documents from the knowledge base with their full content from blob storage. Supports filtering by author, company, content type, publication date, and content/index creation datetime.",
+          "Query relevant investor content using semantic search. Returns matching documents from the knowledge base with their full content from blob storage. Supports filtering by author, company, content type, segment type, publication date, and content/index creation datetime.",
         inputSchema: {
           query: z
             .string()
@@ -245,6 +302,7 @@ const handler = createMcpHandler(
             .optional()
             .describe("Optional company name to filter results (e.g., '16z', 'Y Combinator')"),
           contentType: contentTypeSchema.optional(),
+          segmentType: segmentTypeSchema.optional(),
           dateFrom: isoDateSchema
             .optional()
             .describe("Optional publication date lower bound (inclusive, YYYY-MM-DD)"),
@@ -286,6 +344,7 @@ const handler = createMcpHandler(
           author,
           company,
           contentType,
+          segmentType,
           dateFrom,
           dateTo,
           contentCreatedAtFrom,
@@ -352,6 +411,7 @@ const handler = createMcpHandler(
           // Normalize author if provided
           const authorNormalized = author ? normalizeAuthor(author) : undefined;
           const normalizedContentType = normalizeContentType(contentType);
+          const normalizedSegmentType = normalizeSegmentType(segmentType);
 
           // Generate embedding for the query
           const embedding = await embedQuery(query);
@@ -362,6 +422,7 @@ const handler = createMcpHandler(
             authorNormalized,
             company,
             contentType: normalizedContentType,
+            segmentType: normalizedSegmentType,
             dateFromTs,
             dateToTs,
             contentCreatedAtFromTs,
@@ -442,6 +503,9 @@ const handler = createMcpHandler(
           if (normalizedContentType) {
             response.contentType = normalizedContentType;
           }
+          if (normalizedSegmentType) {
+            response.segmentType = normalizedSegmentType;
+          }
           if (dateFrom) {
             response.dateFrom = dateFrom;
           }
@@ -487,6 +551,7 @@ const handler = createMcpHandler(
                     author,
                     company,
                     contentType,
+                    segmentType,
                     dateFrom,
                     dateTo,
                     contentCreatedAtFrom,
@@ -521,6 +586,7 @@ const handler = createMcpHandler(
             .optional()
             .describe("Optional company filter"),
           contentType: contentTypeSchema.optional(),
+          segmentType: segmentTypeSchema.optional(),
           year: z
             .number()
             .int()
@@ -577,6 +643,7 @@ const handler = createMcpHandler(
         author,
         company,
         contentType,
+        segmentType,
         year,
         dateFrom,
         dateTo,
@@ -594,6 +661,7 @@ const handler = createMcpHandler(
           const authorNormalized = normalizeAuthor(author);
           const normalizedCompany = String(company || "").trim().toLowerCase();
           const normalizedContentType = normalizeContentType(contentType);
+          const normalizedSegmentType = normalizeSegmentType(segmentType);
 
           let effectiveDateFrom = dateFrom || "";
           let effectiveDateTo = dateTo || "";
@@ -664,11 +732,19 @@ const handler = createMcpHandler(
               const rowContent = String(blob.content || "").trim();
               const rowContentType = inferContentTypeFromRecord({
                 contentType: blob.contentType,
+                segmentType: blob.segmentType,
+                kind: blob.kind,
                 sourceUri: blob.sourceUri,
+              });
+              const rowSegmentType = inferSegmentTypeFromRecord({
+                segmentType: blob.segmentType,
+                kind: blob.kind,
+                contentType: blob.contentType,
               });
 
               if (normalizedCompany && rowCompany.toLowerCase() !== normalizedCompany) return null;
               if (normalizedContentType && rowContentType !== normalizedContentType) return null;
+              if (normalizedSegmentType && rowSegmentType !== normalizedSegmentType) return null;
               if (effectiveDateFrom || effectiveDateTo) {
                 if (!dateWithin(rowDate, effectiveDateFrom || undefined, effectiveDateTo || undefined)) {
                   return null;
@@ -708,6 +784,14 @@ const handler = createMcpHandler(
                 contentCreatedAt: rowContentCreatedAt || undefined,
                 createdAt: rowCreatedAt || undefined,
                 contentType: rowContentType || undefined,
+                segmentType: rowSegmentType || undefined,
+                kind: String(blob.kind || "").trim() || undefined,
+                segmentIndex: Number.isFinite(Number(blob.segmentIndex))
+                  ? Number(blob.segmentIndex)
+                  : undefined,
+                segmentCount: Number.isFinite(Number(blob.segmentCount))
+                  ? Number(blob.segmentCount)
+                  : undefined,
               };
 
               if (includeContent) {
@@ -743,6 +827,7 @@ const handler = createMcpHandler(
             filters: {
               company: company || undefined,
               contentType: normalizedContentType,
+              segmentType: normalizedSegmentType,
               year,
               dateFrom: effectiveDateFrom || undefined,
               dateTo: effectiveDateTo || undefined,
@@ -780,6 +865,7 @@ const handler = createMcpHandler(
                     author,
                     company,
                     contentType,
+                    segmentType,
                     year,
                     dateFrom,
                     dateTo,
@@ -803,13 +889,14 @@ const handler = createMcpHandler(
     server.registerTool(
       "addInvestorParagraph",
       {
-        description: "Add a new investor paragraph to the knowledge base. Requires authentication with write:investors scope. Stores the paragraph in Vercel Blob and indexes it in Upstash Vector for semantic search.",
+        description:
+          "Add a new investor content segment to the knowledge base. Requires authentication with write:investors scope. Stores the segment in Vercel Blob and indexes it in Upstash Vector for semantic search.",
         inputSchema: {
           content: z
             .string()
             .min(10)
             .max(10000)
-            .describe("The paragraph text content (10-10000 characters)"),
+            .describe("The segment text content (10-10000 characters)"),
           author: z
             .string()
             .min(1)
@@ -823,6 +910,25 @@ const handler = createMcpHandler(
           contentType: contentTypeSchema
             .optional()
             .describe("Optional content type classification"),
+          segmentType: segmentTypeSchema
+            .optional()
+            .describe(
+              "Optional segmentation type. If omitted: article defaults to article_paragraph, post defaults to post_full."
+            ),
+          segmentIndex: z
+            .number()
+            .int()
+            .min(1)
+            .max(5000)
+            .optional()
+            .describe("Optional 1-based segment index for article_paragraph segments"),
+          segmentCount: z
+            .number()
+            .int()
+            .min(1)
+            .max(5000)
+            .optional()
+            .describe("Optional total number of segments for article-paragraph segmentation"),
           date: z
             .string()
             .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -850,7 +956,20 @@ const handler = createMcpHandler(
         },
       },
       async (
-        { content, author, company, contentType, date, contentCreatedAt, title, authors, sourceUri },
+        {
+          content,
+          author,
+          company,
+          contentType,
+          segmentType,
+          segmentIndex,
+          segmentCount,
+          date,
+          contentCreatedAt,
+          title,
+          authors,
+          sourceUri,
+        },
         extra
       ) => {
         const authInfo = extra.authInfo as AuthInfo | undefined;
@@ -888,6 +1007,24 @@ const handler = createMcpHandler(
             ? toIsoDateTimeEpochMs(normalizedContentCreatedAt)
             : undefined;
           const normalizedContentType = normalizeContentType(contentType);
+          const normalizedSegmentType =
+            normalizeSegmentType(segmentType) ||
+            (normalizedContentType === "article" ? "article_paragraph" : "post_full");
+          const segmentKind = normalizedSegmentType;
+          const normalizedSegmentIndex =
+            typeof segmentIndex === "number" && Number.isFinite(segmentIndex)
+              ? Math.max(1, Math.trunc(segmentIndex))
+              : undefined;
+          const normalizedSegmentCount =
+            typeof segmentCount === "number" && Number.isFinite(segmentCount)
+              ? Math.max(1, Math.trunc(segmentCount))
+              : undefined;
+          const blobBasePath =
+            normalizedSegmentType === "article_full"
+              ? `investors/${authorNormalized}/article-full`
+              : normalizedSegmentType === "article_paragraph"
+                ? `investors/${authorNormalized}/article-paragraph`
+                : `investors/${authorNormalized}/post`;
 
           const textToEmbed = title ? `${title}\n\n${content}` : content;
           const embedding = await embedQuery(textToEmbed);
@@ -897,6 +1034,10 @@ const handler = createMcpHandler(
             author,
             company,
             contentType: normalizedContentType,
+            segmentType: normalizedSegmentType,
+            segmentIndex: normalizedSegmentIndex,
+            segmentCount: normalizedSegmentCount,
+            kind: segmentKind,
             date,
             dateTs,
             contentCreatedAt: normalizedContentCreatedAt,
@@ -908,7 +1049,7 @@ const handler = createMcpHandler(
             createdAtTs: indexedAtTs,
           };
 
-          const blobPath = `investors/${authorNormalized}/paragraph`;
+          const blobPath = blobBasePath;
           const blobResult = await putBlobJson(blobPath, blobContent);
 
           try {
@@ -920,6 +1061,9 @@ const handler = createMcpHandler(
                 authorNormalized,
                 company,
                 contentType: normalizedContentType,
+                segmentType: normalizedSegmentType,
+                segmentIndex: normalizedSegmentIndex,
+                segmentCount: normalizedSegmentCount,
                 date,
                 dateTs,
                 contentCreatedAt: normalizedContentCreatedAt,
@@ -928,7 +1072,7 @@ const handler = createMcpHandler(
                 sourceUri,
                 createdAt: blobContent.createdAt,
                 createdAtTs: indexedAtTs,
-                kind: "paragraph",
+                kind: segmentKind,
               },
             });
           } catch (vectorError) {
@@ -953,6 +1097,10 @@ const handler = createMcpHandler(
                     authorNormalized,
                     company,
                     contentType: normalizedContentType,
+                    segmentType: normalizedSegmentType,
+                    segmentIndex: normalizedSegmentIndex,
+                    segmentCount: normalizedSegmentCount,
+                    kind: segmentKind,
                     date,
                     dateTs,
                     contentCreatedAt: normalizedContentCreatedAt,

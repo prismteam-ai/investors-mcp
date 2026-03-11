@@ -1,0 +1,3338 @@
+{
+  "generatedAt": "2026-03-11T03:10:18.685Z",
+  "dryRun": false,
+  "origin": "https://investors-mcp.vercel.app",
+  "prefix": "investors/jenniferli/",
+  "totals": {
+    "sourceGroups": 162,
+    "groupsNeedingMigration": 158,
+    "segmentsCreated": 158,
+    "legacyVectorsDeleted": 158,
+    "legacyBlobsDeleted": 158,
+    "groupsFailed": 0,
+    "groupsSkipped": 4,
+    "articleGroups": 0,
+    "articleGroupsEnriched": 0,
+    "articleGroupsWithFullFetchMiss": 0
+  },
+  "groups": [
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2013416354892632089",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-07j6nHKcvvFBzVH4ZMHU8U1Wm95tCv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1995571792858190179",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-0A9v4is8bWr9pQpyGggPFKgfkJXwoE.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019848455976546471",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-0AAkd0gXOuLuD19nJkxE5XNqtj3m3B.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2014403920777642244",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-0XLohAfB4ZQObu69y8kayP7gOITcs3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1995183956619296797",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-1VogN2BIzCCbBUxxMnQ0b9gpJ21Vl2.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2029980694487912628",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-1pJs9ecsuIEyAn0lG9ksdxJgOJv3S3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1995704795672576003",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-2SbbjwRbY5wuaRfOnGm9xOAOjxoVJq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996060068086002127",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-2UaFuAlHFqzrAc37ElTj2g0BR5GMCG.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019086756335792287",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-4DXn47N6Liz47Iz2M70HGbs46cEQkh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1999296909887107230",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-4Q1HPyzMT8aM89zVppVSyB2fAf3FMy.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996251281757995460",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-4UGMj82M4yRnvwMgAg9yeQeU1ksaOj.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2014843580364554448",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-4cWAOXEnAL2MhOlhPaTbBLJnm5qYBK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1995750943972057141",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-5cujUb97nmWPJQQeF2qz9ofAwQu0y1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2000658005164220886",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-6U3bYW9CA8ZHBbUm7Gu98EOsTf1sd6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998782659187843194",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-6ded87CMsaMzVRLnqJwqhQrqB7tmvP.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019638830626955363",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-6p5kJOJwjTeRL87RY2EeasVVNanSgm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1995216400311525811",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-7Z5gRpZlmYzP14MTO1cM5G7mk9kgrd.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2006030418655461451",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-7ZRblkxTjUyrX8av0qYZBKDVAGxL7b.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2013657520795980132",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-7lM03WhkFvEAmAcqXh6XSs51oK7R4S.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019638825673531511",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-8Iu7Ggi4Suttz3luJbJBh4bMudravV.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2024996759878193277",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-8KNecCusUh88cQFOUuj6PvKjbKEyAT.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998621050645655984",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-8jn5660jtwXeHarPOW9J8AQAtppWtH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2010249560933929115",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-8wz5wylehPIAbNg420ZnKUxB9iseYG.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2011679795172819432",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-8xRv0AYKGaAgaYVWWWErW0T4G7r6iz.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1993137935986966690",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-9nPaHVHz5jR8VKO7L0SB2gBpbU6Uwi.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1994873164091019458",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-AJ9dLYfmEZ6u7DUPhBceeGM2OESQxv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2013321486472487317",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-AOnRgzm5SowQukuzO3rbcoRrZ44PpF.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2012740467939811472",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-AkX10RU7UVARxVBwBKTHLhNzN5c2ry.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2012766470996890026",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Asr02CZ4yeewA4C8xQjA1o2kPU0Z25.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2021728965132689700",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Aw3pcvd3GFK0TmN6ILnuD2uMxZgkOF.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019652204676907260",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-B9Rf4j0dH11c6khdizsCCIfU8KMFh3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019610240698970536",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-C4w1ZLcMUMJ8yqjgIwsreOwcFss2iV.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996063786101576060",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-CCXLgfWWWee5I4rDxNEeELV0CjErDT.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1993324743437828274",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-DJ0Q5BaDhXDXk3OYrARDOx1vJgVnh8.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1993425088872607783",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-DTVWLy6sMU4JncNJGZMevi1W6FZlQP.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2021728345881444813",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-DzN8IGVDBgbiS6n3gstsxx2aP9KUhK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2014028873000714562",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-EFCZAdmSlatyhh6R0GBy6CefQwla6Y.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996053939394125934",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-EL1R7thbYR1FOcl8jTT0nj8uafLcZ8.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1993324544443269484",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Evg07ImBKoPEbBp7Quz2xxKuS1oJCB.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2013425629455110543",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-FktgSqT0RqoESwoOEX92bwlzCVBSsK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2003604706153890276",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-FoKFCmB2VDB25VbQMeXmcToEaTEse2.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2009333437371699599",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-H0EOffNpEuLbqggbe4vgIeGkXxiFo6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2009690198565892478",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-HOUj9MdEI7KITUckQw5g3wFohwTDf2.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019842596642882046",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-HkXqRnJ3mmke2GPhF1av88vcuYJXZ8.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2020109452066844818",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-HoWsymq0et2WOnGVdGYxabtWXXxqIZ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1999330687036588056",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-IK26Lo0Fpj8WLrgQtlehK94drQRoES.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1995281383439421943",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-IS13yTXpzlLO9Rus0NDqNw45kPoDI0.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019265787840934288",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-K3QjIvNZL43R4wjvTrxEmw7igAVrDd.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2021372128529129971",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-KhWyHWExK9hvWLc3ztajduE1CU1Snh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019859480868188505",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-LEubKmmBJ35GU6ud1mv5cWlPCNQXlP.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1994869805753799141",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-LMgVVJ4rp1c3mnMwy690FDJ7XWIaHA.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998457022665429333",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-LlVf9k3qSzuT1jFVgV9LJr39Q00wS0.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2000657541928509946",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-LrwG4iWlHB7GrCbCQNoOMILtwb909P.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2003982207858495535",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-MVDTCLam1xxTzTO5XI6zE0vrl8hsCO.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2009640989896716770",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-NTfuDBlH3kjg3tl4YCp110Zm7JFF4t.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2013439406338621766",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-NjTVyFzS5ZCUoVjOcDMfDCjE6tYyHq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998094484954083331",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-OlcsDfVizVuJ5Kp1KhKnvMnayaws9S.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019213409745809678",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Pg7VZViFeRcrxq8wJDIaKoyONfoniL.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996641399299805649",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Q9qje4NXiHiZAPZuP7aSO0nbtpbRj0.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019251344855679388",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-RToTBwOhdQX0ndxpAcx8gc5DhxOhOL.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2004711180758323632",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-RihPYQM9tuks0l4pAN3a3WUrWQ7quX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1993546093981057100",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-RuQvaR2gnyPYUxFGK0trHEXOfZ9sVR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019514778633510988",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-SN4HAku5ic4y6BsL3ZfgRQc8o3vfeq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2024539699050926464",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-SQu9N9GJ2tCK7Z0As66JPsZAbznKmJ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2000659045561270621",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-T1DQ33utzIhWe2YMVCP8F1EYKV6qSE.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019805716790587897",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-TdCxCKe6aBv3YJCIM3GYiiergZW7VW.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998482823347605835",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-TtwTgFkBFQlNmqCBRkrzDKHokLbFVa.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998267860955939140",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-U94lq7m1bFnbDH1eRtnr7bO3ceH0mr.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1993117832369127499",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-UP8aW5iLd3gmGSp7gNd3WRacIb2GxS.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2001547904230518852",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-UaDYHYVoo4u5kpckPNrwlG4iudbmOh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1999553451337105457",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-UmmeG4tWq1vrdpS8HwdyLm3Whx1rsk.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2028917205417828611",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Ur9bXqLuxJD2I66NqQKsaRAAAcFiL6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2001407372095377859",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-UrRKZy7lmNTgd4sLWiXRXja1Clcl9j.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998458433348223401",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-WXafgpxbNBUu7KjLglm5o8aqWoar3V.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996049781404434883",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-WgOzLoSgr1JoWG5NtA3yDlbn07pNnu.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2013321316288344255",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-WktQNv3q9sgL4Wv6omCyiTF2WlPa4v.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2014058774743416997",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-WvbXwUOjHvdishSJDfzUq51JIZgQ5R.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996652540466024816",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-WvkPKQK9ZMoX3wwi9VJwZCOVjPxj7o.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2003597586603851957",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Wz4Mcmqt6Pq2f1lLmOBPc9PvmFy90M.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2027157649465471231",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-XAoS5rzVxAsHMaJANOAWu78mjq7WEi.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2009725107892302112",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-XDR6jqfNl2GmY8ew8umQOLNgTS8Wsk.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998612934076018968",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-XHtPvz1uh4jqv3AiOKBSkaZBYGViWO.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2026187766149890331",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Xproc6tPrBUenB4jlWzfTaqqpgh0ZZ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1995540649018622456",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-XsBIeUv6Un7E3pRR4u1B47zClITlXC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2005887290334441561",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Y7faBK4XLD2FxyfXuKPbxTcVfMVQAX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2024231086310772984",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-YBdSzCNe4XVmf7TKJkJwmxYkYlrRCn.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2003961254118150346",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-YXiXX1a1klBG49IP4cWqewvOL6Gnod.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019524851602698502",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Yhqi2i3Od1r2i6aylLXJmG6ELpXAXc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2024230999975219684",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-YvcUth630NdpzgMPD5El7DtL83Manf.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2013416867092725898",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Z6GVE3pItnA32I21JrFuGa1WlbfBga.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996053712893345859",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-Z9vPvsVnKKivQJUtOcRlkUBYhjClfs.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019087809395515596",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-ZQF4tQIZmOLqDK79crAyzhsbtEQtYx.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1993426301966074094",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-aNZawMIUzbQzH45Ccm68UDc6ZFgc25.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1994244335517257826",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-aUBhfc8j5EsHlcmfh2kGi6XnM6MmVU.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2014027386162127156",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-bJwdKBouEAVOKJeCRx8a2NKZP3vUhv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2020284157939839102",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-bMyzfm4CCOUDuarHis8NRorCSxtQjK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2005886963371647254",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-bzLNH55dcbohrZvdVW5BqlmF7QEeAE.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996733388481614155",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-cCMERwxrnMLVqurDHsaaPmBzvkYhXG.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019143989400858632",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-cIxv3zMmibj4ilAeSpad4r2Tj1I1L9.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2014403867145077079",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-cLMP0Haomrs3iJi5zbzWm2gIZuIW54.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2013362537614487941",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-cWfdu2SfWLDAvcW4EZrZSLX0XFoSpJ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998612485172244926",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-ct9cqVAhdgb6yutiFaUAt6K1oRaYSM.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2018929110916243579",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-d3FneHW1bQJmSx1e9dIlt3n5abQkHT.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2027175530483818966",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-dLKpO5H01Ye0vrGQngTdNBcEeSfDA1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2010611868352815581",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-eMBKkxQF5uk1VIdQistJLnA73xkBSl.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2029974655327703502",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-eTqkEEITGis3eBhK5Yp4Q9HLDq4MBD.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2017307157310615978",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-efDLg0c33k8n0RHF4gZ5zllzHpzCZW.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998478645346840782",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-elht6MEo7NaEKXWJgSZOqzBnXlWmzi.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2012766397273682205",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-f36EBJkot1gDEbu1cOJujcGxVh61Pp.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996251157975760952",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-fFst8GqVzpkxySydDLnuq2O7YrWC8N.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019638833177063647",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-fsn3fdhI7Y3wygTuyxJNw7aDY32vZH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1999297144583520610",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-gaGUpb9Nhqs9RQS3tAWXwl9ZF82vwZ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996733135296626696",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-h1N3C2ZCaRis4zR3XnikYVaX7gCKPB.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2009687061364912315",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-h3VUZ18RVJY07ozSppNCT4Ya5KdeVQ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2007350129058251011",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-h3nPRZys96qsK42A1rejwZhoF62t4Z.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019077306896302385",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-iKuXihHdoxdYGXWirfmnYLHfG2D29q.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2003788235601010743",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-ioDI38mNwUHCDPwp29CS2IpcZQMkbe.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2013754307309641954",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-issCgfzR9lTqpmQuWP8sgS5QEsLVTh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1995703598924399030",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-j11xCjpzgQqfXse3QNBskUCVJstKTo.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1995228075936862550",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-jRXrNppkzrrf2Uc6ynwMx2Vho0L2tp.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1999553844980986275",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-jnMUHBKqstyjdJdqayr3M00hMNM7FY.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019638827955220693",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-jsD0Qce6fzBrjzgzYlfjYiSkXSZlPf.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998458076014182620",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-kI9bySJl6A66ZlSmm0x46azboxt1Fx.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019854284905672768",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-kWNKHEk1U975settFBDOjrhyaI86qr.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1993426066644627894",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-laEDnR9XqKpZPtXaUabZYOajKQv5OC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2021280440896676076",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-lqhwJZXuGLygrAJS5WCNdS6Sq1f6pC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2013425748258734579",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-nQrD4SyxRykFiRZslObVEBDvlVVYDN.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2029058360772050990",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-nX4z8qCryZMknXxe8tITvSEZziQdUe.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1995183809772613880",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-nyaHpY3Hwa5jf1xQAZ3NMfrU8Q6xcf.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1993561895572586649",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-oWGbLvLb4VjP1a5chB9uySyyN6pZ4M.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998457940626583580",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-p3WIdsSkXqfJ2N2A2ByJaLeg5OJWWk.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2010932466958418152",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-puwqfKKzqXYb6vt9aNlOepvSkKJGLW.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2006823855042756898",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-pvxNpx8N9SQAMROdzGLhlK9XO8xexT.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2010832044985892922",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-qW9cSv15ySjKKOJzQi3rwWC3mZBuYn.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1993152028038906308",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-qaYkVfNZUoMOVwaeSD0PdgdQh3ukGd.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996053494810509686",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-qeSEALPYhgkQZDLy6oa6PTKbTtwKke.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2002135241151139995",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-rNAWWvh3TTAy7lg2AT4ME4EArP60RX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1994247615093911995",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-rPZwP4n3fjyDUfcgrCgSPa1anOmNZ3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2009765699858964804",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-sk1JrJIIlX3CCo6rbSkMTaNFqKZ7Z1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1997883581813952763",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-t45hA0VaufuHPtcLwwdepA9fd5v3c1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2009726491375087631",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-t5nLGHXQat72dOcDT2jdoqChYzDWdq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2014020612109557762",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-tC3hxabZg4gsHkacYkF05QqikqsyD6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2008306622339432489",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-tlmKUoZYbwttcXdYdpVCuV9PIlnKAa.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996645763838103938",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-uFqiFcdNWREs73auVRDQLeG8PRIbyO.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1999408953638420622",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-uvRw4rEABOUWRTIhtyfziZwjTFKgQz.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1995539570663063894",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-vFnLHnA7zBofJy44Zr0tChwAFevTNl.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998481504733901168",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-vhCWzrc4x8QJIObq6Jf1YBRi5HKzf4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2014216751312257203",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-vip617ap3HBPh6t80zve4ZFwzGp33w.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1998543319660744743",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-vlpQbBzNHJywsTtOBY5XkZ9c6uuvNM.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996063929039269916",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-wQte9GY756Hd8wAMG4cIjwqFUzkHUO.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996646588102660286",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-x6xutlpj8kHpfLm08Ls35dmDpufOAH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2002135687206990192",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-xj3b1qvLWdxhcpHkEL4Tdqas8wH2ZD.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996066623166579039",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-z6VcZZVf6QJnGmB2zjPkaDfxxxN6TI.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996126004205768787",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-zTdAnKK0sahJsXA94buz7PRDJUeOls.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2029452774375850108",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-zVkxCeCbTZlOZhEvUVfjXfssAnzdhK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2012026149476675861",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-ziG9QogCY3uslpKVBhj1rBeshciEYQ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/1996652850320200154",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-zuRnHMiKQtpTvKaK9htBJlwtbNuul6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jenniferhli/status/2019855756733120927",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jenniferli/paragraph-zuwqPB87OzGDO3RHGz3ANaAHhmOY8M.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    }
+  ]
+}

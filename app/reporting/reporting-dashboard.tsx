@@ -10,6 +10,7 @@ type AuthorReport = {
   author: string;
   records: number;
   uniqueSources: number;
+  backfillStatus?: "Ready" | "Pending";
   companies: string[];
   publishDateFrom: string;
   publishDateTo: string;
@@ -123,11 +124,6 @@ type AutomationSettings = {
   pollIntervalMinutes: number;
   defaultBatchSize: number;
   defaultMaxPostsPerAuthor: number;
-  defaultTopK: number;
-  modelId: string;
-  draftSystemPrompt: string;
-  draftPromptTemplate: string;
-  responseTones: string[];
 };
 
 type ManagedWatchAuthor = {
@@ -182,16 +178,6 @@ const KNOWN_AUTHOR_BY_HANDLE: Record<string, string> = Object.fromEntries(
     .filter(([handle, author]) => Boolean(handle && author))
 );
 
-const OPENAI_DRAFT_MODEL_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: "openai/gpt-5", label: "GPT-5 (openai/gpt-5)" },
-  { value: "openai/gpt-5-mini", label: "GPT-5 Mini (openai/gpt-5-mini)" },
-  { value: "openai/gpt-5-nano", label: "GPT-5 Nano (openai/gpt-5-nano)" },
-  { value: "openai/gpt-4.1", label: "GPT-4.1 (openai/gpt-4.1)" },
-  { value: "openai/gpt-4.1-mini", label: "GPT-4.1 Mini (openai/gpt-4.1-mini)" },
-  { value: "openai/gpt-4.1-nano", label: "GPT-4.1 Nano (openai/gpt-4.1-nano)" },
-  { value: "openai/gpt-4o", label: "GPT-4o (openai/gpt-4o)" },
-  { value: "openai/gpt-4o-mini", label: "GPT-4o Mini (openai/gpt-4o-mini)" },
-];
 const POLLING_TAB_AUTO_REFRESH_MS = 30_000;
 
 function formatDate(value: string): string {
@@ -255,28 +241,6 @@ function parseRequiredInteger(
   return parsed;
 }
 
-function parseRequiredToneList(rawValue: string): string[] {
-  const rows = rawValue
-    .split(/\r?\n/)
-    .map((row) => row.replace(/\r/g, "").replace(/\s+/g, " ").trim())
-    .filter(Boolean);
-
-  const deduped: string[] = [];
-  const seen = new Set<string>();
-  for (const row of rows) {
-    const key = row.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    deduped.push(row);
-  }
-
-  if (deduped.length < 3 || deduped.length > 5) {
-    throw new Error("Response Tone Subtasks must include 3 to 5 unique lines.");
-  }
-
-  return deduped;
-}
-
 function normalizeHandleInput(value: string): string {
   return value.replace(/^@+/, "").trim().toLowerCase();
 }
@@ -330,8 +294,6 @@ export function ReportingDashboard({
   const [pollIntervalInput, setPollIntervalInput] = useState("");
   const [batchSizeInput, setBatchSizeInput] = useState("");
   const [maxPostsInput, setMaxPostsInput] = useState("");
-  const [topKInput, setTopKInput] = useState("");
-  const [responseTonesInput, setResponseTonesInput] = useState("");
   const [managedWatchAuthors, setManagedWatchAuthors] = useState<ManagedWatchAuthor[]>([]);
   const [watchlistLoading, setWatchlistLoading] = useState(false);
   const [watchlistError, setWatchlistError] = useState("");
@@ -342,18 +304,6 @@ export function ReportingDashboard({
   const [addAuthorPostsInput, setAddAuthorPostsInput] = useState("20");
   const [addAuthorSubmitting, setAddAuthorSubmitting] = useState(false);
   const [addAuthorStatus, setAddAuthorStatus] = useState("");
-
-  const draftModelOptions = useMemo(() => {
-    const options = [...OPENAI_DRAFT_MODEL_OPTIONS];
-    const currentModel = settingsDraft?.modelId?.trim();
-    if (currentModel && !options.some((option) => option.value === currentModel)) {
-      options.unshift({
-        value: currentModel,
-        label: `${currentModel} (Current)`,
-      });
-    }
-    return options;
-  }, [settingsDraft?.modelId]);
 
   const managedHandleByAuthor = useMemo<Record<string, string>>(() => {
     const map: Record<string, string> = {};
@@ -383,6 +333,7 @@ export function ReportingDashboard({
         author,
         records: 0,
         uniqueSources: 0,
+        backfillStatus: "Pending",
         companies: company ? [company] : [],
         publishDateFrom: "",
         publishDateTo: "",
@@ -458,8 +409,6 @@ export function ReportingDashboard({
         setPollIntervalInput(String(settings.pollIntervalMinutes));
         setBatchSizeInput(String(settings.defaultBatchSize));
         setMaxPostsInput(String(settings.defaultMaxPostsPerAuthor));
-        setTopKInput(String(settings.defaultTopK));
-        setResponseTonesInput((settings.responseTones || []).join("\n"));
         setSettingsStatus(
           `Loaded settings from ${formatDateTime(settings.updatedAt || new Date().toISOString())}.`
         );
@@ -535,8 +484,6 @@ export function ReportingDashboard({
     let pollIntervalMinutes = 0;
     let defaultBatchSize = 0;
     let defaultMaxPostsPerAuthor = 0;
-    let defaultTopK = 0;
-    let responseTones: string[] = [];
     try {
       pollIntervalMinutes = parseRequiredInteger(
         pollIntervalInput,
@@ -546,8 +493,6 @@ export function ReportingDashboard({
       );
       defaultBatchSize = parseRequiredInteger(batchSizeInput, "Batch Size", 1, 20);
       defaultMaxPostsPerAuthor = parseRequiredInteger(maxPostsInput, "Max Posts / Author", 1, 100);
-      defaultTopK = parseRequiredInteger(topKInput, "Soofi Context Matches (Top K)", 1, 20);
-      responseTones = parseRequiredToneList(responseTonesInput);
     } catch (error) {
       setSettingsError(error instanceof Error ? error.message : String(error));
       setSettingsStatus("");
@@ -570,11 +515,6 @@ export function ReportingDashboard({
           pollIntervalMinutes,
           defaultBatchSize,
           defaultMaxPostsPerAuthor,
-          defaultTopK,
-          modelId: settingsDraft.modelId,
-          draftSystemPrompt: settingsDraft.draftSystemPrompt,
-          draftPromptTemplate: settingsDraft.draftPromptTemplate,
-          responseTones,
         }),
       });
 
@@ -596,8 +536,6 @@ export function ReportingDashboard({
       setPollIntervalInput(String(updated.pollIntervalMinutes));
       setBatchSizeInput(String(updated.defaultBatchSize));
       setMaxPostsInput(String(updated.defaultMaxPostsPerAuthor));
-      setTopKInput(String(updated.defaultTopK));
-      setResponseTonesInput((updated.responseTones || []).join("\n"));
       setSettingsStatus(
         `Saved settings at ${formatDateTime(updated.updatedAt || new Date().toISOString())}.`
       );
@@ -617,8 +555,6 @@ export function ReportingDashboard({
     pollIntervalInput,
     batchSizeInput,
     maxPostsInput,
-    topKInput,
-    responseTonesInput,
   ]);
 
   const toggleAutomationPaused = useCallback(async () => {
@@ -891,7 +827,8 @@ export function ReportingDashboard({
       const companyText = row.companies.join(" ").toLowerCase();
       return (
         row.author.toLowerCase().includes(normalizedQuery) ||
-        companyText.includes(normalizedQuery)
+        companyText.includes(normalizedQuery) ||
+        (row.backfillStatus || "Pending").toLowerCase().includes(normalizedQuery)
       );
     });
 
@@ -1337,10 +1274,7 @@ export function ReportingDashboard({
           {showAutomationSettings ? (
             <section className={styles.settingsCard}>
               <h3>Automation Settings</h3>
-              <p className={styles.settingsHint}>
-                Configure polling cadence and how posts are compared to Soofi context for drafted
-                replies.
-              </p>
+              <p className={styles.settingsHint}>Configure polling cadence and execution controls.</p>
               <label>
                 Automation Token
                 <input
@@ -1366,9 +1300,7 @@ export function ReportingDashboard({
                     !settingsDraft ||
                     !pollIntervalInput.trim() ||
                     !batchSizeInput.trim() ||
-                    !maxPostsInput.trim() ||
-                    !topKInput.trim() ||
-                    !responseTonesInput.trim()
+                    !maxPostsInput.trim()
                   }
                 >
                   {settingsSaving ? "Saving..." : "Save Settings"}
@@ -1419,76 +1351,7 @@ export function ReportingDashboard({
                         onChange={(event) => setMaxPostsInput(event.target.value)}
                       />
                     </label>
-                    <label>
-                      Soofi Context Matches (Top K)
-                      <input
-                        type="number"
-                        min={1}
-                        max={20}
-                        value={topKInput}
-                        onChange={(event) => setTopKInput(event.target.value)}
-                      />
-                    </label>
                   </div>
-                  <label>
-                    Draft Model
-                    <select
-                      value={settingsDraft.modelId}
-                      onChange={(event) =>
-                        setSettingsDraft({
-                          ...settingsDraft,
-                          modelId: event.target.value,
-                        })
-                      }
-                    >
-                      {draftModelOptions.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    System Prompt
-                    <textarea
-                      rows={4}
-                      value={settingsDraft.draftSystemPrompt}
-                      onChange={(event) =>
-                        setSettingsDraft({
-                          ...settingsDraft,
-                          draftSystemPrompt: event.target.value,
-                        })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Comparison + Draft Prompt Template
-                    <textarea
-                      rows={11}
-                      value={settingsDraft.draftPromptTemplate}
-                      onChange={(event) =>
-                        setSettingsDraft({
-                          ...settingsDraft,
-                          draftPromptTemplate: event.target.value,
-                        })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Response Tone Subtasks (3-5, one per line)
-                    <textarea
-                      rows={6}
-                      value={responseTonesInput}
-                      onChange={(event) => setResponseTonesInput(event.target.value)}
-                      placeholder={
-                        "agree\nagree and clarify\nagree and provide practical example from Soofi's perspective\ndisagree\nother"
-                      }
-                    />
-                  </label>
-                  <p className={styles.settingsHint}>
-                    Template placeholders: {"{{targetAuthor}}"}, {"{{targetHandle}}"},{" "}
-                    {"{{targetPostUrl}}"}, {"{{targetPostText}}"}, {"{{contextBlock}}"}.
-                  </p>
                 </>
               ) : null}
             </section>
@@ -1907,6 +1770,7 @@ export function ReportingDashboard({
                       <span className={styles.sortIcon}>{sortIcon("uniqueSources")}</span>
                     </button>
                   </th>
+                  <th>Backfill Status</th>
                   <th className={styles.sortableHeader}>
                     <button
                       className={styles.sortButton}
@@ -2016,6 +1880,17 @@ export function ReportingDashboard({
                         )}
                       </td>
                       <td>{row.uniqueSources}</td>
+                      <td>
+                        <span
+                          className={`${styles.backfillStatusBadge} ${
+                            row.backfillStatus === "Ready"
+                              ? styles.backfillStatusReady
+                              : styles.backfillStatusPending
+                          }`}
+                        >
+                          {row.backfillStatus || "Pending"}
+                        </span>
+                      </td>
                       <td>
                         {formatDate(getDateFrom(row))} to {formatDate(getDateTo(row))}
                       </td>

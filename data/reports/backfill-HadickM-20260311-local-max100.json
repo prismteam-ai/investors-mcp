@@ -1,0 +1,2121 @@
+{
+  "ok": true,
+  "startedAt": "2026-03-11T02:23:07.195Z",
+  "finishedAt": "2026-03-11T02:24:21.463Z",
+  "dryRun": false,
+  "backfill": true,
+  "ingestToRag": true,
+  "forceRun": true,
+  "batchSizeRequested": 1,
+  "maxPostsPerAuthor": 100,
+  "topK": 4,
+  "pollIntervalMinutes": 2,
+  "processedAuthorCount": 1,
+  "processedAuthors": [
+    {
+      "author": "Rob Hadick",
+      "handle": "HadickM",
+      "fetchedPosts": 99,
+      "newPostsDetected": 99,
+      "skippedAsBootstrap": false,
+      "processedPosts": [
+        {
+          "sourceUri": "https://x.com/hadickm/status/2021597778007224566",
+          "statusId": "2021597778007224566",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2021611123775099012",
+          "statusId": "2021611123775099012",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2021633533044052164",
+          "statusId": "2021633533044052164",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2021637683169440135",
+          "statusId": "2021637683169440135",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2021755272897724448",
+          "statusId": "2021755272897724448",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2021774934062547360",
+          "statusId": "2021774934062547360",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2021915240338743579",
+          "statusId": "2021915240338743579",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2021933547989479571",
+          "statusId": "2021933547989479571",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2021934241203073296",
+          "statusId": "2021934241203073296",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2021935801664180602",
+          "statusId": "2021935801664180602",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2021977612026048861",
+          "statusId": "2021977612026048861",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2022017188161552640",
+          "statusId": "2022017188161552640",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2022311411163025617",
+          "statusId": "2022311411163025617",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023576174853550434",
+          "statusId": "2023576174853550434",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023750505219145843",
+          "statusId": "2023750505219145843",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023752511925219793",
+          "statusId": "2023752511925219793",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023756067847762331",
+          "statusId": "2023756067847762331",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023756336719138919",
+          "statusId": "2023756336719138919",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023757652493467735",
+          "statusId": "2023757652493467735",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023759709384437907",
+          "statusId": "2023759709384437907",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023759830411046986",
+          "statusId": "2023759830411046986",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023760064511971827",
+          "statusId": "2023760064511971827",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023763411830796619",
+          "statusId": "2023763411830796619",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023772755494162874",
+          "statusId": "2023772755494162874",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023776546495115697",
+          "statusId": "2023776546495115697",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023782231521567022",
+          "statusId": "2023782231521567022",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023782340795789332",
+          "statusId": "2023782340795789332",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023808548883624240",
+          "statusId": "2023808548883624240",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023808615488823651",
+          "statusId": "2023808615488823651",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023808675593293938",
+          "statusId": "2023808675593293938",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023886004818768199",
+          "statusId": "2023886004818768199",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023906795811418615",
+          "statusId": "2023906795811418615",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023913285179863232",
+          "statusId": "2023913285179863232",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023919201123987822",
+          "statusId": "2023919201123987822",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2023948013224251708",
+          "statusId": "2023948013224251708",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024115344520945728",
+          "statusId": "2024115344520945728",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024124396009324654",
+          "statusId": "2024124396009324654",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024136171161280622",
+          "statusId": "2024136171161280622",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024159629710615005",
+          "statusId": "2024159629710615005",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024193608694342015",
+          "statusId": "2024193608694342015",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024508297512931563",
+          "statusId": "2024508297512931563",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024509394671534427",
+          "statusId": "2024509394671534427",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024517362771276100",
+          "statusId": "2024517362771276100",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024521873568964691",
+          "statusId": "2024521873568964691",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024849159279329526",
+          "statusId": "2024849159279329526",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024870224240300069",
+          "statusId": "2024870224240300069",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2024892477510222327",
+          "statusId": "2024892477510222327",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2025296930595537073",
+          "statusId": "2025296930595537073",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2025303450959921358",
+          "statusId": "2025303450959921358",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2025599928530051388",
+          "statusId": "2025599928530051388",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2025974320795652376",
+          "statusId": "2025974320795652376",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026097244089241955",
+          "statusId": "2026097244089241955",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026104363786051786",
+          "statusId": "2026104363786051786",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026296748952428688",
+          "statusId": "2026296748952428688",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026302047356583997",
+          "statusId": "2026302047356583997",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026302229544661165",
+          "statusId": "2026302229544661165",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026302474923942135",
+          "statusId": "2026302474923942135",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026303177176326579",
+          "statusId": "2026303177176326579",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026325733253976296",
+          "statusId": "2026325733253976296",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026325891261833611",
+          "statusId": "2026325891261833611",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026334519695950317",
+          "statusId": "2026334519695950317",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026365010037928266",
+          "statusId": "2026365010037928266",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026484889109864599",
+          "statusId": "2026484889109864599",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026664935728537745",
+          "statusId": "2026664935728537745",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026776149221572982",
+          "statusId": "2026776149221572982",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026986060211703904",
+          "statusId": "2026986060211703904",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026987553472069931",
+          "statusId": "2026987553472069931",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026987773438181773",
+          "statusId": "2026987773438181773",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026988865693560870",
+          "statusId": "2026988865693560870",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2027084438115397821",
+          "statusId": "2027084438115397821",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2027152004837937658",
+          "statusId": "2027152004837937658",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2027176384905310557",
+          "statusId": "2027176384905310557",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2027397255939101099",
+          "statusId": "2027397255939101099",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2027474434756313351",
+          "statusId": "2027474434756313351",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2027499149495595512",
+          "statusId": "2027499149495595512",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2027783100730618284",
+          "statusId": "2027783100730618284",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2027790122826043505",
+          "statusId": "2027790122826043505",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2028214476118413458",
+          "statusId": "2028214476118413458",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2028583677001605399",
+          "statusId": "2028583677001605399",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2028592000027566276",
+          "statusId": "2028592000027566276",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2028592440743972943",
+          "statusId": "2028592440743972943",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2028592519378784762",
+          "statusId": "2028592519378784762",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2028596999231045667",
+          "statusId": "2028596999231045667",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2028597640879808909",
+          "statusId": "2028597640879808909",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2028612322210861371",
+          "statusId": "2028612322210861371",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2028905139030089833",
+          "statusId": "2028905139030089833",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2029256739191992793",
+          "statusId": "2029256739191992793",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2029349406773002601",
+          "statusId": "2029349406773002601",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2029350064246988833",
+          "statusId": "2029350064246988833",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2029351075640467965",
+          "statusId": "2029351075640467965",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2029356999943802973",
+          "statusId": "2029356999943802973",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2029360046359101455",
+          "statusId": "2029360046359101455",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2029602156685443385",
+          "statusId": "2029602156685443385",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2029603290246504606",
+          "statusId": "2029603290246504606",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2029930212222456048",
+          "statusId": "2029930212222456048",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2030321659773644906",
+          "statusId": "2030321659773644906",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2030323943601582104",
+          "statusId": "2030323943601582104",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2030357160698548712",
+          "statusId": "2030357160698548712",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2031391671783501902",
+          "statusId": "2031391671783501902",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/jeffjohnroberts/status/2021591516041322542",
+          "statusId": "2021591516041322542",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jeff Roberts",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/nlevine19/status/2021604210996056318",
+          "statusId": "2021604210996056318",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Noah Levine",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/carlosdomingo/status/2021630813759320389",
+          "statusId": "2021630813759320389",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Carlos Domingo",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/carlosdomingo/status/2021636277435854934",
+          "statusId": "2021636277435854934",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Carlos Domingo",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/birdyword/status/2021735146471272737",
+          "statusId": "2021735146471272737",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mike Bird",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/birdyword/status/2021774526640705838",
+          "statusId": "2021774526640705838",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mike Bird",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jameschristoph/status/2021928825920377271",
+          "statusId": "2021928825920377271",
+          "ingestedToRag": true,
+          "ingestedAuthor": "James Christoph",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jameschristoph/status/2021933946083455310",
+          "statusId": "2021933946083455310",
+          "ingestedToRag": true,
+          "ingestedAuthor": "James Christoph",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jameschristoph/status/2021934516278120735",
+          "statusId": "2021934516278120735",
+          "ingestedToRag": true,
+          "ingestedAuthor": "James Christoph",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/perpltrade/status/2021969653279416503",
+          "statusId": "2021969653279416503",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Perpl (mainnet arc)",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/chainyoda/status/2022011729618821404",
+          "statusId": "2022011729618821404",
+          "ingestedToRag": true,
+          "ingestedAuthor": "chainyoda",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/theempirepod/status/2022310036505018556",
+          "statusId": "2022310036505018556",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Empire 🟪",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/mikeippolito_/status/2023571114413486517",
+          "statusId": "2023571114413486517",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mippo 🟪",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/chainyoda/status/2023752009174970855",
+          "statusId": "2023752009174970855",
+          "ingestedToRag": true,
+          "ingestedAuthor": "chainyoda",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/web4o/status/2023755940588384527",
+          "statusId": "2023755940588384527",
+          "ingestedToRag": true,
+          "ingestedAuthor": "WhiskyTitan",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/werningfacundo/status/2023755008270073874",
+          "statusId": "2023755008270073874",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Facundo Werning",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/loganjastremski/status/2023757257683730473",
+          "statusId": "2023757257683730473",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Logan Jastremski",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/tarunchitra/status/2023758927159341455",
+          "statusId": "2023758927159341455",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Tarun Chitra",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/nic_carter/status/2023759391728824825",
+          "statusId": "2023759391728824825",
+          "ingestedToRag": true,
+          "ingestedAuthor": "nic carter",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/luigidemeo/status/2023762194035601533",
+          "statusId": "2023762194035601533",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Luigi D'Onorio DeMeo",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/santiagoroel/status/2023763528046235661",
+          "statusId": "2023763528046235661",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Santiago R Santos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/chairmanselig/status/2023744651216240966",
+          "statusId": "2023744651216240966",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mike Selig",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/cnaut/status/2023780289156092124",
+          "statusId": "2023780289156092124",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Charles Yoo-Naut (🌧️,🌧️)",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/nick_van_eck/status/2023778750987727000",
+          "statusId": "2023778750987727000",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Nick van Eck",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/keithgrossman/status/2023806639355424996",
+          "statusId": "2023806639355424996",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Keith A. Grossman",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/averyching/status/2023806188123762927",
+          "statusId": "2023806188123762927",
+          "ingestedToRag": true,
+          "ingestedAuthor": "avery.apt 🇺🇸",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/moshaikh/status/2023805761655394578",
+          "statusId": "2023805761655394578",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mo Shaikh",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/segall_max/status/2023879775102922877",
+          "statusId": "2023879775102922877",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Max Segall",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jayhinz/status/2023905754370240618",
+          "statusId": "2023905754370240618",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jay",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/exk200/status/2023910343869624336",
+          "statusId": "2023910343869624336",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Eric Kang",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/deaneigenmann/status/2023918107148849342",
+          "statusId": "2023918107148849342",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Dean Eigenmann",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/bamazizimesh/status/2023947200598794590",
+          "statusId": "2023947200598794590",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Bam Azizi",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/zoomerfied/status/2024113668804190566",
+          "statusId": "2024113668804190566",
+          "ingestedToRag": true,
+          "ingestedAuthor": "zoomer",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/sternhenri/status/2024122973561463200",
+          "statusId": "2024122973561463200",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Henri Stern Ꙫ",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/akshaybd/status/2024129870419419543",
+          "statusId": "2024129870419419543",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Akshay BD",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/bfaviero/status/2024154808027087029",
+          "statusId": "2024154808027087029",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Bruno Faviero",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/raincards/status/2024193321426461137",
+          "statusId": "2024193321426461137",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Rain",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/ninabambysheva/status/2024487923060503025",
+          "statusId": "2024487923060503025",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Nina Bambysheva",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/ninabambysheva/status/2024515474034212919",
+          "statusId": "2024515474034212919",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Nina Bambysheva",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/theempirepod/status/2024841480968286289",
+          "statusId": "2024841480968286289",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Empire 🟪",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/adamscochran/status/2024838993829929386",
+          "statusId": "2024838993829929386",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Adam Cochran (adamscochran.eth)",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jillcastilla/status/2024640976640192912",
+          "statusId": "2024640976640192912",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jill Castilla",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/werningfacundo/status/2025287667856945567",
+          "statusId": "2025287667856945567",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Facundo Werning",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/werningfacundo/status/2025302012707889267",
+          "statusId": "2025302012707889267",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Facundo Werning",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/0x70626a/status/2025963900085149707",
+          "statusId": "2025963900085149707",
+          "ingestedToRag": true,
+          "ingestedAuthor": "pbj",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/wsjmarkets/status/2026077138835669387",
+          "statusId": "2026077138835669387",
+          "ingestedToRag": true,
+          "ingestedAuthor": "WSJ Markets",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/masonic_tweets/status/2026102586437435460",
+          "statusId": "2026102586437435460",
+          "ingestedToRag": true,
+          "ingestedAuthor": "mason",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/farrell1969/status/2026276308221579348",
+          "statusId": "2026276308221579348",
+          "ingestedToRag": true,
+          "ingestedAuthor": "James Farrell",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/farrell1969/status/2026301491741397340",
+          "statusId": "2026301491741397340",
+          "ingestedToRag": true,
+          "ingestedAuthor": "James Farrell",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/farrell1969/status/2026300710426734925",
+          "statusId": "2026300710426734925",
+          "ingestedToRag": true,
+          "ingestedAuthor": "James Farrell",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/hadickm/status/2026097244089241955",
+          "statusId": "2026097244089241955",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rob Hadick",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/perpltrade/status/2026298606534156642",
+          "statusId": "2026298606534156642",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Perpl (mainnet arc)",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/farrell1969/status/2026313121078415501",
+          "statusId": "2026313121078415501",
+          "ingestedToRag": true,
+          "ingestedAuthor": "James Farrell",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/farrell1969/status/2026313885343523250",
+          "statusId": "2026313885343523250",
+          "ingestedToRag": true,
+          "ingestedAuthor": "James Farrell",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/terryangelos/status/2026333306061819931",
+          "statusId": "2026333306061819931",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Terry Angelos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/terryangelos/status/2026355726462185660",
+          "statusId": "2026355726462185660",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Terry Angelos",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jonbma/status/2026477981364007232",
+          "statusId": "2026477981364007232",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jon Ma",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/zoomerfied/status/2026659032044368059",
+          "statusId": "2026659032044368059",
+          "ingestedToRag": true,
+          "ingestedAuthor": "zoomer",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/alexrkonrad/status/2026733364615528612",
+          "statusId": "2026733364615528612",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Alex Konrad",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/sytaylor/status/2026978488503197785",
+          "statusId": "2026978488503197785",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Simon Taylor",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/sytaylor/status/2026986664501927992",
+          "statusId": "2026986664501927992",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Simon Taylor",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/sytaylor/status/2026736445625667657",
+          "statusId": "2026736445625667657",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Simon Taylor",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/josephweb3/status/2026988421655453736",
+          "statusId": "2026988421655453736",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Joseph (∇, ∇)",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jayendra_jog/status/2027080388141633700",
+          "statusId": "2027080388141633700",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Jay ($/acc)",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/jordihays/status/2027150430518866096",
+          "statusId": "2027150430518866096",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Jordi Hays",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/slashapp/status/2027138172103303347",
+          "statusId": "2027138172103303347",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Slash",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/theempirepod/status/2027395903439372361",
+          "statusId": "2027395903439372361",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Empire 🟪",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alexh_johnson/status/2027442164524060875",
+          "statusId": "2027442164524060875",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alex Johnson",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alexh_johnson/status/2027481570773205466",
+          "statusId": "2027481570773205466",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alex Johnson",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/tarunmangukiya/status/2027787604188614772",
+          "statusId": "2027787604188614772",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Tarun Mangukiya",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/bfaviero/status/2028585765085630815",
+          "statusId": "2028585765085630815",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Bruno Faviero",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/loganzev/status/2028591801834053994",
+          "statusId": "2028591801834053994",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Logan",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/bykahlil/status/2028590543874539616",
+          "statusId": "2028590543874539616",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Kahlil Lalji",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/dkwon98/status/2028596366583451779",
+          "statusId": "2028596366583451779",
+          "ingestedToRag": false,
+          "ingestedAuthor": "David Kwon",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/louisamira/status/2028597306337923337",
+          "statusId": "2028597306337923337",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Louis Amira",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/chapello/status/2028610571352830102",
+          "statusId": "2028610571352830102",
+          "ingestedToRag": false,
+          "ingestedAuthor": "andrew chapello",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alfongj/status/2028903822312259832",
+          "statusId": "2028903822312259832",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alfonso",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/raincards/status/2029221226409849189",
+          "statusId": "2029221226409849189",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Rain",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/onchainlu/status/2029349857232568749",
+          "statusId": "2029349857232568749",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Lucas",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/onchainlu/status/2029350211097702762",
+          "statusId": "2029350211097702762",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Lucas",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/onchainlu/status/2029351663559954861",
+          "statusId": "2029351663559954861",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Lucas",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/mert/status/2029337872717729902",
+          "statusId": "2029337872717729902",
+          "ingestedToRag": false,
+          "ingestedAuthor": "mert",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/jayhinz/status/2029601944202080301",
+          "statusId": "2029601944202080301",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Jay",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/laurashin/status/2029562786582274223",
+          "statusId": "2029562786582274223",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Laura Shin",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/theempirepod/status/2029923248880730465",
+          "statusId": "2029923248880730465",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Empire 🟪",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/memphis_mantis/status/2030308061261312356",
+          "statusId": "2030308061261312356",
+          "ingestedToRag": false,
+          "ingestedAuthor": "wayne simonetti",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/austincampbell/status/2030318466511651295",
+          "statusId": "2030318466511651295",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Austin Campbell",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/eightyhi/status/2030350162913263940",
+          "statusId": "2030350162913263940",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Adhi Rajaprabhakaran",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/tedchencpc/status/2031374744134525012",
+          "statusId": "2031374744134525012",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ted Chen",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        }
+      ]
+    }
+  ],
+  "stateBlobPath": "automation/x-monitor-state/1773195860892.json",
+  "runBlobPath": "automation/x-monitor-runs/1773195861463.json"
+}

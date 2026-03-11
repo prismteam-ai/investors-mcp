@@ -1,0 +1,3821 @@
+{
+  "generatedAt": "2026-03-11T00:28:35.868Z",
+  "dryRun": false,
+  "origin": "https://investors-mcp.vercel.app",
+  "prefix": "investors/omarkanji/",
+  "totals": {
+    "sourceGroups": 181,
+    "groupsNeedingMigration": 181,
+    "segmentsCreated": 181,
+    "legacyVectorsDeleted": 181,
+    "legacyBlobsDeleted": 181,
+    "groupsFailed": 0,
+    "groupsSkipped": 0,
+    "articleGroups": 0,
+    "articleGroupsEnriched": 0,
+    "articleGroupsWithFullFetchMiss": 0
+  },
+  "groups": [
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2024661804098662705",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-0Hlkymj7BDG8fV1deB3R8g7uCCcfjR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2020895374106353973",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-0I5Hb5qsV8MCIqPCO1hGYxxyUbjPlW.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2021764781728817551",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-0KBAm1e1KV6ipU3fhkq8Pte33NnQmO.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2022748732874453066",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-0wBx5nrtYNxFNAzUHhU5anHtIsD7QX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2025610298824982836",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-1Eb0iI6LAjfv78BkyliMolgXGV4HsV.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2021403107700379755",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-1FsJ23NFURScVfUXFUkUKFC8i3vSkJ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2030036529234543010",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-1wBEnh27uxiwhY4PawaKxi7xE8IFyy.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2028926131752030559",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-2LIWTdmKAWIhMY36bYZedpgSAWIj7W.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2009447686026743934",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-40RAgebOpZaRPCYHl0G4r2kj8fOgam.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2014167260013768782",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-481WWpA0VLqByGed3VrAkUfWxDus5p.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2016196389072482510",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-4QGnW6Gisy4NNJYaFH2jRmRWbSNWqt.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2020931527790690711",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-57vcG720Vuyhbqwl2YkYuYU7YOjyjJ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2029604325329121745",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-5ga64n3xbwlLj4adqp44N577cYeSK4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2018544457319416041",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-652H2ZfBSNkOZCit00Iw0EtBSj9Lgb.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2009136927589503005",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-81Bn0BMGOA4AWmfhgZ3XsVMYFY5qW6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2028148398751154485",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-8NJ9pxxg92BBa0wIEvVBnJPUiAcELy.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2027074865833132382",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-8WDIMhCBoIgJc5ImhTvrTzMi7Dysdg.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2012576844663370044",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-8sMbbaXw0xryLZkuxnKdOL0zN86Vwr.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2028976872390844719",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-9GwFTaKKsQpLcJo9cDYkryxxX38Q0t.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2005753658714251647",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-9YxOLjkzB3rkm1bvYTYO9K5Ism9q3m.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2025616638284800447",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-9hDiolDNEt0Ruv1nRVtNDtEOwrXr4E.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2009628351154303440",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Ae4MkNKPoLzYWEfWAE4cfQCGyuY2oI.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2024161256769249766",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-BxM0lSQMzNiDzYB7nFQxNnBin93MT1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2029385566387675488",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-CDSSkJXdDgm0gjT42njlvQEkyvfGuV.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2031171214920548435",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-CF7w2GEmrHrpqeWJOyd2oDdYheMaly.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2030039807422853500",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-CGyqeIb8lg4LCtfAfRjqTzJIMl9Egm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2027527173813231668",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-CTToC7UrNKZuUiYuvUyx2i1B3JeRoE.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2016892085060710695",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-CW9IEtvec3O17TlBNtmPMR0Yxjkotc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2018873168207699988",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-D7fOztFL6md77fcOXjaHDZ5ymZMYwe.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2003210531449217491",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-DEqHj9FtH4yqBEYf8t50I8lhQ6Nbal.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2010040348765261947",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Doa5tyL2eOYHlHyFJcw9xxkvIoA3h7.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2022164482597015679",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-ExtEtrpzTLZoEo6P9H3rLexqic6zQk.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2024282998317994408",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-EyyA6GUKJc99aLLAtvUAu4uuWqzgE1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2018873418033303996",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-FA6nAqbI8oKhqfL9yKciS2eZSL7ySY.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2018199860273357069",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-FLAjFQdWGpMFeOlXMq58B3Y89iexj4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2001290796796915965",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-FSXANrW9GXPOfJl9kQ6JGfYA6MVi1e.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2012747850153615692",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-GH0cjuvB018Wp5SKkmNpp5sj9ZBZRu.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2013801559298035923",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-GIEYoBNjXKNdjFYHJ6J35Qh9pzbT9L.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2006857238439510126",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-GqhmZL531y0sEOEtJs16pyloZAQQbn.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2014190285572477263",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-GtSqfagwuZ8LYdIMquRTeXwS9wypUu.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2001291454258229602",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-HhUXUqBdIy6C8zOm2NlCi1jy8g0Ydu.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2000779951738339647",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-I0TIWonsyprYbxJlOdfq7ePqn8FBgu.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2020591605950943682",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-ICxrZlLUApSGv1xg8yXoT1DcC4VdNQ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2019574552662269966",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-IyOQckB09DF1Qa4BNn0mR7NoI5nlrP.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2008389748570648669",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-IyyM3b4R0gi89FenU4JePUYZ4PeGZB.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/1999888702961750135",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-JVy7tN067UBfXPLqkI8V4Nht4VAosd.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2017667927495852314",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-JgdBZjAk1FDAWFFFeHyXBRYi0ADlY0.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2000821610354536587",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-JmSgBfoCxaqUHGaeWv0eX4U9W6DWNT.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2019069756456776037",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Jr6PvF1agyKVrBiSjK8Jq3F0UMbhdq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2003870164115509521",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-K86IdXImUf1Axk5UQIF9DAzsIOrCML.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2018483055569043581",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-K9xL2PTa2dPNhDBh2Kkpmi6CSM2RWG.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2005834268149186841",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-LGBvudXLK6pADbIM8lW6KKflHhoZHc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2005913662121447849",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-LHkVmudZaj3V1jJvI9xNkul2uPVrDO.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2005753651692978252",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-LIKUVsOjU1d13p9aBccwULgfdXonsm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2030012316507414554",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-LbyDuYToeSpIyHcKn7EcdPWJlNzgvU.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2008782308611092969",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Llge0eS2pDfEs6OaajH5SOw5Ym6HhY.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2027815193632199032",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-MEZFBQ54zOvE74STuKXkczfu0b3r4M.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2026816090496520481",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Nqtwp14UTB0v2OBW0BxpoI7i4ltq8u.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2011178165545189567",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Ns7wRasZ81AfAGxCf94nSuJu2bCGKE.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2019059984261161187",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-OD8Bh4t7viL8riJxwRmpFh22GIMXNs.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2027967286846328914",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-OMV0yBXyF16lSedRVIBI4pi3flKMop.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2001175710610731014",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-OaP5spG78i8YdrlbBdtCIpIHvUlvYm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2022082119766618290",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Opl6wAb4MinEDOU3DheynFWJHE7Wfc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2025593550365151412",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-PC08ioguaXkNyCScj5jEQH1MYqx5cv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2013634092621852851",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-PE0kmwxRur1tYhH88Sm4WVHUnYABX7.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2003587405149090298",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-PGX5PF3eLYcNqK9SZE3JfOzoLNclbR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2012591345370624503",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-PqcADC7P2T0vuUJFUcFwcfG8kVL9zi.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2029403945148289103",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Pvi5FId8KoXYr4KsXeKcGONGFD5Bfa.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2029391193050603894",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-QFptqRBp1S0qP4FuXy7ynOUZdCsuVU.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2012598262713201108",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-QJy14yFADzwgA8tVVqt4fdHal2Mijk.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2001886895903797633",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-QXWqfhCeOP76sVz10a5MNmvhS5UmAh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2024277492710985968",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-R23vQ77Y82jhgtPsVOrOAr162mIXqQ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2019080818807681382",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-R5CcGeNS3o32YEltV8uYONJ5I0Z7Vh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2025595818883899762",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-RdHTM3uiWjumo4Jfg5OvJ4IcAmmfSm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2002890801056043274",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-T3jx8zBNeek1ZJDn0OHy9IEzpdDBak.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2029989163215290606",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-TBVSBMIMlkiXUKNK0RohIOtI7SNPJq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2003209360785461288",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-TOmWn9TfWFI364gvQKT0QPnepDWKUb.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2008766689953841333",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-UEQBapuEU0vBpJ8P3pfy000JsaRQle.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2013815889817219528",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-UNjs0AwODf05KoUVfdISuEhzLp9Bvu.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2025581374032290152",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-UsS1zVHZbmfWS4RQF0x8qroqQt20AR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2019928342791700930",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-V4IHLcsNGDgeaOeQtaliM51ikdA6fR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2024287464383533443",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-VfRqLYMutDuOfYYcNX4Rr7gH02qK2y.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2003857186829828547",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-VhdkZoem2JHlh6bdId8G8ztQqhhF6S.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2020600917482184713",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-VihwxzYrosrErEcpvMb4hI2Dy8csOm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2027520282945073194",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Vtt7jr809f7Q4nXffG66qKppCHkftm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2027527662357372974",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-VtuooY52NICjGACgWQT7MZEHPhK0GD.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2003854182353416677",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-W5uz1AIxfjISsOxLQnAOZdxTMRvVO1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2002491513889304792",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-WJK1qJSiwNBDuaOYqJo0OmU3kx5GkW.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2002438565167305049",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-WlSvVWjvxDnffCAnu2jIy1awqyLmIj.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2012753886394585568",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-XdPf6GSq321gP8CDATDovJMqbf445T.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2011167441729315007",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Xr75jqUaneENLnV25OlGcKTonPUOcM.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2030020195906113936",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-YH23jYnQcJ37Mc4BC91vdP825XGlTf.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2008538516960244064",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-YZyfsuw1WQFpIIKtXQLsazVhco15Al.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2021468866879316107",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-YrfuJTXuoZ0OZCrz5GobOIaQe60QrB.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2005753635628802339",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-YxPtNCwmeLZOwm5LRqxSwi836dluwm.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2012571730485682618",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-ZEvJPlrXcRZCLqjLNu4zOzLdMNjRh4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2019073525877739618",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-ZHB9P2x72ylhELgACBTCurufZn0Jt6.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2023901277210443908",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-ZQAiY8CbjolIK3mWZhPowfUn6OYPEY.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2025414395593953488",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-ZWx0mncs5OWX2f30Gf5kME09GGMwWq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/1992707554544357871",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-ZYHYTa4g6e5q3TffQw21THXMRdT7KU.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2020518451115114877",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Zmnlg8dsOaaeyq8spQbKgeyggqBZqC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2000814965754880487",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-Zn4fCdwfnp4AHxR77EXJvri3VV2KEs.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2028871568072360384",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-akayfSocmoZnrDhb5s7htwIfEmtj7C.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2002491265611685935",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-bjOzEBCqoMc0rDFkGcazifC78wtX7q.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2028990989226917906",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-bzpn9wlrRIkGTfVdH3AD0OxYoYDxcr.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2019581764310823275",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-c8BKx8BhFYjTh439cBPxYwCMghZtSl.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2003208042788041059",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-cFuxUGMYcEVetn2bFWoZ8wyTcKM02K.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2025576618677407757",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-cmHvsswFcqodVMa31pPmmTnx8ViZOO.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2027601587703611680",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-cr9bKdRj2ruQYqNYWmYHNF0FeGw7Ny.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2006857213600739822",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-dLPceDVICSfAIF9suE8KYnXdgVhMg9.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2010407100929691653",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-dMWQaOoWZK2ZgHotkU6RQGWnU3ssZl.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2016920494281204149",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-dT2KmZ7tDps7Z12EHAx4snDD8EqOyj.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2009405435938533848",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-doMYuTmOlZOffFigImBKHyLAquLCIx.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2030721543190229453",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-eA7KR8W1LVkjwzT29b3c7bYzfG861U.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2025555429665710395",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-eM17wD8ELrPp3jP4qOgxWTMujQSXaC.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2026850115697176630",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-eXYFJQKftgWwQSqSl1AxCWxfK5up9w.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2022763318927057346",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-eZ1nKtGUup3RtBAokun2u02kJ3tF9n.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2006857236082208862",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-eie9zqmOel2vwUOxpaH2SbBOjIm4at.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2014191405766234362",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-eljKq4eqVeSt5ft66x1od3XOnCqTaz.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2025596347538079954",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-exIvJwaK8m2z3DHzpQRMG3gZdXDEB5.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2030139172531364086",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-fHw7NZxrOxDUBHyZmRicmrTcreuilB.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2014150310525018157",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-fLWm8af6ldcZavqoSSpM0Nol95vh3U.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2020632899364819007",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-fWDCnlGQmveqrXCSOb3GJenKzvAmte.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2010745853925892552",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-fpuBwmzVZpt7TDjJqR1tAhhyTwgG7W.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2013808803989315941",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-gYbWyCXCJDfp23Qw37EcS7cx7wnEdp.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2003256796807594171",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-geOYPugzkytI4Zdlph89lbMA0rp7Mg.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2006860414752333858",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-ghpKHc1k9nfJYY70BBzpBvIBSkm4qc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2016197401963385308",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-giCZUG5Gd7MIP30KciVGj25shhU7Uw.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2018894839765434685",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-hDZaQma4WYRCc7z5bFEpDCI6veQ9Ic.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2024367156700549268",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-hFFqtX0josdAu3UiBk31gnYT0EhgQ4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2022087487016120776",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-hGzozxMgygWGJOi2A63KndmyJljcqV.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2025568589713998066",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-hObYhCAGKzhUFW3QtqqSkUr7HBVQSh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2008774703339495895",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-jCd0YlqIbl568p5cn5AqBmAGWlvM3M.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/1999887956539265434",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-jguHwM3Olc2ljfNIiEjb1WAWkN0WCt.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2031167624399175933",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-juUsJHQHuxqEK68wdcO3gwIF5JlDE4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2018176694771732977",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-kz9ibUd2KkXrb5iwiEdDl177evbrKn.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2023822664708874362",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-lBICzG2I6DS2YZZRfe7w2lYu3givOD.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2012590846684565545",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-lElBGvQk1mWOJxt3eMDOxNpHtkiRpS.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/1967599135554441349",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-lXt3GSXRKlDa2wTrOI8Kqb28ajOXtY.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2002785617122570266",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-mAohFJ9wRDTnPPHyPx7QxckFSi6sCc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2021284758152532144",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-mQTEqWzbC5oq3m6w9v8n0GiHUrDLOM.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2023764680918134871",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-mpIlFN34PwGpTZSPDBzyHSsRs6Oglw.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2023912063995678904",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-mrKSbfF2CrPDygOiwnpQdGfsnJLm6T.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2005753660597493887",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-nGgAeuU63SH5VbPRVqMyu4mdMpd5mR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2021290211439726693",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-oOLF9QYhY8bAwGHZVKrHs8WCcl3VaK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2008783514397716869",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-oPG852gtLnTmRWY2wlVUHRzPiIz3jv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2018328271721517078",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-oW3gdYObeoNzHjOAjLpDNzaBuNuxQd.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2022767016696791370",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-ocMr2LuIrU880053pcr6NcnhLnhJtF.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2017365779469971471",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-oqfpSfltQph4YOh1QEGo6Gjr6X1yMi.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2021404612901917004",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-oxoPLoh3KkVV2xnjGvXTbcgBFscnHS.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2021577070220845505",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-p9hCEFFSR9jL1qWPjQWM3JLZNnE7Bv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2013833452957630730",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-poFLXHVOr2bR90QL1nvMr4DKru4Zkw.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2027398248004985296",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-qABCKSFxY7KzLxGRDWLwW85f3BsZIN.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2002444236009132408",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-qQ3UkKw4CVCXQJtWxzPOvE0zVKF0up.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2023604702940983622",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-rciVZijJxeGxLvLbvS0Qw8CpgBHyt0.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2018372289490780649",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-ryINijIEX203BDE59sRgbErVuINpS8.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2020931374488957011",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-sG2hfs6FMXKFboNvgHvcpPzEppKXtb.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2029368128015139288",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-t53em9mhICNybeRSQhXyNMuW6iYxqH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2013804799997727203",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-t7WyXE1Eur7Yi2bbnJquMHsxVd8vCJ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2016249274875429026",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-td8YjUM40dEEtp6QT28PjrxtJlxzth.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2003255565385105502",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-tlJDM5QUKJCId4a45LrYJjYbJHEw5i.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2025602540943946153",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-tuED7jUW35QYPuNdx4wjwdwIktaye1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/1999654845607710749",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-uEcJnvYZDw9hw0hTWddT3Q9GwGmUFp.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2022104541626610046",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-uOX0ZPwr8xhY3CbByU3Hv3oso5DDJi.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2027078310958870721",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-uh4q66lU1agCw0YS18OWXMQxzV7HHI.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2008958470440071359",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-ujSsYqLQQc5gs3bLxaCCsc4I85bBMG.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2005753653748195585",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-utWLq0khkbNLCgwAWvS4IvbMutEW3b.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2020924858889294259",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-v7oLt739ocpuQjbWktwgebyWLNWJKv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2006883693315649705",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-vDoozWnZDVfwDmN89es42U9VMHVnUV.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2016032484283060377",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-vcSnwvFc7bj0Z9eheYdCUHvXZjEU9I.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2020931672435458325",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-vlrSaBGCeclU3HRXRblAcVxQSlOETq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2018177835110666643",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-vnG8BNrYID8pCIXKepOkViReT0jR38.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2002499588142588294",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-vqdDff5YZBvQudBAC26I9HbFdAcCDS.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2003537543417999582",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-w9t2ahtZdhwpFRXAYKjQ5QmktfRKon.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2021399052366250280",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-wWnss61tWHwUdmELZU4fn5k79fu0t1.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2002479784698519911",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-wqXlHof4HfGA0NKWvzltpPqps3YX1B.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2027780232166412600",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-xlfugaSBXf1sp8cQd5bHZReIQdgyjc.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2011677661169336555",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-y8Ds03IFeNUbeSxcdKF1a8HrGlMVh4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2027510970583572631",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-yF93PXMxh5LaXHhuNOi01kFB4mDKTD.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2017365478230970661",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-yLWb87p3fnmWh9Xg5oMn6NIgb0mGAW.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/theoneandomsy/status/2011673735065939979",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/omarkanji/paragraph-zK7vVkwBlbDohykGNeYETCiamLt0Dd.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    }
+  ]
+}

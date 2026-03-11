@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-03-10T21:39:07.547Z",
+  "dryRun": true,
+  "origin": "https://investors-mcp.vercel.app",
+  "prefix": "investors/aliyahya/",
+  "totals": {
+    "sourceGroups": 365,
+    "groupsNeedingMigration": 0,
+    "segmentsCreated": 0,
+    "legacyVectorsDeleted": 0,
+    "legacyBlobsDeleted": 0,
+    "groupsFailed": 0,
+    "groupsSkipped": 365,
+    "articleGroups": 0,
+    "articleGroupsEnriched": 0,
+    "articleGroupsWithFullFetchMiss": 0
+  },
+  "groups": []
+}

@@ -21,11 +21,6 @@ function asInt(value: unknown): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function asText(value: unknown): string | undefined {
-  const text = String(value ?? "").replace(/\r/g, "").trim();
-  return text.length > 0 ? text : undefined;
-}
-
 function asBoolean(value: unknown): boolean | undefined {
   if (typeof value === "boolean") return value;
   if (typeof value === "number") return value !== 0;
@@ -36,29 +31,6 @@ function asBoolean(value: unknown): boolean | undefined {
   if (["1", "true", "yes", "y", "on"].includes(text)) return true;
   if (["0", "false", "no", "n", "off"].includes(text)) return false;
   return undefined;
-}
-
-function asToneList(value: unknown): string[] | undefined {
-  const rawRows = Array.isArray(value)
-    ? value.map((row) => String(row ?? ""))
-    : typeof value === "string"
-      ? value.split(/\r?\n/)
-      : [];
-
-  if (!rawRows.length) return undefined;
-
-  const deduped: string[] = [];
-  const seen = new Set<string>();
-  for (const row of rawRows) {
-    const cleaned = String(row).replace(/\r/g, "").replace(/\s+/g, " ").trim();
-    if (!cleaned) continue;
-    const key = cleaned.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    deduped.push(cleaned);
-  }
-
-  return deduped.length ? deduped : undefined;
 }
 
 function toSettingsPatch(body: unknown): Partial<MonitorAutomationSettings> {
@@ -79,21 +51,6 @@ function toSettingsPatch(body: unknown): Partial<MonitorAutomationSettings> {
   if (defaultMaxPostsPerAuthor !== undefined) {
     patch.defaultMaxPostsPerAuthor = defaultMaxPostsPerAuthor;
   }
-
-  const defaultTopK = asInt(source.defaultTopK);
-  if (defaultTopK !== undefined) patch.defaultTopK = defaultTopK;
-
-  const modelId = asText(source.modelId);
-  if (modelId !== undefined) patch.modelId = modelId;
-
-  const draftSystemPrompt = asText(source.draftSystemPrompt);
-  if (draftSystemPrompt !== undefined) patch.draftSystemPrompt = draftSystemPrompt;
-
-  const draftPromptTemplate = asText(source.draftPromptTemplate);
-  if (draftPromptTemplate !== undefined) patch.draftPromptTemplate = draftPromptTemplate;
-
-  const responseTones = asToneList(source.responseTones);
-  if (responseTones !== undefined) patch.responseTones = responseTones;
 
   return patch;
 }

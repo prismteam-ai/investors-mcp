@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-03-10T21:24:05.352Z",
+  "dryRun": true,
+  "origin": "https://investors-mcp.vercel.app",
+  "prefix": "investors/chrisdixon/",
+  "totals": {
+    "sourceGroups": 338,
+    "groupsNeedingMigration": 0,
+    "segmentsCreated": 0,
+    "legacyVectorsDeleted": 0,
+    "legacyBlobsDeleted": 0,
+    "groupsFailed": 0,
+    "groupsSkipped": 338,
+    "articleGroups": 30,
+    "articleGroupsEnriched": 0,
+    "articleGroupsWithFullFetchMiss": 0
+  },
+  "groups": []
+}

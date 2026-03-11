@@ -1,0 +1,105 @@
+{
+  "generatedAt": "2026-03-10T02:14:33.209Z",
+  "summary": {
+    "mode": "APPLY",
+    "prefix": "investors/",
+    "authorFilter": "chrisdixon",
+    "scannedBlobs": 4446,
+    "eligibleRecords": 345,
+    "uniqueSourceKeys": 338,
+    "duplicateGroups": 7,
+    "recordsToDelete": 7,
+    "recordsToKeep": 338,
+    "skipped": 4101,
+    "fetchErrors": 0
+  },
+  "duplicateGroups": [
+    {
+      "key": "chrisdixon|https://x.com/cdixon/status/2014478857856864559",
+      "authorKey": "chrisdixon",
+      "sourceUri": "https://x.com/cdixon/status/2014478857856864559",
+      "total": 2,
+      "keep": "investors/chrisdixon/paragraph-071sOk2W7rFZjJ3YNrtcseiiCyRML9.json",
+      "remove": [
+        "investors/chrisdixon/paragraph-LyIXdrC3XNqBEdVNOp5Heaa3EzSxkm.json"
+      ]
+    },
+    {
+      "key": "chrisdixon|https://x.com/cdixon/status/2019837259575607401",
+      "authorKey": "chrisdixon",
+      "sourceUri": "https://x.com/cdixon/status/2019837259575607401",
+      "total": 2,
+      "keep": "investors/chrisdixon/paragraph-58lNOG70fmTAwHwvJeqEjOSyLgay9w.json",
+      "remove": [
+        "investors/chrisdixon/paragraph-Mot9fNnTtByWBYJDKYPWJnd5KBmh87.json"
+      ]
+    },
+    {
+      "key": "chrisdixon|https://x.com/cdixon/status/2021978913988313120",
+      "authorKey": "chrisdixon",
+      "sourceUri": "https://x.com/cdixon/status/2021978913988313120",
+      "total": 2,
+      "keep": "investors/chrisdixon/paragraph-5z877h7GwqBZO1sjbbNTLtllijc9qO.json",
+      "remove": [
+        "investors/chrisdixon/paragraph-XQf4Qrf9epx0jl0viENo38zQgCuFo4.json"
+      ]
+    },
+    {
+      "key": "chrisdixon|https://x.com/cdixon/status/2022088398924914848",
+      "authorKey": "chrisdixon",
+      "sourceUri": "https://x.com/cdixon/status/2022088398924914848",
+      "total": 2,
+      "keep": "investors/chrisdixon/paragraph-CLm0BDdJK08huHF4VWZbrh4xhHYHyE.json",
+      "remove": [
+        "investors/chrisdixon/paragraph-nPB8mEyQTHs14F0gmriZrzh9IdBg5q.json"
+      ]
+    },
+    {
+      "key": "chrisdixon|https://x.com/cdixon/status/2011594543867764843",
+      "authorKey": "chrisdixon",
+      "sourceUri": "https://x.com/cdixon/status/2011594543867764843",
+      "total": 2,
+      "keep": "investors/chrisdixon/paragraph-UJl1xSo7fLAO1Rxc31iGdcE2GA4w71.json",
+      "remove": [
+        "investors/chrisdixon/paragraph-X9FkFLAs8tisW0u3vY2mmlvBAOw6OK.json"
+      ]
+    },
+    {
+      "key": "chrisdixon|https://x.com/cdixon/status/2016950236552581460",
+      "authorKey": "chrisdixon",
+      "sourceUri": "https://x.com/cdixon/status/2016950236552581460",
+      "total": 2,
+      "keep": "investors/chrisdixon/paragraph-e8SC7Werwfy9ekTmlttlIU7XurQCdB.json",
+      "remove": [
+        "investors/chrisdixon/paragraph-ihF2UcQh0z7inSkcfsGmzGOEXA5OJK.json"
+      ]
+    },
+    {
+      "key": "chrisdixon|https://x.com/cdixon/status/2014789775832842334",
+      "authorKey": "chrisdixon",
+      "sourceUri": "https://x.com/cdixon/status/2014789775832842334",
+      "total": 2,
+      "keep": "investors/chrisdixon/paragraph-wyTcnfpuX32qzT2LRYIHuIW3DDx8jP.json",
+      "remove": [
+        "investors/chrisdixon/paragraph-eNZqTi2fNsH19qmk07PCKT4YThUNE0.json"
+      ]
+    }
+  ],
+  "deletePathnames": [
+    "investors/chrisdixon/paragraph-LyIXdrC3XNqBEdVNOp5Heaa3EzSxkm.json",
+    "investors/chrisdixon/paragraph-Mot9fNnTtByWBYJDKYPWJnd5KBmh87.json",
+    "investors/chrisdixon/paragraph-XQf4Qrf9epx0jl0viENo38zQgCuFo4.json",
+    "investors/chrisdixon/paragraph-nPB8mEyQTHs14F0gmriZrzh9IdBg5q.json",
+    "investors/chrisdixon/paragraph-X9FkFLAs8tisW0u3vY2mmlvBAOw6OK.json",
+    "investors/chrisdixon/paragraph-ihF2UcQh0z7inSkcfsGmzGOEXA5OJK.json",
+    "investors/chrisdixon/paragraph-eNZqTi2fNsH19qmk07PCKT4YThUNE0.json"
+  ],
+  "applySummary": {
+    "vectorsAttempted": 7,
+    "vectorsFailed": 0,
+    "blobsAttempted": 7,
+    "blobsFailed": 0
+  },
+  "vectorFailures": [],
+  "blobFailures": []
+}

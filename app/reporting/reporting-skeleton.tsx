@@ -43,7 +43,7 @@ function tableHeaders(tab: ReportRouteTab): string[] {
       "Status",
     ];
   }
-  return ["Author", "Company", "Unique Sources", "Date Range"];
+  return ["Author", "Company", "Unique Sources", "Backfill Status", "Date Range"];
 }
 
 export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportRouteTab }) {

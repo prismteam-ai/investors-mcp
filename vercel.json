@@ -2,10 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "app/mcp/route.ts": {
-      "maxDuration": 60
+      "maxDuration": 120
     },
     "app/api/automation/monitor-x/route.ts": {
-      "maxDuration": 60
+      "maxDuration": 120
     }
   },
   "crons": [

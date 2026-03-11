@@ -50,13 +50,13 @@ A Next.js-based MCP (Model Context Protocol) server that provides semantic searc
 | `X_BEARER_TOKEN` | X Developer Portal | Optional. Enables authenticated X API article/full-text enrichment in ingestion scripts |
 | `AUTOMATION_TRIGGER_TOKEN` | Self-generated | Bearer token for `/api/automation/monitor-x` trigger endpoint |
 | `CRON_SECRET` | Self-generated | Optional. If set, Vercel Cron can authenticate to trigger endpoint |
-| `ASANA_ACCESS_TOKEN` | Asana | Required to create tasks from drafted responses |
-| `ASANA_PROJECT_GID` | Asana | Project where drafted-response tasks are created |
+| `ASANA_ACCESS_TOKEN` | Asana | Required to create tasks from monitored posts |
+| `ASANA_PROJECT_GID` | Asana | Project where monitored-post tasks are created |
 | `ASANA_ASSIGNEE_GID` | Asana | Optional default assignee for created tasks |
 | `ASANA_SECTION_GID` | Asana | Optional section to place newly created tasks into |
 | `ASANA_WORKSPACE_GID` | Asana | Optional workspace override for task creation |
 | `AUTOMATION_WATCH_AUTHORS` | Optional list | Optional comma-separated subset of watched authors |
-| `RAG_AUTOREPLY_MODEL` | Optional | LLM model id for draft generation (default `openai/gpt-4.1-mini`) |
+| `RAG_AUTOREPLY_MODEL` | Optional | Legacy draft-model override (currently unused by Asana task creation) |
 | `X_MONITOR_TWSTALKER_ORIGIN` | Optional | TwStalker base URL override (default `https://twstalker.com`) |
 
 ### Generating MCP_WRITE_TOKEN
