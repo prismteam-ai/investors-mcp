@@ -148,6 +148,7 @@ type ContextualComparison = {
 };
 
 type SoofiArticleSimilarity = {
+  rawScore: number;
   score: number;
   title: string;
   sourceUri: string;
@@ -157,6 +158,16 @@ type SoofiArticleSimilarity = {
 type SoofiArticleRecommendation = SoofiArticleSimilarity & {
   whyRecommended: string;
   suggestedResponse: string;
+};
+
+type SoofiArticleParagraphSimilarity = {
+  rawScore: number;
+  score: number;
+  title: string;
+  sourceUri: string;
+  excerpt: string;
+  segmentIndex?: number;
+  segmentCount?: number;
 };
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -2919,11 +2930,13 @@ async function getTopSoofiArticleSimilarities(
     const content = normalizeWhitespace(String(blob?.content || ""));
     const title = titleFromBlob || truncateToHeader(content || sourceUri);
     const excerpt = content ? truncateToHeader(content, 320) : "";
+    const rawScore = Number.isFinite(Number(result.score)) ? Number(result.score) : 0;
     const score = normalizeVectorScoreTo100(result.score);
     const key = sourceUri.toLowerCase();
     const existing = bySource.get(key);
-    if (!existing || score > existing.score) {
+    if (!existing || rawScore > existing.rawScore) {
       bySource.set(key, {
+        rawScore,
         score,
         title,
         sourceUri,
@@ -2933,7 +2946,79 @@ async function getTopSoofiArticleSimilarities(
   }
 
   return Array.from(bySource.values())
-    .sort((left, right) => right.score - left.score)
+    .sort((left, right) => right.rawScore - left.rawScore)
+    .slice(0, 3);
+}
+
+async function getTopSoofiArticleParagraphSimilarities(
+  postText: string,
+  topK: number
+): Promise<SoofiArticleParagraphSimilarity[]> {
+  const embedding = await embedQuery(postText);
+  const vectorResults = await queryInvestorVector({
+    embedding,
+    authorNormalized: "soofisafavi",
+    contentType: "article",
+    segmentType: "article_paragraph",
+    topK,
+  });
+
+  const out: SoofiArticleParagraphSimilarity[] = [];
+  for (const result of vectorResults) {
+    let blob:
+      | {
+          sourceUri?: string;
+          title?: string;
+          content?: string;
+          segmentIndex?: number;
+          segmentCount?: number;
+        }
+      | null = null;
+    try {
+      blob = await getBlobJson<{
+        sourceUri?: string;
+        title?: string;
+        content?: string;
+        segmentIndex?: number;
+        segmentCount?: number;
+      }>(result.metadata.blobKey);
+    } catch {
+      blob = null;
+    }
+
+    const sourceUri = normalizeWhitespace(
+      String(blob?.sourceUri || result.metadata?.sourceUri || "")
+    );
+    if (!sourceUri) continue;
+    const content = normalizeWhitespace(String(blob?.content || ""));
+    const title = normalizeWhitespace(String(blob?.title || "")) || truncateToHeader(content || sourceUri);
+    const excerpt = content ? truncateToHeader(content, 320) : "";
+    const rawScore = Number.isFinite(Number(result.score)) ? Number(result.score) : 0;
+    const score = normalizeVectorScoreTo100(result.score);
+    const segmentIndex = Number.isFinite(Number(blob?.segmentIndex))
+      ? Number(blob?.segmentIndex)
+      : Number.isFinite(Number(result.metadata?.segmentIndex))
+        ? Number(result.metadata?.segmentIndex)
+        : undefined;
+    const segmentCount = Number.isFinite(Number(blob?.segmentCount))
+      ? Number(blob?.segmentCount)
+      : Number.isFinite(Number(result.metadata?.segmentCount))
+        ? Number(result.metadata?.segmentCount)
+        : undefined;
+
+    out.push({
+      rawScore,
+      score,
+      title,
+      sourceUri,
+      excerpt,
+      segmentIndex,
+      segmentCount,
+    });
+  }
+
+  return out
+    .sort((left, right) => right.rawScore - left.rawScore)
     .slice(0, 3);
 }
 
@@ -2991,7 +3076,8 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
         `Article ${index + 1}:`,
         `sourceUri: ${row.sourceUri}`,
         `title: ${row.title}`,
-        `similarityScore: ${row.score}`,
+        `similarityScoreRaw: ${row.rawScore}`,
+        `similarityScore1to100: ${row.score}`,
         `excerpt: ${row.excerpt || "(none)"}`,
       ].join("\n")
     )
@@ -3067,8 +3153,9 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
 function buildAsanaSimilarityTaskNotes(params: {
   post: ParsedPost;
   topSimilarArticles: SoofiArticleRecommendation[];
+  topSimilarParagraphs: SoofiArticleParagraphSimilarity[];
 }): string {
-  const { post, topSimilarArticles } = params;
+  const { post, topSimilarArticles, topSimilarParagraphs } = params;
   const uniqueReferences = Array.from(
     new Map(
       (post.references || []).map((row) => [
@@ -3100,17 +3187,40 @@ function buildAsanaSimilarityTaskNotes(params: {
         ]
       : []),
     "",
-    "Top 3 similar Soofi Safavi articles (similarity score 1-100):",
+    "Top 3 similar Soofi Safavi articles (similarity score: raw + 1-100):",
   ];
 
   if (topSimilarArticles.length === 0) {
     lines.push("- none found");
   } else {
     for (const [index, row] of topSimilarArticles.entries()) {
-      lines.push(`${index + 1}. [${row.score}] ${row.title}`);
+      lines.push(
+        `${index + 1}. [raw=${row.rawScore.toFixed(4)} | score=${row.score}] ${row.title}`
+      );
       lines.push(`   ${row.sourceUri}`);
       lines.push(`   Why recommended: ${row.whyRecommended}`);
       lines.push(`   Suggested Soofi response: ${row.suggestedResponse}`);
+    }
+  }
+
+  lines.push("");
+  lines.push("Top 3 similar Soofi Safavi article paragraphs (similarity score: raw + 1-100):");
+  if (topSimilarParagraphs.length === 0) {
+    lines.push("- none found");
+  } else {
+    for (const [index, row] of topSimilarParagraphs.entries()) {
+      const segmentLabel =
+        row.segmentIndex && row.segmentCount
+          ? `Paragraph ${row.segmentIndex}/${row.segmentCount}`
+          : row.segmentIndex
+            ? `Paragraph ${row.segmentIndex}`
+            : "Paragraph";
+      lines.push(
+        `${index + 1}. [raw=${row.rawScore.toFixed(4)} | score=${row.score}] ${segmentLabel}`
+      );
+      lines.push(`   ${row.title}`);
+      lines.push(`   ${row.sourceUri}`);
+      lines.push(`   Excerpt: ${row.excerpt || "(none)"}`);
     }
   }
 
@@ -3140,10 +3250,22 @@ async function createAsanaTask(params: {
     200
   );
   let topSimilarArticles: SoofiArticleSimilarity[] = [];
+  let topSimilarParagraphs: SoofiArticleParagraphSimilarity[] = [];
   try {
     topSimilarArticles = await getTopSoofiArticleSimilarities(params.post.text, similarityTopK);
   } catch (error) {
     console.warn("Soofi article similarity lookup failed for Asana task notes.", {
+      error: error instanceof Error ? error.message : String(error),
+      sourceUri: params.post.sourceUri,
+    });
+  }
+  try {
+    topSimilarParagraphs = await getTopSoofiArticleParagraphSimilarities(
+      params.post.text,
+      similarityTopK
+    );
+  } catch (error) {
+    console.warn("Soofi article-paragraph similarity lookup failed for Asana task notes.", {
       error: error instanceof Error ? error.message : String(error),
       sourceUri: params.post.sourceUri,
     });
@@ -3155,6 +3277,7 @@ async function createAsanaTask(params: {
   const taskNotes = buildAsanaSimilarityTaskNotes({
     post: params.post,
     topSimilarArticles: topArticleRecommendations,
+    topSimilarParagraphs,
   });
 
   const payload: Record<string, unknown> = {
