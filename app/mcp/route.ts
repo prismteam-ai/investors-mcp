@@ -446,6 +446,63 @@ type InvestorBlobRecord = {
   interactionDetectionMethod?: unknown;
 };
 
+type AuthorCentroidBlobRecord = {
+  authorNormalized?: unknown;
+  author?: unknown;
+  company?: unknown;
+  count?: unknown;
+  centroid?: unknown;
+  updatedAt?: unknown;
+  lastSourceUri?: unknown;
+};
+
+type ParsedAuthorCentroid = {
+  authorNormalized: string;
+  author: string;
+  company: string;
+  count: number;
+  centroid: number[];
+  updatedAt: string;
+  lastSourceUri: string;
+  blobPath: string;
+};
+
+function parseAuthorNormalizedFromCentroidPath(pathname: string): string {
+  const match = pathname.match(/^investors\/([^/]+)\/_centroid\.json$/i);
+  return String(match?.[1] || "").trim().toLowerCase();
+}
+
+function parseAuthorCentroidBlobRecord(
+  pathname: string,
+  record: AuthorCentroidBlobRecord | null
+): ParsedAuthorCentroid | null {
+  if (!record || !Array.isArray(record.centroid)) return null;
+  const centroid = record.centroid.map((value) => Number(value));
+  if (!centroid.length || centroid.some((value) => !Number.isFinite(value))) return null;
+
+  const pathAuthorNormalized = parseAuthorNormalizedFromCentroidPath(pathname);
+  const authorNormalized = normalizeAuthor(String(record.authorNormalized || "")) || pathAuthorNormalized;
+  if (!authorNormalized) return null;
+
+  const count = Number.parseInt(String(record.count || ""), 10);
+  const parsedCount = Number.isFinite(count) && count > 0 ? count : 0;
+  const author = String(record.author || "").trim() || authorNormalized;
+  const company = String(record.company || "").trim();
+  const updatedAt = String(record.updatedAt || "").trim();
+  const lastSourceUri = String(record.lastSourceUri || "").trim();
+
+  return {
+    authorNormalized,
+    author,
+    company,
+    count: parsedCount,
+    centroid,
+    updatedAt,
+    lastSourceUri,
+    blobPath: pathname,
+  };
+}
+
 /**
  * Verify bearer token for write operations.
  * Returns AuthInfo with write:investors scope if token matches MCP_WRITE_TOKEN.
@@ -1580,6 +1637,204 @@ const handler = createMcpHandler(
                     error: errorMessage,
                     authorA,
                     authorB: authorB || "Soofi Safavi",
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+            isError: true,
+          };
+        }
+      }
+    );
+
+    server.registerTool(
+      "queryClosestAuthorsToSoofi",
+      {
+        description:
+          "Answer questions like 'which authors have the closest worldview to Soofi?' by ranking author centroids against Soofi's centroid.",
+        inputSchema: {
+          topK: z
+            .number()
+            .int()
+            .min(1)
+            .max(200)
+            .optional()
+            .describe("How many closest authors to return (default: 10)"),
+          anchorAuthor: z
+            .string()
+            .optional()
+            .describe("Anchor author name (defaults to 'Soofi Safavi')"),
+          minSourceCount: z
+            .number()
+            .int()
+            .min(1)
+            .max(100_000)
+            .optional()
+            .describe("Minimum centroid source count required (default: 1)"),
+          scopeAuthors: z
+            .array(z.string().min(1))
+            .optional()
+            .describe("Optional list of authors to compare (defaults to all centroided authors)"),
+        },
+      },
+      async ({ topK, anchorAuthor, minSourceCount, scopeAuthors }) => {
+        try {
+          const anchorAuthorName = String(anchorAuthor || "Soofi Safavi").trim() || "Soofi Safavi";
+          const anchorAuthorNormalized = normalizeAuthor(anchorAuthorName);
+          if (!anchorAuthorNormalized) {
+            throw new Error("Unable to normalize anchor author.");
+          }
+
+          const limit = topK ?? 10;
+          const minCount = minSourceCount ?? 1;
+          const scopedNormalizedAuthors = new Set(
+            (Array.isArray(scopeAuthors) ? scopeAuthors : [])
+              .map((value) => normalizeAuthor(String(value || "")))
+              .filter(Boolean)
+          );
+
+          const allPathnames = await listBlobPathnames("investors/");
+          const centroidPathnames = allPathnames.filter((pathname) =>
+            /^investors\/[^/]+\/_centroid\.json$/i.test(pathname)
+          );
+
+          const centroidRows = await mapWithConcurrency(
+            centroidPathnames,
+            20,
+            async (pathname): Promise<ParsedAuthorCentroid | null> => {
+              const blob = await getBlobJson<AuthorCentroidBlobRecord>(pathname).catch(() => null);
+              return parseAuthorCentroidBlobRecord(pathname, blob);
+            }
+          );
+
+          const byAuthorNormalized = new Map<string, ParsedAuthorCentroid>();
+          for (const row of centroidRows) {
+            if (!row) continue;
+            const existing = byAuthorNormalized.get(row.authorNormalized);
+            if (!existing) {
+              byAuthorNormalized.set(row.authorNormalized, row);
+              continue;
+            }
+
+            const existingUpdatedAtTs = Number.isFinite(Date.parse(existing.updatedAt))
+              ? Date.parse(existing.updatedAt)
+              : 0;
+            const rowUpdatedAtTs = Number.isFinite(Date.parse(row.updatedAt))
+              ? Date.parse(row.updatedAt)
+              : 0;
+
+            if (
+              row.count > existing.count ||
+              (row.count === existing.count && rowUpdatedAtTs >= existingUpdatedAtTs)
+            ) {
+              byAuthorNormalized.set(row.authorNormalized, row);
+            }
+          }
+
+          const anchorCentroid = byAuthorNormalized.get(anchorAuthorNormalized);
+          if (!anchorCentroid) {
+            return {
+              content: [
+                {
+                  type: "text",
+                  text: JSON.stringify(
+                    {
+                      error: "Anchor centroid not found.",
+                      anchorAuthor: anchorAuthorName,
+                      anchorAuthorNormalized,
+                      availableCentroidAuthors: byAuthorNormalized.size,
+                    },
+                    null,
+                    2
+                  ),
+                },
+              ],
+              isError: true,
+            };
+          }
+
+          const rankings: Array<{
+            author: string;
+            authorNormalized: string;
+            company?: string;
+            centroidCount: number;
+            centroidUpdatedAt?: string;
+            centroidBlobPath: string;
+            lastSourceUri?: string;
+            rawCosineSimilarity: number;
+            similarityScore1To100: number;
+          }> = [];
+
+          for (const row of byAuthorNormalized.values()) {
+            if (row.authorNormalized === anchorAuthorNormalized) continue;
+            if (row.count < minCount) continue;
+            if (scopedNormalizedAuthors.size && !scopedNormalizedAuthors.has(row.authorNormalized)) {
+              continue;
+            }
+
+            const rawCosine = cosineSimilarity(anchorCentroid.centroid, row.centroid);
+            if (rawCosine === null || !Number.isFinite(rawCosine)) continue;
+
+            rankings.push({
+              author: row.author,
+              authorNormalized: row.authorNormalized,
+              company: row.company || undefined,
+              centroidCount: row.count,
+              centroidUpdatedAt: row.updatedAt || undefined,
+              centroidBlobPath: row.blobPath,
+              lastSourceUri: row.lastSourceUri || undefined,
+              rawCosineSimilarity: Math.round(rawCosine * 1_000_000) / 1_000_000,
+              similarityScore1To100: scoreFromCosine(rawCosine),
+            });
+          }
+
+          rankings.sort((left, right) => right.rawCosineSimilarity - left.rawCosineSimilarity);
+
+          const returned = rankings.slice(0, limit).map((row, index) => ({
+            rank: index + 1,
+            ...row,
+          }));
+
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    anchorAuthor: anchorCentroid.author,
+                    anchorAuthorNormalized,
+                    anchorCentroidCount: anchorCentroid.count,
+                    totalCentroidAuthors: byAuthorNormalized.size,
+                    comparedAuthors: rankings.length,
+                    returnedCount: returned.length,
+                    topK: limit,
+                    minSourceCount: minCount,
+                    ...(scopedNormalizedAuthors.size
+                      ? {
+                          scopeAuthors: Array.from(scopedNormalizedAuthors),
+                        }
+                      : {}),
+                    rankings: returned,
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+          };
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    error: errorMessage,
+                    anchorAuthor: anchorAuthor || "Soofi Safavi",
+                    topK: topK ?? 10,
                   },
                   null,
                   2

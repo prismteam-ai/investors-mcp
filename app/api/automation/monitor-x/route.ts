@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { load } from "cheerio";
 import { generateText } from "ai";
-import { head, list, put } from "@vercel/blob";
+import { del, head, list, put } from "@vercel/blob";
 import fallbackAuthorHandles from "@/data/config/author-x-handles.json";
 import fallbackIngestionReport from "@/data/reports/ingestion-report.json";
 import { createPreferredGateway } from "@/lib/ai/gateway";
@@ -22,12 +22,13 @@ import { loadManagedWatchAuthors } from "@/lib/automation/watchlist";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
+export const maxDuration = 180;
 
 const gateway = createPreferredGateway();
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
 const STATE_PREFIX = "automation/x-monitor-state/";
 const STATE_LATEST_PATH = `${STATE_PREFIX}latest.json`;
+const RUN_LOCK_PATH = `${STATE_PREFIX}run-lock.json`;
 const RUNS_PREFIX = "automation/x-monitor-runs/";
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 const DEFAULT_X_WEB_ARTICLE_ENTITY_QUERY_ID = "i1GUp3zg_bzMUQdEuT3XPg";
@@ -38,9 +39,25 @@ const X_V2_TWEET_EXPANSIONS =
   "author_id,article.cover_media,article.media_entities,referenced_tweets.id,referenced_tweets.id.author_id";
 const DRAFT_SYSTEM_PROMPT =
   "You draft concise, high-signal responses for Soofi Safavi on X. Match his tone: direct, thesis-driven, and practical. Avoid hype and avoid claims not supported by provided context. Do not mirror the target author's wording. Ground each response in a specific point from the provided Soofi context.";
+const DEFAULT_FETCH_TIMEOUT_MS = (() => {
+  const parsed = Number.parseInt(
+    String(process.env.AUTOMATION_NETWORK_FETCH_TIMEOUT_MS || ""),
+    10
+  );
+  if (!Number.isFinite(parsed)) return 20_000;
+  if (parsed < 3_000) return 3_000;
+  if (parsed > 170_000) return 170_000;
+  return parsed;
+})();
 let cachedDiscoveredXWebBearerToken: string | null | undefined = undefined;
 let cachedDiscoveredArticleEntityQueryId: string | null | undefined = undefined;
 const xWebGuestTokenByBearer = new Map<string, string>();
+const SOOFI_AUTHOR_NORMALIZED = "soofisafavi";
+const DEFAULT_CENTROID_SEGMENT_TYPES: Array<"post_full" | "article_full"> = [
+  "post_full",
+  "article_full",
+];
+const SOOFI_CENTROID_SEGMENT_TYPES: Array<"post_full" | "article_full"> = ["article_full"];
 
 type AuthorHandleMap = Record<string, string>;
 
@@ -77,6 +94,17 @@ type MonitorState = {
   asanaTaskedSourceUrisByHandle?: Record<string, string[]>;
   asanaTaskedStatusIdsByHandle?: Record<string, string[]>;
   lastRunStartedAt?: string;
+};
+
+type MonitorRunLock = {
+  version: 1;
+  owner: string;
+  acquiredAt: string;
+  expiresAt: string;
+  startedAt: string;
+  dryRun: boolean;
+  forceRun: boolean;
+  authorFilter?: string;
 };
 
 type ParsedPost = {
@@ -169,6 +197,78 @@ type SoofiArticleParagraphSimilarity = {
   segmentIndex?: number;
   segmentCount?: number;
 };
+
+type AuthorCentroidRecord = {
+  version: 1;
+  authorNormalized: string;
+  author: string;
+  company?: string;
+  count: number;
+  embeddingDimensions: number;
+  centroid: number[];
+  segmentTypes: Array<"post_full" | "article_full">;
+  lastSourceUri?: string;
+  updatedAt: string;
+  updatedAtTs: number;
+};
+
+type AsanaTaskSummary = {
+  gid: string;
+  name: string;
+  notes: string;
+  permalinkUrl: string;
+};
+
+const asanaTaskCacheByProject = new Map<
+  string,
+  { fetchedAtMs: number; rows: AsanaTaskSummary[] }
+>();
+
+async function fetchWithTimeout(
+  input: URL | RequestInfo,
+  init?: RequestInit,
+  timeoutMs = DEFAULT_FETCH_TIMEOUT_MS
+): Promise<Response> {
+  if (init?.signal) {
+    return globalThis.fetch(input, init);
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  // Node timers keep the event loop alive unless unref'd.
+  if (typeof timeout.unref === "function") timeout.unref();
+  try {
+    return await globalThis.fetch(input, {
+      ...(init || {}),
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  timeoutLabel: string
+): Promise<T> {
+  return await new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error(`${timeoutLabel} timed out after ${timeoutMs}ms`));
+    }, timeoutMs);
+    if (typeof timer.unref === "function") timer.unref();
+
+    promise
+      .then((value) => {
+        clearTimeout(timer);
+        resolve(value);
+      })
+      .catch((error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
+  });
+}
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body, null, 2), {
@@ -932,7 +1032,7 @@ async function discoverXWebBearerTokenFromArticlePage(articleRestId: string): Pr
 
   try {
     const articleUrl = `https://x.com/i/article/${encodeURIComponent(articleRestId)}`;
-    const articleResponse = await fetch(articleUrl, {
+    const articleResponse = await fetchWithTimeout(articleUrl, {
       headers: {
         accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "user-agent":
@@ -952,7 +1052,7 @@ async function discoverXWebBearerTokenFromArticlePage(articleRestId: string): Pr
       return "";
     }
 
-    const mainResponse = await fetch(mainBundleUrl, {
+    const mainResponse = await fetchWithTimeout(mainBundleUrl, {
       headers: {
         accept: "*/*",
         "user-agent":
@@ -983,7 +1083,7 @@ async function discoverArticleEntityQueryIdFromArticlePage(articleRestId: string
 
   try {
     const articleUrl = `https://x.com/i/article/${encodeURIComponent(articleRestId)}`;
-    const articleResponse = await fetch(articleUrl, {
+    const articleResponse = await fetchWithTimeout(articleUrl, {
       headers: {
         accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "user-agent":
@@ -1004,7 +1104,7 @@ async function discoverArticleEntityQueryIdFromArticlePage(articleRestId: string
     }
 
     const bundleUrl = `https://abs.twimg.com/responsive-web/client-web/bundle.TwitterArticles.${hash}a.js`;
-    const bundleResponse = await fetch(bundleUrl, {
+    const bundleResponse = await fetchWithTimeout(bundleUrl, {
       headers: {
         accept: "*/*",
         "user-agent":
@@ -1035,7 +1135,7 @@ async function getXWebGuestToken(bearerToken: string): Promise<string> {
   if (cached) return cached;
 
   try {
-    const response = await fetch("https://api.x.com/1.1/guest/activate.json", {
+    const response = await fetchWithTimeout("https://api.x.com/1.1/guest/activate.json", {
       method: "POST",
       headers: {
         authorization: `Bearer ${normalized}`,
@@ -1121,7 +1221,7 @@ async function fetchArticleEntityFromXWeb(articleRestId: string): Promise<{ head
           if (xCookieHeader) headers.cookie = xCookieHeader;
           if (xCsrfToken) headers["x-csrf-token"] = xCsrfToken;
 
-          const response = await fetch(url, {
+          const response = await fetchWithTimeout(url, {
             headers,
             cache: "no-store",
           });
@@ -1143,7 +1243,7 @@ async function fetchArticleEntityFromXWeb(articleRestId: string): Promise<{ head
 async function fetchArticleEntityFromPublicPage(articleRestId: string): Promise<{ header: string; text: string } | null> {
   try {
     const articleUrl = `https://x.com/i/article/${encodeURIComponent(articleRestId)}`;
-    const response = await fetch(articleUrl, {
+    const response = await fetchWithTimeout(articleUrl, {
       headers: {
         accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "user-agent":
@@ -1212,7 +1312,7 @@ async function fetchTweetsByIdsFromXApi(
       "user.fields": "id,name,username",
     });
 
-    const response = await fetch(`${params.baseUrl}/2/tweets?${query.toString()}`, {
+    const response = await fetchWithTimeout(`${params.baseUrl}/2/tweets?${query.toString()}`, {
       headers: {
         authorization: `Bearer ${params.bearerToken}`,
         accept: "application/json",
@@ -1672,7 +1772,7 @@ async function loadLatestBlobJsonByPrefix<T>(prefix: string): Promise<T | null> 
 
   if (!latestBlob) return null;
 
-  const response = await fetch(latestBlob.url);
+  const response = await fetchWithTimeout(latestBlob.url);
   if (!response.ok) return null;
   return (await response.json()) as T;
 }
@@ -1694,7 +1794,7 @@ async function loadBlobJsonByPath<T>(pathname: string): Promise<T | null> {
   }
 
   try {
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await fetchWithTimeout(url, { cache: "no-store" });
     if (!response.ok) return null;
     return (await response.json()) as T;
   } catch {
@@ -1722,6 +1822,86 @@ async function saveBlobJsonAtPath(pathname: string, value: unknown): Promise<str
     contentType: "application/json",
   });
   return blob.pathname;
+}
+
+function buildMonitorRunLock(params: {
+  owner: string;
+  startedAt: string;
+  dryRun: boolean;
+  forceRun: boolean;
+  authorFilter: string;
+  ttlSeconds: number;
+}): MonitorRunLock {
+  const nowMs = Date.now();
+  return {
+    version: 1,
+    owner: params.owner,
+    acquiredAt: new Date(nowMs).toISOString(),
+    expiresAt: new Date(nowMs + params.ttlSeconds * 1000).toISOString(),
+    startedAt: params.startedAt,
+    dryRun: params.dryRun,
+    forceRun: params.forceRun,
+    ...(params.authorFilter ? { authorFilter: params.authorFilter } : {}),
+  };
+}
+
+async function acquireMonitorRunLock(params: {
+  owner: string;
+  startedAt: string;
+  dryRun: boolean;
+  forceRun: boolean;
+  authorFilter: string;
+  ttlSeconds: number;
+}): Promise<
+  | { acquired: true; lock: MonitorRunLock }
+  | { acquired: false; reason: string; lock?: MonitorRunLock }
+> {
+  const candidate = buildMonitorRunLock(params);
+  try {
+    await put(RUN_LOCK_PATH, JSON.stringify(candidate), {
+      ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
+      access: "public",
+      addRandomSuffix: false,
+      allowOverwrite: false,
+      contentType: "application/json",
+    });
+    return { acquired: true, lock: candidate };
+  } catch {
+    const existing = await loadBlobJsonByPath<MonitorRunLock>(RUN_LOCK_PATH);
+    const existingExpiresAt = Date.parse(String(existing?.expiresAt || ""));
+    if (existing && Number.isFinite(existingExpiresAt) && existingExpiresAt > Date.now()) {
+      return { acquired: false, reason: "lock-held", lock: existing };
+    }
+
+    try {
+      await put(RUN_LOCK_PATH, JSON.stringify(candidate), {
+        ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        contentType: "application/json",
+      });
+      const confirmed = await loadBlobJsonByPath<MonitorRunLock>(RUN_LOCK_PATH);
+      if (confirmed?.owner === candidate.owner) {
+        return { acquired: true, lock: candidate };
+      }
+      return { acquired: false, reason: "lock-raced", lock: confirmed || undefined };
+    } catch {
+      return { acquired: false, reason: "lock-takeover-failed", lock: existing || undefined };
+    }
+  }
+}
+
+async function releaseMonitorRunLock(_owner: string): Promise<void> {
+  try {
+    if (BLOB_TOKEN) {
+      await del(RUN_LOCK_PATH, { token: BLOB_TOKEN });
+    } else {
+      await del(RUN_LOCK_PATH);
+    }
+  } catch {
+    await del(RUN_LOCK_PATH).catch(() => undefined);
+  }
 }
 
 async function loadState(): Promise<MonitorState> {
@@ -1917,7 +2097,7 @@ async function fetchLatestPostsForAuthor(
     const userAgent =
       "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)";
 
-    const userResponse = await fetch(
+    const userResponse = await fetchWithTimeout(
       `${baseUrl}/2/users/by/username/${encodeURIComponent(expectedHandle)}?user.fields=id,username,name`,
       {
         headers: {
@@ -1951,7 +2131,7 @@ async function fetchLatestPostsForAuthor(
       expansions: X_V2_TWEET_EXPANSIONS,
       "user.fields": "id,name,username",
     });
-    const timelineResponse = await fetch(`${baseUrl}/2/users/${userId}/tweets?${query.toString()}`, {
+    const timelineResponse = await fetchWithTimeout(`${baseUrl}/2/users/${userId}/tweets?${query.toString()}`, {
       headers: {
         authorization: `Bearer ${bearerToken}`,
         accept: "application/json",
@@ -2022,7 +2202,7 @@ async function fetchLatestPostsForAuthor(
 
   let primaryError = "";
   try {
-    const response = await fetch(url, {
+    const response = await fetchWithTimeout(url, {
       headers: {
         "user-agent":
           "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
@@ -2049,7 +2229,7 @@ async function fetchLatestPostsForAuthor(
   const fallbackUrl = `https://r.jina.ai/http://twstalker.com/${encodeURIComponent(watch.handle)}`;
   let fallbackError = "";
   try {
-    const fallbackResponse = await fetch(fallbackUrl, {
+    const fallbackResponse = await fetchWithTimeout(fallbackUrl, {
       headers: {
         "user-agent":
           "Mozilla/5.0 (compatible; InvestorsMCPAutomation/1.0; +https://investors-mcp.vercel.app)",
@@ -2136,6 +2316,118 @@ function splitArticleParagraphs(text: string, maxParagraphs = 200): string[] {
 
   const singleParagraph = normalizeParagraphWhitespace(normalized).replace(/\n+/g, " ").trim();
   return singleParagraph ? [singleParagraph] : [];
+}
+
+function centroidSegmentTypesForAuthor(authorNormalized: string): Array<"post_full" | "article_full"> {
+  const normalized = normalizeAuthor(normalizeWhitespace(authorNormalized));
+  return normalized === SOOFI_AUTHOR_NORMALIZED
+    ? SOOFI_CENTROID_SEGMENT_TYPES
+    : DEFAULT_CENTROID_SEGMENT_TYPES;
+}
+
+function isCentroidSegmentTypeForAuthor(
+  authorNormalized: string,
+  segmentType: "post_full" | "article_full" | "article_paragraph"
+): segmentType is "post_full" | "article_full" {
+  const allowedSegmentTypes = centroidSegmentTypesForAuthor(authorNormalized);
+  return (
+    segmentType === "article_full" ||
+    (segmentType === "post_full" && allowedSegmentTypes.includes("post_full"))
+  );
+}
+
+function parseCentroidRecord(
+  value: AuthorCentroidRecord | null,
+  expectedDimensions: number
+): { count: number; centroid: number[] } | null {
+  if (!value) return null;
+  const count = Number.parseInt(String(value.count || ""), 10);
+  if (!Number.isFinite(count) || count <= 0) return null;
+  if (!Array.isArray(value.centroid) || value.centroid.length !== expectedDimensions) return null;
+  const centroid = value.centroid.map((row) => Number(row));
+  if (centroid.some((row) => !Number.isFinite(row))) return null;
+  return { count, centroid };
+}
+
+function buildUpdatedCentroid(existing: { count: number; centroid: number[] } | null, embedding: number[]): {
+  count: number;
+  centroid: number[];
+} {
+  if (!existing) {
+    return {
+      count: 1,
+      centroid: [...embedding],
+    };
+  }
+  const nextCount = existing.count + 1;
+  const centroid = embedding.map(
+    (value, index) => (existing.centroid[index] * existing.count + value) / nextCount
+  );
+  return {
+    count: nextCount,
+    centroid,
+  };
+}
+
+async function updateAuthorCentroid(params: {
+  authorNormalized: string;
+  author: string;
+  company: string;
+  sourceUri: string;
+  indexedAt: string;
+  indexedAtTs: number;
+  embedding: number[];
+}): Promise<void> {
+  const {
+    authorNormalized,
+    author,
+    company,
+    sourceUri,
+    indexedAt,
+    indexedAtTs,
+    embedding,
+  } = params;
+  if (!embedding.length) return;
+  const centroidSegmentTypes = centroidSegmentTypesForAuthor(authorNormalized);
+
+  const centroidBlobPath = `investors/${authorNormalized}/_centroid.json`;
+  const existingRaw = await loadBlobJsonByPath<AuthorCentroidRecord>(centroidBlobPath);
+  const existing = parseCentroidRecord(existingRaw, embedding.length);
+  const next = buildUpdatedCentroid(existing, embedding);
+
+  const payload: AuthorCentroidRecord = {
+    version: 1,
+    authorNormalized,
+    author,
+    company: company || undefined,
+    count: next.count,
+    embeddingDimensions: next.centroid.length,
+    centroid: next.centroid,
+    segmentTypes: [...centroidSegmentTypes],
+    lastSourceUri: sourceUri || undefined,
+    updatedAt: indexedAt,
+    updatedAtTs: indexedAtTs,
+  };
+
+  await saveBlobJsonAtPath(centroidBlobPath, payload);
+  await upsertInvestorVector({
+    id: centroidBlobPath,
+    embedding: next.centroid,
+    metadata: {
+      blobKey: centroidBlobPath,
+      authorNormalized,
+      company: company || undefined,
+      contentType: "author",
+      segmentType: "author_centroid",
+      title: `${author} centroid`,
+      sourceUri: sourceUri || undefined,
+      createdAt: indexedAt,
+      createdAtTs: indexedAtTs,
+      kind: "author_centroid",
+      sourceCount: next.count,
+      segmentTypes: [...centroidSegmentTypes],
+    },
+  });
 }
 
 async function ingestSegmentIntoRag(params: {
@@ -2261,6 +2553,25 @@ async function ingestSegmentIntoRag(params: {
   } catch (error) {
     await deleteBlobJson(blob.url).catch(() => undefined);
     throw error;
+  }
+
+  if (isCentroidSegmentTypeForAuthor(authorNormalized, segmentType)) {
+    try {
+      await updateAuthorCentroid({
+        authorNormalized,
+        author: watch.author,
+        company: watch.company || "",
+        sourceUri: post.sourceUri,
+        indexedAt,
+        indexedAtTs,
+        embedding,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.warn(
+        `[x-monitor] failed to update centroid for ${watch.author} (${authorNormalized}): ${message}`
+      );
+    }
   }
 }
 
@@ -2878,7 +3189,7 @@ async function createAsanaSubtasks(params: {
       payload.assignee = process.env.ASANA_ASSIGNEE_GID;
     }
 
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `https://app.asana.com/api/1.0/tasks/${parentTaskGid}/subtasks?opt_fields=gid`,
       {
         method: "POST",
@@ -3242,6 +3553,29 @@ async function createAsanaTask(params: {
     return { created: false, reason: "missing-asana-config" };
   }
 
+  const asanaExistingTaskDedupeEnabled = parseBoolean(
+    process.env.AUTOMATION_ASANA_EXISTING_TASK_DEDUPE_ENABLED || null,
+    true
+  );
+  if (asanaExistingTaskDedupeEnabled) {
+    try {
+      const existing = await findExistingAsanaTaskForPost({
+        accessToken,
+        projectGid,
+        sourceUri: params.post.sourceUri,
+        statusId: params.post.statusId,
+      });
+      if (existing) {
+        return { created: false, reason: "already-tasked-existing-task" };
+      }
+    } catch (error) {
+      console.warn("Asana existing-task dedupe check failed; continuing with create.", {
+        error: error instanceof Error ? error.message : String(error),
+        sourceUri: params.post.sourceUri,
+      });
+    }
+  }
+
   const taskName = `Draft response: ${params.watch.author} - ${params.post.header}`;
   const similarityTopK = parsePositiveInt(
     process.env.AUTOMATION_ASANA_SIMILARITY_TOPK || null,
@@ -3249,36 +3583,54 @@ async function createAsanaTask(params: {
     3,
     200
   );
-  let topSimilarArticles: SoofiArticleSimilarity[] = [];
-  let topSimilarParagraphs: SoofiArticleParagraphSimilarity[] = [];
-  try {
-    topSimilarArticles = await getTopSoofiArticleSimilarities(params.post.text, similarityTopK);
-  } catch (error) {
-    console.warn("Soofi article similarity lookup failed for Asana task notes.", {
-      error: error instanceof Error ? error.message : String(error),
-      sourceUri: params.post.sourceUri,
-    });
-  }
-  try {
-    topSimilarParagraphs = await getTopSoofiArticleParagraphSimilarities(
-      params.post.text,
-      similarityTopK
-    );
-  } catch (error) {
-    console.warn("Soofi article-paragraph similarity lookup failed for Asana task notes.", {
-      error: error instanceof Error ? error.message : String(error),
-      sourceUri: params.post.sourceUri,
-    });
-  }
-  const topArticleRecommendations = await buildSoofiArticleRecommendationsForAsana({
+  const asanaEnrichmentEnabled = parseBoolean(
+    process.env.AUTOMATION_ASANA_ENRICHMENT_ENABLED || null,
+    true
+  );
+  const asanaEnrichmentTimeoutMs = parsePositiveInt(
+    process.env.AUTOMATION_ASANA_ENRICHMENT_TIMEOUT_MS || null,
+    12_000,
+    2_000,
+    60_000
+  );
+  let taskNotes = buildAsanaSimilarityTaskNotes({
     post: params.post,
-    topSimilarArticles,
+    topSimilarArticles: [],
+    topSimilarParagraphs: [],
   });
-  const taskNotes = buildAsanaSimilarityTaskNotes({
-    post: params.post,
-    topSimilarArticles: topArticleRecommendations,
-    topSimilarParagraphs,
-  });
+
+  if (asanaEnrichmentEnabled) {
+    try {
+      const topSimilarArticles = await withTimeout(
+        getTopSoofiArticleSimilarities(params.post.text, similarityTopK),
+        asanaEnrichmentTimeoutMs,
+        "asana article similarity"
+      );
+      const topSimilarParagraphs = await withTimeout(
+        getTopSoofiArticleParagraphSimilarities(params.post.text, similarityTopK),
+        asanaEnrichmentTimeoutMs,
+        "asana paragraph similarity"
+      );
+      const topArticleRecommendations = await withTimeout(
+        buildSoofiArticleRecommendationsForAsana({
+          post: params.post,
+          topSimilarArticles,
+        }),
+        asanaEnrichmentTimeoutMs,
+        "asana recommendations"
+      );
+      taskNotes = buildAsanaSimilarityTaskNotes({
+        post: params.post,
+        topSimilarArticles: topArticleRecommendations,
+        topSimilarParagraphs,
+      });
+    } catch (error) {
+      console.warn("Asana enrichment timed out or failed; using minimal task notes.", {
+        error: error instanceof Error ? error.message : String(error),
+        sourceUri: params.post.sourceUri,
+      });
+    }
+  }
 
   const payload: Record<string, unknown> = {
     name: taskName,
@@ -3293,7 +3645,7 @@ async function createAsanaTask(params: {
     payload.workspace = process.env.ASANA_WORKSPACE_GID;
   }
 
-  const response = await fetch("https://app.asana.com/api/1.0/tasks?opt_fields=gid,permalink_url", {
+  const response = await fetchWithTimeout("https://app.asana.com/api/1.0/tasks?opt_fields=gid,permalink_url", {
     method: "POST",
     headers: {
       authorization: `Bearer ${accessToken}`,
@@ -3321,7 +3673,7 @@ async function createAsanaTask(params: {
   }
 
   if (process.env.ASANA_SECTION_GID) {
-    const sectionResponse = await fetch(
+    const sectionResponse = await fetchWithTimeout(
       `https://app.asana.com/api/1.0/sections/${process.env.ASANA_SECTION_GID}/addTask`,
       {
         method: "POST",
@@ -3347,6 +3699,114 @@ async function createAsanaTask(params: {
     gid,
     permalinkUrl: json.data?.permalink_url || "",
   };
+}
+
+async function listRecentAsanaProjectTasks(params: {
+  accessToken: string;
+  projectGid: string;
+}): Promise<AsanaTaskSummary[]> {
+  const { accessToken, projectGid } = params;
+  const cacheKey = `${projectGid}`;
+  const nowMs = Date.now();
+  const cacheTtlMs = parsePositiveInt(
+    process.env.AUTOMATION_ASANA_TASK_CACHE_TTL_MS || null,
+    20_000,
+    1_000,
+    300_000
+  );
+  const cached = asanaTaskCacheByProject.get(cacheKey);
+  if (cached && nowMs - cached.fetchedAtMs <= cacheTtlMs) {
+    return cached.rows;
+  }
+
+  const maxScanTasks = parsePositiveInt(
+    process.env.AUTOMATION_ASANA_DEDUPE_SCAN_TASKS || null,
+    300,
+    50,
+    2_000
+  );
+  const pageSize = Math.min(100, maxScanTasks);
+  const rows: AsanaTaskSummary[] = [];
+  let offset = "";
+
+  while (rows.length < maxScanTasks) {
+    const query = new URLSearchParams({
+      limit: String(pageSize),
+      opt_fields: "gid,name,notes,permalink_url",
+    });
+    if (offset) query.set("offset", offset);
+    const response = await fetchWithTimeout(
+      `https://app.asana.com/api/1.0/projects/${projectGid}/tasks?${query.toString()}`,
+      {
+        method: "GET",
+        headers: {
+          authorization: `Bearer ${accessToken}`,
+          accept: "application/json",
+        },
+      }
+    );
+    if (!response.ok) {
+      const body = await response.text();
+      throw new Error(`Asana list project tasks failed: HTTP ${response.status} ${body.slice(0, 300)}`);
+    }
+
+    const json = (await response.json()) as {
+      data?: Array<{
+        gid?: string;
+        name?: string;
+        notes?: string;
+        permalink_url?: string;
+      }>;
+      next_page?: {
+        offset?: string;
+      } | null;
+    };
+
+    for (const item of json.data || []) {
+      const gid = normalizeWhitespace(String(item?.gid || ""));
+      if (!gid) continue;
+      rows.push({
+        gid,
+        name: normalizeWhitespace(String(item?.name || "")),
+        notes: String(item?.notes || ""),
+        permalinkUrl: normalizeWhitespace(String(item?.permalink_url || "")),
+      });
+      if (rows.length >= maxScanTasks) break;
+    }
+
+    const nextOffset = normalizeWhitespace(String(json.next_page?.offset || ""));
+    if (!nextOffset) break;
+    offset = nextOffset;
+  }
+
+  asanaTaskCacheByProject.set(cacheKey, { fetchedAtMs: nowMs, rows });
+  return rows;
+}
+
+async function findExistingAsanaTaskForPost(params: {
+  accessToken: string;
+  projectGid: string;
+  sourceUri: string;
+  statusId: string;
+}): Promise<AsanaTaskSummary | null> {
+  const sourceKey = normalizeWhitespace(params.sourceUri).toLowerCase();
+  const statusNeedle = normalizeWhitespace(params.statusId)
+    ? `/status/${normalizeWhitespace(params.statusId)}`
+    : "";
+  if (!sourceKey && !statusNeedle) return null;
+
+  const rows = await listRecentAsanaProjectTasks({
+    accessToken: params.accessToken,
+    projectGid: params.projectGid,
+  });
+
+  for (const row of rows) {
+    const haystack = `${row.name}\n${row.notes}`.toLowerCase();
+    if (sourceKey && haystack.includes(sourceKey)) return row;
+    if (statusNeedle && haystack.includes(statusNeedle.toLowerCase())) return row;
+  }
+
+  return null;
 }
 
 async function handleMonitor(req: Request): Promise<Response> {
@@ -3392,8 +3852,74 @@ async function handleMonitor(req: Request): Promise<Response> {
   const autoBackfillCutoffTs =
     autoBackfillWindowHours > 0 ? Date.now() - autoBackfillWindowHours * 60 * 60 * 1000 : Number.NaN;
   const topK = parsePositiveInt(url.searchParams.get("topK"), settings.defaultTopK, 1, 20);
+  const maxNewPostsPerAuthorPerRun = parsePositiveInt(
+    process.env.AUTOMATION_MAX_NEW_POSTS_PER_AUTHOR_PER_RUN || null,
+    5,
+    1,
+    25
+  );
+  const runBudgetMs = parsePositiveInt(
+    process.env.AUTOMATION_MONITOR_RUN_BUDGET_MS || null,
+    165_000,
+    30_000,
+    175_000
+  );
+  const startedAtMs = Date.now();
   const authorFilter = normalizeWhitespace(url.searchParams.get("author") || "").toLowerCase();
   const recordSkippedPolls = parseBoolean(process.env.AUTOMATION_RECORD_SKIPPED_POLLS || null, false);
+  const runLockTtlSeconds = parsePositiveInt(
+    process.env.AUTOMATION_MONITOR_RUN_LOCK_TTL_SECONDS || null,
+    600,
+    60,
+    3600
+  );
+  const runLockOwner = `${startedAt}:${Math.random().toString(36).slice(2, 10)}`;
+  let monitorLockAcquired = false;
+
+  if (!dryRun) {
+    const lockResult = await acquireMonitorRunLock({
+      owner: runLockOwner,
+      startedAt,
+      dryRun,
+      forceRun,
+      authorFilter,
+      ttlSeconds: runLockTtlSeconds,
+    });
+    if (!lockResult.acquired) {
+      const runSummary = {
+        startedAt,
+        finishedAt: new Date().toISOString(),
+        dryRun,
+        backfill,
+        ingestToRag,
+        forceRun,
+        batchSizeRequested: batchSize,
+        maxPostsPerAuthor,
+        topK,
+        pollIntervalMinutes: settings.pollIntervalMinutes,
+        skipped: true,
+        skipReason: "lock-busy",
+        lockReason: lockResult.reason,
+        lockOwner: lockResult.lock?.owner || "",
+        lockExpiresAt: lockResult.lock?.expiresAt || "",
+        processedAuthorCount: 0,
+        processedAuthors: [],
+        stateBlobPath: "",
+      };
+      let runBlobPath = "";
+      if (recordSkippedPolls) {
+        runBlobPath = await saveBlobJson(RUNS_PREFIX, runSummary);
+      }
+      return jsonResponse(200, {
+        ok: true,
+        ...runSummary,
+        ...(runBlobPath ? { runBlobPath } : {}),
+      });
+    }
+    monitorLockAcquired = true;
+  }
+
+  try {
 
   if (settings.paused && !forceRun && !authorFilter) {
     const runSummary = {
@@ -3558,12 +4084,21 @@ async function handleMonitor(req: Request): Promise<Response> {
     handle: string;
     fetchedPosts: number;
     newPostsDetected: number;
+    deferredNewPosts?: number;
     skippedAsBootstrap: boolean;
     processedPosts: ProcessedPost[];
     error?: string;
   }> = [];
+  let budgetExceeded = false;
+  let skippedAuthorsDueToBudget = 0;
 
-  for (const watch of batch) {
+  for (let watchIndex = 0; watchIndex < batch.length; watchIndex += 1) {
+    if (Date.now() - startedAtMs >= runBudgetMs) {
+      budgetExceeded = true;
+      skippedAuthorsDueToBudget = Math.max(0, batch.length - watchIndex);
+      break;
+    }
+    const watch = batch[watchIndex];
     const handleKey = watch.handle.toLowerCase();
     const asanaTaskedByHandle =
       state.asanaTaskedSourceUrisByHandle || (state.asanaTaskedSourceUrisByHandle = {});
@@ -3663,12 +4198,32 @@ async function handleMonitor(req: Request): Promise<Response> {
         });
       }
 
-      const newPosts = [...newPostsNewestFirst].reverse();
-      const referencedOriginalPosts = await fetchReferencedOriginalPosts({
-        sourcePosts: newPosts,
-        sourceWatch: watch,
-        watchByHandle: targetedWatchByHandle,
-      });
+      const allNewPosts = [...newPostsNewestFirst].reverse();
+      const newPosts = allNewPosts.slice(0, maxNewPostsPerAuthorPerRun);
+      const deferredNewPosts = Math.max(0, allNewPosts.length - newPosts.length);
+      const referencedFetchTimeoutMs = parsePositiveInt(
+        process.env.AUTOMATION_REFERENCE_FETCH_TIMEOUT_MS || null,
+        12_000,
+        2_000,
+        60_000
+      );
+      let referencedOriginalPosts: ParsedPost[] = [];
+      try {
+        referencedOriginalPosts = await withTimeout(
+          fetchReferencedOriginalPosts({
+            sourcePosts: newPosts,
+            sourceWatch: watch,
+            watchByHandle: targetedWatchByHandle,
+          }),
+          referencedFetchTimeoutMs,
+          "referenced-post fetch"
+        );
+      } catch (error) {
+        console.warn("Referenced post traversal timed out/failed; continuing without references.", {
+          handle: watch.handle,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
       const postsToProcess = [...newPosts, ...referencedOriginalPosts];
 
       const processedPosts: ProcessedPost[] = [];
@@ -3735,7 +4290,8 @@ async function handleMonitor(req: Request): Promise<Response> {
           }
         }
 
-        if (!dryRun && asana.created) {
+        const dedupeHit = !asana.created && asana.reason.startsWith("already-tasked");
+        if (!dryRun && (asana.created || dedupeHit)) {
           asanaTaskedSourceUris.add(sourceKey);
           globalAsanaTaskedSourceUris.add(sourceKey);
           if (statusKey) asanaTaskedStatusIds.add(statusKey);
@@ -3753,14 +4309,18 @@ async function handleMonitor(req: Request): Promise<Response> {
         });
       }
 
-      state.lastSeenStatusIdByHandle[handleKey] = latestStatus;
+      const newestProcessedStatusId = newPosts.length
+        ? newPosts[newPosts.length - 1]?.statusId || ""
+        : "";
+      state.lastSeenStatusIdByHandle[handleKey] = newestProcessedStatusId || latestStatus;
       asanaTaskedByHandle[handleKey] = trimRecent(asanaTaskedSourceUris, 1000);
       asanaTaskedStatusByHandle[handleKey] = trimRecent(asanaTaskedStatusIds, 1000);
       processedAuthors.push({
         author: watch.author,
         handle: watch.handle,
         fetchedPosts: fetchedPosts.length,
-        newPostsDetected: newPosts.length,
+        newPostsDetected: allNewPosts.length,
+        deferredNewPosts,
         skippedAsBootstrap: false,
         processedPosts,
       });
@@ -3778,7 +4338,8 @@ async function handleMonitor(req: Request): Promise<Response> {
   }
 
   if (!authorFilter) {
-    state.cursor = (state.cursor + batch.length) % filtered.length;
+    const advancedBy = Math.min(processedAuthors.length, batch.length);
+    state.cursor = (state.cursor + advancedBy) % filtered.length;
   }
   state.lastRunStartedAt = startedAt;
   state.updatedAt = new Date().toISOString();
@@ -3799,6 +4360,9 @@ async function handleMonitor(req: Request): Promise<Response> {
     batchSizeRequested: batchSize,
     maxPostsPerAuthor,
     topK,
+    runBudgetMs,
+    budgetExceeded,
+    skippedAuthorsDueToBudget,
     pollIntervalMinutes: settings.pollIntervalMinutes,
     processedAuthorCount: processedAuthors.length,
     processedAuthors,
@@ -3812,6 +4376,11 @@ async function handleMonitor(req: Request): Promise<Response> {
     ...runSummary,
     runBlobPath,
   });
+  } finally {
+    if (monitorLockAcquired) {
+      await releaseMonitorRunLock(runLockOwner);
+    }
+  }
 }
 
 export async function GET(req: Request): Promise<Response> {
