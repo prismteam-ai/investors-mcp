@@ -26,6 +26,12 @@ export interface VectorQueryResult {
   metadata: VectorMetadata;
 }
 
+export interface VectorFetchResult {
+  id: string;
+  embedding?: number[];
+  metadata?: VectorMetadata;
+}
+
 export interface QueryInvestorVectorParams {
   embedding: number[];
   authorNormalized?: string;
@@ -202,5 +208,28 @@ export async function upsertInvestorVector({
   });
 
   return result;
+}
+
+/**
+ * Fetch vectors by ids from Upstash Vector.
+ *
+ * @param ids - Vector ids to fetch.
+ * @returns Vectors with optional embedding + metadata.
+ */
+export async function fetchInvestorVectorsByIds(ids: string[]): Promise<VectorFetchResult[]> {
+  if (!ids.length) return [];
+  const index = getIndex();
+  const rows = await index.fetch(ids, {
+    includeVectors: true,
+    includeMetadata: true,
+  });
+
+  return rows
+    .filter((row): row is NonNullable<typeof row> => Boolean(row))
+    .map((row) => ({
+      id: String(row.id),
+      embedding: Array.isArray(row.vector) ? row.vector : undefined,
+      metadata: row.metadata as VectorMetadata | undefined,
+    }));
 }
 

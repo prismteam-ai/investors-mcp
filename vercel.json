@@ -5,7 +5,7 @@
       "maxDuration": 120
     },
     "app/api/automation/monitor-x/route.ts": {
-      "maxDuration": 120
+      "maxDuration": 180
     }
   },
   "crons": [
