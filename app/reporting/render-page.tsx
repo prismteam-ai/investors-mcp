@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { ComponentProps } from "react";
 import { list } from "@vercel/blob";
 import fallbackReport from "@/data/reports/ingestion-report.json";
+import { fetchInvestorVectorsByIds } from "@/lib/upstash/vectorIndex";
 import { ReportingDashboard } from "./reporting-dashboard";
 
 type DashboardProps = ComponentProps<typeof ReportingDashboard>;
@@ -25,6 +26,10 @@ type AuthorIngestionDelta = {
   indexedAtTo: string;
 };
 type BackfillStatus = "Ready" | "Pending";
+type AuthorCentroidSimilarity = {
+  score: number;
+  raw: number;
+};
 type MonitorRunsLoadResult = {
   report?: MonitorRunsReport;
   authorDeltas: Map<string, AuthorIngestionDelta>;
@@ -114,6 +119,34 @@ function inferStructuredSegmentFromBlobPath(pathname: string, prefix: string): s
     return "article_paragraph";
   }
   return "";
+}
+
+function centroidVectorIdForAuthor(authorNormalized: string): string {
+  return `investors/${authorNormalized}/_centroid.json`;
+}
+
+function cosineSimilarity(left: number[], right: number[]): number | null {
+  if (!left.length || !right.length) return null;
+  if (left.length !== right.length) return null;
+
+  let dot = 0;
+  let leftNormSq = 0;
+  let rightNormSq = 0;
+  for (let i = 0; i < left.length; i += 1) {
+    const a = left[i];
+    const b = right[i];
+    dot += a * b;
+    leftNormSq += a * a;
+    rightNormSq += b * b;
+  }
+  if (leftNormSq <= 0 || rightNormSq <= 0) return null;
+  return dot / (Math.sqrt(leftNormSq) * Math.sqrt(rightNormSq));
+}
+
+function scaleCosineToHundred(raw: number): number {
+  const scaled = ((raw + 1) / 2) * 100;
+  const bounded = Math.max(0, Math.min(100, scaled));
+  return Math.round(bounded * 10) / 10;
 }
 
 async function loadSchemaMarkerStatus(
@@ -210,6 +243,99 @@ async function loadBackfillStatusByAuthor(authors: string[]): Promise<Map<string
   }
 
   return statusByAuthor;
+}
+
+async function loadCentroidStatusByAuthor(authors: string[]): Promise<Map<string, BackfillStatus>> {
+  const statusByAuthor = new Map<string, BackfillStatus>();
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (!token || !authors.length) {
+    for (const author of authors) {
+      statusByAuthor.set(normalizeAuthor(author), "Pending");
+    }
+    return statusByAuthor;
+  }
+
+  const uniqueAuthors = Array.from(
+    new Set(authors.map((author) => normalizeAuthor(author)).filter(Boolean))
+  );
+
+  const statuses = await mapWithConcurrency(uniqueAuthors, 12, async (authorNormalized) => {
+    const centroidPath = `investors/${authorNormalized}/_centroid.json`;
+    try {
+      const page = await list({
+        token,
+        prefix: centroidPath,
+        limit: 1,
+      });
+      const hasCentroid = page.blobs.some((blob) => blob.pathname === centroidPath);
+      return {
+        authorNormalized,
+        status: hasCentroid ? ("Ready" as const) : ("Pending" as const),
+      };
+    } catch {
+      return {
+        authorNormalized,
+        status: "Pending" as const,
+      };
+    }
+  });
+
+  for (const row of statuses) {
+    statusByAuthor.set(row.authorNormalized, row.status);
+  }
+
+  return statusByAuthor;
+}
+
+async function loadCentroidSimilarityByAuthor(
+  authors: string[],
+  anchorAuthor = SOOFI_AUTHOR
+): Promise<Map<string, AuthorCentroidSimilarity>> {
+  const similarityByAuthor = new Map<string, AuthorCentroidSimilarity>();
+  const uniqueAuthors = Array.from(
+    new Set(authors.map((author) => normalizeAuthor(author)).filter(Boolean))
+  );
+  if (!uniqueAuthors.length) return similarityByAuthor;
+
+  const anchorAuthorNormalized = normalizeAuthor(anchorAuthor);
+  if (!anchorAuthorNormalized) return similarityByAuthor;
+
+  const ids = Array.from(
+    new Set(
+      [anchorAuthorNormalized, ...uniqueAuthors].map((authorNormalized) =>
+        centroidVectorIdForAuthor(authorNormalized)
+      )
+    )
+  );
+
+  let vectors: Awaited<ReturnType<typeof fetchInvestorVectorsByIds>> = [];
+  try {
+    vectors = await fetchInvestorVectorsByIds(ids);
+  } catch {
+    return similarityByAuthor;
+  }
+
+  const embeddingById = new Map<string, number[]>();
+  for (const row of vectors) {
+    if (!Array.isArray(row.embedding) || !row.embedding.length) continue;
+    embeddingById.set(row.id, row.embedding);
+  }
+
+  const anchorEmbedding = embeddingById.get(centroidVectorIdForAuthor(anchorAuthorNormalized));
+  if (!anchorEmbedding) return similarityByAuthor;
+
+  for (const authorNormalized of uniqueAuthors) {
+    const candidateEmbedding = embeddingById.get(centroidVectorIdForAuthor(authorNormalized));
+    if (!candidateEmbedding) continue;
+    const raw = cosineSimilarity(candidateEmbedding, anchorEmbedding);
+    if (raw === null || !Number.isFinite(raw)) continue;
+    similarityByAuthor.set(authorNormalized, {
+      score: scaleCosineToHundred(raw),
+      raw: Math.round(raw * 1_000_000) / 1_000_000,
+    });
+  }
+
+  return similarityByAuthor;
 }
 
 function parseIsoOrDate(value: unknown): { iso: string; ts: number } | null {
@@ -491,15 +617,20 @@ function mergeIngestionReportWithDeltas(
   };
 }
 
-function applyBackfillStatusToReport(
+function applyAuthorStatusesToReport(
   report: IngestionReport,
-  statusByAuthor: Map<string, BackfillStatus>
+  backfillStatusByAuthor: Map<string, BackfillStatus>,
+  centroidStatusByAuthor: Map<string, BackfillStatus>,
+  centroidSimilarityByAuthor: Map<string, AuthorCentroidSimilarity>
 ): IngestionReport {
   return {
     ...report,
     authors: report.authors.map((row) => ({
       ...row,
-      backfillStatus: statusByAuthor.get(normalizeAuthor(row.author)) || "Pending",
+      backfillStatus: backfillStatusByAuthor.get(normalizeAuthor(row.author)) || "Pending",
+      centroidStatus: centroidStatusByAuthor.get(normalizeAuthor(row.author)) || "Pending",
+      centroidSimilarityScore: centroidSimilarityByAuthor.get(normalizeAuthor(row.author))?.score,
+      centroidSimilarityRaw: centroidSimilarityByAuthor.get(normalizeAuthor(row.author))?.raw,
     })),
   };
 }
@@ -863,10 +994,19 @@ export async function ReportingDashboardData({
         ).catch(() => monitorRunsLoad.report);
 
   const reportWithDeltas = mergeIngestionReportWithDeltas(baseReport, monitorRunsLoad.authorDeltas);
-  const backfillStatusByAuthor = await loadBackfillStatusByAuthor(
-    reportWithDeltas.authors.map((row) => row.author)
+  const reportAuthors = reportWithDeltas.authors.map((row) => row.author);
+  const [backfillStatusByAuthor, centroidStatusByAuthor, centroidSimilarityByAuthor] =
+    await Promise.all([
+    loadBackfillStatusByAuthor(reportAuthors),
+    loadCentroidStatusByAuthor(reportAuthors),
+    loadCentroidSimilarityByAuthor(reportAuthors),
+  ]);
+  const report = applyAuthorStatusesToReport(
+    reportWithDeltas,
+    backfillStatusByAuthor,
+    centroidStatusByAuthor,
+    centroidSimilarityByAuthor
   );
-  const report = applyBackfillStatusToReport(reportWithDeltas, backfillStatusByAuthor);
 
   return (
     <ReportingDashboard

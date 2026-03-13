@@ -11,6 +11,9 @@ type AuthorReport = {
   records: number;
   uniqueSources: number;
   backfillStatus?: "Ready" | "Pending";
+  centroidStatus?: "Ready" | "Pending";
+  centroidSimilarityScore?: number;
+  centroidSimilarityRaw?: number;
   companies: string[];
   publishDateFrom: string;
   publishDateTo: string;
@@ -137,6 +140,8 @@ type SortKey =
   | "author"
   | "company"
   | "uniqueSources"
+  | "centroidStatus"
+  | "similarityToSoofi"
   | "dateRange";
 type ReplySortKey = "target" | "replyRecords" | "dateRange" | "replyLinks";
 type PollingSortKey =
@@ -263,6 +268,11 @@ function getAuthorType(row: AuthorReport): "person" | "company" {
   return "person";
 }
 
+function formatSimilarityScore(score?: number): string {
+  if (!Number.isFinite(score)) return "-";
+  return String(Math.round((score as number) * 10) / 10);
+}
+
 export function ReportingDashboard({
   report,
   repliesReport,
@@ -335,6 +345,7 @@ export function ReportingDashboard({
         records: 0,
         uniqueSources: 0,
         backfillStatus: "Pending",
+        centroidStatus: "Pending",
         companies: company ? [company] : [],
         publishDateFrom: "",
         publishDateTo: "",
@@ -780,7 +791,12 @@ export function ReportingDashboard({
     }
 
     setSortKey(nextKey);
-    setDescending(nextKey === "uniqueSources" || nextKey === "dateRange");
+    setDescending(
+      nextKey === "uniqueSources" ||
+        nextKey === "dateRange" ||
+        nextKey === "centroidStatus" ||
+        nextKey === "similarityToSoofi"
+    );
   }
 
   function sortIcon(key: SortKey): string {
@@ -830,7 +846,8 @@ export function ReportingDashboard({
       return (
         row.author.toLowerCase().includes(normalizedQuery) ||
         companyText.includes(normalizedQuery) ||
-        (row.backfillStatus || "Pending").toLowerCase().includes(normalizedQuery)
+        (row.backfillStatus || "Pending").toLowerCase().includes(normalizedQuery) ||
+        (row.centroidStatus || "Pending").toLowerCase().includes(normalizedQuery)
       );
     });
 
@@ -848,6 +865,26 @@ export function ReportingDashboard({
         const endCompare = getDateTo(a).localeCompare(getDateTo(b));
         if (endCompare !== 0) return endCompare * dir;
         return getDateFrom(a).localeCompare(getDateFrom(b)) * dir;
+      }
+      if (sortKey === "centroidStatus") {
+        const aStatus = a.centroidStatus || "Pending";
+        const bStatus = b.centroidStatus || "Pending";
+        if (aStatus !== bStatus) {
+          const aRank = aStatus === "Ready" ? 1 : 0;
+          const bRank = bStatus === "Ready" ? 1 : 0;
+          return (aRank - bRank) * dir;
+        }
+        return a.author.localeCompare(b.author) * dir;
+      }
+      if (sortKey === "similarityToSoofi") {
+        const aScore = Number.isFinite(a.centroidSimilarityScore ?? NaN)
+          ? (a.centroidSimilarityScore as number)
+          : -1;
+        const bScore = Number.isFinite(b.centroidSimilarityScore ?? NaN)
+          ? (b.centroidSimilarityScore as number)
+          : -1;
+        if (aScore !== bScore) return (aScore - bScore) * dir;
+        return a.author.localeCompare(b.author) * dir;
       }
       return (a[sortKey] - b[sortKey]) * dir;
     });
@@ -1403,7 +1440,10 @@ export function ReportingDashboard({
                       <span className={styles.sortIcon}>{pollingSortIcon("authors")}</span>
                     </button>
                   </th>
-                  <th className={styles.sortableHeader} title="Total posts fetched from source pages for the polled authors in this run.">
+                  <th
+                    className={styles.sortableHeader}
+                    title="Fetched: total posts retrieved from sources for the polled authors in this run (bounded by max posts per author and source availability)."
+                  >
                     <button
                       className={styles.sortButton}
                       onClick={() => handlePollingSort("fetched")}
@@ -1413,7 +1453,10 @@ export function ReportingDashboard({
                       <span className={styles.sortIcon}>{pollingSortIcon("fetched")}</span>
                     </button>
                   </th>
-                  <th className={styles.sortableHeader} title="Posts considered new versus last-seen status IDs before RAG dedupe checks.">
+                  <th
+                    className={styles.sortableHeader}
+                    title="Candidate New: posts detected as new versus each author's last-seen status before RAG dedupe."
+                  >
                     <button
                       className={styles.sortButton}
                       onClick={() => handlePollingSort("candidateNew")}
@@ -1423,17 +1466,10 @@ export function ReportingDashboard({
                       <span className={styles.sortIcon}>{pollingSortIcon("candidateNew")}</span>
                     </button>
                   </th>
-                  <th className={styles.sortableHeader} title="Candidate new posts that were not already in RAG (net-new after dedupe).">
-                    <button
-                      className={styles.sortButton}
-                      onClick={() => handlePollingSort("netNew")}
-                      type="button"
-                    >
-                      Net New
-                      <span className={styles.sortIcon}>{pollingSortIcon("netNew")}</span>
-                    </button>
-                  </th>
-                  <th className={styles.sortableHeader} title="Candidate new posts skipped because the same source URI already existed in RAG.">
+                  <th
+                    className={styles.sortableHeader}
+                    title="Skipped (In RAG): candidate new posts skipped because the same source URI already exists in RAG."
+                  >
                     <button
                       className={styles.sortButton}
                       onClick={() => handlePollingSort("skippedInRag")}
@@ -1443,7 +1479,23 @@ export function ReportingDashboard({
                       <span className={styles.sortIcon}>{pollingSortIcon("skippedInRag")}</span>
                     </button>
                   </th>
-                  <th className={styles.sortableHeader} title="Posts that were actually written into RAG in this run.">
+                  <th
+                    className={styles.sortableHeader}
+                    title="Net New: processed posts minus Skipped (In RAG)."
+                  >
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handlePollingSort("netNew")}
+                      type="button"
+                    >
+                      Net New
+                      <span className={styles.sortIcon}>{pollingSortIcon("netNew")}</span>
+                    </button>
+                  </th>
+                  <th
+                    className={styles.sortableHeader}
+                    title="Ingested: posts actually written into RAG in this run."
+                  >
                     <button
                       className={styles.sortButton}
                       onClick={() => handlePollingSort("ingested")}
@@ -1519,12 +1571,12 @@ export function ReportingDashboard({
                         <td>{formatPollingValue(run.processedAuthorCount)}</td>
                         <td>{formatPollingValue(run.fetchedPosts)}</td>
                         <td>{formatPollingValue(run.newPostsDetected)}</td>
+                        <td>{formatPollingValue(run.alreadyInRagSkipped ?? 0)}</td>
                         <td>
                           {formatPollingValue(
                             Number.isFinite(run.netNewPosts) ? run.netNewPosts ?? 0 : run.newPostsDetected
                           )}
                         </td>
-                        <td>{formatPollingValue(run.alreadyInRagSkipped ?? 0)}</td>
                         <td>{formatPollingValue(run.ingestedToRag)}</td>
                         <td>{formatPollingValue(run.asanaCreated)}</td>
                         <td>{mode}</td>
@@ -1612,8 +1664,8 @@ export function ReportingDashboard({
                                 <td />
                                 <td>{formatPollingValue(authorRow.fetchedPosts)}</td>
                                 <td>{formatPollingValue(authorRow.newPostsDetected)}</td>
-                                <td>{formatPollingValue(authorRow.netNewPosts)}</td>
                                 <td>{formatPollingValue(authorRow.alreadyInRagSkipped)}</td>
+                                <td>{formatPollingValue(authorRow.netNewPosts)}</td>
                                 <td>{formatPollingValue(authorRow.ingestedToRag)}</td>
                                 <td>{formatPollingValue(authorRow.asanaCreated)}</td>
                                 <td />
@@ -1787,6 +1839,26 @@ export function ReportingDashboard({
                   <th className={styles.sortableHeader}>
                     <button
                       className={styles.sortButton}
+                      onClick={() => handleSort("centroidStatus")}
+                      type="button"
+                    >
+                      Centroid Status
+                      <span className={styles.sortIcon}>{sortIcon("centroidStatus")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader}>
+                    <button
+                      className={styles.sortButton}
+                      onClick={() => handleSort("similarityToSoofi")}
+                      type="button"
+                    >
+                      Similarity to Soofi
+                      <span className={styles.sortIcon}>{sortIcon("similarityToSoofi")}</span>
+                    </button>
+                  </th>
+                  <th className={styles.sortableHeader}>
+                    <button
+                      className={styles.sortButton}
                       onClick={() => handleSort("dateRange")}
                       type="button"
                     >
@@ -1903,6 +1975,20 @@ export function ReportingDashboard({
                         >
                           {row.backfillStatus || "Pending"}
                         </span>
+                      </td>
+                      <td>
+                        <span
+                          className={`${styles.backfillStatusBadge} ${
+                            row.centroidStatus === "Ready"
+                              ? styles.backfillStatusReady
+                              : styles.backfillStatusPending
+                          }`}
+                        >
+                          {row.centroidStatus || "Pending"}
+                        </span>
+                      </td>
+                      <td title={Number.isFinite(row.centroidSimilarityRaw ?? NaN) ? `Raw cosine: ${row.centroidSimilarityRaw}` : undefined}>
+                        {formatSimilarityScore(row.centroidSimilarityScore)}
                       </td>
                       <td>
                         {formatDate(getDateFrom(row))} to {formatDate(getDateTo(row))}

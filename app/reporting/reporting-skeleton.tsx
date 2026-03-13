@@ -35,15 +35,23 @@ function tableHeaders(tab: ReportRouteTab): string[] {
       "Authors",
       "Fetched",
       "Candidate New",
-      "Net New",
       "Skipped (In RAG)",
+      "Net New",
       "Ingested",
       "Asana",
       "Mode",
       "Status",
     ];
   }
-  return ["Author", "Company", "Unique Sources", "Backfill Status", "Date Range"];
+  return [
+    "Author",
+    "Company",
+    "Unique Sources",
+    "Backfill Status",
+    "Centroid Status",
+    "Similarity to Soofi",
+    "Date Range",
+  ];
 }
 
 export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportRouteTab }) {

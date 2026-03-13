@@ -5,7 +5,11 @@ import { list } from "@vercel/blob";
 import { embedQuery } from "@/lib/ai/embeddings";
 import { normalizeAuthor } from "@/lib/investors/normalizeAuthor";
 import { authorProfiles } from "@/lib/investors/authorProfiles";
-import { queryInvestorVector, upsertInvestorVector } from "@/lib/upstash/vectorIndex";
+import {
+  fetchInvestorVectorsByIds,
+  queryInvestorVector,
+  upsertInvestorVector,
+} from "@/lib/upstash/vectorIndex";
 import { getBlobJson } from "@/lib/blob/getBlobJson";
 import { putBlobJson, deleteBlobJson } from "@/lib/blob/putBlobJson";
 
@@ -54,6 +58,35 @@ function toIsoDateTimeEpochMs(isoDateTime: string): number {
     throw new Error(`Invalid ISO datetime: ${isoDateTime}`);
   }
   return timestamp;
+}
+
+function centroidVectorId(authorNormalized: string): string {
+  return `investors/${authorNormalized}/_centroid.json`;
+}
+
+function cosineSimilarity(left: number[], right: number[]): number | null {
+  if (!left.length || !right.length) return null;
+  if (left.length !== right.length) return null;
+
+  let dot = 0;
+  let leftNormSq = 0;
+  let rightNormSq = 0;
+  for (let i = 0; i < left.length; i += 1) {
+    const a = left[i];
+    const b = right[i];
+    dot += a * b;
+    leftNormSq += a * a;
+    rightNormSq += b * b;
+  }
+
+  if (leftNormSq <= 0 || rightNormSq <= 0) return null;
+  return dot / (Math.sqrt(leftNormSq) * Math.sqrt(rightNormSq));
+}
+
+function scoreFromCosine(rawCosine: number): number {
+  const scaled = ((rawCosine + 1) / 2) * 100;
+  const bounded = Math.max(0, Math.min(100, scaled));
+  return Math.round(bounded * 100) / 100;
 }
 
 function normalizeContentType(value: unknown): "post" | "article" | undefined {
@@ -1429,6 +1462,124 @@ const handler = createMcpHandler(
                     error: errorMessage,
                     request,
                     author: author || "Soofi Safavi",
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+            isError: true,
+          };
+        }
+      }
+    );
+
+    server.registerTool(
+      "queryAuthorCentroidSimilarity",
+      {
+        description:
+          "Compute centroid similarity between two authors. Uses stored author centroid vectors (post_full + article_full) and returns raw cosine plus a normalized 1-100 score.",
+        inputSchema: {
+          authorA: z.string().min(1).describe("First author name (e.g., 'Soofi Safavi')"),
+          authorB: z
+            .string()
+            .optional()
+            .describe("Second author name (defaults to 'Soofi Safavi')"),
+        },
+      },
+      async ({ authorA, authorB }) => {
+        try {
+          const leftAuthor = String(authorA || "").trim();
+          const rightAuthor = String(authorB || "Soofi Safavi").trim() || "Soofi Safavi";
+          if (!leftAuthor) {
+            throw new Error("authorA is required.");
+          }
+
+          const leftNormalized = normalizeAuthor(leftAuthor);
+          const rightNormalized = normalizeAuthor(rightAuthor);
+          if (!leftNormalized || !rightNormalized) {
+            throw new Error("Unable to normalize one or both author names.");
+          }
+
+          const leftCentroidId = centroidVectorId(leftNormalized);
+          const rightCentroidId = centroidVectorId(rightNormalized);
+          const ids = Array.from(new Set([leftCentroidId, rightCentroidId]));
+
+          const vectors = await fetchInvestorVectorsByIds(ids);
+          const embeddingById = new Map<string, number[]>();
+          for (const row of vectors) {
+            if (!Array.isArray(row.embedding) || !row.embedding.length) continue;
+            embeddingById.set(row.id, row.embedding);
+          }
+
+          const leftEmbedding = embeddingById.get(leftCentroidId);
+          const rightEmbedding = embeddingById.get(rightCentroidId);
+          if (!leftEmbedding || !rightEmbedding) {
+            return {
+              content: [
+                {
+                  type: "text",
+                  text: JSON.stringify(
+                    {
+                      error: "Missing centroid embedding for one or both authors.",
+                      authorA: leftAuthor,
+                      authorANormalized: leftNormalized,
+                      authorB: rightAuthor,
+                      authorBNormalized: rightNormalized,
+                      centroidIdA: leftCentroidId,
+                      centroidIdB: rightCentroidId,
+                      foundCentroidA: Boolean(leftEmbedding),
+                      foundCentroidB: Boolean(rightEmbedding),
+                    },
+                    null,
+                    2
+                  ),
+                },
+              ],
+              isError: true,
+            };
+          }
+
+          const rawCosine = cosineSimilarity(leftEmbedding, rightEmbedding);
+          if (rawCosine === null || !Number.isFinite(rawCosine)) {
+            throw new Error("Unable to compute similarity from centroid embeddings.");
+          }
+
+          const raw = Math.round(rawCosine * 1_000_000) / 1_000_000;
+          const score = scoreFromCosine(rawCosine);
+
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    authorA: leftAuthor,
+                    authorANormalized: leftNormalized,
+                    authorB: rightAuthor,
+                    authorBNormalized: rightNormalized,
+                    centroidIdA: leftCentroidId,
+                    centroidIdB: rightCentroidId,
+                    rawCosineSimilarity: raw,
+                    similarityScore1To100: score,
+                  },
+                  null,
+                  2
+                ),
+              },
+            ],
+          };
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+          return {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  {
+                    error: errorMessage,
+                    authorA,
+                    authorB: authorB || "Soofi Safavi",
                   },
                   null,
                   2
