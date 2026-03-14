@@ -127,6 +127,7 @@ type AutomationSettings = {
   pollIntervalMinutes: number;
   defaultBatchSize: number;
   defaultMaxPostsPerAuthor: number;
+  modelId: string;
 };
 
 type ManagedWatchAuthor = {
@@ -185,6 +186,21 @@ const KNOWN_AUTHOR_BY_HANDLE: Record<string, string> = Object.fromEntries(
 
 const POLLING_TAB_AUTO_REFRESH_MS = 30_000;
 const AUTHORS_TAB_AUTO_REFRESH_MS = 30_000;
+const DEFAULT_DRAFT_MODEL_ID = "openai/gpt-4.1-mini";
+const DRAFT_MODEL_OPTIONS = [
+  "openai/gpt-5.4",
+  "openai/gpt-5.4-mini",
+  "openai/gpt-5.4-nano",
+  "openai/gpt-5",
+  "openai/gpt-5-mini",
+  "openai/gpt-5-nano",
+  "openai/gpt-4.1-mini",
+  "openai/gpt-4.1",
+  "openai/gpt-4o-mini",
+  "openai/gpt-4o",
+  "openai/o4-mini",
+  "openai/o3",
+];
 
 function formatDate(value: string): string {
   if (!value) return "-";
@@ -305,6 +321,7 @@ export function ReportingDashboard({
   const [pollIntervalInput, setPollIntervalInput] = useState("");
   const [batchSizeInput, setBatchSizeInput] = useState("");
   const [maxPostsInput, setMaxPostsInput] = useState("");
+  const [modelIdInput, setModelIdInput] = useState(DEFAULT_DRAFT_MODEL_ID);
   const [managedWatchAuthors, setManagedWatchAuthors] = useState<ManagedWatchAuthor[]>([]);
   const [watchlistLoading, setWatchlistLoading] = useState(false);
   const [watchlistError, setWatchlistError] = useState("");
@@ -421,6 +438,7 @@ export function ReportingDashboard({
         setPollIntervalInput(String(settings.pollIntervalMinutes));
         setBatchSizeInput(String(settings.defaultBatchSize));
         setMaxPostsInput(String(settings.defaultMaxPostsPerAuthor));
+        setModelIdInput(settings.modelId || DEFAULT_DRAFT_MODEL_ID);
         setSettingsStatus(
           `Loaded settings from ${formatDateTime(settings.updatedAt || new Date().toISOString())}.`
         );
@@ -527,6 +545,7 @@ export function ReportingDashboard({
           pollIntervalMinutes,
           defaultBatchSize,
           defaultMaxPostsPerAuthor,
+          modelId: modelIdInput.trim(),
         }),
       });
 
@@ -548,6 +567,7 @@ export function ReportingDashboard({
       setPollIntervalInput(String(updated.pollIntervalMinutes));
       setBatchSizeInput(String(updated.defaultBatchSize));
       setMaxPostsInput(String(updated.defaultMaxPostsPerAuthor));
+      setModelIdInput(updated.modelId || DEFAULT_DRAFT_MODEL_ID);
       setSettingsStatus(
         `Saved settings at ${formatDateTime(updated.updatedAt || new Date().toISOString())}.`
       );
@@ -567,7 +587,15 @@ export function ReportingDashboard({
     pollIntervalInput,
     batchSizeInput,
     maxPostsInput,
+    modelIdInput,
   ]);
+
+  const modelOptions = useMemo(() => {
+    const trimmed = modelIdInput.trim();
+    if (!trimmed) return DRAFT_MODEL_OPTIONS;
+    if (DRAFT_MODEL_OPTIONS.includes(trimmed)) return DRAFT_MODEL_OPTIONS;
+    return [trimmed, ...DRAFT_MODEL_OPTIONS];
+  }, [modelIdInput]);
 
   const toggleAutomationPaused = useCallback(async () => {
     const token = automationToken.trim();
@@ -1350,7 +1378,8 @@ export function ReportingDashboard({
                     !settingsDraft ||
                     !pollIntervalInput.trim() ||
                     !batchSizeInput.trim() ||
-                    !maxPostsInput.trim()
+                    !maxPostsInput.trim() ||
+                    !modelIdInput.trim()
                   }
                 >
                   {settingsSaving ? "Saving..." : "Save Settings"}
@@ -1400,6 +1429,19 @@ export function ReportingDashboard({
                         value={maxPostsInput}
                         onChange={(event) => setMaxPostsInput(event.target.value)}
                       />
+                    </label>
+                    <label>
+                      Draft Model
+                      <select
+                        value={modelIdInput}
+                        onChange={(event) => setModelIdInput(event.target.value)}
+                      >
+                        {modelOptions.map((modelId) => (
+                          <option key={modelId} value={modelId}>
+                            {modelId}
+                          </option>
+                        ))}
+                      </select>
                     </label>
                   </div>
                 </>

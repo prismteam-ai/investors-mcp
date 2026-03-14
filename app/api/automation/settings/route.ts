@@ -33,6 +33,11 @@ function asBoolean(value: unknown): boolean | undefined {
   return undefined;
 }
 
+function asString(value: unknown): string | undefined {
+  const text = String(value ?? "").trim();
+  return text ? text : undefined;
+}
+
 function toSettingsPatch(body: unknown): Partial<MonitorAutomationSettings> {
   const source = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
 
@@ -50,6 +55,11 @@ function toSettingsPatch(body: unknown): Partial<MonitorAutomationSettings> {
   const defaultMaxPostsPerAuthor = asInt(source.defaultMaxPostsPerAuthor);
   if (defaultMaxPostsPerAuthor !== undefined) {
     patch.defaultMaxPostsPerAuthor = defaultMaxPostsPerAuthor;
+  }
+
+  const modelId = asString(source.modelId);
+  if (modelId !== undefined) {
+    patch.modelId = modelId;
   }
 
   return patch;
