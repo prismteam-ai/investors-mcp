@@ -366,6 +366,10 @@
   background: #38c172;
 }
 
+.statusDotSkipped {
+  background: #d7a84a;
+}
+
 .statusDotError {
   background: #e25858;
 }
@@ -385,6 +389,13 @@
   margin: 0.65rem 0 0;
   font-size: 0.82rem;
   color: var(--ink-muted);
+}
+
+.pollingSkipLabel {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 
 .errorDetails {

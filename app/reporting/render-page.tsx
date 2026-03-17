@@ -38,7 +38,7 @@ export type ReportRouteTab = "authors" | "replies" | "polling";
 
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
 const MONITOR_RUNS_PREFIX = "automation/x-monitor-runs/";
-const MONITOR_RUNS_FETCH_LIMIT = 250;
+const MONITOR_RUNS_FETCH_LIMIT = 80;
 const MONITOR_RUNS_LIST_PAGE_SIZE = 1000;
 const SOOFI_AUTHOR = "Soofi Safavi";
 const SOOFI_PREFIX = "investors/soofisafavi/";
@@ -149,156 +149,92 @@ function scaleCosineToHundred(raw: number): number {
   return Math.round(bounded * 10) / 10;
 }
 
-async function loadSchemaMarkerStatus(
-  authorNormalized: string,
-  token: string
-): Promise<BackfillStatus | null> {
-  const markerPrefix = `investors/${authorNormalized}/_schema-v2-`;
+async function listBlobPage(
+  prefix: string,
+  limit: number,
+  cursor?: string
+): Promise<Awaited<ReturnType<typeof list>> | null> {
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
   try {
-    const page = await list({
-      token,
-      prefix: markerPrefix,
-      limit: 10,
-    });
-    if (!page.blobs.length) return null;
-    const hasReady = page.blobs.some((blob) =>
-      blob.pathname.endsWith("_schema-v2-ready.json")
-    );
-    if (hasReady) return "Ready";
-    const hasPending = page.blobs.some((blob) =>
-      blob.pathname.endsWith("_schema-v2-pending.json")
-    );
-    if (hasPending) return "Pending";
+    return token
+      ? await list({
+          token,
+          prefix,
+          limit,
+          cursor,
+        })
+      : await list({
+          prefix,
+          limit,
+          cursor,
+        });
   } catch {
-    return null;
+    try {
+      return await list({
+        prefix,
+        limit,
+        cursor,
+      });
+    } catch {
+      return null;
+    }
   }
-  return null;
 }
 
 async function loadBackfillStatusByAuthor(authors: string[]): Promise<Map<string, BackfillStatus>> {
-  const statusByAuthor = new Map<string, BackfillStatus>();
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token || !authors.length) {
-    for (const author of authors) {
-      statusByAuthor.set(normalizeAuthor(author), "Pending");
-    }
-    return statusByAuthor;
+  const backfillStatusByAuthor = new Map<string, BackfillStatus>();
+  if (!authors.length) return backfillStatusByAuthor;
+
+  for (const author of authors) {
+    backfillStatusByAuthor.set(normalizeAuthor(author), "Pending");
   }
 
-  const uniqueAuthors = Array.from(
-    new Set(authors.map((author) => normalizeAuthor(author)).filter(Boolean))
-  );
+  try {
+    const migrationReport = await loadJson<{
+      markers?: Array<{
+        author?: string;
+        ready?: boolean;
+      }>;
+    }>("data/reports/migrate-legacy-investor-schema-20260311-postcheck.json");
 
-  const statuses = await mapWithConcurrency(uniqueAuthors, 6, async (authorNormalized) => {
-    const markerStatus = await loadSchemaMarkerStatus(authorNormalized, token);
-    if (markerStatus) {
-      return {
-        authorNormalized,
-        status: markerStatus,
-      };
+    for (const marker of migrationReport.markers || []) {
+      const authorNormalized = normalizeAuthor(marker.author || "");
+      if (!authorNormalized || !backfillStatusByAuthor.has(authorNormalized)) continue;
+      backfillStatusByAuthor.set(authorNormalized, marker.ready ? "Ready" : "Pending");
     }
-
-    const prefix = `investors/${authorNormalized}/`;
-    let cursor: string | undefined = undefined;
-    let hasAny = false;
-    let hasLegacy = false;
-
-    while (true) {
-      let page: Awaited<ReturnType<typeof list>> | null = null;
-      try {
-        page = await list({
-          token,
-          prefix,
-          limit: 1000,
-          cursor,
-        });
-      } catch {
-        page = null;
-      }
-
-      if (!page) break;
-
-      for (const blob of page.blobs) {
-        const segment = inferStructuredSegmentFromBlobPath(blob.pathname, prefix);
-        if (segment === "schema_marker") continue;
-        hasAny = true;
-        if (!segment) {
-          hasLegacy = true;
-          break;
-        }
-      }
-      if (hasLegacy) break;
-      if (!page.hasMore || !page.cursor) break;
-      cursor = page.cursor;
-    }
-
-    return {
-      authorNormalized,
-      status: hasAny && !hasLegacy ? ("Ready" as const) : ("Pending" as const),
-    };
-  });
-
-  for (const row of statuses) {
-    statusByAuthor.set(row.authorNormalized, row.status);
+  } catch {
+    // Leave default Pending when the migration report is unavailable.
   }
 
-  return statusByAuthor;
-}
-
-async function loadCentroidStatusByAuthor(authors: string[]): Promise<Map<string, BackfillStatus>> {
-  const statusByAuthor = new Map<string, BackfillStatus>();
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token || !authors.length) {
-    for (const author of authors) {
-      statusByAuthor.set(normalizeAuthor(author), "Pending");
-    }
-    return statusByAuthor;
-  }
-
-  const uniqueAuthors = Array.from(
-    new Set(authors.map((author) => normalizeAuthor(author)).filter(Boolean))
-  );
-
-  const statuses = await mapWithConcurrency(uniqueAuthors, 12, async (authorNormalized) => {
-    const centroidPath = `investors/${authorNormalized}/_centroid.json`;
-    try {
-      const page = await list({
-        token,
-        prefix: centroidPath,
-        limit: 1,
-      });
-      const hasCentroid = page.blobs.some((blob) => blob.pathname === centroidPath);
-      return {
-        authorNormalized,
-        status: hasCentroid ? ("Ready" as const) : ("Pending" as const),
-      };
-    } catch {
-      return {
-        authorNormalized,
-        status: "Pending" as const,
-      };
-    }
-  });
-
-  for (const row of statuses) {
-    statusByAuthor.set(row.authorNormalized, row.status);
-  }
-
-  return statusByAuthor;
+  return backfillStatusByAuthor;
 }
 
 async function loadCentroidSimilarityByAuthor(
   authors: string[],
   anchorAuthor = SOOFI_AUTHOR
-): Promise<Map<string, AuthorCentroidSimilarity>> {
+): Promise<{
+  centroidStatusByAuthor: Map<string, BackfillStatus>;
+  centroidSimilarityByAuthor: Map<string, AuthorCentroidSimilarity>;
+}> {
+  const centroidStatusByAuthor = new Map<string, BackfillStatus>();
   const similarityByAuthor = new Map<string, AuthorCentroidSimilarity>();
   const uniqueAuthors = Array.from(
     new Set(authors.map((author) => normalizeAuthor(author)).filter(Boolean))
   );
-  if (!uniqueAuthors.length) return similarityByAuthor;
+  if (!uniqueAuthors.length) {
+    return {
+      centroidStatusByAuthor,
+      centroidSimilarityByAuthor: similarityByAuthor,
+    };
+  }
 
   const anchorAuthorNormalized = normalizeAuthor(anchorAuthor);
-  if (!anchorAuthorNormalized) return similarityByAuthor;
+  if (!anchorAuthorNormalized) {
+    return {
+      centroidStatusByAuthor,
+      centroidSimilarityByAuthor: similarityByAuthor,
+    };
+  }
 
   const ids = Array.from(
     new Set(
@@ -312,7 +248,10 @@ async function loadCentroidSimilarityByAuthor(
   try {
     vectors = await fetchInvestorVectorsByIds(ids);
   } catch {
-    return similarityByAuthor;
+    return {
+      centroidStatusByAuthor,
+      centroidSimilarityByAuthor: similarityByAuthor,
+    };
   }
 
   const embeddingById = new Map<string, number[]>();
@@ -321,8 +260,22 @@ async function loadCentroidSimilarityByAuthor(
     embeddingById.set(row.id, row.embedding);
   }
 
+  for (const authorNormalized of uniqueAuthors) {
+    const candidateEmbedding = embeddingById.get(centroidVectorIdForAuthor(authorNormalized));
+    if (!candidateEmbedding) {
+      centroidStatusByAuthor.set(authorNormalized, "Pending");
+      continue;
+    }
+    centroidStatusByAuthor.set(authorNormalized, "Ready");
+  }
+
   const anchorEmbedding = embeddingById.get(centroidVectorIdForAuthor(anchorAuthorNormalized));
-  if (!anchorEmbedding) return similarityByAuthor;
+  if (!anchorEmbedding) {
+    return {
+      centroidStatusByAuthor,
+      centroidSimilarityByAuthor: similarityByAuthor,
+    };
+  }
 
   for (const authorNormalized of uniqueAuthors) {
     const candidateEmbedding = embeddingById.get(centroidVectorIdForAuthor(authorNormalized));
@@ -335,7 +288,10 @@ async function loadCentroidSimilarityByAuthor(
     });
   }
 
-  return similarityByAuthor;
+  return {
+    centroidStatusByAuthor,
+    centroidSimilarityByAuthor: similarityByAuthor,
+  };
 }
 
 function parseIsoOrDate(value: unknown): { iso: string; ts: number } | null {
@@ -636,37 +592,11 @@ function applyAuthorStatusesToReport(
 }
 
 async function loadMonitorRunsFromBlobs(): Promise<MonitorRunsLoadResult> {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
   const blobs: Awaited<ReturnType<typeof list>>["blobs"] = [];
   let cursor: string | undefined;
 
   while (true) {
-    let response: Awaited<ReturnType<typeof list>> | null = null;
-    try {
-      response = token
-        ? await list({
-            token,
-            prefix: MONITOR_RUNS_PREFIX,
-            limit: MONITOR_RUNS_LIST_PAGE_SIZE,
-            cursor,
-          })
-        : await list({
-            prefix: MONITOR_RUNS_PREFIX,
-            limit: MONITOR_RUNS_LIST_PAGE_SIZE,
-            cursor,
-          });
-    } catch {
-      // Fallback: in some runtimes Blob auth is ambient and no explicit token is needed.
-      try {
-        response = await list({
-          prefix: MONITOR_RUNS_PREFIX,
-          limit: MONITOR_RUNS_LIST_PAGE_SIZE,
-          cursor,
-        });
-      } catch {
-        response = null;
-      }
-    }
+    const response = await listBlobPage(MONITOR_RUNS_PREFIX, MONITOR_RUNS_LIST_PAGE_SIZE, cursor);
 
     if (!response) break;
     blobs.push(...response.blobs);
@@ -843,6 +773,8 @@ async function loadMonitorRunsFromBlobs(): Promise<MonitorRunsLoadResult> {
           startedAt,
           finishedAt,
           durationMs,
+          skipped: Boolean(run?.skipped),
+          skipReason: normalizeSpace(run?.skipReason),
           dryRun: Boolean(run?.dryRun),
           backfill: Boolean(run?.backfill),
           ingestToRag: Boolean(run?.ingestToRag),
@@ -867,6 +799,8 @@ async function loadMonitorRunsFromBlobs(): Promise<MonitorRunsLoadResult> {
           startedAt: "",
           finishedAt: "",
           durationMs: null,
+          skipped: false,
+          skipReason: "",
           dryRun: false,
           backfill: false,
           ingestToRag: false,
@@ -946,6 +880,100 @@ async function loadMonitorRunsFromBlobs(): Promise<MonitorRunsLoadResult> {
   };
 }
 
+function monitorRunIdentity(run: MonitorRunsReport["runs"][number], index: number): string {
+  return run.runBlobPath || `${run.startedAt}|${run.stateBlobPath || ""}|${index}`;
+}
+
+function summarizeMonitorRuns(runs: MonitorRunsReport["runs"]): MonitorRunsReport {
+  return {
+    generatedAt: new Date().toISOString(),
+    prefix: MONITOR_RUNS_PREFIX,
+    totals: {
+      runs: runs.length,
+      dryRuns: runs.filter((run) => run.dryRun).length,
+      runsWithErrors: runs.filter((run) => run.authorsWithErrors > 0 || run.error).length,
+      authorsProcessed: sum(runs.map((run) => run.processedAuthorCount)),
+      fetchedPosts: sum(runs.map((run) => run.fetchedPosts)),
+      newPostsDetected: sum(runs.map((run) => run.newPostsDetected)),
+      processedPosts: sum(runs.map((run) => run.processedPosts)),
+      netNewPosts: sum(runs.map((run) => toNumber(run.netNewPosts))),
+      alreadyInRagSkipped: sum(runs.map((run) => toNumber(run.alreadyInRagSkipped))),
+      ingestedToRag: sum(runs.map((run) => run.ingestedToRag)),
+      asanaCreated: sum(runs.map((run) => run.asanaCreated)),
+    },
+    runs,
+  };
+}
+
+function mergeMonitorRunsReports(
+  liveReport: MonitorRunsReport | undefined,
+  staticReport: MonitorRunsReport | undefined
+): MonitorRunsReport | undefined {
+  if (!liveReport?.runs?.length) return staticReport;
+  if (!staticReport?.runs?.length) return liveReport;
+
+  const mergedById = new Map<string, MonitorRunsReport["runs"][number]>();
+  for (const [index, run] of staticReport.runs.entries()) {
+    mergedById.set(monitorRunIdentity(run, index), run);
+  }
+  for (const [index, run] of liveReport.runs.entries()) {
+    mergedById.set(monitorRunIdentity(run, index), run);
+  }
+
+  const mergedRuns = Array.from(mergedById.values()).sort((a, b) => compareIsoDesc(a.startedAt, b.startedAt));
+  return summarizeMonitorRuns(mergedRuns);
+}
+
+function emptyReport(): IngestionReport {
+  return {
+    generatedAt: new Date().toISOString(),
+    prefix: "investors/",
+    totals: {
+      authors: 0,
+      records: 0,
+      uniqueSources: 0,
+      fetchErrors: 0,
+    },
+    authors: [],
+  };
+}
+
+function emptyRepliesReport(): AuthorRepliesReport {
+  return {
+    generatedAt: new Date().toISOString(),
+    author: SOOFI_AUTHOR,
+    prefix: SOOFI_PREFIX,
+    totals: {
+      scannedRecords: 0,
+      replyStyleRecords: 0,
+      uniqueReplyTargets: 0,
+      fetchErrors: 0,
+    },
+    replies: [],
+  };
+}
+
+function emptyMonitorRunsReport(): MonitorRunsReport {
+  return {
+    generatedAt: new Date().toISOString(),
+    prefix: MONITOR_RUNS_PREFIX,
+    totals: {
+      runs: 0,
+      dryRuns: 0,
+      runsWithErrors: 0,
+      authorsProcessed: 0,
+      fetchedPosts: 0,
+      newPostsDetected: 0,
+      processedPosts: 0,
+      netNewPosts: 0,
+      alreadyInRagSkipped: 0,
+      ingestedToRag: 0,
+      asanaCreated: 0,
+    },
+    runs: [],
+  };
+}
+
 export async function ReportingDashboardData({
   initialTab = "authors",
 }: {
@@ -978,35 +1006,35 @@ export async function ReportingDashboardData({
     }
   })();
 
-  const monitorRunsLoadPromise = loadMonitorRunsFromBlobs();
+  let report = emptyReport();
+  let repliesReport = emptyRepliesReport();
+  let monitorRunsReport = emptyMonitorRunsReport();
 
-  const [baseReport, repliesReport, monitorRunsLoad] = await Promise.all([
-    reportPromise,
-    repliesReportPromise,
-    monitorRunsLoadPromise,
-  ]);
-
-  const monitorRunsReport =
-    monitorRunsLoad.report?.runs?.length
-      ? monitorRunsLoad.report
-      : await loadJson<NonNullable<DashboardProps["monitorRunsReport"]>>(
-          "data/reports/x-monitor-runs-report.json"
-        ).catch(() => monitorRunsLoad.report);
-
-  const reportWithDeltas = mergeIngestionReportWithDeltas(baseReport, monitorRunsLoad.authorDeltas);
-  const reportAuthors = reportWithDeltas.authors.map((row) => row.author);
-  const [backfillStatusByAuthor, centroidStatusByAuthor, centroidSimilarityByAuthor] =
-    await Promise.all([
-    loadBackfillStatusByAuthor(reportAuthors),
-    loadCentroidStatusByAuthor(reportAuthors),
-    loadCentroidSimilarityByAuthor(reportAuthors),
-  ]);
-  const report = applyAuthorStatusesToReport(
-    reportWithDeltas,
-    backfillStatusByAuthor,
-    centroidStatusByAuthor,
-    centroidSimilarityByAuthor
-  );
+  if (initialTab === "authors") {
+    const baseReport = await reportPromise;
+    const reportAuthors = baseReport.authors.map((row) => row.author);
+    const [backfillStatusByAuthor, centroidMetrics] = await Promise.all([
+      loadBackfillStatusByAuthor(reportAuthors),
+      loadCentroidSimilarityByAuthor(reportAuthors),
+    ]);
+    report = applyAuthorStatusesToReport(
+      baseReport,
+      backfillStatusByAuthor,
+      centroidMetrics.centroidStatusByAuthor,
+      centroidMetrics.centroidSimilarityByAuthor
+    );
+  } else if (initialTab === "replies") {
+    repliesReport = (await repliesReportPromise) || emptyRepliesReport();
+  } else {
+    const [monitorRunsLoad, staticMonitorRunsReport] = await Promise.all([
+      loadMonitorRunsFromBlobs(),
+      loadJson<NonNullable<DashboardProps["monitorRunsReport"]>>(
+        "data/reports/x-monitor-runs-report.json"
+      ).catch(() => undefined),
+    ]);
+    monitorRunsReport =
+      mergeMonitorRunsReports(monitorRunsLoad.report, staticMonitorRunsReport) || emptyMonitorRunsReport();
+  }
 
   return (
     <ReportingDashboard

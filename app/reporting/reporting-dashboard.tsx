@@ -63,6 +63,8 @@ type MonitorRun = {
   startedAt: string;
   finishedAt: string;
   durationMs: number | null;
+  skipped?: boolean;
+  skipReason?: string;
   dryRun: boolean;
   backfill: boolean;
   ingestToRag: boolean;
@@ -230,6 +232,15 @@ function formatDurationMs(value: number | null | undefined): string {
 
 function formatPollingValue(value: number): string {
   return value === 0 ? "" : String(value);
+}
+
+function formatSkipReason(value?: string): string {
+  const normalized = String(value || "").trim().toLowerCase();
+  if (!normalized) return "skipped";
+  if (normalized === "poll-interval-not-reached") return "poll interval not reached";
+  if (normalized === "lock-busy") return "run lock busy";
+  if (normalized === "watchlist-empty") return "watchlist empty";
+  return normalized.replace(/-/g, " ");
 }
 
 function tabToPath(tab: ReportTab): string {
@@ -971,6 +982,12 @@ export function ReportingDashboard({
     if (!monitorRunsReport?.runs?.length) return [];
     const cutoff = Date.now() - 24 * 60 * 60 * 1000;
     const rows = monitorRunsReport.runs.filter((run) => {
+      const hasProcessedAuthors =
+        run.processedAuthorCount > 0 || (Array.isArray(run.processedAuthors) && run.processedAuthors.length > 0);
+      if (!hasProcessedAuthors) {
+        return false;
+      }
+
       if (!showAllPollingRuns) {
         const startedAtTs = Date.parse(run.startedAt || "");
         if (!Number.isFinite(startedAtTs) || startedAtTs < cutoff) {
@@ -985,6 +1002,8 @@ export function ReportingDashboard({
         run.runBlobPath || "",
         run.runBlobUrl || "",
         run.stateBlobPath || "",
+        run.skipped ? "skipped" : "",
+        run.skipReason || "",
         run.error || "",
         ...(run.authorErrors?.map((entry) => `${entry.author} ${entry.handle} ${entry.error}`) || []),
         ...(run.processedAuthors?.map(
@@ -1038,9 +1057,9 @@ export function ReportingDashboard({
         const modeB = b.dryRun ? "dry-run" : b.backfill ? "backfill" : "live";
         return modeA.localeCompare(modeB) * direction;
       }
-      const statusA = Boolean(a.error) || a.authorsWithErrors > 0 ? "errors" : "ok";
-      const statusB = Boolean(b.error) || b.authorsWithErrors > 0 ? "errors" : "ok";
-      return statusA.localeCompare(statusB) * direction;
+      const statusA = Boolean(a.error) || a.authorsWithErrors > 0 ? 2 : a.skipped ? 1 : 0;
+      const statusB = Boolean(b.error) || b.authorsWithErrors > 0 ? 2 : b.skipped ? 1 : 0;
+      return (statusA - statusB) * direction;
     });
   }, [
     monitorRunsReport,
@@ -1581,6 +1600,8 @@ export function ReportingDashboard({
               </thead>
               <tbody>
                 {monitorRunRows.map((run, index) => {
+                  const isSkipped = Boolean(run.skipped);
+                  const skipReasonLabel = formatSkipReason(run.skipReason);
                   const mode = run.dryRun ? "dry-run" : run.backfill ? "backfill" : "live";
                   const hasErrors = Boolean(run.error) || run.authorsWithErrors > 0;
                   const errorRows = run.authorErrors || [];
@@ -1610,7 +1631,20 @@ export function ReportingDashboard({
                           </div>
                         </td>
                         <td>{formatDurationMs(run.durationMs)}</td>
-                        <td>{formatPollingValue(run.processedAuthorCount)}</td>
+                        <td>
+                          {run.processedAuthorCount > 0 ? (
+                            formatPollingValue(run.processedAuthorCount)
+                          ) : isSkipped ? (
+                            <span
+                              className={styles.pollingSkipLabel}
+                              title={`Skipped: ${skipReasonLabel}`}
+                            >
+                              Skipped
+                            </span>
+                          ) : (
+                            formatPollingValue(run.processedAuthorCount)
+                          )}
+                        </td>
                         <td>{formatPollingValue(run.fetchedPosts)}</td>
                         <td>{formatPollingValue(run.newPostsDetected)}</td>
                         <td>{formatPollingValue(run.alreadyInRagSkipped ?? 0)}</td>
@@ -1621,7 +1655,7 @@ export function ReportingDashboard({
                         </td>
                         <td>{formatPollingValue(run.ingestedToRag)}</td>
                         <td>{formatPollingValue(run.asanaCreated)}</td>
-                        <td>{mode}</td>
+                        <td>{isSkipped ? `${mode} (skipped)` : mode}</td>
                         <td>
                           {hasErrors ? (
                             <details className={styles.errorDetails}>
@@ -1657,9 +1691,11 @@ export function ReportingDashboard({
                             </details>
                           ) : (
                             <span
-                              className={`${styles.statusDot} ${styles.statusDotOk}`}
-                              aria-label="ok"
-                              title="ok"
+                              className={`${styles.statusDot} ${
+                                isSkipped ? styles.statusDotSkipped : styles.statusDotOk
+                              }`}
+                              aria-label={isSkipped ? `skipped: ${skipReasonLabel}` : "ok"}
+                              title={isSkipped ? `skipped: ${skipReasonLabel}` : "ok"}
                               role="img"
                             />
                           )}

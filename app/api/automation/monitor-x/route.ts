@@ -3860,13 +3860,34 @@ async function handleMonitor(req: Request): Promise<Response> {
   );
   const runBudgetMs = parsePositiveInt(
     process.env.AUTOMATION_MONITOR_RUN_BUDGET_MS || null,
-    165_000,
+    120_000,
     30_000,
-    175_000
+    150_000
+  );
+  const perAuthorFetchTimeoutMs = parsePositiveInt(
+    process.env.AUTOMATION_PER_AUTHOR_FETCH_TIMEOUT_MS || null,
+    35_000,
+    5_000,
+    120_000
+  );
+  const perPostIngestTimeoutMs = parsePositiveInt(
+    process.env.AUTOMATION_PER_POST_INGEST_TIMEOUT_MS || null,
+    15_000,
+    5_000,
+    120_000
+  );
+  const perPostAsanaTimeoutMs = parsePositiveInt(
+    process.env.AUTOMATION_PER_POST_ASANA_TIMEOUT_MS || null,
+    25_000,
+    5_000,
+    120_000
   );
   const startedAtMs = Date.now();
   const authorFilter = normalizeWhitespace(url.searchParams.get("author") || "").toLowerCase();
-  const recordSkippedPolls = parseBoolean(process.env.AUTOMATION_RECORD_SKIPPED_POLLS || null, false);
+  const recordSkippedPolls = parseBoolean(
+    process.env.AUTOMATION_RECORD_SKIPPED_POLLS || null,
+    true
+  );
   const runLockTtlSeconds = parsePositiveInt(
     process.env.AUTOMATION_MONITOR_RUN_LOCK_TTL_SECONDS || null,
     600,
@@ -4108,7 +4129,11 @@ async function handleMonitor(req: Request): Promise<Response> {
     const asanaTaskedStatusIds = toNormalizedSet(asanaTaskedStatusByHandle[handleKey]);
 
     try {
-      let fetchedPosts = await fetchLatestPostsForAuthor(watch, maxPostsPerAuthor);
+      let fetchedPosts = await withTimeout(
+        fetchLatestPostsForAuthor(watch, maxPostsPerAuthor),
+        perAuthorFetchTimeoutMs,
+        `fetch posts for @${watch.handle}`
+      );
       let latestStatus = fetchedPosts[0]?.statusId;
       let lastSeen = state.lastSeenStatusIdByHandle[handleKey] || "";
       if (authorFilter && backfill && forceRun) {
@@ -4248,7 +4273,11 @@ async function handleMonitor(req: Request): Promise<Response> {
           if (alreadyInRag) {
             ragSkippedReason = "already-in-rag";
           } else if (!dryRun && ingestToRag) {
-            await ingestPostIntoRag(post, ingestWatch);
+            await withTimeout(
+              ingestPostIntoRag(post, ingestWatch),
+              perPostIngestTimeoutMs,
+              `ingest ${post.statusId}`
+            );
             existingUris.add(sourceKey);
             ingestedToRag = true;
           } else if (dryRun) {
@@ -4274,11 +4303,15 @@ async function handleMonitor(req: Request): Promise<Response> {
           if (statusKey) globalAsanaTaskedStatusIds.add(statusKey);
         } else {
           try {
-            asana = await createAsanaTask({
-              watch: taskWatch,
-              post,
-              dryRun,
-            });
+            asana = await withTimeout(
+              createAsanaTask({
+                watch: taskWatch,
+                post,
+                dryRun,
+              }),
+              perPostAsanaTimeoutMs,
+              `asana ${post.statusId}`
+            );
           } catch (error) {
             const message = normalizeWhitespace(
               error instanceof Error ? error.message : String(error)
