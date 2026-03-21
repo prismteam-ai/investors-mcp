@@ -14,6 +14,7 @@ import { normalizeAuthor } from "@/lib/investors/normalizeAuthor";
 import { queryInvestorVector, upsertInvestorVector } from "@/lib/upstash/vectorIndex";
 import { isAutomationAuthorized } from "@/lib/automation/auth";
 import {
+  DEFAULT_DRAFT_RESPONSE_PROMPT,
   DEFAULT_RESPONSE_TONES,
   loadMonitorSettings,
   type MonitorAutomationSettings,
@@ -3373,8 +3374,9 @@ function parseAsanaRecommendationPayload(rawText: string): Array<{
 async function buildSoofiArticleRecommendationsForAsana(params: {
   post: ParsedPost;
   topSimilarArticles: SoofiArticleSimilarity[];
+  settings: MonitorAutomationSettings;
 }): Promise<SoofiArticleRecommendation[]> {
-  const { post, topSimilarArticles } = params;
+  const { post, topSimilarArticles, settings } = params;
   if (!topSimilarArticles.length) return [];
 
   const modelId =
@@ -3393,17 +3395,33 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
       ].join("\n")
     )
     .join("\n\n");
+  const configuredDraftPrompt = String(
+    settings.draftResponsePrompt || DEFAULT_DRAFT_RESPONSE_PROMPT
+  )
+    .replace(/\r/g, "")
+    .trim();
   const prompt = [
-    "You are preparing notes for an Asana task.",
+    "Primary instruction:",
+    configuredDraftPrompt || DEFAULT_DRAFT_RESPONSE_PROMPT,
+    "",
+    "You are preparing notes for an Asana task. Follow the primary instruction exactly.",
+    "If any instruction conflicts, the primary instruction takes priority (except JSON output schema).",
     "For each candidate Soofi article, provide:",
     "1) whyRecommended: one concise sentence explaining why this article is relevant to the target post.",
-    "2) suggestedResponse: one concise Soofi-style reply to the target post that explicitly references the article title or URL and a concrete point from that article.",
+    "2) suggestedResponse: one concise Soofi-style reply to the target post in first-person voice, grounded in a concrete point from that article.",
     "",
     "Constraints:",
     "- Keep each whyRecommended under 35 words.",
     "- Keep each suggestedResponse under 320 characters.",
     "- Do not restate or paraphrase the target post.",
-    "- Make the response precise and grounded in the candidate article content.",
+    "- Write suggestedResponse in first person singular (use 'I', 'my', 'me').",
+    "- Do not write in third person about Soofi.",
+    "- Make each response precise, grounded in the candidate article content, and aligned with sentiment/verbiage from the article.",
+    "- Each suggestedResponse must include one short phrase from the candidate article excerpt in quotes.",
+    "- End each suggestedResponse with one thought-provoking question.",
+    "- Do not mention article titles, article URLs, or source links in suggestedResponse.",
+    "- Do not use phrases like 'in my article', 'this article', 'that post', or 'that thread'.",
+    "- Return one recommendation row for every candidate article sourceUri (no omissions).",
     "- No hashtags.",
     "- No emojis.",
     "",
@@ -3464,9 +3482,8 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
 function buildAsanaSimilarityTaskNotes(params: {
   post: ParsedPost;
   topSimilarArticles: SoofiArticleRecommendation[];
-  topSimilarParagraphs: SoofiArticleParagraphSimilarity[];
 }): string {
-  const { post, topSimilarArticles, topSimilarParagraphs } = params;
+  const { post, topSimilarArticles } = params;
   const uniqueReferences = Array.from(
     new Map(
       (post.references || []).map((row) => [
@@ -3514,27 +3531,6 @@ function buildAsanaSimilarityTaskNotes(params: {
     }
   }
 
-  lines.push("");
-  lines.push("Top 3 similar Soofi Safavi article paragraphs (similarity score: raw + 1-100):");
-  if (topSimilarParagraphs.length === 0) {
-    lines.push("- none found");
-  } else {
-    for (const [index, row] of topSimilarParagraphs.entries()) {
-      const segmentLabel =
-        row.segmentIndex && row.segmentCount
-          ? `Paragraph ${row.segmentIndex}/${row.segmentCount}`
-          : row.segmentIndex
-            ? `Paragraph ${row.segmentIndex}`
-            : "Paragraph";
-      lines.push(
-        `${index + 1}. [raw=${row.rawScore.toFixed(4)} | score=${row.score}] ${segmentLabel}`
-      );
-      lines.push(`   ${row.title}`);
-      lines.push(`   ${row.sourceUri}`);
-      lines.push(`   Excerpt: ${row.excerpt || "(none)"}`);
-    }
-  }
-
   return lines.join("\n");
 }
 
@@ -3542,6 +3538,7 @@ async function createAsanaTask(params: {
   watch: WatchAuthor;
   post: ParsedPost;
   dryRun: boolean;
+  settings: MonitorAutomationSettings;
 }): Promise<AsanaResult> {
   if (params.dryRun) {
     return { created: false, reason: "dry-run" };
@@ -3596,7 +3593,6 @@ async function createAsanaTask(params: {
   let taskNotes = buildAsanaSimilarityTaskNotes({
     post: params.post,
     topSimilarArticles: [],
-    topSimilarParagraphs: [],
   });
 
   if (asanaEnrichmentEnabled) {
@@ -3606,15 +3602,11 @@ async function createAsanaTask(params: {
         asanaEnrichmentTimeoutMs,
         "asana article similarity"
       );
-      const topSimilarParagraphs = await withTimeout(
-        getTopSoofiArticleParagraphSimilarities(params.post.text, similarityTopK),
-        asanaEnrichmentTimeoutMs,
-        "asana paragraph similarity"
-      );
       const topArticleRecommendations = await withTimeout(
         buildSoofiArticleRecommendationsForAsana({
           post: params.post,
           topSimilarArticles,
+          settings: params.settings,
         }),
         asanaEnrichmentTimeoutMs,
         "asana recommendations"
@@ -3622,7 +3614,6 @@ async function createAsanaTask(params: {
       taskNotes = buildAsanaSimilarityTaskNotes({
         post: params.post,
         topSimilarArticles: topArticleRecommendations,
-        topSimilarParagraphs,
       });
     } catch (error) {
       console.warn("Asana enrichment timed out or failed; using minimal task notes.", {
@@ -4308,6 +4299,7 @@ async function handleMonitor(req: Request): Promise<Response> {
                 watch: taskWatch,
                 post,
                 dryRun,
+                settings,
               }),
               perPostAsanaTimeoutMs,
               `asana ${post.statusId}`

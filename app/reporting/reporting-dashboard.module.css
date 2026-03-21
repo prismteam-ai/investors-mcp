@@ -58,16 +58,27 @@
   font-size: 0.82rem;
   padding: 0.4rem 0.72rem;
   cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease;
 }
 
 .tabButton:hover {
   color: var(--ink);
+  background: color-mix(in oklab, var(--panel-subtle) 82%, var(--panel));
+  border-color: color-mix(in oklab, var(--line) 78%, transparent);
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--line) 70%, transparent);
+  transform: translateY(-0.5px);
 }
 
 .tabButtonActive {
   border-color: var(--line);
   background: var(--panel-subtle);
   color: var(--ink);
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--line) 70%, transparent);
 }
 
 .replySection {
@@ -144,6 +155,10 @@
   font-size: 0.8rem;
   padding: 0.42rem 0.65rem;
   cursor: pointer;
+}
+
+.secondaryActionButton {
+  background: transparent !important;
 }
 
 .settingsActions button:disabled {
@@ -705,6 +720,17 @@
   color: var(--link);
 }
 
+.rowActionButton {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel-subtle);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.76rem;
+  padding: 0.28rem 0.5rem;
+  cursor: pointer;
+}
+
 .backfillStatusBadge {
   display: inline-flex;
   align-items: center;
@@ -762,6 +788,11 @@
 @media (hover: hover) and (pointer: fine) {
   .xLink:hover {
     color: var(--link-hover);
+  }
+
+  .rowActionButton:hover {
+    background: var(--panel-soft);
+    color: var(--ink);
   }
 
   .cellLink:hover,

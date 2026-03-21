@@ -47,10 +47,10 @@ function tableHeaders(tab: ReportRouteTab): string[] {
     "Author",
     "Company",
     "Unique Sources",
-    "Backfill Status",
     "Centroid Status",
     "Similarity to Soofi",
     "Date Range",
+    "Manage",
   ];
 }
 
@@ -75,9 +75,27 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
           <div className={`${styles.skeletonField} ${styles.skeletonPulse}`} />
         </label>
         <div className={styles.tabBar} aria-label="Sections">
-          <span className={styles.tabButton}>Authors in RAG</span>
-          <span className={styles.tabButton}>Soofi Replies</span>
-          <span className={styles.tabButton}>Polling Runs</span>
+          <span
+            className={`${styles.tabButton} ${
+              initialTab === "authors" ? styles.tabButtonActive : ""
+            }`}
+          >
+            Authors in RAG
+          </span>
+          <span
+            className={`${styles.tabButton} ${
+              initialTab === "replies" ? styles.tabButtonActive : ""
+            }`}
+          >
+            Soofi Replies
+          </span>
+          <span
+            className={`${styles.tabButton} ${
+              initialTab === "polling" ? styles.tabButtonActive : ""
+            }`}
+          >
+            Polling Runs
+          </span>
         </div>
       </section>
 

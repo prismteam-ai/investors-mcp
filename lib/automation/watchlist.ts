@@ -6,8 +6,11 @@ const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 
 export type ManagedWatchAuthor = {
   author: string;
+  authorAliases: string[];
   handle: string;
+  handleAliases: string[];
   company: string;
+  companyHandle: string;
   createdAt: string;
 };
 
@@ -28,6 +31,45 @@ function normalizeHandle(handle: unknown): string {
   return normalizeWhitespace(handle).replace(/^@+/, "").toLowerCase();
 }
 
+function normalizeHandleAliases(value: unknown, handle: string): string[] {
+  const rows = Array.isArray(value) ? value.map((row) => normalizeHandle(row)) : [];
+
+  const deduped: string[] = [];
+  const seen = new Set<string>();
+  const normalizedHandle = normalizeHandle(handle);
+
+  for (const row of rows) {
+    const cleaned = normalizeHandle(row);
+    if (!cleaned) continue;
+    if (cleaned === normalizedHandle || seen.has(cleaned)) continue;
+    seen.add(cleaned);
+    deduped.push(cleaned);
+  }
+
+  return deduped;
+}
+
+function normalizeAuthorAliases(value: unknown, author: string): string[] {
+  const rows = Array.isArray(value)
+    ? value.map((row) => normalizeWhitespace(row))
+    : [];
+
+  const deduped: string[] = [];
+  const seen = new Set<string>();
+  const normalizedAuthor = normalizeWhitespace(author).toLowerCase();
+
+  for (const row of rows) {
+    const cleaned = normalizeWhitespace(row);
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (!key || key === normalizedAuthor || seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(cleaned);
+  }
+
+  return deduped;
+}
+
 function safeIso(value: unknown): string {
   const ts = Date.parse(String(value || ""));
   if (Number.isNaN(ts)) return "";
@@ -42,8 +84,11 @@ function normalizeAuthorRow(raw: unknown): ManagedWatchAuthor | null {
 
   return {
     author,
+    authorAliases: normalizeAuthorAliases(row.authorAliases, author),
     handle,
+    handleAliases: normalizeHandleAliases(row.handleAliases, handle),
     company: normalizeWhitespace(row.company),
+    companyHandle: normalizeHandle(row.companyHandle),
     createdAt: safeIso(row.createdAt) || new Date().toISOString(),
   };
 }
@@ -176,15 +221,20 @@ export async function addManagedWatchAuthor(input: {
   author: string;
   handle: string;
   company?: string;
+  companyHandle?: string;
 }): Promise<{ authors: ManagedWatchAuthor[]; pathname: string; added: ManagedWatchAuthor }> {
   const author = normalizeWhitespace(input.author);
   const handle = normalizeHandle(input.handle);
   const company = normalizeWhitespace(input.company);
+  const companyHandle = normalizeHandle(input.companyHandle);
 
   if (!author) throw new Error("Author is required.");
   if (!handle) throw new Error("Handle is required.");
   if (!/^[a-z0-9_]{1,15}$/.test(handle)) {
     throw new Error("Handle must be 1-15 chars using letters, numbers, or underscore.");
+  }
+  if (companyHandle && !/^[a-z0-9_]{1,15}$/.test(companyHandle)) {
+    throw new Error("Company X handle must be 1-15 chars using letters, numbers, or underscore.");
   }
 
   const current = await loadManagedWatchAuthors();
@@ -192,8 +242,11 @@ export async function addManagedWatchAuthor(input: {
 
   const added: ManagedWatchAuthor = {
     author,
+    authorAliases: [],
     handle,
+    handleAliases: [],
     company,
+    companyHandle,
     createdAt: new Date().toISOString(),
   };
 
@@ -201,4 +254,64 @@ export async function addManagedWatchAuthor(input: {
   const next = [...byHandle.values()].sort((a, b) => a.author.localeCompare(b.author));
   const pathname = await saveManagedWatchAuthors(next);
   return { authors: next, pathname, added };
+}
+
+export async function updateManagedWatchAuthor(input: {
+  originalHandle: string;
+  author: string;
+  handle: string;
+  company?: string;
+  companyHandle?: string;
+}): Promise<{ authors: ManagedWatchAuthor[]; pathname: string; updated: ManagedWatchAuthor }> {
+  const originalHandle = normalizeHandle(input.originalHandle);
+  const author = normalizeWhitespace(input.author);
+  const handle = normalizeHandle(input.handle);
+  const company = normalizeWhitespace(input.company);
+  const companyHandle = normalizeHandle(input.companyHandle);
+
+  if (!originalHandle) throw new Error("Original handle is required.");
+  if (!author) throw new Error("Author is required.");
+  if (!handle) throw new Error("Handle is required.");
+  if (!/^[a-z0-9_]{1,15}$/.test(handle)) {
+    throw new Error("Handle must be 1-15 chars using letters, numbers, or underscore.");
+  }
+  if (companyHandle && !/^[a-z0-9_]{1,15}$/.test(companyHandle)) {
+    throw new Error("Company X handle must be 1-15 chars using letters, numbers, or underscore.");
+  }
+
+  const current = await loadManagedWatchAuthors();
+  const existing = current.find((row) => row.handle === originalHandle);
+  if (!existing) {
+    throw new Error(`Managed author @${originalHandle} was not found.`);
+  }
+
+  const byHandle = new Map(current.map((row) => [row.handle, row]));
+  if (originalHandle !== handle) {
+    byHandle.delete(originalHandle);
+  }
+
+  const updated: ManagedWatchAuthor = {
+    author,
+    authorAliases: normalizeAuthorAliases(
+      author === existing.author
+        ? existing.authorAliases
+        : [existing.author, ...(existing.authorAliases || [])],
+      author
+    ),
+    handle,
+    handleAliases: normalizeHandleAliases(
+      handle === existing.handle
+        ? existing.handleAliases
+        : [existing.handle, ...(existing.handleAliases || [])],
+      handle
+    ),
+    company,
+    companyHandle,
+    createdAt: existing.createdAt || new Date().toISOString(),
+  };
+
+  byHandle.set(handle, updated);
+  const next = [...byHandle.values()].sort((a, b) => a.author.localeCompare(b.author));
+  const pathname = await saveManagedWatchAuthors(next);
+  return { authors: next, pathname, updated };
 }

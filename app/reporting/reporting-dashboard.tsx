@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import styles from "./reporting-dashboard.module.css";
 import authorXHandles from "@/data/config/author-x-handles.json";
 
@@ -10,7 +10,6 @@ type AuthorReport = {
   author: string;
   records: number;
   uniqueSources: number;
-  backfillStatus?: "Ready" | "Pending";
   centroidStatus?: "Ready" | "Pending";
   centroidSimilarityScore?: number;
   centroidSimilarityRaw?: number;
@@ -130,12 +129,16 @@ type AutomationSettings = {
   defaultBatchSize: number;
   defaultMaxPostsPerAuthor: number;
   modelId: string;
+  draftResponsePrompt: string;
 };
 
 type ManagedWatchAuthor = {
   author: string;
+  authorAliases: string[];
   handle: string;
+  handleAliases: string[];
   company: string;
+  companyHandle: string;
   createdAt: string;
 };
 
@@ -189,6 +192,8 @@ const KNOWN_AUTHOR_BY_HANDLE: Record<string, string> = Object.fromEntries(
 const POLLING_TAB_AUTO_REFRESH_MS = 30_000;
 const AUTHORS_TAB_AUTO_REFRESH_MS = 30_000;
 const DEFAULT_DRAFT_MODEL_ID = "openai/gpt-4.1-mini";
+const DEFAULT_AUTOMATION_DRAFT_PROMPT =
+  "recommend soofi's articles that are most closely related to this post. in addition, draft a few responses to the post based on the content from the given article. use direct sentiment and verbiage from the soofi articles. in the responses, ask a thought provoking question.";
 const DRAFT_MODEL_OPTIONS = [
   "openai/gpt-5.4",
   "openai/gpt-5.4-mini",
@@ -278,6 +283,40 @@ function normalizeHandleInput(value: string): string {
   return value.replace(/^@+/, "").trim().toLowerCase();
 }
 
+function normalizeAuthorKey(value: string): string {
+  return value.replace(/\s+/g, "").trim().toLowerCase();
+}
+
+function managedCompanyDisplay(row: ManagedWatchAuthor): string {
+  return row.company.trim() || (row.companyHandle ? `@${row.companyHandle}` : "");
+}
+
+function getManagedAuthorLookupKeys(row: ManagedWatchAuthor): string[] {
+  const keys = new Set<string>();
+  const authorVariants = [row.author, ...(row.authorAliases || [])];
+  const handleVariants = [
+    row.handle,
+    ...(row.handleAliases || []),
+    ...authorVariants
+      .map((value) => AUTHOR_X_HANDLES[value] || "")
+      .filter(Boolean),
+  ];
+
+  for (const value of authorVariants) {
+    const key = normalizeAuthorKey(value);
+    if (key) keys.add(key);
+  }
+
+  for (const value of handleVariants) {
+    const handle = normalizeHandleInput(value);
+    if (!handle) continue;
+    keys.add(normalizeAuthorKey(handle));
+    keys.add(normalizeAuthorKey(`@${handle}`));
+  }
+
+  return Array.from(keys);
+}
+
 function getDateFrom(row: AuthorReport): string {
   return row.contentCreatedAtFrom || row.publishDateFrom || "";
 }
@@ -297,7 +336,7 @@ function getAuthorType(row: AuthorReport): "person" | "company" {
 
 function formatSimilarityScore(score?: number): string {
   if (!Number.isFinite(score)) return "-";
-  return String(Math.round((score as number) * 10) / 10);
+  return (score as number).toFixed(6);
 }
 
 export function ReportingDashboard({
@@ -312,6 +351,7 @@ export function ReportingDashboard({
   initialTab?: "authors" | "replies" | "polling";
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("uniqueSources");
   const [descending, setDescending] = useState(true);
@@ -333,6 +373,7 @@ export function ReportingDashboard({
   const [batchSizeInput, setBatchSizeInput] = useState("");
   const [maxPostsInput, setMaxPostsInput] = useState("");
   const [modelIdInput, setModelIdInput] = useState(DEFAULT_DRAFT_MODEL_ID);
+  const [draftPromptInput, setDraftPromptInput] = useState(DEFAULT_AUTOMATION_DRAFT_PROMPT);
   const [managedWatchAuthors, setManagedWatchAuthors] = useState<ManagedWatchAuthor[]>([]);
   const [watchlistLoading, setWatchlistLoading] = useState(false);
   const [watchlistError, setWatchlistError] = useState("");
@@ -340,39 +381,61 @@ export function ReportingDashboard({
   const [addAuthorName, setAddAuthorName] = useState("");
   const [addAuthorHandle, setAddAuthorHandle] = useState("");
   const [addAuthorCompany, setAddAuthorCompany] = useState("");
+  const [addAuthorCompanyHandle, setAddAuthorCompanyHandle] = useState("");
   const [addAuthorPostsInput, setAddAuthorPostsInput] = useState("20");
   const [addAuthorSubmitting, setAddAuthorSubmitting] = useState(false);
   const [addAuthorStatus, setAddAuthorStatus] = useState("");
+  const [editingWatchAuthorHandle, setEditingWatchAuthorHandle] = useState("");
+  const [editAuthorName, setEditAuthorName] = useState("");
+  const [editAuthorHandle, setEditAuthorHandle] = useState("");
+  const [editAuthorCompany, setEditAuthorCompany] = useState("");
+  const [editAuthorCompanyHandle, setEditAuthorCompanyHandle] = useState("");
+  const [updateAuthorSubmitting, setUpdateAuthorSubmitting] = useState(false);
+  const [updateAuthorStatus, setUpdateAuthorStatus] = useState("");
+  const [pendingTab, setPendingTab] = useState<ReportTab | null>(null);
 
   const managedHandleByAuthor = useMemo<Record<string, string>>(() => {
     const map: Record<string, string> = {};
     for (const row of managedWatchAuthors) {
-      const key = row.author.trim().toLowerCase();
-      if (!key || map[key]) continue;
       const handle = normalizeHandleInput(row.handle || "");
       if (!handle) continue;
-      map[key] = handle;
+      const keys = getManagedAuthorLookupKeys(row);
+      for (const key of keys) {
+        if (map[key]) continue;
+        map[key] = handle;
+      }
+    }
+    return map;
+  }, [managedWatchAuthors]);
+
+  const managedWatchAuthorByAuthor = useMemo<Record<string, ManagedWatchAuthor>>(() => {
+    const map: Record<string, ManagedWatchAuthor> = {};
+    for (const row of managedWatchAuthors) {
+      const keys = getManagedAuthorLookupKeys(row);
+      for (const key of keys) {
+        if (map[key]) continue;
+        map[key] = row;
+      }
     }
     return map;
   }, [managedWatchAuthors]);
 
   const authorRows = useMemo<AuthorReport[]>(() => {
     const merged = [...report.authors];
-    const existing = new Set(merged.map((row) => row.author.trim().toLowerCase()));
+    const existing = new Set(merged.map((row) => normalizeAuthorKey(row.author)));
 
     for (const row of managedWatchAuthors) {
       const author = row.author.trim();
       if (!author) continue;
-      const key = author.toLowerCase();
-      if (existing.has(key)) continue;
-      existing.add(key);
+      const aliasKeys = getManagedAuthorLookupKeys(row);
+      if (aliasKeys.some((key) => existing.has(key))) continue;
+      existing.add(normalizeAuthorKey(author));
 
-      const company = row.company.trim();
+      const company = managedCompanyDisplay(row);
       merged.push({
         author,
         records: 0,
         uniqueSources: 0,
-        backfillStatus: "Pending",
         centroidStatus: "Pending",
         companies: company ? [company] : [],
         publishDateFrom: "",
@@ -388,6 +451,72 @@ export function ReportingDashboard({
 
     return merged;
   }, [report.authors, managedWatchAuthors]);
+
+  const resolvedAuthorRows = useMemo<AuthorReport[]>(() => {
+    const mergedByAuthor = new Map<string, AuthorReport>();
+
+    for (const row of authorRows) {
+      const managed = managedWatchAuthorByAuthor[normalizeAuthorKey(row.author)];
+      const company = managed ? managedCompanyDisplay(managed) : "";
+      const resolvedRow: AuthorReport = managed
+        ? {
+            ...row,
+            author: managed.author,
+            companies: company ? [company] : row.companies,
+          }
+        : row;
+
+      const key = normalizeAuthorKey(resolvedRow.author);
+      if (!key) continue;
+
+      const existing = mergedByAuthor.get(key);
+      if (!existing) {
+        mergedByAuthor.set(key, resolvedRow);
+        continue;
+      }
+
+      mergedByAuthor.set(key, {
+        ...existing,
+        records: Math.max(existing.records, resolvedRow.records),
+        uniqueSources: Math.max(existing.uniqueSources, resolvedRow.uniqueSources),
+        centroidStatus:
+          existing.centroidStatus === "Ready" || resolvedRow.centroidStatus === "Ready"
+            ? "Ready"
+            : existing.centroidStatus || resolvedRow.centroidStatus,
+        centroidSimilarityScore:
+          existing.centroidSimilarityRaw ?? -1 >= (resolvedRow.centroidSimilarityRaw ?? -1)
+            ? existing.centroidSimilarityScore
+            : resolvedRow.centroidSimilarityScore,
+        centroidSimilarityRaw: Math.max(
+          existing.centroidSimilarityRaw ?? -1,
+          resolvedRow.centroidSimilarityRaw ?? -1
+        ),
+        companies: Array.from(new Set([...existing.companies, ...resolvedRow.companies])),
+        publishDateFrom: [existing.publishDateFrom, resolvedRow.publishDateFrom]
+          .filter(Boolean)
+          .sort((a, b) => a.localeCompare(b))[0] || "",
+        publishDateTo: [existing.publishDateTo, resolvedRow.publishDateTo]
+          .filter(Boolean)
+          .sort((a, b) => b.localeCompare(a))[0] || "",
+        contentCreatedAtFrom: [existing.contentCreatedAtFrom, resolvedRow.contentCreatedAtFrom]
+          .filter(Boolean)
+          .sort((a, b) => a.localeCompare(b))[0] || "",
+        contentCreatedAtTo: [existing.contentCreatedAtTo, resolvedRow.contentCreatedAtTo]
+          .filter(Boolean)
+          .sort((a, b) => b.localeCompare(a))[0] || "",
+        indexedAtFrom: [existing.indexedAtFrom, resolvedRow.indexedAtFrom]
+          .filter(Boolean)
+          .sort((a, b) => a.localeCompare(b))[0] || "",
+        indexedAtTo: [existing.indexedAtTo, resolvedRow.indexedAtTo]
+          .filter(Boolean)
+          .sort((a, b) => b.localeCompare(a))[0] || "",
+        uniquePublishDates: Math.max(existing.uniquePublishDates, resolvedRow.uniquePublishDates),
+        missingDateFields: Math.min(existing.missingDateFields, resolvedRow.missingDateFields),
+      });
+    }
+
+    return Array.from(mergedByAuthor.values());
+  }, [authorRows, managedWatchAuthorByAuthor]);
 
   useEffect(() => {
     try {
@@ -450,6 +579,9 @@ export function ReportingDashboard({
         setBatchSizeInput(String(settings.defaultBatchSize));
         setMaxPostsInput(String(settings.defaultMaxPostsPerAuthor));
         setModelIdInput(settings.modelId || DEFAULT_DRAFT_MODEL_ID);
+        setDraftPromptInput(
+          settings.draftResponsePrompt?.trim() || DEFAULT_AUTOMATION_DRAFT_PROMPT
+        );
         setSettingsStatus(
           `Loaded settings from ${formatDateTime(settings.updatedAt || new Date().toISOString())}.`
         );
@@ -525,6 +657,7 @@ export function ReportingDashboard({
     let pollIntervalMinutes = 0;
     let defaultBatchSize = 0;
     let defaultMaxPostsPerAuthor = 0;
+    const draftResponsePrompt = draftPromptInput.trim();
     try {
       pollIntervalMinutes = parseRequiredInteger(
         pollIntervalInput,
@@ -534,6 +667,9 @@ export function ReportingDashboard({
       );
       defaultBatchSize = parseRequiredInteger(batchSizeInput, "Batch Size", 1, 20);
       defaultMaxPostsPerAuthor = parseRequiredInteger(maxPostsInput, "Max Posts / Author", 1, 100);
+      if (!draftResponsePrompt) {
+        throw new Error("Draft prompt is required.");
+      }
     } catch (error) {
       setSettingsError(error instanceof Error ? error.message : String(error));
       setSettingsStatus("");
@@ -557,6 +693,7 @@ export function ReportingDashboard({
           defaultBatchSize,
           defaultMaxPostsPerAuthor,
           modelId: modelIdInput.trim(),
+          draftResponsePrompt,
         }),
       });
 
@@ -579,6 +716,9 @@ export function ReportingDashboard({
       setBatchSizeInput(String(updated.defaultBatchSize));
       setMaxPostsInput(String(updated.defaultMaxPostsPerAuthor));
       setModelIdInput(updated.modelId || DEFAULT_DRAFT_MODEL_ID);
+      setDraftPromptInput(
+        updated.draftResponsePrompt?.trim() || DEFAULT_AUTOMATION_DRAFT_PROMPT
+      );
       setSettingsStatus(
         `Saved settings at ${formatDateTime(updated.updatedAt || new Date().toISOString())}.`
       );
@@ -599,6 +739,7 @@ export function ReportingDashboard({
     batchSizeInput,
     maxPostsInput,
     modelIdInput,
+    draftPromptInput,
   ]);
 
   const modelOptions = useMemo(() => {
@@ -670,6 +811,7 @@ export function ReportingDashboard({
     const author = addAuthorName.trim();
     const handle = normalizeHandleInput(addAuthorHandle);
     const company = addAuthorCompany.trim();
+    const companyHandle = normalizeHandleInput(addAuthorCompanyHandle);
 
     if (!token) {
       setWatchlistError("Enter an automation token before adding an author.");
@@ -681,6 +823,10 @@ export function ReportingDashboard({
     }
     if (!handle) {
       setWatchlistError("X handle is required.");
+      return;
+    }
+    if (companyHandle && !/^[a-z0-9_]{1,15}$/.test(companyHandle)) {
+      setWatchlistError("Company X handle must be 1-15 chars using letters, numbers, or underscore.");
       return;
     }
 
@@ -703,7 +849,7 @@ export function ReportingDashboard({
           authorization: `Bearer ${token}`,
           "content-type": "application/json",
         },
-        body: JSON.stringify({ author, handle, company }),
+        body: JSON.stringify({ author, handle, company, companyHandle }),
       });
       const watchlistPayload = await watchlistResponse.json().catch(() => ({}));
       if (!watchlistResponse.ok) {
@@ -768,13 +914,123 @@ export function ReportingDashboard({
       setAddAuthorName("");
       setAddAuthorHandle("");
       setAddAuthorCompany("");
+      setAddAuthorCompanyHandle("");
       router.refresh();
     } catch (error) {
       setWatchlistError(error instanceof Error ? error.message : String(error));
     } finally {
       setAddAuthorSubmitting(false);
     }
-  }, [automationToken, addAuthorName, addAuthorHandle, addAuthorCompany, addAuthorPostsInput, router]);
+  }, [
+    automationToken,
+    addAuthorName,
+    addAuthorHandle,
+    addAuthorCompany,
+    addAuthorCompanyHandle,
+    addAuthorPostsInput,
+    router,
+  ]);
+
+  const openManagedAuthorEditor = useCallback((row: ManagedWatchAuthor) => {
+    setEditingWatchAuthorHandle(row.handle);
+    setEditAuthorName(row.author);
+    setEditAuthorHandle(row.handle);
+    setEditAuthorCompany(row.company);
+    setEditAuthorCompanyHandle(row.companyHandle || "");
+    setUpdateAuthorStatus("");
+    setWatchlistError("");
+  }, []);
+
+  const closeManagedAuthorEditor = useCallback(() => {
+    setEditingWatchAuthorHandle("");
+    setEditAuthorName("");
+    setEditAuthorHandle("");
+    setEditAuthorCompany("");
+    setEditAuthorCompanyHandle("");
+    setUpdateAuthorStatus("");
+  }, []);
+
+  const updateManagedAuthor = useCallback(async () => {
+    const token = automationToken.trim();
+    const originalHandle = normalizeHandleInput(editingWatchAuthorHandle);
+    const author = editAuthorName.trim();
+    const handle = normalizeHandleInput(editAuthorHandle);
+    const company = editAuthorCompany.trim();
+    const companyHandle = normalizeHandleInput(editAuthorCompanyHandle);
+
+    if (!token) {
+      setWatchlistError("Enter an automation token before updating an author.");
+      return;
+    }
+    if (!originalHandle) {
+      setWatchlistError("No managed author is selected for editing.");
+      return;
+    }
+    if (!author) {
+      setWatchlistError("Author name is required.");
+      return;
+    }
+    if (!handle) {
+      setWatchlistError("X handle is required.");
+      return;
+    }
+    if (companyHandle && !/^[a-z0-9_]{1,15}$/.test(companyHandle)) {
+      setWatchlistError("Company X handle must be 1-15 chars using letters, numbers, or underscore.");
+      return;
+    }
+
+    setUpdateAuthorSubmitting(true);
+    setWatchlistError("");
+    setUpdateAuthorStatus("");
+
+    try {
+      const response = await fetch("/api/automation/watchlist", {
+        method: "PATCH",
+        headers: {
+          authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          originalHandle,
+          author,
+          handle,
+          company,
+          companyHandle,
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message =
+          typeof payload?.message === "string"
+            ? payload.message
+            : `Failed to update author (HTTP ${response.status})`;
+        throw new Error(message);
+      }
+
+      const nextAuthors = Array.isArray((payload as { authors?: ManagedWatchAuthor[] }).authors)
+        ? ((payload as { authors?: ManagedWatchAuthor[] }).authors ?? [])
+        : [];
+      setManagedWatchAuthors(nextAuthors);
+      setEditingWatchAuthorHandle(handle);
+      setEditAuthorHandle(handle);
+      setUpdateAuthorStatus(
+        originalHandle === handle ? `Updated @${handle}.` : `Updated @${originalHandle} to @${handle}.`
+      );
+      router.refresh();
+    } catch (error) {
+      setWatchlistError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setUpdateAuthorSubmitting(false);
+    }
+  }, [
+    automationToken,
+    editingWatchAuthorHandle,
+    editAuthorName,
+    editAuthorHandle,
+    editAuthorCompany,
+    editAuthorCompanyHandle,
+    router,
+  ]);
 
   const fallbackTab = useMemo<ReportTab>(() => {
     if (initialTab === "replies") return "soofiResponses";
@@ -791,6 +1047,12 @@ export function ReportingDashboard({
     }
     return fallbackTab;
   }, [fallbackTab, repliesReport, monitorRunsReport]);
+
+  const visibleActiveTab = pendingTab ?? activeTab;
+
+  useEffect(() => {
+    setPendingTab(null);
+  }, [pathname]);
 
   useEffect(() => {
     if (activeTab !== "pollingRuns") return;
@@ -876,7 +1138,7 @@ export function ReportingDashboard({
   const normalizedQuery = query.trim().toLowerCase();
 
   const filtered = useMemo(() => {
-    const rows = authorRows.filter((row) => {
+    const rows = resolvedAuthorRows.filter((row) => {
       if (/test|temporal|deploy/i.test(row.author)) {
         return false;
       }
@@ -885,7 +1147,6 @@ export function ReportingDashboard({
       return (
         row.author.toLowerCase().includes(normalizedQuery) ||
         companyText.includes(normalizedQuery) ||
-        (row.backfillStatus || "Pending").toLowerCase().includes(normalizedQuery) ||
         (row.centroidStatus || "Pending").toLowerCase().includes(normalizedQuery)
       );
     });
@@ -916,11 +1177,11 @@ export function ReportingDashboard({
         return a.author.localeCompare(b.author) * dir;
       }
       if (sortKey === "similarityToSoofi") {
-        const aScore = Number.isFinite(a.centroidSimilarityScore ?? NaN)
-          ? (a.centroidSimilarityScore as number)
+        const aScore = Number.isFinite(a.centroidSimilarityRaw ?? NaN)
+          ? (a.centroidSimilarityRaw as number)
           : -1;
-        const bScore = Number.isFinite(b.centroidSimilarityScore ?? NaN)
-          ? (b.centroidSimilarityScore as number)
+        const bScore = Number.isFinite(b.centroidSimilarityRaw ?? NaN)
+          ? (b.centroidSimilarityRaw as number)
           : -1;
         if (aScore !== bScore) return (aScore - bScore) * dir;
         return a.author.localeCompare(b.author) * dir;
@@ -929,7 +1190,7 @@ export function ReportingDashboard({
     });
 
     return rows;
-  }, [authorRows, normalizedQuery, sortKey, descending]);
+  }, [resolvedAuthorRows, normalizedQuery, sortKey, descending]);
 
   const visibleTotals = useMemo(
     () => ({
@@ -1209,8 +1470,21 @@ export function ReportingDashboard({
           <Link
             href={tabToPath("authors")}
             className={`${styles.tabButton} ${
-              activeTab === "authors" ? styles.tabButtonActive : ""
+              visibleActiveTab === "authors" ? styles.tabButtonActive : ""
             }`}
+            onClick={(event) => {
+              if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              ) {
+                return;
+              }
+              setPendingTab("authors");
+            }}
           >
             Authors in RAG
           </Link>
@@ -1218,8 +1492,21 @@ export function ReportingDashboard({
             <Link
               href={tabToPath("soofiResponses")}
               className={`${styles.tabButton} ${
-                activeTab === "soofiResponses" ? styles.tabButtonActive : ""
+                visibleActiveTab === "soofiResponses" ? styles.tabButtonActive : ""
               }`}
+              onClick={(event) => {
+                if (
+                  event.defaultPrevented ||
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                ) {
+                  return;
+                }
+                setPendingTab("soofiResponses");
+              }}
             >
               Soofi Replies
             </Link>
@@ -1228,8 +1515,21 @@ export function ReportingDashboard({
             <Link
               href={tabToPath("pollingRuns")}
               className={`${styles.tabButton} ${
-                activeTab === "pollingRuns" ? styles.tabButtonActive : ""
+                visibleActiveTab === "pollingRuns" ? styles.tabButtonActive : ""
               }`}
+              onClick={(event) => {
+                if (
+                  event.defaultPrevented ||
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                ) {
+                  return;
+                }
+                setPendingTab("pollingRuns");
+              }}
             >
               Polling Runs
             </Link>
@@ -1398,7 +1698,8 @@ export function ReportingDashboard({
                     !pollIntervalInput.trim() ||
                     !batchSizeInput.trim() ||
                     !maxPostsInput.trim() ||
-                    !modelIdInput.trim()
+                    !modelIdInput.trim() ||
+                    !draftPromptInput.trim()
                   }
                 >
                   {settingsSaving ? "Saving..." : "Save Settings"}
@@ -1463,6 +1764,15 @@ export function ReportingDashboard({
                       </select>
                     </label>
                   </div>
+                  <label>
+                    Draft Response Prompt
+                    <textarea
+                      rows={5}
+                      value={draftPromptInput}
+                      onChange={(event) => setDraftPromptInput(event.target.value)}
+                      placeholder="Prompt used for article recommendations and drafted responses."
+                    />
+                  </label>
                 </>
               ) : null}
             </section>
@@ -1845,6 +2155,15 @@ export function ReportingDashboard({
                   />
                 </label>
                 <label>
+                  Company X Handle (optional)
+                  <input
+                    type="text"
+                    value={addAuthorCompanyHandle}
+                    onChange={(event) => setAddAuthorCompanyHandle(event.target.value)}
+                    placeholder="e.g. dragonfly_xyz (or @dragonfly_xyz)"
+                  />
+                </label>
+                <label>
                   Initial Posts to Ingest
                   <input
                     type="number"
@@ -1876,6 +2195,81 @@ export function ReportingDashboard({
               ) : (
                 <p className={styles.settingsHint}>No custom authors added yet.</p>
               )}
+            </section>
+          ) : null}
+
+          {editingWatchAuthorHandle ? (
+            <section className={styles.settingsCard}>
+              <h3>Edit Author X Account</h3>
+              <p className={styles.settingsHint}>
+                Update the managed watchlist entry used by polling. Existing RAG blobs are not renamed retroactively.
+              </p>
+              <label>
+                Automation Token
+                <input
+                  type="password"
+                  value={automationToken}
+                  onChange={(event) => setAutomationToken(event.target.value)}
+                  placeholder="AUTOMATION_TRIGGER_TOKEN or CRON_SECRET"
+                />
+              </label>
+              {watchlistError ? <p className={styles.settingsError}>{watchlistError}</p> : null}
+              {updateAuthorStatus ? <p className={styles.settingsStatus}>{updateAuthorStatus}</p> : null}
+              <div className={styles.settingsGrid}>
+                <label>
+                  Author Name
+                  <input
+                    type="text"
+                    value={editAuthorName}
+                    onChange={(event) => setEditAuthorName(event.target.value)}
+                    placeholder="e.g. Jane Doe"
+                  />
+                </label>
+                <label>
+                  X Handle
+                  <input
+                    type="text"
+                    value={editAuthorHandle}
+                    onChange={(event) => setEditAuthorHandle(event.target.value)}
+                    placeholder="e.g. janedoe (or @janedoe)"
+                  />
+                </label>
+                <label>
+                  Company (optional)
+                  <input
+                    type="text"
+                    value={editAuthorCompany}
+                    onChange={(event) => setEditAuthorCompany(event.target.value)}
+                    placeholder="e.g. dragonfly"
+                  />
+                </label>
+                <label>
+                  Company X Handle (optional)
+                  <input
+                    type="text"
+                    value={editAuthorCompanyHandle}
+                    onChange={(event) => setEditAuthorCompanyHandle(event.target.value)}
+                    placeholder="e.g. dragonfly_xyz (or @dragonfly_xyz)"
+                  />
+                </label>
+              </div>
+              <div className={styles.settingsActions}>
+                <button
+                  type="button"
+                  onClick={() => void updateManagedAuthor()}
+                  disabled={updateAuthorSubmitting}
+                >
+                  {updateAuthorSubmitting ? "Saving..." : "Save Changes"}
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryActionButton}
+                  onClick={closeManagedAuthorEditor}
+                  disabled={updateAuthorSubmitting}
+                >
+                  Cancel
+                </button>
+              </div>
             </section>
           ) : null}
 
@@ -1913,7 +2307,6 @@ export function ReportingDashboard({
                       <span className={styles.sortIcon}>{sortIcon("uniqueSources")}</span>
                     </button>
                   </th>
-                  <th>Backfill Status</th>
                   <th className={styles.sortableHeader}>
                     <button
                       className={styles.sortButton}
@@ -1944,18 +2337,39 @@ export function ReportingDashboard({
                       <span className={styles.sortIcon}>{sortIcon("dateRange")}</span>
                     </button>
                   </th>
+                  <th>Manage</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((row) => {
+                  const managedAuthor = managedWatchAuthorByAuthor[normalizeAuthorKey(row.author)];
                   const authorType = getAuthorType(row);
                   const authorTypeLabel =
                     authorType === "company" ? "Company account" : "Person account";
                   const authorHandle =
-                    AUTHOR_X_HANDLES[row.author] || managedHandleByAuthor[row.author.toLowerCase()] || "";
-                  const hasCompanyLink = row.companies.some((company) =>
-                    Boolean(COMPANY_X_HANDLES[company.toLowerCase()] || "")
-                  );
+                    managedAuthor?.handle ||
+                    AUTHOR_X_HANDLES[row.author] ||
+                    managedHandleByAuthor[normalizeAuthorKey(row.author)] ||
+                    "";
+                  const resolveCompanyHandle = (company: string): string => {
+                    const companyKey = company.trim();
+                    if (!companyKey) return "";
+                    if (managedAuthor?.companyHandle) {
+                      const managedCompany = managedCompanyDisplay(managedAuthor);
+                      if (!managedCompany || managedCompany === companyKey) {
+                        return managedAuthor.companyHandle;
+                      }
+                    }
+                    if (companyKey.startsWith("@")) {
+                      return normalizeHandleInput(companyKey);
+                    }
+                    const builtInHandle = COMPANY_X_HANDLES[companyKey.toLowerCase()] || "";
+                    if (builtInHandle) return builtInHandle;
+                    return /^[a-z0-9_]{1,15}$/i.test(companyKey)
+                      ? normalizeHandleInput(companyKey)
+                      : "";
+                  };
+                  const hasCompanyLink = row.companies.some((company) => Boolean(resolveCompanyHandle(company)));
                   return (
                     <tr key={row.author}>
                       <td className={authorHandle ? styles.linkCell : undefined}>
@@ -2001,7 +2415,7 @@ export function ReportingDashboard({
                           (() => {
                             if (row.companies.length === 1) {
                               const company = row.companies[0];
-                              const handle = COMPANY_X_HANDLES[company.toLowerCase()] || "";
+                              const handle = resolveCompanyHandle(company);
                               return handle ? (
                                 <a
                                   className={styles.cellLink}
@@ -2019,7 +2433,7 @@ export function ReportingDashboard({
                             return (
                               <div className={styles.companyCellList}>
                                 {row.companies.map((company, index) => {
-                                  const handle = COMPANY_X_HANDLES[company.toLowerCase()] || "";
+                                  const handle = resolveCompanyHandle(company);
                                   const key = `${row.author}-${company}-${index}`;
                                   return handle ? (
                                     <a
@@ -2046,17 +2460,6 @@ export function ReportingDashboard({
                       <td>
                         <span
                           className={`${styles.backfillStatusBadge} ${
-                            row.backfillStatus === "Ready"
-                              ? styles.backfillStatusReady
-                              : styles.backfillStatusPending
-                          }`}
-                        >
-                          {row.backfillStatus || "Pending"}
-                        </span>
-                      </td>
-                      <td>
-                        <span
-                          className={`${styles.backfillStatusBadge} ${
                             row.centroidStatus === "Ready"
                               ? styles.backfillStatusReady
                               : styles.backfillStatusPending
@@ -2065,11 +2468,30 @@ export function ReportingDashboard({
                           {row.centroidStatus || "Pending"}
                         </span>
                       </td>
-                      <td title={Number.isFinite(row.centroidSimilarityRaw ?? NaN) ? `Raw cosine: ${row.centroidSimilarityRaw}` : undefined}>
-                        {formatSimilarityScore(row.centroidSimilarityScore)}
+                      <td
+                        title={
+                          Number.isFinite(row.centroidSimilarityRaw ?? NaN)
+                            ? `Cosine similarity: ${row.centroidSimilarityRaw}`
+                            : undefined
+                        }
+                      >
+                        {formatSimilarityScore(row.centroidSimilarityRaw)}
                       </td>
                       <td>
                         {formatDate(getDateFrom(row))} to {formatDate(getDateTo(row))}
+                      </td>
+                      <td>
+                        {managedAuthor ? (
+                          <button
+                            type="button"
+                            className={styles.rowActionButton}
+                            onClick={() => openManagedAuthorEditor(managedAuthor)}
+                          >
+                            Edit
+                          </button>
+                        ) : (
+                          "-"
+                        )}
                       </td>
                     </tr>
                   );

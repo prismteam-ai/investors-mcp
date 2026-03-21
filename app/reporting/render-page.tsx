@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { ComponentProps } from "react";
 import { list } from "@vercel/blob";
 import fallbackReport from "@/data/reports/ingestion-report.json";
+import { loadManagedWatchAuthors } from "@/lib/automation/watchlist";
 import { fetchInvestorVectorsByIds } from "@/lib/upstash/vectorIndex";
 import { ReportingDashboard } from "./reporting-dashboard";
 
@@ -25,7 +26,7 @@ type AuthorIngestionDelta = {
   indexedAtFrom: string;
   indexedAtTo: string;
 };
-type BackfillStatus = "Ready" | "Pending";
+type ReadyState = "Ready" | "Pending";
 type AuthorCentroidSimilarity = {
   score: number;
   raw: number;
@@ -181,42 +182,14 @@ async function listBlobPage(
   }
 }
 
-async function loadBackfillStatusByAuthor(authors: string[]): Promise<Map<string, BackfillStatus>> {
-  const backfillStatusByAuthor = new Map<string, BackfillStatus>();
-  if (!authors.length) return backfillStatusByAuthor;
-
-  for (const author of authors) {
-    backfillStatusByAuthor.set(normalizeAuthor(author), "Pending");
-  }
-
-  try {
-    const migrationReport = await loadJson<{
-      markers?: Array<{
-        author?: string;
-        ready?: boolean;
-      }>;
-    }>("data/reports/migrate-legacy-investor-schema-20260311-postcheck.json");
-
-    for (const marker of migrationReport.markers || []) {
-      const authorNormalized = normalizeAuthor(marker.author || "");
-      if (!authorNormalized || !backfillStatusByAuthor.has(authorNormalized)) continue;
-      backfillStatusByAuthor.set(authorNormalized, marker.ready ? "Ready" : "Pending");
-    }
-  } catch {
-    // Leave default Pending when the migration report is unavailable.
-  }
-
-  return backfillStatusByAuthor;
-}
-
 async function loadCentroidSimilarityByAuthor(
   authors: string[],
   anchorAuthor = SOOFI_AUTHOR
 ): Promise<{
-  centroidStatusByAuthor: Map<string, BackfillStatus>;
+  centroidStatusByAuthor: Map<string, ReadyState>;
   centroidSimilarityByAuthor: Map<string, AuthorCentroidSimilarity>;
 }> {
-  const centroidStatusByAuthor = new Map<string, BackfillStatus>();
+  const centroidStatusByAuthor = new Map<string, ReadyState>();
   const similarityByAuthor = new Map<string, AuthorCentroidSimilarity>();
   const uniqueAuthors = Array.from(
     new Set(authors.map((author) => normalizeAuthor(author)).filter(Boolean))
@@ -573,22 +546,177 @@ function mergeIngestionReportWithDeltas(
   };
 }
 
+function mergeIngestionReportWithRows(
+  baseReport: IngestionReport,
+  supplementalRows: IngestionReport["authors"]
+): IngestionReport {
+  if (!supplementalRows.length) return baseReport;
+
+  const byAuthor = new Map<string, IngestionReport["authors"][number]>();
+  for (const row of baseReport.authors) {
+    byAuthor.set(normalizeAuthor(row.author), {
+      ...row,
+      companies: [...row.companies],
+    });
+  }
+
+  for (const row of supplementalRows) {
+    const key = normalizeAuthor(row.author);
+    if (!key) continue;
+    byAuthor.set(key, {
+      ...row,
+      companies: [...row.companies],
+    });
+  }
+
+  const authors = Array.from(byAuthor.values()).sort((a, b) => a.author.localeCompare(b.author));
+  return {
+    ...baseReport,
+    generatedAt: new Date().toISOString(),
+    totals: {
+      ...baseReport.totals,
+      authors: authors.length,
+      records: authors.reduce((sum, row) => sum + row.records, 0),
+      uniqueSources: authors.reduce((sum, row) => sum + row.uniqueSources, 0),
+    },
+    authors,
+  };
+}
+
 function applyAuthorStatusesToReport(
   report: IngestionReport,
-  backfillStatusByAuthor: Map<string, BackfillStatus>,
-  centroidStatusByAuthor: Map<string, BackfillStatus>,
+  centroidStatusByAuthor: Map<string, ReadyState>,
   centroidSimilarityByAuthor: Map<string, AuthorCentroidSimilarity>
 ): IngestionReport {
   return {
     ...report,
     authors: report.authors.map((row) => ({
       ...row,
-      backfillStatus: backfillStatusByAuthor.get(normalizeAuthor(row.author)) || "Pending",
       centroidStatus: centroidStatusByAuthor.get(normalizeAuthor(row.author)) || "Pending",
       centroidSimilarityScore: centroidSimilarityByAuthor.get(normalizeAuthor(row.author))?.score,
       centroidSimilarityRaw: centroidSimilarityByAuthor.get(normalizeAuthor(row.author))?.raw,
     })),
   };
+}
+
+async function loadAuthorRowsFromBlobs(
+  managedAuthors: Array<{ author: string; company?: string }>
+): Promise<IngestionReport["authors"]> {
+  const uniqueAuthors = Array.from(
+    new Map(
+      managedAuthors
+        .map((row) => {
+          const author = normalizeSpace(row.author);
+          const authorNormalized = normalizeAuthor(author);
+          if (!authorNormalized) return null;
+          return [authorNormalized, { author, company: normalizeSpace(row.company) }] as const;
+        })
+        .filter(
+          (
+            row
+          ): row is readonly [string, { author: string; company: string }] => Boolean(row)
+        )
+    ).values()
+  );
+
+  const rows = await mapWithConcurrency(uniqueAuthors, 4, async ({ author, company }) => {
+    const authorNormalized = normalizeAuthor(author);
+    if (!authorNormalized) return null;
+
+    const blobs: Awaited<ReturnType<typeof list>>["blobs"] = [];
+    let cursor: string | undefined;
+    const prefix = `investors/${authorNormalized}/`;
+
+    while (true) {
+      const page = await listBlobPage(prefix, 1000, cursor);
+      if (!page) break;
+      blobs.push(...page.blobs);
+      if (!page.hasMore || !page.cursor) break;
+      cursor = page.cursor;
+    }
+
+    if (!blobs.length) return null;
+
+    const sourceUris = new Set<string>();
+    const publishDates = new Set<string>();
+    const companies = new Set<string>(company ? [company] : []);
+    let resolvedAuthor = author;
+    let contentCreatedAtFrom = "";
+    let contentCreatedAtTo = "";
+    let indexedAtFrom = "";
+    let indexedAtTo = "";
+    let missingDateFields = 0;
+
+    const records = await mapWithConcurrency(blobs, 20, async (blob) => {
+      try {
+        const response = await fetch(blob.url, { cache: "no-store" });
+        if (!response.ok) return null;
+        return (await response.json()) as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    });
+
+    for (const [index, record] of records.entries()) {
+      if (!record) continue;
+
+      const inferredSegmentType = inferStructuredSegmentFromBlobPath(blobs[index]?.pathname || "", prefix);
+      if (!["post_full", "article_full", "article_paragraph"].includes(inferredSegmentType)) {
+        continue;
+      }
+
+      const recordAuthor = normalizeSpace(record.author);
+      if (recordAuthor) resolvedAuthor = recordAuthor;
+
+      const recordCompany = normalizeSpace(record.company);
+      if (recordCompany) companies.add(recordCompany);
+
+      const sourceUri = normalizeSpace(record.sourceUri).toLowerCase();
+      if (sourceUri) sourceUris.add(sourceUri);
+
+      const contentCreatedAt = safeIso(record.contentCreatedAt);
+      if (contentCreatedAt) {
+        contentCreatedAtFrom = minDate(contentCreatedAtFrom, contentCreatedAt);
+        contentCreatedAtTo = maxDate(contentCreatedAtTo, contentCreatedAt);
+      }
+
+      const indexedAt = safeIso(record.createdAt);
+      if (indexedAt) {
+        indexedAtFrom = minDate(indexedAtFrom, indexedAt);
+        indexedAtTo = maxDate(indexedAtTo, indexedAt);
+      }
+
+      const publishDate =
+        normalizeSpace(record.date) || (contentCreatedAt ? contentCreatedAt.slice(0, 10) : "");
+      if (publishDate) {
+        publishDates.add(publishDate);
+      } else {
+        missingDateFields += 1;
+      }
+    }
+
+    if (!sourceUris.size && !publishDates.size && !contentCreatedAtFrom && !indexedAtFrom) {
+      return null;
+    }
+
+    const sortedPublishDates = [...publishDates].sort((a, b) => a.localeCompare(b));
+    return {
+      author: resolvedAuthor,
+      records: sourceUris.size,
+      uniqueSources: sourceUris.size,
+      companies: [...companies].sort((a, b) => a.localeCompare(b)),
+      publishDateFrom: sortedPublishDates[0] || "",
+      publishDateTo: sortedPublishDates[sortedPublishDates.length - 1] || "",
+      contentCreatedAtFrom,
+      contentCreatedAtTo,
+      indexedAtFrom,
+      indexedAtTo,
+      uniquePublishDates: publishDates.size,
+      missingDateFields,
+    };
+  });
+
+  return rows.filter((row): row is IngestionReport["authors"][number] => Boolean(row));
 }
 
 async function loadMonitorRunsFromBlobs(): Promise<MonitorRunsLoadResult> {
@@ -1011,15 +1139,23 @@ export async function ReportingDashboardData({
   let monitorRunsReport = emptyMonitorRunsReport();
 
   if (initialTab === "authors") {
-    const baseReport = await reportPromise;
-    const reportAuthors = baseReport.authors.map((row) => row.author);
-    const [backfillStatusByAuthor, centroidMetrics] = await Promise.all([
-      loadBackfillStatusByAuthor(reportAuthors),
-      loadCentroidSimilarityByAuthor(reportAuthors),
+    const [baseReport, monitorRunsLoad, managedWatchAuthors] = await Promise.all([
+      reportPromise,
+      loadMonitorRunsFromBlobs(),
+      loadManagedWatchAuthors(),
     ]);
+    const liveReport = mergeIngestionReportWithDeltas(baseReport, monitorRunsLoad.authorDeltas);
+    const existingAuthors = new Set(liveReport.authors.map((row) => normalizeAuthor(row.author)));
+    const missingManagedAuthors = managedWatchAuthors.filter(
+      (row) => !existingAuthors.has(normalizeAuthor(row.author))
+    );
+    const managedAuthorRows = await loadAuthorRowsFromBlobs(missingManagedAuthors);
+    const mergedReport = mergeIngestionReportWithRows(liveReport, managedAuthorRows);
+    const centroidMetrics = await loadCentroidSimilarityByAuthor(
+      mergedReport.authors.map((row) => row.author)
+    );
     report = applyAuthorStatusesToReport(
-      baseReport,
-      backfillStatusByAuthor,
+      mergedReport,
       centroidMetrics.centroidStatusByAuthor,
       centroidMetrics.centroidSimilarityByAuthor
     );

@@ -2,6 +2,7 @@ import { isAutomationAuthorized } from "@/lib/automation/auth";
 import {
   addManagedWatchAuthor,
   loadManagedWatchAuthors,
+  updateManagedWatchAuthor,
 } from "@/lib/automation/watchlist";
 
 export const runtime = "nodejs";
@@ -21,12 +22,20 @@ function normalizeWhitespace(value: unknown): string {
     .trim();
 }
 
-function parseBodyToEntry(body: unknown): { author: string; handle: string; company: string } {
+function parseBodyToEntry(body: unknown): {
+  originalHandle: string;
+  author: string;
+  handle: string;
+  company: string;
+  companyHandle: string;
+} {
   const source = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
   return {
+    originalHandle: normalizeWhitespace(source.originalHandle),
     author: normalizeWhitespace(source.author),
     handle: normalizeWhitespace(source.handle),
     company: normalizeWhitespace(source.company),
+    companyHandle: normalizeWhitespace(source.companyHandle),
   };
 }
 
@@ -76,6 +85,34 @@ export async function POST(req: Request): Promise<Response> {
   } catch (error) {
     return jsonResponse(400, {
       error: "watchlist-write-failed",
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+export async function PATCH(req: Request): Promise<Response> {
+  if (!isAutomationAuthorized(req)) {
+    return jsonResponse(401, {
+      error: "unauthorized",
+      message:
+        "Missing or invalid automation token. Provide Authorization: Bearer <AUTOMATION_TRIGGER_TOKEN> or CRON_SECRET.",
+    });
+  }
+
+  try {
+    const body = await req.json().catch(() => ({}));
+    const entry = parseBodyToEntry(body);
+    const result = await updateManagedWatchAuthor(entry);
+
+    return jsonResponse(200, {
+      ok: true,
+      updated: result.updated,
+      authors: result.authors,
+      watchlistBlobPath: result.pathname,
+    });
+  } catch (error) {
+    return jsonResponse(400, {
+      error: "watchlist-update-failed",
       message: error instanceof Error ? error.message : String(error),
     });
   }

@@ -22,6 +22,8 @@ export const DEFAULT_RESPONSE_TONES = [
   "disagree",
   "other",
 ];
+export const DEFAULT_DRAFT_RESPONSE_PROMPT =
+  "recommend soofi's articles that are most closely related to this post. in addition, draft a few responses to the post based on the content from the given article. use direct sentiment and verbiage from the soofi articles. in the responses, ask a thought provoking question.";
 
 export type MonitorAutomationSettings = {
   version: 1;
@@ -33,6 +35,7 @@ export type MonitorAutomationSettings = {
   defaultTopK: number;
   modelId: string;
   responseTones: string[];
+  draftResponsePrompt: string;
 };
 
 export const DEFAULT_MONITOR_SETTINGS: MonitorAutomationSettings = {
@@ -45,6 +48,7 @@ export const DEFAULT_MONITOR_SETTINGS: MonitorAutomationSettings = {
   defaultTopK: 6,
   modelId: process.env.RAG_AUTOREPLY_MODEL || "openai/gpt-4.1-mini",
   responseTones: DEFAULT_RESPONSE_TONES,
+  draftResponsePrompt: DEFAULT_DRAFT_RESPONSE_PROMPT,
 };
 
 function safeIso(value: unknown, fallback = ""): string {
@@ -139,6 +143,10 @@ function normalizeSettings(input: unknown, fallbackUpdatedAt: string): MonitorAu
     defaultTopK: clampInt(source.defaultTopK, defaults.defaultTopK, TOP_K_MIN, TOP_K_MAX),
     modelId: cleanText(source.modelId, defaults.modelId).slice(0, 120),
     responseTones: normalizeResponseTones(source.responseTones, defaults.responseTones),
+    draftResponsePrompt: cleanText(source.draftResponsePrompt, defaults.draftResponsePrompt).slice(
+      0,
+      4000
+    ),
   };
 }
 
