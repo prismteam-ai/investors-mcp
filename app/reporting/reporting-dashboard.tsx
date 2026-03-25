@@ -133,6 +133,7 @@ type AutomationSettings = {
 };
 
 type ManagedWatchAuthor = {
+  id: string;
   author: string;
   authorAliases: string[];
   handle: string;
@@ -428,6 +429,7 @@ export function ReportingDashboard({
   const [addAuthorPostsInput, setAddAuthorPostsInput] = useState("20");
   const [addAuthorSubmitting, setAddAuthorSubmitting] = useState(false);
   const [addAuthorStatus, setAddAuthorStatus] = useState("");
+  const [editingWatchAuthorId, setEditingWatchAuthorId] = useState("");
   const [editingWatchAuthorHandle, setEditingWatchAuthorHandle] = useState("");
   const [editAuthorName, setEditAuthorName] = useState("");
   const [editAuthorHandle, setEditAuthorHandle] = useState("");
@@ -980,6 +982,7 @@ export function ReportingDashboard({
   ]);
 
   const openManagedAuthorEditor = useCallback((row: ManagedWatchAuthor) => {
+    setEditingWatchAuthorId(row.id || "");
     setEditingWatchAuthorHandle(row.handle);
     setEditAuthorName(row.author);
     setEditAuthorHandle(row.handle);
@@ -990,6 +993,7 @@ export function ReportingDashboard({
   }, []);
 
   const closeManagedAuthorEditor = useCallback(() => {
+    setEditingWatchAuthorId("");
     setEditingWatchAuthorHandle("");
     setEditAuthorName("");
     setEditAuthorHandle("");
@@ -1000,6 +1004,7 @@ export function ReportingDashboard({
 
   const updateManagedAuthor = useCallback(async () => {
     const token = automationToken.trim();
+    const id = editingWatchAuthorId.trim();
     const originalHandle = normalizeHandleInput(editingWatchAuthorHandle);
     const author = editAuthorName.trim();
     const handle = normalizeHandleInput(editAuthorHandle);
@@ -1010,16 +1015,12 @@ export function ReportingDashboard({
       setWatchlistError("Enter an automation token before updating an author.");
       return;
     }
-    if (!originalHandle) {
-      setWatchlistError("No managed author is selected for editing.");
-      return;
-    }
     if (!author) {
       setWatchlistError("Author name is required.");
       return;
     }
-    if (!handle) {
-      setWatchlistError("X handle is required.");
+    if (handle && !/^[a-z0-9_]{1,15}$/.test(handle)) {
+      setWatchlistError("X handle must be 1-15 chars using letters, numbers, or underscore.");
       return;
     }
     if (companyHandle && !/^[a-z0-9_]{1,15}$/.test(companyHandle)) {
@@ -1039,6 +1040,7 @@ export function ReportingDashboard({
           "content-type": "application/json",
         },
         body: JSON.stringify({
+          id,
           originalHandle,
           author,
           handle,
@@ -1059,11 +1061,19 @@ export function ReportingDashboard({
         ? ((payload as { authors?: ManagedWatchAuthor[] }).authors ?? [])
         : [];
       setManagedWatchAuthors(nextAuthors);
+      const updatedAuthor = (payload as { updated?: ManagedWatchAuthor }).updated;
+      setEditingWatchAuthorId(updatedAuthor?.id || id);
       setEditingWatchAuthorHandle(handle);
       setEditAuthorHandle(handle);
-      setUpdateAuthorStatus(
-        originalHandle === handle ? `Updated @${handle}.` : `Updated @${originalHandle} to @${handle}.`
-      );
+      if (originalHandle && handle) {
+        setUpdateAuthorStatus(
+          originalHandle === handle ? `Updated @${handle}.` : `Updated @${originalHandle} to @${handle}.`
+        );
+      } else if (handle) {
+        setUpdateAuthorStatus(`Updated ${author} with @${handle}.`);
+      } else {
+        setUpdateAuthorStatus(`Updated ${author}.`);
+      }
       router.refresh();
     } catch (error) {
       setWatchlistError(error instanceof Error ? error.message : String(error));
@@ -1072,6 +1082,7 @@ export function ReportingDashboard({
     }
   }, [
     automationToken,
+    editingWatchAuthorId,
     editingWatchAuthorHandle,
     editAuthorName,
     editAuthorHandle,
@@ -2236,26 +2247,27 @@ export function ReportingDashboard({
                   {addAuthorSubmitting ? "Adding..." : "Add Author + Ingest"}
                 </button>
               </div>
-              <p className={styles.settingsHint}>Managed custom authors: {managedWatchAuthors.length}</p>
+              <p className={styles.settingsHint}>Managed authors: {managedWatchAuthors.length}</p>
               {managedWatchAuthors.length > 0 ? (
                 <div className={styles.watchlistPills}>
                   {managedWatchAuthors.map((row) => (
-                    <span key={row.handle} className={styles.watchlistPill}>
-                      @{row.handle} - {row.author}
+                    <span key={row.id || `${row.author}-${row.handle}`} className={styles.watchlistPill}>
+                      {row.handle ? `@${row.handle} - ${row.author}` : row.author}
                     </span>
                   ))}
                 </div>
               ) : (
-                <p className={styles.settingsHint}>No custom authors added yet.</p>
+                <p className={styles.settingsHint}>No managed authors added yet.</p>
               )}
             </section>
           ) : null}
 
-          {editingWatchAuthorHandle ? (
+          {editingWatchAuthorId || editingWatchAuthorHandle ? (
             <section className={styles.settingsCard}>
               <h3>Edit Author X Account</h3>
               <p className={styles.settingsHint}>
-                Update the managed watchlist entry used by polling. Existing RAG blobs are not renamed retroactively.
+                Update the managed author registry. Polling only uses rows that have an X handle. Existing RAG blobs
+                are not renamed retroactively.
               </p>
               <label>
                 Automation Token
@@ -2279,7 +2291,7 @@ export function ReportingDashboard({
                   />
                 </label>
                 <label>
-                  X Handle
+                  X Handle (optional)
                   <input
                     type="text"
                     value={editAuthorHandle}
@@ -2396,6 +2408,18 @@ export function ReportingDashboard({
               <tbody>
                 {filtered.map((row) => {
                   const managedAuthor = managedWatchAuthorByAuthor[normalizeAuthorKey(row.author)];
+                  const editableAuthor =
+                    managedAuthor ||
+                    ({
+                      id: "",
+                      author: row.author,
+                      authorAliases: [],
+                      handle: "",
+                      handleAliases: [],
+                      company: row.companies[0] || "",
+                      companyHandle: "",
+                      createdAt: "",
+                    } satisfies ManagedWatchAuthor);
                   const authorType = getAuthorType(row);
                   const authorTypeLabel =
                     authorType === "company" ? "Company account" : "Person account";
@@ -2534,17 +2558,13 @@ export function ReportingDashboard({
                         {formatDate(getDateFrom(row))} to {formatDate(getDateTo(row))}
                       </td>
                       <td>
-                        {managedAuthor ? (
-                          <button
-                            type="button"
-                            className={styles.rowActionButton}
-                            onClick={() => openManagedAuthorEditor(managedAuthor)}
-                          >
-                            Edit
-                          </button>
-                        ) : (
-                          "-"
-                        )}
+                        <button
+                          type="button"
+                          className={styles.rowActionButton}
+                          onClick={() => openManagedAuthorEditor(editableAuthor)}
+                        >
+                          Edit
+                        </button>
                       </td>
                     </tr>
                   );

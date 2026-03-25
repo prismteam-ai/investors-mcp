@@ -112,6 +112,7 @@ export async function POST(req: Request): Promise<Response> {
     return jsonResponse(200, {
       ok: true,
       settings: saved.settings,
+      settingsPath: saved.pathname,
       settingsBlobPath: saved.pathname,
     });
   } catch (error) {

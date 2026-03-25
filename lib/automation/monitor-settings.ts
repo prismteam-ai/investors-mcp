@@ -1,8 +1,18 @@
 import { head, list, put } from "@vercel/blob";
+import {
+  AUTOMATION_SETTINGS_KEY,
+  loadAutomationSettingsFromDb,
+  saveAutomationSettingsToDb,
+} from "@/lib/db/monitor-admin";
+import { isPostgresConfigured } from "@/lib/db/postgres";
 
 export const MONITOR_SETTINGS_PREFIX = "automation/x-monitor-settings/";
 const MONITOR_SETTINGS_CURRENT_PATH = `${MONITOR_SETTINGS_PREFIX}current.json`;
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
+const DB_SETTINGS_PATH = `db://automation_settings/${AUTOMATION_SETTINGS_KEY}`;
+const MONITOR_ADMIN_DUAL_WRITE_BLOB = /^(1|true|yes|on)$/i.test(
+  String(process.env.MONITOR_ADMIN_DUAL_WRITE_BLOB || "")
+);
 
 const MINUTES_MIN = 1;
 const MINUTES_MAX = 24 * 60;
@@ -192,8 +202,38 @@ async function loadSettingsBlobByPath(pathname: string): Promise<unknown | null>
   }
 }
 
+async function saveMonitorSettingsToBlob(value: MonitorAutomationSettings): Promise<string> {
+  const pathname = `${MONITOR_SETTINGS_PREFIX}${Date.now()}.json`;
+  const putOptions = {
+    ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
+    access: "public",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+  } as const;
+  const blob = await put(pathname, JSON.stringify(value), putOptions);
+  await put(MONITOR_SETTINGS_CURRENT_PATH, JSON.stringify(value), putOptions);
+
+  return blob.pathname;
+}
+
 export async function loadMonitorSettings(): Promise<MonitorAutomationSettings> {
   const nowIso = new Date().toISOString();
+  let dbRaw: MonitorAutomationSettings | null = null;
+  if (isPostgresConfigured()) {
+    try {
+      dbRaw = await loadAutomationSettingsFromDb<MonitorAutomationSettings>(AUTOMATION_SETTINGS_KEY);
+    } catch (error) {
+      console.warn("Failed to load automation settings from Postgres; falling back to Blob.", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  if (dbRaw) {
+    return normalizeSettings(dbRaw, nowIso);
+  }
+
   try {
     const raw =
       (await loadSettingsBlobByPath(MONITOR_SETTINGS_CURRENT_PATH)) ||
@@ -213,16 +253,20 @@ export async function saveMonitorSettings(
   const current = await loadMonitorSettings();
   const next = normalizeSettings({ ...current, ...patch, updatedAt: new Date().toISOString() }, new Date().toISOString());
 
-  const pathname = `${MONITOR_SETTINGS_PREFIX}${Date.now()}.json`;
-  const putOptions = {
-    ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
-    access: "public",
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: "application/json",
-  } as const;
-  const blob = await put(pathname, JSON.stringify(next), putOptions);
-  await put(MONITOR_SETTINGS_CURRENT_PATH, JSON.stringify(next), putOptions);
+  if (isPostgresConfigured()) {
+    try {
+      await saveAutomationSettingsToDb(AUTOMATION_SETTINGS_KEY, next);
+      const pathname = MONITOR_ADMIN_DUAL_WRITE_BLOB
+        ? await saveMonitorSettingsToBlob(next)
+        : DB_SETTINGS_PATH;
+      return { settings: next, pathname };
+    } catch (error) {
+      console.warn("Failed to save automation settings to Postgres; falling back to Blob.", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
 
-  return { settings: next, pathname: blob.pathname };
+  const pathname = await saveMonitorSettingsToBlob(next);
+  return { settings: next, pathname };
 }

@@ -26,6 +26,9 @@ dependencies:
   next:
     specifier: ^15.2.6
     version: 15.5.7(react-dom@19.1.0)(react@19.1.0)
+  postgres:
+    specifier: ^3.4.8
+    version: 3.4.8
   react:
     specifier: ^19.1.0
     version: 19.1.0
@@ -3269,6 +3272,11 @@ packages:
       nanoid: 3.3.11
       picocolors: 1.1.1
       source-map-js: 1.2.1
+    dev: false
+
+  /postgres@3.4.8:
+    resolution: {integrity: sha512-d+JFcLM17njZaOLkv6SCev7uoLaBtfK86vMUXhW1Z4glPWh4jozno9APvW/XKFJ3CCxVoC7OL38BqRydtu5nGg==}
+    engines: {node: '>=12'}
     dev: false
 
   /prelude-ls@1.2.1:

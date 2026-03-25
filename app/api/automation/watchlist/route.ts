@@ -23,6 +23,7 @@ function normalizeWhitespace(value: unknown): string {
 }
 
 function parseBodyToEntry(body: unknown): {
+  id: string;
   originalHandle: string;
   author: string;
   handle: string;
@@ -31,6 +32,7 @@ function parseBodyToEntry(body: unknown): {
 } {
   const source = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
   return {
+    id: normalizeWhitespace(source.id),
     originalHandle: normalizeWhitespace(source.originalHandle),
     author: normalizeWhitespace(source.author),
     handle: normalizeWhitespace(source.handle),
@@ -80,6 +82,7 @@ export async function POST(req: Request): Promise<Response> {
       ok: true,
       added: result.added,
       authors: result.authors,
+      watchlistPath: result.pathname,
       watchlistBlobPath: result.pathname,
     });
   } catch (error) {
@@ -108,6 +111,7 @@ export async function PATCH(req: Request): Promise<Response> {
       ok: true,
       updated: result.updated,
       authors: result.authors,
+      watchlistPath: result.pathname,
       watchlistBlobPath: result.pathname,
     });
   } catch (error) {

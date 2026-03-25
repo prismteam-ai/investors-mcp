@@ -20,6 +20,12 @@ import {
   type MonitorAutomationSettings,
 } from "@/lib/automation/monitor-settings";
 import { loadManagedWatchAuthors } from "@/lib/automation/watchlist";
+import {
+  MONITOR_STATE_KEY,
+  loadMonitorStateFromDb,
+  saveMonitorStateToDb,
+} from "@/lib/db/monitor-admin";
+import { isPostgresConfigured } from "@/lib/db/postgres";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,6 +38,10 @@ const STATE_LATEST_PATH = `${STATE_PREFIX}latest.json`;
 const RUN_LOCK_PATH = `${STATE_PREFIX}run-lock.json`;
 const RUNS_PREFIX = "automation/x-monitor-runs/";
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
+const DB_STATE_PATH = `db://monitor_state/${MONITOR_STATE_KEY}`;
+const MONITOR_ADMIN_DUAL_WRITE_BLOB = /^(1|true|yes|on)$/i.test(
+  String(process.env.MONITOR_ADMIN_DUAL_WRITE_BLOB || "")
+);
 const DEFAULT_X_WEB_ARTICLE_ENTITY_QUERY_ID = "i1GUp3zg_bzMUQdEuT3XPg";
 const DEFAULT_X_WEB_ARTICLE_ENTITY_OPERATION = "ArticleEntityResultByRestId";
 const X_V2_TWEET_FIELDS =
@@ -1912,10 +1922,7 @@ async function releaseMonitorRunLock(_owner: string): Promise<void> {
   }
 }
 
-async function loadState(): Promise<MonitorState> {
-  const saved =
-    (await loadBlobJsonByPath<MonitorState>(STATE_LATEST_PATH)) ||
-    (await loadLatestBlobJsonByPrefix<MonitorState>(STATE_PREFIX));
+function normalizeMonitorState(saved: MonitorState | null | undefined): MonitorState {
   if (saved && saved.version === 1) {
     if (!saved.asanaTaskedSourceUrisByHandle || typeof saved.asanaTaskedSourceUrisByHandle !== "object") {
       saved.asanaTaskedSourceUrisByHandle = {};
@@ -1934,6 +1941,48 @@ async function loadState(): Promise<MonitorState> {
     asanaTaskedSourceUrisByHandle: {},
     asanaTaskedStatusIdsByHandle: {},
   };
+}
+
+async function loadState(): Promise<MonitorState> {
+  if (isPostgresConfigured()) {
+    try {
+      const saved = await loadMonitorStateFromDb<MonitorState>(MONITOR_STATE_KEY);
+      if (saved) {
+        return normalizeMonitorState(saved);
+      }
+    } catch (error) {
+      console.warn("Failed to load monitor state from Postgres; falling back to Blob.", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  const saved =
+    (await loadBlobJsonByPath<MonitorState>(STATE_LATEST_PATH)) ||
+    (await loadLatestBlobJsonByPrefix<MonitorState>(STATE_PREFIX));
+  return normalizeMonitorState(saved);
+}
+
+async function saveMonitorState(state: MonitorState): Promise<string> {
+  if (isPostgresConfigured()) {
+    try {
+      await saveMonitorStateToDb(MONITOR_STATE_KEY, state);
+      if (MONITOR_ADMIN_DUAL_WRITE_BLOB) {
+        const stateBlobPath = await saveBlobJson(STATE_PREFIX, state);
+        await saveBlobJsonAtPath(STATE_LATEST_PATH, state);
+        return stateBlobPath;
+      }
+      return DB_STATE_PATH;
+    } catch (error) {
+      console.warn("Failed to save monitor state to Postgres; falling back to Blob.", {
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  const stateBlobPath = await saveBlobJson(STATE_PREFIX, state);
+  await saveBlobJsonAtPath(STATE_LATEST_PATH, state);
+  return stateBlobPath;
 }
 
 async function fetchLatestPostsForAuthor(
@@ -3367,7 +3416,7 @@ async function createAsanaRecommendationSubtasks(params: {
       accessToken,
       taskGid: gid,
       customFieldGid: subtaskFieldGid,
-      score: row.score,
+      score: row.rawScore,
       context: "subtask",
     });
   }
@@ -3798,7 +3847,7 @@ async function createAsanaTask(params: {
   const { parentTaskFieldGid } = getAsanaSimilarityScoreFieldGids();
   const topSimilarityScore =
     topArticleRecommendations.length > 0
-      ? Math.max(...topArticleRecommendations.map((row) => row.score))
+      ? Math.max(...topArticleRecommendations.map((row) => row.rawScore))
       : null;
   const parentSimilarityCustomFields = buildAsanaSimilarityCustomFields(
     parentTaskFieldGid,
@@ -4569,8 +4618,7 @@ async function handleMonitor(req: Request): Promise<Response> {
 
   let stateBlobPath = "";
   if (!dryRun) {
-    stateBlobPath = await saveBlobJson(STATE_PREFIX, state);
-    await saveBlobJsonAtPath(STATE_LATEST_PATH, state);
+    stateBlobPath = await saveMonitorState(state);
   }
 
   const runSummary = {

@@ -11,7 +11,8 @@
     "scrape:a16z": "npx tsx lib/scrapers/a16z/cli.ts",
     "report:ingestion": "node scripts/report-rag-ingestion.mjs",
     "report:author-replies": "node scripts/report-author-replies.mjs",
-    "report:x-monitor-runs": "node scripts/report-x-monitor-runs.mjs"
+    "report:x-monitor-runs": "node scripts/report-x-monitor-runs.mjs",
+    "migrate:monitor-admin-db": "tsx scripts/migrate-monitor-admin-to-postgres.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^3.0.0",
@@ -21,6 +22,7 @@
     "cheerio": "^1.0.0",
     "mcp-handler": "^1.0.1",
     "next": "^15.2.6",
+    "postgres": "^3.4.8",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "redis": "^4.7.0",
