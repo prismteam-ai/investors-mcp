@@ -189,6 +189,13 @@ type SoofiArticleRecommendation = SoofiArticleSimilarity & {
   suggestedResponse: string;
 };
 
+type CreatedAsanaRecommendationSubtask = {
+  gid: string;
+  name: string;
+  permalinkUrl: string;
+  recommendation: SoofiArticleRecommendation;
+};
+
 type SoofiArticleParagraphSimilarity = {
   rawScore: number;
   score: number;
@@ -3175,23 +3182,152 @@ function buildAsanaTaskNotes(params: {
   return lines.join("\n");
 }
 
-async function createAsanaSubtasks(params: {
+function buildAsanaRecommendationSubtaskNotes(
+  params: {
+    recommendation: SoofiArticleRecommendation;
+    post: ParsedPost;
+  }
+): string {
+  const { recommendation, post } = params;
+  const composeUrl = buildXReplyIntentUrl({
+    statusId: post.statusId,
+    text: recommendation.suggestedResponse,
+  });
+  return [
+    "Approval action:",
+    "Approve this task when the drafted reply is ready for manual posting.",
+    "",
+    "Source post/article:",
+    post.sourceUri || "(none)",
+    "",
+    "Source status ID:",
+    post.statusId || "(none)",
+    "",
+    "Draft response:",
+    recommendation.suggestedResponse || "(none)",
+    ...(composeUrl ? ["", "Open in X:", composeUrl] : []),
+    "",
+    "Why recommended:",
+    recommendation.whyRecommended || "(none)",
+    "",
+    "Soofi article:",
+    recommendation.title || "(untitled)",
+    recommendation.sourceUri || "(no source)",
+    "",
+    `Similarity: raw=${recommendation.rawScore.toFixed(4)} | score=${recommendation.score}`,
+  ].join("\n");
+}
+
+function buildXReplyIntentUrl(params: {
+  statusId: string;
+  text: string;
+}): string {
+  const statusId = normalizeWhitespace(params.statusId || "");
+  const text = String(params.text || "").replace(/\r/g, "").trim();
+  if (!statusId || !text) return "";
+
+  const query = new URLSearchParams({
+    in_reply_to: statusId,
+    text,
+  });
+  return `https://twitter.com/intent/tweet?${query.toString()}`;
+}
+
+function getAsanaSimilarityScoreFieldGids(): {
+  parentTaskFieldGid: string;
+  subtaskFieldGid: string;
+} {
+  const shared = normalizeWhitespace(process.env.ASANA_SIMILARITY_SCORE_CUSTOM_FIELD_GID || "");
+  const parentTaskFieldGid =
+    normalizeWhitespace(process.env.ASANA_TASK_SIMILARITY_SCORE_CUSTOM_FIELD_GID || "") || shared;
+  const subtaskFieldGid =
+    normalizeWhitespace(process.env.ASANA_SUBTASK_SIMILARITY_SCORE_CUSTOM_FIELD_GID || "") ||
+    shared ||
+    parentTaskFieldGid;
+  return {
+    parentTaskFieldGid,
+    subtaskFieldGid,
+  };
+}
+
+function buildAsanaSimilarityCustomFields(
+  customFieldGid: string,
+  score: number | null | undefined
+): Record<string, number> | null {
+  const normalizedFieldGid = normalizeWhitespace(customFieldGid || "");
+  if (!normalizedFieldGid) return null;
+  if (!Number.isFinite(Number(score))) return null;
+  return {
+    [normalizedFieldGid]: Number(score),
+  };
+}
+
+async function updateAsanaTaskSimilarityScore(params: {
+  accessToken: string;
+  taskGid: string;
+  customFieldGid: string;
+  score: number;
+  context: string;
+}): Promise<void> {
+  const customFieldGid = normalizeWhitespace(params.customFieldGid || "");
+  if (!customFieldGid) return;
+
+  const response = await fetchWithTimeout(`https://app.asana.com/api/1.0/tasks/${params.taskGid}`, {
+    method: "PUT",
+    headers: {
+      authorization: `Bearer ${params.accessToken}`,
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+    body: JSON.stringify({
+      data: {
+        custom_fields: {
+          [customFieldGid]: params.score,
+        },
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    console.warn("Asana similarity custom field update failed.", {
+      context: params.context,
+      taskGid: params.taskGid,
+      customFieldGid,
+      score: params.score,
+      status: response.status,
+      body: body.slice(0, 500),
+    });
+  }
+}
+
+async function createAsanaRecommendationSubtasks(params: {
   accessToken: string;
   parentTaskGid: string;
-  toneDrafts: ToneDraft[];
-}): Promise<void> {
-  const { accessToken, parentTaskGid, toneDrafts } = params;
-  for (const row of toneDrafts) {
+  post: ParsedPost;
+  recommendations: SoofiArticleRecommendation[];
+}): Promise<CreatedAsanaRecommendationSubtask[]> {
+  const { accessToken, parentTaskGid, post, recommendations } = params;
+  const { subtaskFieldGid } = getAsanaSimilarityScoreFieldGids();
+  const created: CreatedAsanaRecommendationSubtask[] = [];
+  for (const row of recommendations) {
+    const subtaskName = `Approve X Reply - ${truncateToHeader(row.title || row.sourceUri || "Soofi article", 110)}`;
+    const similarityCustomFields = buildAsanaSimilarityCustomFields(subtaskFieldGid, row.score);
     const payload: Record<string, unknown> = {
-      name: `Response Option - ${row.tone}`,
-      notes: row.text,
+      name: subtaskName,
+      notes: buildAsanaRecommendationSubtaskNotes({ recommendation: row, post }),
+      resource_subtype: "approval",
+      approval_status: "pending",
     };
+    if (similarityCustomFields) {
+      payload.custom_fields = similarityCustomFields;
+    }
     if (process.env.ASANA_ASSIGNEE_GID) {
       payload.assignee = process.env.ASANA_ASSIGNEE_GID;
     }
 
     const response = await fetchWithTimeout(
-      `https://app.asana.com/api/1.0/tasks/${parentTaskGid}/subtasks?opt_fields=gid`,
+      `https://app.asana.com/api/1.0/tasks/${parentTaskGid}/subtasks?opt_fields=gid,name,permalink_url`,
       {
         method: "POST",
         headers: {
@@ -3207,7 +3343,36 @@ async function createAsanaSubtasks(params: {
       const body = await response.text();
       throw new Error(`Asana subtask create failed: HTTP ${response.status} ${body.slice(0, 500)}`);
     }
+
+    const json = (await response.json()) as {
+      data?: {
+        gid?: string;
+        name?: string;
+        permalink_url?: string;
+      };
+    };
+    const gid = normalizeWhitespace(json.data?.gid || "");
+    if (!gid) {
+      throw new Error("Asana subtask create returned no gid");
+    }
+
+    created.push({
+      gid,
+      name: normalizeWhitespace(json.data?.name || subtaskName) || subtaskName,
+      permalinkUrl: normalizeWhitespace(json.data?.permalink_url || ""),
+      recommendation: row,
+    });
+
+    await updateAsanaTaskSimilarityScore({
+      accessToken,
+      taskGid: gid,
+      customFieldGid: subtaskFieldGid,
+      score: row.score,
+      context: "subtask",
+    });
   }
+
+  return created;
 }
 
 async function getTopSoofiArticleSimilarities(
@@ -3357,7 +3522,7 @@ function parseAsanaRecommendationPayload(rawText: string): Array<{
   for (const row of rows) {
     const sourceUri = normalizeWhitespace(String(row?.sourceUri || ""));
     const whyRecommended = normalizeWhitespace(String(row?.whyRecommended || "")).slice(0, 300);
-    const suggestedResponse = normalizeWhitespace(String(row?.suggestedResponse || "")).slice(0, 700);
+    const suggestedResponse = normalizeWhitespace(String(row?.suggestedResponse || "")).slice(0, 280);
     if (!sourceUri) continue;
     if (!whyRecommended) continue;
     if (!suggestedResponse) continue;
@@ -3412,7 +3577,7 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
     "",
     "Constraints:",
     "- Keep each whyRecommended under 35 words.",
-    "- Keep each suggestedResponse under 320 characters.",
+    "- Keep each suggestedResponse under 260 characters.",
     "- Do not restate or paraphrase the target post.",
     "- Write suggestedResponse in first person singular (use 'I', 'my', 'me').",
     "- Do not write in third person about Soofi.",
@@ -3590,6 +3755,7 @@ async function createAsanaTask(params: {
     2_000,
     60_000
   );
+  let topArticleRecommendations: SoofiArticleRecommendation[] = [];
   let taskNotes = buildAsanaSimilarityTaskNotes({
     post: params.post,
     topSimilarArticles: [],
@@ -3602,7 +3768,7 @@ async function createAsanaTask(params: {
         asanaEnrichmentTimeoutMs,
         "asana article similarity"
       );
-      const topArticleRecommendations = await withTimeout(
+      const recommendedArticles = await withTimeout(
         buildSoofiArticleRecommendationsForAsana({
           post: params.post,
           topSimilarArticles,
@@ -3611,9 +3777,10 @@ async function createAsanaTask(params: {
         asanaEnrichmentTimeoutMs,
         "asana recommendations"
       );
+      topArticleRecommendations = recommendedArticles;
       taskNotes = buildAsanaSimilarityTaskNotes({
         post: params.post,
-        topSimilarArticles: topArticleRecommendations,
+        topSimilarArticles: recommendedArticles,
       });
     } catch (error) {
       console.warn("Asana enrichment timed out or failed; using minimal task notes.", {
@@ -3628,6 +3795,18 @@ async function createAsanaTask(params: {
     notes: taskNotes,
     projects: [projectGid],
   };
+  const { parentTaskFieldGid } = getAsanaSimilarityScoreFieldGids();
+  const topSimilarityScore =
+    topArticleRecommendations.length > 0
+      ? Math.max(...topArticleRecommendations.map((row) => row.score))
+      : null;
+  const parentSimilarityCustomFields = buildAsanaSimilarityCustomFields(
+    parentTaskFieldGid,
+    topSimilarityScore
+  );
+  if (parentSimilarityCustomFields) {
+    payload.custom_fields = parentSimilarityCustomFields;
+  }
 
   if (process.env.ASANA_ASSIGNEE_GID) {
     payload.assignee = process.env.ASANA_ASSIGNEE_GID;
@@ -3683,6 +3862,25 @@ async function createAsanaTask(params: {
         `Asana addTaskToSection failed: HTTP ${sectionResponse.status} ${sectionBody.slice(0, 500)}`
       );
     }
+  }
+
+  if (parentTaskFieldGid && topSimilarityScore !== null) {
+    await updateAsanaTaskSimilarityScore({
+      accessToken,
+      taskGid: gid,
+      customFieldGid: parentTaskFieldGid,
+      score: topSimilarityScore,
+      context: "parent-task",
+    });
+  }
+
+  if (topArticleRecommendations.length > 0) {
+    await createAsanaRecommendationSubtasks({
+      accessToken,
+      parentTaskGid: gid,
+      post: params.post,
+      recommendations: topArticleRecommendations,
+    });
   }
 
   return {

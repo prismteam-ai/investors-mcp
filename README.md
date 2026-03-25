@@ -55,9 +55,16 @@ A Next.js-based MCP (Model Context Protocol) server that provides semantic searc
 | `ASANA_ASSIGNEE_GID` | Asana | Optional default assignee for created tasks |
 | `ASANA_SECTION_GID` | Asana | Optional section to place newly created tasks into |
 | `ASANA_WORKSPACE_GID` | Asana | Optional workspace override for task creation |
+| `ASANA_SIMILARITY_SCORE_CUSTOM_FIELD_GID` | Asana | Optional shared number custom field GID for both parent tasks and recommendation subtasks |
+| `ASANA_TASK_SIMILARITY_SCORE_CUSTOM_FIELD_GID` | Asana | Optional parent-task-specific number custom field GID; overrides the shared GID for parent tasks |
+| `ASANA_SUBTASK_SIMILARITY_SCORE_CUSTOM_FIELD_GID` | Asana | Optional subtask-specific number custom field GID; overrides the shared GID for recommendation subtasks |
 | `AUTOMATION_WATCH_AUTHORS` | Optional list | Optional comma-separated subset of watched authors |
 | `RAG_AUTOREPLY_MODEL` | Optional | Legacy draft-model override (currently unused by Asana task creation) |
 | `X_MONITOR_TWSTALKER_ORIGIN` | Optional | TwStalker base URL override (default `https://twstalker.com`) |
+
+When the similarity-score custom field env vars are configured, the Asana create flow writes the normalized `score` value (1-100 scale) into Asana:
+- parent task: highest recommended-article similarity score
+- recommendation subtask: that subtask's article similarity score
 
 ### Generating MCP_WRITE_TOKEN
 
