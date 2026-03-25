@@ -24,13 +24,22 @@ function metricLabels(tab: ReportRouteTab): string[] {
   return ["Authors", "Unique Sources"];
 }
 
+const COMPACT_POLLING_METRIC_LABELS = new Set([
+  "Polling Runs",
+  "Runs With Errors",
+  "Fetched Posts",
+  "Candidate New Posts",
+  "Net New Posts",
+  "Asana Tasks Created",
+]);
+
 function tableHeaders(tab: ReportRouteTab): string[] {
   if (tab === "replies") {
     return ["Target / Known Author", "Replies", "Date Range", "All Replies"];
   }
   if (tab === "polling") {
     return [
-      "Started At (UTC)",
+      "Started At (Local)",
       "Duration",
       "Authors",
       "Fetched",
@@ -65,6 +74,13 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
     if (selector === 1) return styles.skeletonCellMd;
     if (selector === 2) return styles.skeletonCellLg;
     return styles.skeletonCellMd;
+  }
+
+  function metricSkeletonClass(label: string): string {
+    if (initialTab === "polling" && COMPACT_POLLING_METRIC_LABELS.has(label)) {
+      return styles.skeletonMetricCompact;
+    }
+    return styles.skeletonMetric;
   }
 
   return (
@@ -103,7 +119,7 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
         {labels.map((label) => (
           <article key={label}>
             <h2>{label}</h2>
-            <p className={`${styles.skeletonMetric} ${styles.skeletonPulse}`} />
+            <p className={`${metricSkeletonClass(label)} ${styles.skeletonPulse}`} />
           </article>
         ))}
       </section>

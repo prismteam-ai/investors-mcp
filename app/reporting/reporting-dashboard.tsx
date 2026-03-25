@@ -223,6 +223,49 @@ function formatDateTime(value: string): string {
   return date.toISOString().replace("T", " ").replace(".000Z", "Z");
 }
 
+function formatDateTimeToSecond(
+  value: string,
+  options?: {
+    local?: boolean;
+  }
+): string {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  if (options?.local) {
+    const parts = new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+      hourCycle: "h23",
+      timeZoneName: "short",
+    }).formatToParts(date);
+
+    const lookup: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
+    for (const part of parts) {
+      if (part.type === "literal") continue;
+      lookup[part.type] = part.value;
+    }
+
+    const year = lookup.year;
+    const month = lookup.month;
+    const day = lookup.day;
+    const hour = lookup.hour;
+    const minute = lookup.minute;
+    const second = lookup.second;
+    if (year && month && day && hour && minute && second) {
+      return `${year}-${month}-${day} ${hour}:${minute}:${second}${
+        lookup.timeZoneName ? ` ${lookup.timeZoneName}` : ""
+      }`;
+    }
+  }
+  return date.toISOString().slice(0, 19).replace("T", " ") + "Z";
+}
+
 function formatDurationMs(value: number | null | undefined): string {
   if (!Number.isFinite(value ?? NaN) || (value ?? 0) < 0) return "-";
   const seconds = Math.round((value ?? 0) / 1000);
@@ -393,6 +436,11 @@ export function ReportingDashboard({
   const [updateAuthorSubmitting, setUpdateAuthorSubmitting] = useState(false);
   const [updateAuthorStatus, setUpdateAuthorStatus] = useState("");
   const [pendingTab, setPendingTab] = useState<ReportTab | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   const managedHandleByAuthor = useMemo<Record<string, string>>(() => {
     const map: Record<string, string> = {};
@@ -1787,7 +1835,7 @@ export function ReportingDashboard({
                       onClick={() => handlePollingSort("startedAt")}
                       type="button"
                     >
-                      Started At (UTC)
+                      Started At (Local)
                       <span className={styles.sortIcon}>{pollingSortIcon("startedAt")}</span>
                     </button>
                   </th>
@@ -1923,7 +1971,12 @@ export function ReportingDashboard({
                   return (
                     <Fragment key={runKey}>
                       <tr
-                        className={canDrillDown ? styles.pollingRunInteractiveRow : ""}
+                        className={[
+                          canDrillDown ? styles.pollingRunInteractiveRow : "",
+                          drillDownOpen ? styles.pollingRunExpandedRow : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
                         onClick={canDrillDown ? () => togglePollingRunDetails(runKey) : undefined}
                       >
                         <td
@@ -1937,7 +1990,7 @@ export function ReportingDashboard({
                             ) : (
                               <span className={styles.runExpandSpacer} aria-hidden="true" />
                             )}
-                            <span>{formatDateTime(run.startedAt)}</span>
+                            <span>{formatDateTimeToSecond(run.startedAt, { local: hydrated })}</span>
                           </div>
                         </td>
                         <td>{formatDurationMs(run.durationMs)}</td>

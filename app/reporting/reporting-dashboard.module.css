@@ -349,6 +349,10 @@
   cursor: pointer;
 }
 
+.pollingRunExpandedRow td {
+  background: color-mix(in oklab, var(--link) 12%, var(--surface-row));
+}
+
 .runExpandSpacer {
   display: inline-block;
   width: 0.95rem;
@@ -807,6 +811,10 @@
     background: color-mix(in oklab, var(--surface-row) 74%, transparent);
   }
 
+  .pollingTable tr.pollingRunExpandedRow:hover td {
+    background: color-mix(in oklab, var(--link) 16%, var(--surface-row));
+  }
+
   .table td:hover,
   .replyTable td:hover,
   .pollingTable td:hover {
@@ -830,6 +838,14 @@
 
 .skeletonMetric {
   width: 66%;
+  height: 1.8rem;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--panel-subtle) 68%, var(--line) 32%);
+}
+
+.skeletonMetricCompact {
+  width: 34%;
+  min-width: 3.25rem;
   height: 1.8rem;
   border-radius: 10px;
   background: color-mix(in oklab, var(--panel-subtle) 68%, var(--line) 32%);
