@@ -1,49 +1,38 @@
 #!/usr/bin/env node
 
 /**
- * Summarize monitor-x automation runs from blob logs.
+ * Summarize monitor-x automation runs from Postgres-backed run records.
  *
  * Usage:
- *   BLOB_READ_WRITE_TOKEN=<token> node scripts/report-x-monitor-runs.mjs [options]
+ *   POSTGRES_URL_NON_POOLING=<url> node scripts/report-x-monitor-runs.mjs [options]
  *
  * Options:
- *   --prefix <value>        Blob prefix (default: automation/x-monitor-runs/)
- *   --limit <n>             Blob list page size (default: 1000)
- *   --max-blobs <n>         Stop after N blobs (default: 500)
- *   --concurrency <n>       Concurrent blob fetches (default: 20)
- *   --json                  Print JSON output
- *   --output <path>         Write JSON output to file
- *   --help                  Show this help
+ *   --max-runs <n>         Stop after N runs (default: 500)
+ *   --max-blobs <n>        Alias for --max-runs
+ *   --json                 Print JSON output
+ *   --output <path>        Write JSON output to file
+ *   --help                 Show this help
  */
 
-import { list } from "@vercel/blob";
+import postgres from "postgres";
 import { mkdirSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
+
+const RUNS_PREFIX = "db://monitor_runs";
 
 function parseArgs() {
   const args = process.argv.slice(2);
   const options = {
-    prefix: "automation/x-monitor-runs/",
-    limit: 1000,
-    maxBlobs: 500,
-    concurrency: 20,
+    maxRuns: 500,
     json: false,
     output: "",
   };
 
   for (let i = 0; i < args.length; i += 1) {
     switch (args[i]) {
-      case "--prefix":
-        options.prefix = String(args[++i] || "").trim();
-        break;
-      case "--limit":
-        options.limit = Number.parseInt(args[++i], 10);
-        break;
+      case "--max-runs":
       case "--max-blobs":
-        options.maxBlobs = Number.parseInt(args[++i], 10);
-        break;
-      case "--concurrency":
-        options.concurrency = Number.parseInt(args[++i], 10);
+        options.maxRuns = Number.parseInt(args[++i], 10);
         break;
       case "--json":
         options.json = true;
@@ -56,16 +45,14 @@ function parseArgs() {
 Report X Monitor Runs
 
 Usage:
-  BLOB_READ_WRITE_TOKEN=<token> node scripts/report-x-monitor-runs.mjs [options]
+  POSTGRES_URL_NON_POOLING=<url> node scripts/report-x-monitor-runs.mjs [options]
 
 Options:
-  --prefix <value>        Blob prefix (default: automation/x-monitor-runs/)
-  --limit <n>             Blob list page size (default: 1000)
-  --max-blobs <n>         Stop after N blobs (default: 500)
-  --concurrency <n>       Concurrent blob fetches (default: 20)
-  --json                  Print JSON output
-  --output <path>         Write JSON output to file
-  --help                  Show this help
+  --max-runs <n>         Stop after N runs (default: 500)
+  --max-blobs <n>        Alias for --max-runs
+  --json                 Print JSON output
+  --output <path>        Write JSON output to file
+  --help                 Show this help
 `);
         process.exit(0);
       default:
@@ -76,50 +63,21 @@ Options:
     }
   }
 
-  if (!Number.isFinite(options.limit) || options.limit < 1 || options.limit > 1000) {
-    throw new Error("--limit must be between 1 and 1000");
-  }
-  if (!Number.isFinite(options.maxBlobs) || options.maxBlobs < 1) {
-    throw new Error("--max-blobs must be >= 1");
-  }
-  if (!Number.isFinite(options.concurrency) || options.concurrency < 1 || options.concurrency > 200) {
-    throw new Error("--concurrency must be between 1 and 200");
+  if (!Number.isFinite(options.maxRuns) || options.maxRuns < 1) {
+    throw new Error("--max-runs must be >= 1");
   }
 
   return options;
 }
 
-async function listAllBlobs({ prefix, limit, maxBlobs, token }) {
-  const blobs = [];
-  let cursor = undefined;
-
-  while (true) {
-    const response = await list({ prefix, limit, cursor, token });
-    blobs.push(...response.blobs);
-    if (!response.hasMore || blobs.length >= maxBlobs) break;
-    cursor = response.cursor;
-    if (!cursor) break;
-  }
-
-  return blobs.slice(0, maxBlobs);
-}
-
-async function mapWithConcurrency(values, concurrency, mapper) {
-  const results = new Array(values.length);
-  let index = 0;
-
-  async function worker() {
-    while (true) {
-      const current = index;
-      index += 1;
-      if (current >= values.length) break;
-      results[current] = await mapper(values[current], current);
-    }
-  }
-
-  const workers = Array.from({ length: Math.min(concurrency, values.length) }, () => worker());
-  await Promise.all(workers);
-  return results;
+function getPostgresConnectionString() {
+  return (
+    process.env.POSTGRES_URL_NON_POOLING ||
+    process.env.DATABASE_URL_UNPOOLED ||
+    process.env.POSTGRES_URL ||
+    process.env.DATABASE_URL ||
+    ""
+  ).trim();
 }
 
 function sum(values) {
@@ -146,147 +104,151 @@ function compareIsoDesc(a, b) {
   return bb - aa;
 }
 
+function summarizeRun(summary, persisted) {
+  const processedAuthors = Array.isArray(summary?.processedAuthors) ? summary.processedAuthors : [];
+
+  const fetchedPosts = sum(processedAuthors.map((author) => toNumber(author?.fetchedPosts)));
+  const newPostsDetected = sum(processedAuthors.map((author) => toNumber(author?.newPostsDetected)));
+  const processedPosts = sum(
+    processedAuthors.map((author) =>
+      Array.isArray(author?.processedPosts) ? author.processedPosts.length : 0
+    )
+  );
+  const alreadyInRagSkipped = sum(
+    processedAuthors.map((author) =>
+      Array.isArray(author?.processedPosts)
+        ? author.processedPosts.filter((post) => post?.ragSkippedReason === "already-in-rag").length
+        : 0
+    )
+  );
+  const netNewPosts = Math.max(0, processedPosts - alreadyInRagSkipped);
+  const ingestedToRag = sum(
+    processedAuthors.map((author) =>
+      Array.isArray(author?.processedPosts)
+        ? author.processedPosts.filter((post) => post?.ingestedToRag).length
+        : 0
+    )
+  );
+  const asanaCreated = sum(
+    processedAuthors.map((author) =>
+      Array.isArray(author?.processedPosts)
+        ? author.processedPosts.filter((post) => post?.asana?.created).length
+        : 0
+    )
+  );
+  const authorsWithErrors = processedAuthors.filter((author) => author?.error).length;
+  const authorErrors = processedAuthors
+    .filter((author) => author?.error)
+    .map((author) => ({
+      author: typeof author?.author === "string" ? author.author : "",
+      handle: typeof author?.handle === "string" ? author.handle : "",
+      error: String(author?.error || ""),
+    }));
+
+  const startedAt = safeIso(summary?.startedAt || persisted.startedAt);
+  const finishedAt = safeIso(summary?.finishedAt || persisted.finishedAt);
+  const durationMs =
+    startedAt && finishedAt
+      ? Math.max(0, Date.parse(finishedAt) - Date.parse(startedAt))
+      : null;
+
+  return {
+    runId: persisted.id,
+    runKey: typeof summary?.runKey === "string" ? summary.runKey : persisted.runKey,
+    runPath: `${RUNS_PREFIX}/${persisted.id}`,
+    startedAt,
+    finishedAt,
+    durationMs,
+    skipped: Boolean(summary?.skipped),
+    skipReason: typeof summary?.skipReason === "string" ? summary.skipReason : "",
+    dryRun: Boolean(summary?.dryRun),
+    backfill: Boolean(summary?.backfill),
+    ingestToRag: Boolean(summary?.ingestToRag),
+    batchSizeRequested: toNumber(summary?.batchSizeRequested),
+    processedAuthorCount: toNumber(summary?.processedAuthorCount),
+    authorsWithErrors,
+    fetchedPosts,
+    newPostsDetected,
+    processedPosts,
+    netNewPosts,
+    alreadyInRagSkipped,
+    ingestedToRag,
+    asanaCreated,
+    statePath: typeof summary?.statePath === "string" ? summary.statePath : "",
+    authorErrors,
+  };
+}
+
 async function main() {
   const options = parseArgs();
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) {
-    console.error("Error: BLOB_READ_WRITE_TOKEN environment variable is required.");
+  const connectionString = getPostgresConnectionString();
+  if (!connectionString) {
+    console.error(
+      "Error: set POSTGRES_URL_NON_POOLING, DATABASE_URL_UNPOOLED, POSTGRES_URL, or DATABASE_URL."
+    );
     process.exit(1);
   }
 
-  console.log(`Listing blobs with prefix "${options.prefix}"...`);
-  const blobs = await listAllBlobs({
-    prefix: options.prefix,
-    limit: options.limit,
-    maxBlobs: options.maxBlobs,
-    token,
+  const sql = postgres(connectionString, {
+    max: 1,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    prepare: false,
   });
-  console.log(`Found ${blobs.length} blobs`);
 
-  const entries = await mapWithConcurrency(blobs, options.concurrency, async (blob) => {
-    try {
-      const response = await fetch(blob.url);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      const run = await response.json();
-      const processedAuthors = Array.isArray(run?.processedAuthors) ? run.processedAuthors : [];
+  try {
+    const rows = await sql`
+      select
+        id::text as id,
+        run_key as "runKey",
+        started_at::text as "startedAt",
+        finished_at::text as "finishedAt",
+        summary
+      from monitor_runs
+      order by started_at desc
+      limit ${Math.max(1, Math.min(options.maxRuns, 5000))}
+    `;
 
-      const fetchedPosts = sum(processedAuthors.map((author) => toNumber(author?.fetchedPosts)));
-      const newPostsDetected = sum(processedAuthors.map((author) => toNumber(author?.newPostsDetected)));
-      const processedPosts = sum(
-        processedAuthors.map((author) =>
-          Array.isArray(author?.processedPosts) ? author.processedPosts.length : 0
-        )
-      );
-      const ingestedToRag = sum(
-        processedAuthors.map((author) =>
-          Array.isArray(author?.processedPosts)
-            ? author.processedPosts.filter((post) => post?.ingestedToRag).length
-            : 0
-        )
-      );
-      const asanaCreated = sum(
-        processedAuthors.map((author) =>
-          Array.isArray(author?.processedPosts)
-            ? author.processedPosts.filter((post) => post?.asana?.created).length
-            : 0
-        )
-      );
-      const authorsWithErrors = processedAuthors.filter((author) => author?.error).length;
-      const authorErrors = processedAuthors
-        .filter((author) => author?.error)
-        .map((author) => ({
-          author: typeof author?.author === "string" ? author.author : "",
-          handle: typeof author?.handle === "string" ? author.handle : "",
-          error: String(author?.error || ""),
-        }));
+    const runs = rows
+      .map((row) => summarizeRun(row.summary || {}, row))
+      .sort((a, b) => compareIsoDesc(a.startedAt, b.startedAt));
 
-      const startedAt = safeIso(run?.startedAt);
-      const finishedAt = safeIso(run?.finishedAt);
-      const durationMs =
-        startedAt && finishedAt
-          ? Math.max(0, Date.parse(finishedAt) - Date.parse(startedAt))
-          : null;
+    const report = {
+      generatedAt: new Date().toISOString(),
+      prefix: RUNS_PREFIX,
+      totals: {
+        runs: runs.length,
+        dryRuns: runs.filter((run) => run.dryRun).length,
+        runsWithErrors: runs.filter((run) => run.authorsWithErrors > 0 || run.error).length,
+        authorsProcessed: sum(runs.map((run) => run.processedAuthorCount)),
+        fetchedPosts: sum(runs.map((run) => run.fetchedPosts)),
+        newPostsDetected: sum(runs.map((run) => run.newPostsDetected)),
+        processedPosts: sum(runs.map((run) => run.processedPosts)),
+        netNewPosts: sum(runs.map((run) => run.netNewPosts)),
+        alreadyInRagSkipped: sum(runs.map((run) => run.alreadyInRagSkipped)),
+        ingestedToRag: sum(runs.map((run) => run.ingestedToRag)),
+        asanaCreated: sum(runs.map((run) => run.asanaCreated)),
+      },
+      runs,
+    };
 
-      return {
-        startedAt,
-        finishedAt,
-        durationMs,
-        dryRun: Boolean(run?.dryRun),
-        backfill: Boolean(run?.backfill),
-        ingestToRag: Boolean(run?.ingestToRag),
-        batchSizeRequested: toNumber(run?.batchSizeRequested),
-        processedAuthorCount: toNumber(run?.processedAuthorCount),
-        authorsWithErrors,
-        fetchedPosts,
-        newPostsDetected,
-        processedPosts,
-        ingestedToRag,
-        asanaCreated,
-        stateBlobPath: typeof run?.stateBlobPath === "string" ? run.stateBlobPath : "",
-        runBlobPath: blob.pathname,
-        runBlobUrl: blob.url,
-        authorErrors,
-      };
-    } catch (error) {
-      return {
-        startedAt: "",
-        finishedAt: "",
-        durationMs: null,
-        dryRun: false,
-        backfill: false,
-        ingestToRag: false,
-        batchSizeRequested: 0,
-        processedAuthorCount: 0,
-        authorsWithErrors: 1,
-        fetchedPosts: 0,
-        newPostsDetected: 0,
-        processedPosts: 0,
-        ingestedToRag: 0,
-        asanaCreated: 0,
-        stateBlobPath: "",
-        runBlobPath: blob.pathname,
-        runBlobUrl: blob.url,
-        error: error instanceof Error ? error.message : String(error),
-        authorErrors: [],
-      };
+    if (options.output) {
+      const outputPath = options.output.startsWith("/") ? options.output : join(process.cwd(), options.output);
+      mkdirSync(dirname(outputPath), { recursive: true });
+      writeFileSync(outputPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+      console.log(`Wrote report to ${outputPath}`);
     }
-  });
 
-  const runs = entries.sort((a, b) => compareIsoDesc(a.startedAt, b.startedAt));
-
-  const report = {
-    generatedAt: new Date().toISOString(),
-    prefix: options.prefix,
-    totals: {
-      runs: runs.length,
-      dryRuns: runs.filter((run) => run.dryRun).length,
-      runsWithErrors: runs.filter((run) => run.authorsWithErrors > 0 || run.error).length,
-      authorsProcessed: sum(runs.map((run) => run.processedAuthorCount)),
-      fetchedPosts: sum(runs.map((run) => run.fetchedPosts)),
-      newPostsDetected: sum(runs.map((run) => run.newPostsDetected)),
-      processedPosts: sum(runs.map((run) => run.processedPosts)),
-      ingestedToRag: sum(runs.map((run) => run.ingestedToRag)),
-      asanaCreated: sum(runs.map((run) => run.asanaCreated)),
-    },
-    runs,
-  };
-
-  if (options.output) {
-    const outputPath = options.output.startsWith("/") ? options.output : join(process.cwd(), options.output);
-    mkdirSync(dirname(outputPath), { recursive: true });
-    writeFileSync(outputPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");
-    console.log(`Wrote report to ${outputPath}`);
-  }
-
-  if (options.json) {
-    console.log(JSON.stringify(report, null, 2));
-  } else {
-    console.log(
-      `Runs: ${report.totals.runs}, New posts detected: ${report.totals.newPostsDetected}, ` +
-        `Asana tasks created: ${report.totals.asanaCreated}, Error runs: ${report.totals.runsWithErrors}`
-    );
+    if (options.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      console.log(
+        `Runs: ${report.totals.runs}, New posts detected: ${report.totals.newPostsDetected}, ` +
+          `Asana tasks created: ${report.totals.asanaCreated}, Error runs: ${report.totals.runsWithErrors}`
+      );
+    }
+  } finally {
+    await sql.end({ timeout: 5 });
   }
 }
 

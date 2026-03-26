@@ -4,7 +4,6 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import styles from "./reporting-dashboard.module.css";
-import authorXHandles from "@/data/config/author-x-handles.json";
 
 type AuthorReport = {
   author: string;
@@ -59,6 +58,9 @@ type AuthorRepliesReport = {
 };
 
 type MonitorRun = {
+  runId?: string;
+  runKey?: string;
+  runPath?: string;
   startedAt: string;
   finishedAt: string;
   durationMs: number | null;
@@ -78,9 +80,7 @@ type MonitorRun = {
   alreadyInRagSkipped?: number;
   ingestedToRag: number;
   asanaCreated: number;
-  stateBlobPath?: string;
-  runBlobPath?: string;
-  runBlobUrl?: string;
+  statePath?: string;
   authorErrors?: Array<{
     author: string;
     handle: string;
@@ -129,6 +129,7 @@ type AutomationSettings = {
   defaultBatchSize: number;
   defaultMaxPostsPerAuthor: number;
   modelId: string;
+  draftResponsePrompts: string[];
   draftResponsePrompt: string;
 };
 
@@ -165,8 +166,6 @@ type PollingSortKey =
   | "status";
 type ReportTab = "authors" | "soofiResponses" | "pollingRuns";
 
-const AUTHOR_X_HANDLES: Record<string, string> = authorXHandles;
-
 const COMPANY_X_HANDLES: Record<string, string> = {
   a16z: "a16z",
   paradigm: "paradigm",
@@ -181,20 +180,12 @@ const COMPANY_X_HANDLES: Record<string, string> = {
   variant: "variantfund",
 };
 
-const KNOWN_AUTHOR_BY_HANDLE: Record<string, string> = Object.fromEntries(
-  [
-    ...Object.entries(AUTHOR_X_HANDLES),
-    ...Object.entries(COMPANY_X_HANDLES).map(([author, handle]) => [author, handle]),
-  ]
-    .map(([author, handle]) => [String(handle).trim().toLowerCase(), String(author).trim()])
-    .filter(([handle, author]) => Boolean(handle && author))
-);
-
 const POLLING_TAB_AUTO_REFRESH_MS = 30_000;
 const AUTHORS_TAB_AUTO_REFRESH_MS = 30_000;
 const DEFAULT_DRAFT_MODEL_ID = "openai/gpt-4.1-mini";
 const DEFAULT_AUTOMATION_DRAFT_PROMPT =
   "recommend soofi's articles that are most closely related to this post. in addition, draft a few responses to the post based on the content from the given article. use direct sentiment and verbiage from the soofi articles. in the responses, ask a thought provoking question.";
+const AUTOMATION_DRAFT_PROMPT_SLOTS = 4;
 const DRAFT_MODEL_OPTIONS = [
   "openai/gpt-5.4",
   "openai/gpt-5.4-mini",
@@ -243,7 +234,6 @@ function formatDateTimeToSecond(
       second: "2-digit",
       hour12: false,
       hourCycle: "h23",
-      timeZoneName: "short",
     }).formatToParts(date);
 
     const lookup: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
@@ -259,12 +249,22 @@ function formatDateTimeToSecond(
     const minute = lookup.minute;
     const second = lookup.second;
     if (year && month && day && hour && minute && second) {
-      return `${year}-${month}-${day} ${hour}:${minute}:${second}${
-        lookup.timeZoneName ? ` ${lookup.timeZoneName}` : ""
-      }`;
+      return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
     }
   }
   return date.toISOString().slice(0, 19).replace("T", " ") + "Z";
+}
+
+function getLocalTimeZoneLabel(): string {
+  try {
+    const parts = new Intl.DateTimeFormat(undefined, {
+      timeZoneName: "short",
+    }).formatToParts(new Date());
+    const label = parts.find((part) => part.type === "timeZoneName")?.value?.trim() || "";
+    return label || "Local";
+  } catch {
+    return "Local";
+  }
 }
 
 function formatDurationMs(value: number | null | undefined): string {
@@ -299,7 +299,7 @@ function tabToPath(tab: ReportTab): string {
 }
 
 function pollingRunKey(run: MonitorRun, index: number): string {
-  return run.runBlobPath || run.startedAt || String(index);
+  return run.runId || run.runKey || run.startedAt || String(index);
 }
 
 function parseRequiredInteger(
@@ -338,13 +338,7 @@ function managedCompanyDisplay(row: ManagedWatchAuthor): string {
 function getManagedAuthorLookupKeys(row: ManagedWatchAuthor): string[] {
   const keys = new Set<string>();
   const authorVariants = [row.author, ...(row.authorAliases || [])];
-  const handleVariants = [
-    row.handle,
-    ...(row.handleAliases || []),
-    ...authorVariants
-      .map((value) => AUTHOR_X_HANDLES[value] || "")
-      .filter(Boolean),
-  ];
+  const handleVariants = [row.handle, ...(row.handleAliases || [])];
 
   for (const value of authorVariants) {
     const key = normalizeAuthorKey(value);
@@ -387,11 +381,13 @@ export function ReportingDashboard({
   report,
   repliesReport,
   monitorRunsReport,
+  initialManagedWatchAuthors = [],
   initialTab = "authors",
 }: {
   report: IngestionReport;
   repliesReport?: AuthorRepliesReport;
   monitorRunsReport?: MonitorRunsReport;
+  initialManagedWatchAuthors?: ManagedWatchAuthor[];
   initialTab?: "authors" | "replies" | "polling";
 }) {
   const router = useRouter();
@@ -417,8 +413,14 @@ export function ReportingDashboard({
   const [batchSizeInput, setBatchSizeInput] = useState("");
   const [maxPostsInput, setMaxPostsInput] = useState("");
   const [modelIdInput, setModelIdInput] = useState(DEFAULT_DRAFT_MODEL_ID);
-  const [draftPromptInput, setDraftPromptInput] = useState(DEFAULT_AUTOMATION_DRAFT_PROMPT);
-  const [managedWatchAuthors, setManagedWatchAuthors] = useState<ManagedWatchAuthor[]>([]);
+  const [draftPromptInputs, setDraftPromptInputs] = useState<string[]>([
+    DEFAULT_AUTOMATION_DRAFT_PROMPT,
+    "",
+    "",
+    "",
+  ]);
+  const [managedWatchAuthors, setManagedWatchAuthors] =
+    useState<ManagedWatchAuthor[]>(initialManagedWatchAuthors);
   const [watchlistLoading, setWatchlistLoading] = useState(false);
   const [watchlistError, setWatchlistError] = useState("");
   const [watchlistAutoLoadedToken, setWatchlistAutoLoadedToken] = useState("");
@@ -439,9 +441,22 @@ export function ReportingDashboard({
   const [updateAuthorStatus, setUpdateAuthorStatus] = useState("");
   const [pendingTab, setPendingTab] = useState<ReportTab | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [localTimeZoneLabel, setLocalTimeZoneLabel] = useState("Local");
 
   useEffect(() => {
     setHydrated(true);
+    setLocalTimeZoneLabel(getLocalTimeZoneLabel());
+  }, []);
+
+  const normalizeDraftPromptInputs = useCallback((value?: string[]) => {
+    const rows = Array.isArray(value) ? value : [];
+    const prompts = Array.from({ length: AUTOMATION_DRAFT_PROMPT_SLOTS }, (_, index) => {
+      return String(rows[index] ?? "").replace(/\r/g, "").trim();
+    });
+    if (!prompts.some((prompt) => prompt)) {
+      prompts[0] = DEFAULT_AUTOMATION_DRAFT_PROMPT;
+    }
+    return prompts;
   }, []);
 
   const managedHandleByAuthor = useMemo<Record<string, string>>(() => {
@@ -454,6 +469,25 @@ export function ReportingDashboard({
         if (map[key]) continue;
         map[key] = handle;
       }
+    }
+    return map;
+  }, [managedWatchAuthors]);
+
+  const knownAuthorByHandle = useMemo<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    for (const row of managedWatchAuthors) {
+      const author = row.author.trim();
+      if (!author) continue;
+      for (const value of [row.handle, ...(row.handleAliases || [])]) {
+        const handle = normalizeHandleInput(value || "");
+        if (!handle || map[handle]) continue;
+        map[handle] = author;
+      }
+    }
+    for (const [author, value] of Object.entries(COMPANY_X_HANDLES)) {
+      const handle = normalizeHandleInput(value);
+      if (!handle || map[handle]) continue;
+      map[handle] = author;
     }
     return map;
   }, [managedWatchAuthors]);
@@ -629,8 +663,12 @@ export function ReportingDashboard({
         setBatchSizeInput(String(settings.defaultBatchSize));
         setMaxPostsInput(String(settings.defaultMaxPostsPerAuthor));
         setModelIdInput(settings.modelId || DEFAULT_DRAFT_MODEL_ID);
-        setDraftPromptInput(
-          settings.draftResponsePrompt?.trim() || DEFAULT_AUTOMATION_DRAFT_PROMPT
+        setDraftPromptInputs(
+          normalizeDraftPromptInputs(
+            settings.draftResponsePrompts?.length
+              ? settings.draftResponsePrompts
+              : [settings.draftResponsePrompt?.trim() || DEFAULT_AUTOMATION_DRAFT_PROMPT]
+          )
         );
         setSettingsStatus(
           `Loaded settings from ${formatDateTime(settings.updatedAt || new Date().toISOString())}.`
@@ -646,7 +684,7 @@ export function ReportingDashboard({
         setSettingsLoading(false);
       }
     },
-    [automationToken]
+    [automationToken, normalizeDraftPromptInputs]
   );
 
   const loadManagedWatchlist = useCallback(
@@ -707,7 +745,7 @@ export function ReportingDashboard({
     let pollIntervalMinutes = 0;
     let defaultBatchSize = 0;
     let defaultMaxPostsPerAuthor = 0;
-    const draftResponsePrompt = draftPromptInput.trim();
+    const draftResponsePrompts = normalizeDraftPromptInputs(draftPromptInputs);
     try {
       pollIntervalMinutes = parseRequiredInteger(
         pollIntervalInput,
@@ -717,8 +755,8 @@ export function ReportingDashboard({
       );
       defaultBatchSize = parseRequiredInteger(batchSizeInput, "Batch Size", 1, 20);
       defaultMaxPostsPerAuthor = parseRequiredInteger(maxPostsInput, "Max Posts / Author", 1, 100);
-      if (!draftResponsePrompt) {
-        throw new Error("Draft prompt is required.");
+      if (!draftResponsePrompts.some((prompt) => prompt.trim())) {
+        throw new Error("At least one response prompt is required.");
       }
     } catch (error) {
       setSettingsError(error instanceof Error ? error.message : String(error));
@@ -743,7 +781,8 @@ export function ReportingDashboard({
           defaultBatchSize,
           defaultMaxPostsPerAuthor,
           modelId: modelIdInput.trim(),
-          draftResponsePrompt,
+          draftResponsePrompts,
+          draftResponsePrompt: draftResponsePrompts.find((prompt) => prompt.trim()) || "",
         }),
       });
 
@@ -766,8 +805,12 @@ export function ReportingDashboard({
       setBatchSizeInput(String(updated.defaultBatchSize));
       setMaxPostsInput(String(updated.defaultMaxPostsPerAuthor));
       setModelIdInput(updated.modelId || DEFAULT_DRAFT_MODEL_ID);
-      setDraftPromptInput(
-        updated.draftResponsePrompt?.trim() || DEFAULT_AUTOMATION_DRAFT_PROMPT
+      setDraftPromptInputs(
+        normalizeDraftPromptInputs(
+          updated.draftResponsePrompts?.length
+            ? updated.draftResponsePrompts
+            : [updated.draftResponsePrompt?.trim() || DEFAULT_AUTOMATION_DRAFT_PROMPT]
+        )
       );
       setSettingsStatus(
         `Saved settings at ${formatDateTime(updated.updatedAt || new Date().toISOString())}.`
@@ -789,7 +832,8 @@ export function ReportingDashboard({
     batchSizeInput,
     maxPostsInput,
     modelIdInput,
-    draftPromptInput,
+    draftPromptInputs,
+    normalizeDraftPromptInputs,
   ]);
 
   const modelOptions = useMemo(() => {
@@ -1114,6 +1158,42 @@ export function ReportingDashboard({
   }, [pathname]);
 
   useEffect(() => {
+    function onShellAction(event: Event) {
+      if (!(event instanceof CustomEvent)) return;
+      const action = (event.detail as { action?: string } | null)?.action;
+      if (action === "open-automation-settings" && activeTab === "pollingRuns") {
+        setShowAddAuthorSettings(false);
+        setShowAutomationSettings(true);
+      }
+      if (action === "open-add-author-settings" && activeTab === "authors") {
+        setShowAutomationSettings(false);
+        setShowAddAuthorSettings(true);
+      }
+    }
+
+    window.addEventListener("reporting-shell-action", onShellAction as EventListener);
+    return () => {
+      window.removeEventListener("reporting-shell-action", onShellAction as EventListener);
+    };
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!showAutomationSettings && !showAddAuthorSettings) return;
+
+    function onDialogKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setShowAutomationSettings(false);
+        setShowAddAuthorSettings(false);
+      }
+    }
+
+    document.addEventListener("keydown", onDialogKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onDialogKeyDown);
+    };
+  }, [showAddAuthorSettings, showAutomationSettings]);
+
+  useEffect(() => {
     if (activeTab !== "pollingRuns") return;
     if (!showAutomationSettings) return;
     if (!automationToken.trim()) return;
@@ -1265,7 +1345,7 @@ export function ReportingDashboard({
       .map((row) => {
         const resolvedKnownAuthor =
           row.knownAuthor ||
-          KNOWN_AUTHOR_BY_HANDLE[row.handle.toLowerCase()] ||
+          knownAuthorByHandle[row.handle.toLowerCase()] ||
           `@${row.handle}`;
         return { ...row, resolvedKnownAuthor };
       })
@@ -1296,7 +1376,7 @@ export function ReportingDashboard({
       if (a.replyRecords !== b.replyRecords) return (a.replyRecords - b.replyRecords) * direction;
       return a.handle.localeCompare(b.handle) * direction;
     });
-  }, [repliesReport, normalizedQuery, replySortDescending, replySortKey]);
+  }, [knownAuthorByHandle, normalizedQuery, repliesReport, replySortDescending, replySortKey]);
 
   const monitorRunRows = useMemo(() => {
     if (!monitorRunsReport?.runs?.length) return [];
@@ -1317,11 +1397,12 @@ export function ReportingDashboard({
 
       if (!normalizedQuery) return true;
       const haystack = [
+        run.runId || "",
+        run.runKey || "",
+        run.runPath || "",
         run.startedAt,
         run.finishedAt,
-        run.runBlobPath || "",
-        run.runBlobUrl || "",
-        run.stateBlobPath || "",
+        run.statePath || "",
         run.skipped ? "skipped" : "",
         run.skipReason || "",
         run.error || "",
@@ -1495,7 +1576,7 @@ export function ReportingDashboard({
 
   const searchPlaceholder =
     activeTab === "pollingRuns"
-      ? "e.g. 2026-03-07, dry-run, automation/x-monitor-runs"
+      ? "e.g. 2026-03-07, dry-run, db://monitor_runs"
       : activeTab === "soofiResponses"
         ? "e.g. vitalikbuterin, Chris Dixon"
         : "e.g. Chris Dixon, @vitalikbuterin, a16z";
@@ -1655,8 +1736,8 @@ export function ReportingDashboard({
               </thead>
               <tbody>
                 {replyRows.map((row) => {
-                  const knownAuthorByHandle = KNOWN_AUTHOR_BY_HANDLE[row.handle.toLowerCase()] || "";
-                  const hasKnownAuthorName = Boolean((row.knownAuthor || knownAuthorByHandle).trim());
+                  const knownAuthorForRow = knownAuthorByHandle[row.handle.toLowerCase()] || "";
+                  const hasKnownAuthorName = Boolean((row.knownAuthor || knownAuthorForRow).trim());
                   const targetLabel = hasKnownAuthorName ? row.resolvedKnownAuthor : `@${row.handle}`;
                   return (
                     <tr key={row.handle}>
@@ -1705,32 +1786,37 @@ export function ReportingDashboard({
         </section>
       ) : null}
 
-      {activeTab === "pollingRuns" && monitorRunsReport ? (
-        <section className={styles.pollingSection}>
-          <div className={styles.pollingControls}>
-            <label className={styles.toggle}>
-              <input
-                type="checkbox"
-                checked={showAllPollingRuns}
-                onChange={(event) => setShowAllPollingRuns(event.target.checked)}
-              />
-              Show all history
-            </label>
-            {!showAllPollingRuns ? (
-              <p className={styles.pollingWindowNote}>Defaulting to last 24 hours.</p>
-            ) : null}
-            <button
-              type="button"
-              className={styles.settingsToggleButton}
-              onClick={() => setShowAutomationSettings((previous) => !previous)}
-            >
-              {showAutomationSettings ? "Hide automation settings" : "Show automation settings"}
-            </button>
-          </div>
-          {showAutomationSettings ? (
+      {showAutomationSettings && activeTab === "pollingRuns" ? (
+        <div
+          className={styles.dialogBackdrop}
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowAutomationSettings(false);
+            }
+          }}
+        >
+          <div
+            className={styles.dialogShell}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Automation Settings"
+          >
             <section className={styles.settingsCard}>
-              <h3>Automation Settings</h3>
-              <p className={styles.settingsHint}>Configure polling cadence and execution controls.</p>
+              <div className={styles.dialogHeader}>
+                <div>
+                  <h3>Automation Settings</h3>
+                  <p className={styles.settingsHint}>Configure polling cadence and execution controls.</p>
+                </div>
+                <button
+                  type="button"
+                  className={styles.dialogCloseButton}
+                  onClick={() => setShowAutomationSettings(false)}
+                  aria-label="Close automation settings"
+                >
+                  ×
+                </button>
+              </div>
               <label>
                 Automation Token
                 <input
@@ -1758,7 +1844,7 @@ export function ReportingDashboard({
                     !batchSizeInput.trim() ||
                     !maxPostsInput.trim() ||
                     !modelIdInput.trim() ||
-                    !draftPromptInput.trim()
+                    !draftPromptInputs.some((prompt) => prompt.trim())
                   }
                 >
                   {settingsSaving ? "Saving..." : "Save Settings"}
@@ -1823,19 +1909,168 @@ export function ReportingDashboard({
                       </select>
                     </label>
                   </div>
-                  <label>
-                    Draft Response Prompt
-                    <textarea
-                      rows={5}
-                      value={draftPromptInput}
-                      onChange={(event) => setDraftPromptInput(event.target.value)}
-                      placeholder="Prompt used for article recommendations and drafted responses."
-                    />
-                  </label>
+                  {draftPromptInputs.map((prompt, index) => (
+                    <label key={`draft-prompt-${index}`}>
+                      {`Response Prompt ${index + 1}`}
+                      <textarea
+                        rows={5}
+                        value={prompt}
+                        onChange={(event) => {
+                          const next = [...draftPromptInputs];
+                          next[index] = event.target.value;
+                          setDraftPromptInputs(next);
+                        }}
+                        placeholder={
+                          index === 0
+                            ? "Primary prompt used for article recommendations and drafted responses."
+                            : "Optional alternate prompt for additional recommended responses."
+                        }
+                      />
+                    </label>
+                  ))}
                 </>
               ) : null}
             </section>
-          ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {showAddAuthorSettings && activeTab === "authors" ? (
+        <div
+          className={styles.dialogBackdrop}
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowAddAuthorSettings(false);
+            }
+          }}
+        >
+          <div
+            className={styles.dialogShell}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Add Author X Account"
+          >
+            <section className={styles.settingsCard}>
+              <div className={styles.dialogHeader}>
+                <div>
+                  <h3>Add Author X Account</h3>
+                  <p className={styles.settingsHint}>
+                    Add a custom author to the polling watchlist and ingest their latest posts into RAG.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className={styles.dialogCloseButton}
+                  onClick={() => setShowAddAuthorSettings(false)}
+                  aria-label="Close add author dialog"
+                >
+                  ×
+                </button>
+              </div>
+              <label>
+                Automation Token
+                <input
+                  type="password"
+                  value={automationToken}
+                  onChange={(event) => setAutomationToken(event.target.value)}
+                  placeholder="AUTOMATION_TRIGGER_TOKEN or CRON_SECRET"
+                />
+              </label>
+              <p className={styles.settingsHint}>
+                Watchlist loads automatically when a valid automation token is present.
+              </p>
+              {watchlistError ? <p className={styles.settingsError}>{watchlistError}</p> : null}
+              {addAuthorStatus ? <p className={styles.settingsStatus}>{addAuthorStatus}</p> : null}
+              <div className={styles.settingsGrid}>
+                <label>
+                  Author Name
+                  <input
+                    type="text"
+                    value={addAuthorName}
+                    onChange={(event) => setAddAuthorName(event.target.value)}
+                    placeholder="e.g. Jane Doe"
+                  />
+                </label>
+                <label>
+                  X Handle
+                  <input
+                    type="text"
+                    value={addAuthorHandle}
+                    onChange={(event) => setAddAuthorHandle(event.target.value)}
+                    placeholder="e.g. janedoe (or @janedoe)"
+                  />
+                </label>
+                <label>
+                  Company (optional)
+                  <input
+                    type="text"
+                    value={addAuthorCompany}
+                    onChange={(event) => setAddAuthorCompany(event.target.value)}
+                    placeholder="e.g. dragonfly"
+                  />
+                </label>
+                <label>
+                  Company X Handle (optional)
+                  <input
+                    type="text"
+                    value={addAuthorCompanyHandle}
+                    onChange={(event) => setAddAuthorCompanyHandle(event.target.value)}
+                    placeholder="e.g. dragonfly_xyz (or @dragonfly_xyz)"
+                  />
+                </label>
+                <label>
+                  Initial Posts to Ingest
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={addAuthorPostsInput}
+                    onChange={(event) => setAddAuthorPostsInput(event.target.value)}
+                  />
+                </label>
+              </div>
+              <div className={styles.settingsActions}>
+                <button
+                  type="button"
+                  onClick={() => void addAuthorAndIngest()}
+                  disabled={addAuthorSubmitting}
+                >
+                  {addAuthorSubmitting ? "Adding..." : "Add Author + Ingest"}
+                </button>
+              </div>
+              <p className={styles.settingsHint}>Managed authors: {managedWatchAuthors.length}</p>
+              {managedWatchAuthors.length > 0 ? (
+                <div className={styles.watchlistPills}>
+                  {managedWatchAuthors.map((row) => (
+                    <span key={row.id || `${row.author}-${row.handle}`} className={styles.watchlistPill}>
+                      {row.handle ? `@${row.handle} - ${row.author}` : row.author}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className={styles.settingsHint}>No managed authors added yet.</p>
+              )}
+            </section>
+          </div>
+        </div>
+      ) : null}
+
+      {activeTab === "pollingRuns" && monitorRunsReport ? (
+        <section className={styles.pollingSection}>
+          <div className={styles.pollingControls}>
+            <label className={styles.toggle}>
+              <input
+                type="checkbox"
+                checked={showAllPollingRuns}
+                onChange={(event) => setShowAllPollingRuns(event.target.checked)}
+              />
+              Show all history
+            </label>
+            {!showAllPollingRuns ? (
+              <p className={styles.pollingWindowNote}>Defaulting to last 24 hours.</p>
+            ) : null}
+          </div>
           <div className={styles.pollingTableWrap}>
             <table className={styles.pollingTable}>
               <thead>
@@ -1846,7 +2081,7 @@ export function ReportingDashboard({
                       onClick={() => handlePollingSort("startedAt")}
                       type="button"
                     >
-                      Started At (Local)
+                      Started At ({hydrated ? localTimeZoneLabel : "Local"})
                       <span className={styles.sortIcon}>{pollingSortIcon("startedAt")}</span>
                     </button>
                   </th>
@@ -2059,8 +2294,8 @@ export function ReportingDashboard({
                                   No author-level error details were stored for this run.
                                 </p>
                               )}
-                              {run.runBlobPath ? (
-                                <p className={styles.errorFootnote}>Run blob: {run.runBlobPath}</p>
+                              {run.runPath ? (
+                                <p className={styles.errorFootnote}>Run record: {run.runPath}</p>
                               ) : null}
                             </details>
                           ) : (
@@ -2158,110 +2393,6 @@ export function ReportingDashboard({
 
       {activeTab === "authors" ? (
         <>
-          <section className={styles.controls}>
-            <div className={styles.settingsActions}>
-              <button
-                type="button"
-                className={styles.settingsToggleButton}
-                onClick={() => setShowAddAuthorSettings((previous) => !previous)}
-              >
-                {showAddAuthorSettings ? "Hide Add Author X Account" : "Show Add Author X Account"}
-              </button>
-            </div>
-          </section>
-
-          {showAddAuthorSettings ? (
-            <section className={styles.settingsCard}>
-              <h3>Add Author X Account</h3>
-              <p className={styles.settingsHint}>
-                Add a custom author to the polling watchlist and ingest their latest posts into RAG.
-              </p>
-              <label>
-                Automation Token
-                <input
-                  type="password"
-                  value={automationToken}
-                  onChange={(event) => setAutomationToken(event.target.value)}
-                  placeholder="AUTOMATION_TRIGGER_TOKEN or CRON_SECRET"
-                />
-              </label>
-              <p className={styles.settingsHint}>
-                Watchlist loads automatically when a valid automation token is present.
-              </p>
-              {watchlistError ? <p className={styles.settingsError}>{watchlistError}</p> : null}
-              {addAuthorStatus ? <p className={styles.settingsStatus}>{addAuthorStatus}</p> : null}
-              <div className={styles.settingsGrid}>
-                <label>
-                  Author Name
-                  <input
-                    type="text"
-                    value={addAuthorName}
-                    onChange={(event) => setAddAuthorName(event.target.value)}
-                    placeholder="e.g. Jane Doe"
-                  />
-                </label>
-                <label>
-                  X Handle
-                  <input
-                    type="text"
-                    value={addAuthorHandle}
-                    onChange={(event) => setAddAuthorHandle(event.target.value)}
-                    placeholder="e.g. janedoe (or @janedoe)"
-                  />
-                </label>
-                <label>
-                  Company (optional)
-                  <input
-                    type="text"
-                    value={addAuthorCompany}
-                    onChange={(event) => setAddAuthorCompany(event.target.value)}
-                    placeholder="e.g. dragonfly"
-                  />
-                </label>
-                <label>
-                  Company X Handle (optional)
-                  <input
-                    type="text"
-                    value={addAuthorCompanyHandle}
-                    onChange={(event) => setAddAuthorCompanyHandle(event.target.value)}
-                    placeholder="e.g. dragonfly_xyz (or @dragonfly_xyz)"
-                  />
-                </label>
-                <label>
-                  Initial Posts to Ingest
-                  <input
-                    type="number"
-                    min={1}
-                    max={100}
-                    value={addAuthorPostsInput}
-                    onChange={(event) => setAddAuthorPostsInput(event.target.value)}
-                  />
-                </label>
-              </div>
-              <div className={styles.settingsActions}>
-                <button
-                  type="button"
-                  onClick={() => void addAuthorAndIngest()}
-                  disabled={addAuthorSubmitting}
-                >
-                  {addAuthorSubmitting ? "Adding..." : "Add Author + Ingest"}
-                </button>
-              </div>
-              <p className={styles.settingsHint}>Managed authors: {managedWatchAuthors.length}</p>
-              {managedWatchAuthors.length > 0 ? (
-                <div className={styles.watchlistPills}>
-                  {managedWatchAuthors.map((row) => (
-                    <span key={row.id || `${row.author}-${row.handle}`} className={styles.watchlistPill}>
-                      {row.handle ? `@${row.handle} - ${row.author}` : row.author}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className={styles.settingsHint}>No managed authors added yet.</p>
-              )}
-            </section>
-          ) : null}
-
           {editingWatchAuthorId || editingWatchAuthorHandle ? (
             <section className={styles.settingsCard}>
               <h3>Edit Author X Account</h3>
@@ -2425,7 +2556,6 @@ export function ReportingDashboard({
                     authorType === "company" ? "Company account" : "Person account";
                   const authorHandle =
                     managedAuthor?.handle ||
-                    AUTHOR_X_HANDLES[row.author] ||
                     managedHandleByAuthor[normalizeAuthorKey(row.author)] ||
                     "";
                   const resolveCompanyHandle = (company: string): string => {

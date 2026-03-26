@@ -102,6 +102,18 @@
   box-shadow: 0 12px 30px rgba(var(--shadow-rgb), 0.16);
   padding: 0.55rem;
   z-index: 20;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.heroThemeSection {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.heroThemeSection + .heroThemeSection {
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--line);
 }
 
 .heroThemeHeading {

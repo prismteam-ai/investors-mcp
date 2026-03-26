@@ -1,4 +1,3 @@
-import { head, list, put } from "@vercel/blob";
 import {
   AUTOMATION_SETTINGS_KEY,
   loadAutomationSettingsFromDb,
@@ -6,13 +5,7 @@ import {
 } from "@/lib/db/monitor-admin";
 import { isPostgresConfigured } from "@/lib/db/postgres";
 
-export const MONITOR_SETTINGS_PREFIX = "automation/x-monitor-settings/";
-const MONITOR_SETTINGS_CURRENT_PATH = `${MONITOR_SETTINGS_PREFIX}current.json`;
-const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 const DB_SETTINGS_PATH = `db://automation_settings/${AUTOMATION_SETTINGS_KEY}`;
-const MONITOR_ADMIN_DUAL_WRITE_BLOB = /^(1|true|yes|on)$/i.test(
-  String(process.env.MONITOR_ADMIN_DUAL_WRITE_BLOB || "")
-);
 
 const MINUTES_MIN = 1;
 const MINUTES_MAX = 24 * 60;
@@ -34,6 +27,7 @@ export const DEFAULT_RESPONSE_TONES = [
 ];
 export const DEFAULT_DRAFT_RESPONSE_PROMPT =
   "recommend soofi's articles that are most closely related to this post. in addition, draft a few responses to the post based on the content from the given article. use direct sentiment and verbiage from the soofi articles. in the responses, ask a thought provoking question.";
+export const DRAFT_RESPONSE_PROMPT_SLOTS = 4;
 
 export type MonitorAutomationSettings = {
   version: 1;
@@ -45,6 +39,7 @@ export type MonitorAutomationSettings = {
   defaultTopK: number;
   modelId: string;
   responseTones: string[];
+  draftResponsePrompts: string[];
   draftResponsePrompt: string;
 };
 
@@ -58,6 +53,7 @@ export const DEFAULT_MONITOR_SETTINGS: MonitorAutomationSettings = {
   defaultTopK: 6,
   modelId: process.env.RAG_AUTOREPLY_MODEL || "openai/gpt-4.1-mini",
   responseTones: DEFAULT_RESPONSE_TONES,
+  draftResponsePrompts: [DEFAULT_DRAFT_RESPONSE_PROMPT, "", "", ""],
   draftResponsePrompt: DEFAULT_DRAFT_RESPONSE_PROMPT,
 };
 
@@ -129,9 +125,34 @@ function normalizeResponseTones(value: unknown, fallback: string[]): string[] {
   return deduped.slice(0, RESPONSE_TONES_MAX);
 }
 
+function normalizeDraftResponsePrompts(value: unknown, fallback: string[]): string[] {
+  const rawRows = Array.isArray(value)
+    ? value.map((row) => String(row ?? ""))
+    : typeof value === "string"
+      ? [value]
+      : [];
+
+  const prompts = Array.from({ length: DRAFT_RESPONSE_PROMPT_SLOTS }, (_, index) => {
+    const sourceValue = rawRows[index] ?? fallback[index] ?? "";
+    return String(sourceValue).replace(/\r/g, "").trim().slice(0, 4000);
+  });
+
+  if (!prompts.some((prompt) => prompt)) {
+    prompts[0] = fallback[0] || DEFAULT_DRAFT_RESPONSE_PROMPT;
+  }
+
+  return prompts;
+}
+
 function normalizeSettings(input: unknown, fallbackUpdatedAt: string): MonitorAutomationSettings {
   const source = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const defaults = DEFAULT_MONITOR_SETTINGS;
+  const draftResponsePrompts = normalizeDraftResponsePrompts(source.draftResponsePrompts, [
+    cleanText(source.draftResponsePrompt, defaults.draftResponsePrompt),
+    ...defaults.draftResponsePrompts.slice(1),
+  ]);
+  const primaryDraftResponsePrompt =
+    draftResponsePrompts.find((prompt) => prompt.trim()) || defaults.draftResponsePrompt;
 
   return {
     version: 1,
@@ -153,120 +174,36 @@ function normalizeSettings(input: unknown, fallbackUpdatedAt: string): MonitorAu
     defaultTopK: clampInt(source.defaultTopK, defaults.defaultTopK, TOP_K_MIN, TOP_K_MAX),
     modelId: cleanText(source.modelId, defaults.modelId).slice(0, 120),
     responseTones: normalizeResponseTones(source.responseTones, defaults.responseTones),
-    draftResponsePrompt: cleanText(source.draftResponsePrompt, defaults.draftResponsePrompt).slice(
-      0,
-      4000
-    ),
+    draftResponsePrompts,
+    draftResponsePrompt: primaryDraftResponsePrompt,
   };
+}
+
+function ensurePostgresConfigured(): void {
+  if (!isPostgresConfigured()) {
+    throw new Error(
+      "Automation settings are Postgres-backed. Set POSTGRES_URL_NON_POOLING, DATABASE_URL_UNPOOLED, POSTGRES_URL, or DATABASE_URL."
+    );
+  }
 }
 
 export function getDefaultMonitorSettings(): MonitorAutomationSettings {
   return { ...DEFAULT_MONITOR_SETTINGS };
 }
 
-async function loadLatestSettingsBlob(): Promise<unknown | null> {
-  const response = BLOB_TOKEN
-    ? await list({ token: BLOB_TOKEN, prefix: MONITOR_SETTINGS_PREFIX, limit: 1000 })
-    : await list({ prefix: MONITOR_SETTINGS_PREFIX, limit: 1000 });
-  if (!response.blobs.length) return null;
-
-  const latest = [...response.blobs].sort(
-    (a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime()
-  )[0];
-
-  const result = await fetch(latest.url, { cache: "no-store" });
-  if (!result.ok) return null;
-  return await result.json();
-}
-
-async function loadSettingsBlobByPath(pathname: string): Promise<unknown | null> {
-  let url = "";
-  try {
-    const metadata = BLOB_TOKEN ? await head(pathname, { token: BLOB_TOKEN }) : await head(pathname);
-    url = metadata.url;
-  } catch {
-    try {
-      const metadata = await head(pathname);
-      url = metadata.url;
-    } catch {
-      return null;
-    }
-  }
-
-  try {
-    const result = await fetch(url, { cache: "no-store" });
-    if (!result.ok) return null;
-    return await result.json();
-  } catch {
-    return null;
-  }
-}
-
-async function saveMonitorSettingsToBlob(value: MonitorAutomationSettings): Promise<string> {
-  const pathname = `${MONITOR_SETTINGS_PREFIX}${Date.now()}.json`;
-  const putOptions = {
-    ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
-    access: "public",
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: "application/json",
-  } as const;
-  const blob = await put(pathname, JSON.stringify(value), putOptions);
-  await put(MONITOR_SETTINGS_CURRENT_PATH, JSON.stringify(value), putOptions);
-
-  return blob.pathname;
-}
-
 export async function loadMonitorSettings(): Promise<MonitorAutomationSettings> {
+  ensurePostgresConfigured();
   const nowIso = new Date().toISOString();
-  let dbRaw: MonitorAutomationSettings | null = null;
-  if (isPostgresConfigured()) {
-    try {
-      dbRaw = await loadAutomationSettingsFromDb<MonitorAutomationSettings>(AUTOMATION_SETTINGS_KEY);
-    } catch (error) {
-      console.warn("Failed to load automation settings from Postgres; falling back to Blob.", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
-  }
-
-  if (dbRaw) {
-    return normalizeSettings(dbRaw, nowIso);
-  }
-
-  try {
-    const raw =
-      (await loadSettingsBlobByPath(MONITOR_SETTINGS_CURRENT_PATH)) ||
-      (await loadLatestSettingsBlob());
-    if (!raw) {
-      return normalizeSettings({}, nowIso);
-    }
-    return normalizeSettings(raw, nowIso);
-  } catch {
-    return normalizeSettings({}, nowIso);
-  }
+  const dbRaw = await loadAutomationSettingsFromDb<MonitorAutomationSettings>(AUTOMATION_SETTINGS_KEY);
+  return normalizeSettings(dbRaw || {}, nowIso);
 }
 
 export async function saveMonitorSettings(
   patch: Partial<MonitorAutomationSettings>
 ): Promise<{ settings: MonitorAutomationSettings; pathname: string }> {
+  ensurePostgresConfigured();
   const current = await loadMonitorSettings();
   const next = normalizeSettings({ ...current, ...patch, updatedAt: new Date().toISOString() }, new Date().toISOString());
-
-  if (isPostgresConfigured()) {
-    try {
-      await saveAutomationSettingsToDb(AUTOMATION_SETTINGS_KEY, next);
-      const pathname = MONITOR_ADMIN_DUAL_WRITE_BLOB
-        ? await saveMonitorSettingsToBlob(next)
-        : DB_SETTINGS_PATH;
-      return { settings: next, pathname };
-    } catch (error) {
-      console.warn("Failed to save automation settings to Postgres; falling back to Blob.", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
-  }
-
-  const pathname = await saveMonitorSettingsToBlob(next);
-  return { settings: next, pathname };
+  await saveAutomationSettingsToDb(AUTOMATION_SETTINGS_KEY, next);
+  return { settings: next, pathname: DB_SETTINGS_PATH };
 }

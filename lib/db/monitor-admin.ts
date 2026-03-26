@@ -4,10 +4,41 @@ import { requirePostgresSql } from "@/lib/db/postgres";
 
 export const AUTOMATION_SETTINGS_KEY = "x-monitor";
 export const MONITOR_STATE_KEY = "x-monitor";
+export const MONITOR_RUN_LOCK_KEY = "x-monitor";
 
 export type JsonPrimitive = string | number | boolean | null;
 export type JsonValue = JsonPrimitive | JsonObject | JsonValue[];
 export type JsonObject = { [key: string]: JsonValue };
+
+export type MonitorRunLockInput = {
+  owner: string;
+  startedAt: string;
+  dryRun: boolean;
+  forceRun: boolean;
+  authorFilter?: string;
+  ttlSeconds: number;
+};
+
+export type MonitorRunLockRecord = {
+  key: string;
+  owner: string;
+  acquiredAt: string;
+  expiresAt: string;
+  startedAt: string;
+  dryRun: boolean;
+  forceRun: boolean;
+  authorFilter: string;
+  updatedAt: string;
+};
+
+export type MonitorRunRecord<T extends JsonValue = JsonObject> = {
+  id: string;
+  runKey: string;
+  startedAt: string;
+  finishedAt: string;
+  summary: T;
+  createdAt: string;
+};
 
 type AliasType = "author" | "handle";
 
@@ -522,7 +553,16 @@ async function loadJsonRecordFromTable<T extends JsonValue>(
     where key = ${key}
     limit 1
   `;
-  return rows[0]?.value ?? null;
+  const value = rows[0]?.value;
+  if (typeof value !== "string") {
+    return value ?? null;
+  }
+
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return value as T;
+  }
 }
 
 async function saveJsonRecordToTable<T extends JsonValue>(
@@ -533,7 +573,7 @@ async function saveJsonRecordToTable<T extends JsonValue>(
   const sql = requirePostgresSql();
   await sql`
     insert into ${sql(tableName)} (key, value)
-    values (${key}, ${JSON.stringify(value)}::jsonb)
+    values (${key}, ${sql.json(value)})
     on conflict (key)
     do update set
       value = excluded.value,
@@ -566,4 +606,173 @@ export async function saveMonitorStateToDb<T extends JsonValue = JsonObject>(
   value: T
 ): Promise<T> {
   return saveJsonRecordToTable("monitor_state", key, value);
+}
+
+function normalizeRunKey(value: string): string {
+  return normalizeWhitespace(value).slice(0, 160);
+}
+
+function toMonitorRunLockRecord(row: {
+  key: string;
+  owner: string;
+  acquiredAt: string;
+  expiresAt: string;
+  startedAt: string;
+  dryRun: boolean;
+  forceRun: boolean;
+  authorFilter: string;
+  updatedAt: string;
+}): MonitorRunLockRecord {
+  return row;
+}
+
+async function getMonitorRunLockByKey(key: string): Promise<MonitorRunLockRecord | null> {
+  const sql = requirePostgresSql();
+  const rows = await sql<MonitorRunLockRecord[]>`
+    select
+      key,
+      owner,
+      acquired_at::text as "acquiredAt",
+      expires_at::text as "expiresAt",
+      started_at::text as "startedAt",
+      dry_run as "dryRun",
+      force_run as "forceRun",
+      author_filter as "authorFilter",
+      updated_at::text as "updatedAt"
+    from monitor_run_locks
+    where key = ${key}
+    limit 1
+  `;
+  return rows[0] ? toMonitorRunLockRecord(rows[0]) : null;
+}
+
+export async function acquireMonitorRunLockInDb(
+  input: MonitorRunLockInput,
+  key = MONITOR_RUN_LOCK_KEY
+): Promise<{ acquired: true; lock: MonitorRunLockRecord } | { acquired: false; lock?: MonitorRunLockRecord }> {
+  const sql = requirePostgresSql();
+  const owner = normalizeWhitespace(input.owner);
+  const startedAt = normalizeWhitespace(input.startedAt);
+  const authorFilter = normalizeWhitespace(input.authorFilter);
+  if (!owner) throw new Error("Lock owner is required.");
+  if (!startedAt) throw new Error("Lock startedAt is required.");
+
+  const rows = await sql<MonitorRunLockRecord[]>`
+    insert into monitor_run_locks (
+      key,
+      owner,
+      acquired_at,
+      expires_at,
+      started_at,
+      dry_run,
+      force_run,
+      author_filter
+    ) values (
+      ${key},
+      ${owner},
+      now(),
+      now() + (${Math.max(1, input.ttlSeconds)}::text || ' seconds')::interval,
+      ${startedAt}::timestamptz,
+      ${input.dryRun},
+      ${input.forceRun},
+      ${authorFilter}
+    )
+    on conflict (key)
+    do update set
+      owner = excluded.owner,
+      acquired_at = excluded.acquired_at,
+      expires_at = excluded.expires_at,
+      started_at = excluded.started_at,
+      dry_run = excluded.dry_run,
+      force_run = excluded.force_run,
+      author_filter = excluded.author_filter,
+      updated_at = now()
+    where monitor_run_locks.expires_at <= now()
+    returning
+      key,
+      owner,
+      acquired_at::text as "acquiredAt",
+      expires_at::text as "expiresAt",
+      started_at::text as "startedAt",
+      dry_run as "dryRun",
+      force_run as "forceRun",
+      author_filter as "authorFilter",
+      updated_at::text as "updatedAt"
+  `;
+
+  if (rows[0]) {
+    return { acquired: true, lock: toMonitorRunLockRecord(rows[0]) };
+  }
+
+  const existing = await getMonitorRunLockByKey(key);
+  return existing ? { acquired: false, lock: existing } : { acquired: false };
+}
+
+export async function releaseMonitorRunLockInDb(owner: string, key = MONITOR_RUN_LOCK_KEY): Promise<void> {
+  const sql = requirePostgresSql();
+  await sql`
+    delete from monitor_run_locks
+    where key = ${key}
+      and owner = ${normalizeWhitespace(owner)}
+  `;
+}
+
+export async function saveMonitorRunToDb<T extends JsonValue = JsonObject>(
+  input: {
+    runKey: string;
+    startedAt: string;
+    finishedAt: string;
+    summary: T;
+  }
+): Promise<MonitorRunRecord<T>> {
+  const sql = requirePostgresSql();
+  const runKey = normalizeRunKey(input.runKey);
+  if (!runKey) throw new Error("Run key is required.");
+
+  const rows = await sql<MonitorRunRecord<T>[]>`
+    insert into monitor_runs (
+      run_key,
+      started_at,
+      finished_at,
+      summary
+    ) values (
+      ${runKey},
+      ${input.startedAt}::timestamptz,
+      ${input.finishedAt}::timestamptz,
+      ${sql.json(input.summary)}
+    )
+    on conflict (run_key)
+    do update set
+      started_at = excluded.started_at,
+      finished_at = excluded.finished_at,
+      summary = excluded.summary
+    returning
+      id::text as "id",
+      run_key as "runKey",
+      started_at::text as "startedAt",
+      finished_at::text as "finishedAt",
+      summary as "summary",
+      created_at::text as "createdAt"
+  `;
+  const row = rows[0];
+  if (!row) throw new Error("Failed to save monitor run.");
+  return row;
+}
+
+export async function listRecentMonitorRunsFromDb<T extends JsonValue = JsonObject>(
+  limit = 500
+): Promise<MonitorRunRecord<T>[]> {
+  const sql = requirePostgresSql();
+  return sql<MonitorRunRecord<T>[]>`
+    select
+      id::text as "id",
+      run_key as "runKey",
+      started_at::text as "startedAt",
+      finished_at::text as "finishedAt",
+      summary as "summary",
+      created_at::text as "createdAt"
+    from monitor_runs
+    order by started_at desc
+    limit ${Math.max(1, Math.min(limit, 2000))}
+  `;
 }

@@ -15,8 +15,8 @@
  *   --limit <n>             Blob list page size (default: 1000)
  *   --max-blobs <n>         Stop after N blobs (default: unlimited)
  *   --concurrency <n>       Concurrent blob fetches (default: 20)
- *   --map-file <path>       File containing author->handle mapping
- *                           (default: data/config/author-x-handles.json)
+ *   --map-file <path>       Optional file containing author->handle mapping
+ *                           (default: load active handles from Postgres)
  *   --json                  Print JSON output
  *   --output <path>         Write JSON output to file
  *   --help                  Show this help
@@ -26,6 +26,7 @@ import { list } from "@vercel/blob";
 import { mkdirSync, readFileSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
+import postgres from "postgres";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -43,7 +44,7 @@ function parseArgs() {
     limit: 1000,
     maxBlobs: Number.POSITIVE_INFINITY,
     concurrency: 20,
-    mapFile: "data/config/author-x-handles.json",
+    mapFile: "",
     json: false,
     output: "",
   };
@@ -87,7 +88,7 @@ Options:
   --limit <n>             Blob list page size (default: 1000)
   --max-blobs <n>         Stop after N blobs (default: unlimited)
   --concurrency <n>       Concurrent blob fetches (default: 20)
-  --map-file <path>       Parse AUTHOR_X_HANDLES from this file
+  --map-file <path>       Load author->handle mappings from a file instead of Postgres
   --json                  Print JSON output
   --output <path>         Write JSON output to file
   --help                  Show this help
@@ -172,6 +173,53 @@ function parseAuthorHandleMap(filePath) {
     }
   }
   return mapping;
+}
+
+function getPostgresConnectionString() {
+  return (
+    process.env.POSTGRES_URL_NON_POOLING ||
+    process.env.DATABASE_URL_UNPOOLED ||
+    process.env.POSTGRES_URL ||
+    process.env.DATABASE_URL ||
+    ""
+  ).trim();
+}
+
+async function loadHandleMapFromDb() {
+  const connectionString = getPostgresConnectionString();
+  if (!connectionString) {
+    return new Map();
+  }
+
+  const sql = postgres(connectionString, {
+    max: 1,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    prepare: false,
+  });
+
+  try {
+    const rows = await sql`
+      select
+        canonical_author as author,
+        primary_handle as handle
+      from managed_authors
+      where is_active = true
+        and primary_handle <> ''
+    `;
+
+    const mapping = new Map();
+    for (const row of rows) {
+      const author = normalizeSpace(row.author);
+      const handle = normalizeSpace(row.handle).toLowerCase();
+      if (author && handle && !mapping.has(handle)) {
+        mapping.set(handle, author);
+      }
+    }
+    return mapping;
+  } finally {
+    await sql.end({ timeout: 5 });
+  }
 }
 
 async function listAllBlobs({ prefix, limit, maxBlobs, token }) {
@@ -277,7 +325,9 @@ async function main() {
     process.exit(1);
   }
 
-  const handleToAuthor = parseAuthorHandleMap(options.mapFile);
+  const handleToAuthor = options.mapFile
+    ? parseAuthorHandleMap(options.mapFile)
+    : await loadHandleMapFromDb();
   const selfHandle = (AUTHOR_SELF_HANDLE_BY_NAME[options.author] || "").toLowerCase();
 
   console.log(`Listing blobs with prefix "${options.prefix}"...`);

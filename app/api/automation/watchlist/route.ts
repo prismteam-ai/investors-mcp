@@ -83,7 +83,6 @@ export async function POST(req: Request): Promise<Response> {
       added: result.added,
       authors: result.authors,
       watchlistPath: result.pathname,
-      watchlistBlobPath: result.pathname,
     });
   } catch (error) {
     return jsonResponse(400, {
@@ -112,7 +111,6 @@ export async function PATCH(req: Request): Promise<Response> {
       updated: result.updated,
       authors: result.authors,
       watchlistPath: result.pathname,
-      watchlistBlobPath: result.pathname,
     });
   } catch (error) {
     return jsonResponse(400, {

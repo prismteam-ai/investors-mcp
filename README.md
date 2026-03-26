@@ -62,9 +62,9 @@ A Next.js-based MCP (Model Context Protocol) server that provides semantic searc
 | `RAG_AUTOREPLY_MODEL` | Optional | Legacy draft-model override (currently unused by Asana task creation) |
 | `X_MONITOR_TWSTALKER_ORIGIN` | Optional | TwStalker base URL override (default `https://twstalker.com`) |
 
-When the similarity-score custom field env vars are configured, the Asana create flow writes the normalized `score` value (1-100 scale) into Asana:
-- parent task: highest recommended-article similarity score
-- recommendation subtask: that subtask's article similarity score
+When the similarity-score custom field env vars are configured, the Asana create flow writes the raw vector similarity value into Asana:
+- parent task: highest recommended-article raw similarity score
+- recommendation subtask: that subtask's article raw similarity score
 
 ### Generating MCP_WRITE_TOKEN
 
@@ -308,18 +308,18 @@ BLOB_READ_WRITE_TOKEN=<token> node scripts/report-author-replies.mjs \
 
 ## Reporting X Polling Runs
 
-Use this script to summarize `/api/automation/monitor-x` runs from blob logs, including
+Use this script to summarize `/api/automation/monitor-x` runs from Postgres-backed run records, including
 when polling ran and how many posts were fetched/new:
 
 ```bash
-BLOB_READ_WRITE_TOKEN=<token> node scripts/report-x-monitor-runs.mjs \
+POSTGRES_URL_NON_POOLING=<url> node scripts/report-x-monitor-runs.mjs \
   --output data/reports/x-monitor-runs-report.json
 ```
 
 Optional JSON output:
 
 ```bash
-BLOB_READ_WRITE_TOKEN=<token> node scripts/report-x-monitor-runs.mjs \
+ POSTGRES_URL_NON_POOLING=<url> node scripts/report-x-monitor-runs.mjs \
   --json
 ```
 
@@ -335,8 +335,8 @@ BLOB_READ_WRITE_TOKEN=<token> node scripts/report-x-monitor-runs.mjs \
 
 Watchlist source:
 
-- `data/config/author-x-handles.json` (author -> X handle)
-- `data/reports/ingestion-report.json` (author/company universe)
+- `managed_authors` in Postgres (author/handle/company registry and polling source of truth)
+- `data/reports/ingestion-report.json` (author/company universe used to fill company context)
 
 ### Trigger Parameters
 
@@ -382,7 +382,7 @@ A simple reporting dashboard is available at:
 
 The page reads `data/reports/ingestion-report.json` and can also read:
 - `data/reports/soofi-replies-report.json`
-- `data/reports/x-monitor-runs-report.json`
+- Postgres-backed `monitor_runs` records for the Polling Runs tab
 
 It provides:
 

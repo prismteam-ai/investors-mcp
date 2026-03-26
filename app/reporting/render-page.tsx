@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import { list } from "@vercel/blob";
 import fallbackReport from "@/data/reports/ingestion-report.json";
 import { loadManagedWatchAuthors } from "@/lib/automation/watchlist";
+import { listRecentMonitorRunsFromDb, type JsonObject } from "@/lib/db/monitor-admin";
 import { fetchInvestorVectorsByIds } from "@/lib/upstash/vectorIndex";
 import { ReportingDashboard } from "./reporting-dashboard";
 
@@ -35,12 +36,14 @@ type MonitorRunsLoadResult = {
   report?: MonitorRunsReport;
   authorDeltas: Map<string, AuthorIngestionDelta>;
 };
+type ParsedMonitorRun = MonitorRunsReport["runs"][number] & {
+  ingestedByAuthor: AuthorIngestionDelta[];
+};
 export type ReportRouteTab = "authors" | "replies" | "polling";
 
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
-const MONITOR_RUNS_PREFIX = "automation/x-monitor-runs/";
+const MONITOR_RUNS_PREFIX = "db://monitor_runs";
 const MONITOR_RUNS_FETCH_LIMIT = 80;
-const MONITOR_RUNS_LIST_PAGE_SIZE = 1000;
 const SOOFI_AUTHOR = "Soofi Safavi";
 const SOOFI_PREFIX = "investors/soofisafavi/";
 const SOOFI_REPLIES_FETCH_LIMIT = 3000;
@@ -332,7 +335,9 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
-async function loadSoofiRepliesReportFromBlobs(): Promise<AuthorRepliesReport | undefined> {
+async function loadSoofiRepliesReportFromBlobs(
+  managedWatchAuthors: Awaited<ReturnType<typeof loadManagedWatchAuthors>>
+): Promise<AuthorRepliesReport | undefined> {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) return undefined;
 
@@ -353,19 +358,17 @@ async function loadSoofiRepliesReportFromBlobs(): Promise<AuthorRepliesReport | 
 
   if (!blobs.length) return undefined;
 
-  let handleToAuthor = new Map<string, string>();
-  try {
-    const authorHandleMap = await loadJson<Record<string, string>>("data/config/author-x-handles.json");
-    handleToAuthor = new Map<string, string>(
-      Object.entries(authorHandleMap)
-        .map(
-          ([author, handle]) =>
-            [normalizeSpace(handle).toLowerCase(), normalizeSpace(author)] as [string, string]
-        )
-        .filter(([handle, author]) => Boolean(handle && author))
-    );
-  } catch {
-    // no-op: knownAuthor lookup is optional
+  const handleToAuthor = new Map<string, string>();
+  for (const row of managedWatchAuthors) {
+    const author = normalizeSpace(row.author);
+    const handles = [row.handle, ...(row.handleAliases || [])]
+      .map((value) => normalizeSpace(value).toLowerCase())
+      .filter(Boolean);
+    if (!author) continue;
+    for (const handle of handles) {
+      if (handleToAuthor.has(handle)) continue;
+      handleToAuthor.set(handle, author);
+    }
   }
 
   const fetched = await mapWithConcurrency(blobs.slice(0, SOOFI_REPLIES_FETCH_LIMIT), 20, async (blob) => {
@@ -719,239 +722,221 @@ async function loadAuthorRowsFromBlobs(
   return rows.filter((row): row is IngestionReport["authors"][number] => Boolean(row));
 }
 
-async function loadMonitorRunsFromBlobs(): Promise<MonitorRunsLoadResult> {
-  const blobs: Awaited<ReturnType<typeof list>>["blobs"] = [];
-  let cursor: string | undefined;
+function parseMonitorRunSummary(run: JsonObject, persisted: { id: string; runKey: string }): ParsedMonitorRun {
+  const processedAuthors = (Array.isArray(run?.processedAuthors) ? run.processedAuthors : []) as Array<{
+    author?: string;
+    company?: string;
+    handle?: string;
+    fetchedPosts?: number;
+    newPostsDetected?: number;
+    processedPosts?: Array<{
+      sourceUri?: string;
+      statusId?: string;
+      ingestedToRag?: boolean;
+      ragSkippedReason?: string;
+      asana?: { created?: boolean };
+    }>;
+    error?: string;
+  }>;
 
-  while (true) {
-    const response = await listBlobPage(MONITOR_RUNS_PREFIX, MONITOR_RUNS_LIST_PAGE_SIZE, cursor);
+  const fetchedPosts = sum(processedAuthors.map((author) => toNumber(author.fetchedPosts)));
+  const newPostsDetected = sum(processedAuthors.map((author) => toNumber(author.newPostsDetected)));
+  const processedPosts = sum(
+    processedAuthors.map((author) => (Array.isArray(author.processedPosts) ? author.processedPosts.length : 0))
+  );
+  const alreadyInRagSkipped = sum(
+    processedAuthors.map((author) =>
+      Array.isArray(author.processedPosts)
+        ? author.processedPosts.filter((post) => post?.ragSkippedReason === "already-in-rag").length
+        : 0
+    )
+  );
+  const netNewPosts = Math.max(0, processedPosts - alreadyInRagSkipped);
+  const ingestedToRag = sum(
+    processedAuthors.map((author) =>
+      Array.isArray(author.processedPosts)
+        ? author.processedPosts.filter((post) => post?.ingestedToRag).length
+        : 0
+    )
+  );
+  const asanaCreated = sum(
+    processedAuthors.map((author) =>
+      Array.isArray(author.processedPosts)
+        ? author.processedPosts.filter((post) => Boolean(post?.asana?.created)).length
+        : 0
+    )
+  );
+  const processedAuthorRows = processedAuthors
+    .map((author) => {
+      const processedPostsForAuthor = Array.isArray(author.processedPosts) ? author.processedPosts : [];
+      const alreadyInRagSkippedForAuthor = processedPostsForAuthor.filter(
+        (post) => post?.ragSkippedReason === "already-in-rag"
+      ).length;
+      const ingestedToRagForAuthor = processedPostsForAuthor.filter((post) => Boolean(post?.ingestedToRag)).length;
+      const asanaCreatedForAuthor = processedPostsForAuthor.filter((post) => Boolean(post?.asana?.created)).length;
+      const processedCount = processedPostsForAuthor.length;
+      const netNewForAuthor = Math.max(0, processedCount - alreadyInRagSkippedForAuthor);
+      const authorName = normalizeSpace(author.author);
+      const handle = normalizeSpace(author.handle);
+      const company = normalizeSpace(author.company);
+      const error = normalizeSpace(author.error);
 
-    if (!response) break;
-    blobs.push(...response.blobs);
-    if (!response.hasMore || !response.cursor) break;
-    cursor = response.cursor;
-  }
+      return {
+        author: authorName,
+        company,
+        handle,
+        fetchedPosts: toNumber(author.fetchedPosts),
+        newPostsDetected: toNumber(author.newPostsDetected),
+        netNewPosts: netNewForAuthor,
+        alreadyInRagSkipped: alreadyInRagSkippedForAuthor,
+        ingestedToRag: ingestedToRagForAuthor,
+        asanaCreated: asanaCreatedForAuthor,
+        error,
+      };
+    })
+    .filter((author) => {
+      return Boolean(
+        author.author ||
+          author.company ||
+          author.handle ||
+          author.fetchedPosts ||
+          author.newPostsDetected ||
+          author.netNewPosts ||
+          author.alreadyInRagSkipped ||
+          author.ingestedToRag ||
+          author.asanaCreated ||
+          author.error
+      );
+    });
+  const authorsWithErrors = processedAuthors.filter((author) => Boolean(author.error)).length;
+  const authorErrors: MonitorAuthorError[] = processedAuthors
+    .filter((author) => Boolean(author.error))
+    .map((author) => ({
+      author: normalizeSpace(author.author),
+      handle: normalizeSpace(author.handle),
+      error: normalizeSpace(author.error),
+    }));
 
-  if (!blobs.length) {
+  const startedAt = safeIso(run?.startedAt);
+  const finishedAt = safeIso(run?.finishedAt);
+  const durationMs =
+    startedAt && finishedAt ? Math.max(0, Date.parse(finishedAt) - Date.parse(startedAt)) : null;
+
+  const ingestedByAuthor = processedAuthors
+    .map((author) => {
+      const authorName = normalizeSpace(author.author);
+      const company = normalizeSpace(author.company);
+      if (!authorName) return null;
+
+      const ingestedPosts = (author.processedPosts || []).filter((post) => Boolean(post?.ingestedToRag));
+      if (!ingestedPosts.length) return null;
+
+      const sourceUris = new Set<string>();
+      const publishDates = new Set<string>();
+      let contentCreatedAtFrom = "";
+      let contentCreatedAtTo = "";
+
+      for (const post of ingestedPosts) {
+        const sourceUri = normalizeSpace(post?.sourceUri);
+        if (sourceUri) sourceUris.add(sourceUri.toLowerCase());
+
+        const createdAtIso = statusIdToIso(normalizeSpace(post?.statusId));
+        if (!createdAtIso) continue;
+
+        const publishDate = createdAtIso.slice(0, 10);
+        if (publishDate) publishDates.add(publishDate);
+        contentCreatedAtFrom = minDate(contentCreatedAtFrom, createdAtIso);
+        contentCreatedAtTo = maxDate(contentCreatedAtTo, createdAtIso);
+      }
+
+      return {
+        author: authorName,
+        companies: new Set(company ? [company] : []),
+        sourceUris,
+        publishDates,
+        contentCreatedAtFrom,
+        contentCreatedAtTo,
+        indexedAtFrom: startedAt || finishedAt || "",
+        indexedAtTo: finishedAt || startedAt || "",
+      };
+    })
+    .filter((value): value is AuthorIngestionDelta => Boolean(value));
+
+  return {
+    startedAt,
+    finishedAt,
+    durationMs,
+    skipped: Boolean(run?.skipped),
+    skipReason: normalizeSpace(run?.skipReason),
+    dryRun: Boolean(run?.dryRun),
+    backfill: Boolean(run?.backfill),
+    ingestToRag: Boolean(run?.ingestToRag),
+    batchSizeRequested: toNumber(run?.batchSizeRequested),
+    processedAuthorCount: toNumber(run?.processedAuthorCount),
+    authorsWithErrors,
+    fetchedPosts,
+    newPostsDetected,
+    processedPosts,
+    netNewPosts,
+    alreadyInRagSkipped,
+    ingestedToRag,
+    asanaCreated,
+    statePath: typeof run?.statePath === "string" ? run.statePath : "",
+    runId: persisted.id,
+    runKey: typeof run?.runKey === "string" ? run.runKey : persisted.runKey,
+    runPath: `db://monitor_runs/${persisted.id}`,
+    authorErrors,
+    processedAuthors: processedAuthorRows,
+    ingestedByAuthor,
+  };
+}
+
+async function loadMonitorRunsFromDb(): Promise<MonitorRunsLoadResult> {
+  const persistedRuns = await listRecentMonitorRunsFromDb<JsonObject>(MONITOR_RUNS_FETCH_LIMIT);
+  if (!persistedRuns.length) {
     return {
       report: undefined,
       authorDeltas: new Map<string, AuthorIngestionDelta>(),
     };
   }
 
-  const recentBlobs = [...blobs]
-    .sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime())
-    .slice(0, MONITOR_RUNS_FETCH_LIMIT);
-
-  const parsedRuns = await Promise.all(
-    recentBlobs.map(async (blob) => {
-      try {
-        const response = await fetch(blob.url, { cache: "no-store" });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-        const run = await response.json();
-        const processedAuthors: Array<{
-          author?: string;
-          company?: string;
-          handle?: string;
-          fetchedPosts?: number;
-          newPostsDetected?: number;
-          processedPosts?: Array<{
-            sourceUri?: string;
-            statusId?: string;
-            ingestedToRag?: boolean;
-            ragSkippedReason?: string;
-            asana?: { created?: boolean };
-          }>;
-          error?: string;
-        }> = Array.isArray(run?.processedAuthors) ? run.processedAuthors : [];
-
-        const fetchedPosts = sum(processedAuthors.map((author) => toNumber(author.fetchedPosts)));
-        const newPostsDetected = sum(
-          processedAuthors.map((author) => toNumber(author.newPostsDetected))
-        );
-        const processedPosts = sum(
-          processedAuthors.map((author) => (Array.isArray(author.processedPosts) ? author.processedPosts.length : 0))
-        );
-        const alreadyInRagSkipped = sum(
-          processedAuthors.map((author) =>
-            Array.isArray(author.processedPosts)
-              ? author.processedPosts.filter((post) => post?.ragSkippedReason === "already-in-rag").length
-              : 0
-          )
-        );
-        const netNewPosts = Math.max(0, processedPosts - alreadyInRagSkipped);
-        const ingestedToRag = sum(
-          processedAuthors.map((author) =>
-            Array.isArray(author.processedPosts)
-              ? author.processedPosts.filter((post) => post?.ingestedToRag).length
-              : 0
-          )
-        );
-        const asanaCreated = sum(
-          processedAuthors.map((author) =>
-            Array.isArray(author.processedPosts)
-              ? author.processedPosts.filter((post) => Boolean(post?.asana?.created)).length
-              : 0
-          )
-        );
-        const processedAuthorRows = processedAuthors
-          .map((author) => {
-            const processedPostsForAuthor = Array.isArray(author.processedPosts) ? author.processedPosts : [];
-            const alreadyInRagSkippedForAuthor = processedPostsForAuthor.filter(
-              (post) => post?.ragSkippedReason === "already-in-rag"
-            ).length;
-            const ingestedToRagForAuthor = processedPostsForAuthor.filter(
-              (post) => Boolean(post?.ingestedToRag)
-            ).length;
-            const asanaCreatedForAuthor = processedPostsForAuthor.filter(
-              (post) => Boolean(post?.asana?.created)
-            ).length;
-            const processedCount = processedPostsForAuthor.length;
-            const netNewForAuthor = Math.max(0, processedCount - alreadyInRagSkippedForAuthor);
-            const authorName = normalizeSpace(author.author);
-            const handle = normalizeSpace(author.handle);
-            const company = normalizeSpace(author.company);
-            const error = normalizeSpace(author.error);
-
-            return {
-              author: authorName,
-              company,
-              handle,
-              fetchedPosts: toNumber(author.fetchedPosts),
-              newPostsDetected: toNumber(author.newPostsDetected),
-              netNewPosts: netNewForAuthor,
-              alreadyInRagSkipped: alreadyInRagSkippedForAuthor,
-              ingestedToRag: ingestedToRagForAuthor,
-              asanaCreated: asanaCreatedForAuthor,
-              error,
-            };
-          })
-          .filter((author) => {
-            return Boolean(
-              author.author ||
-                author.company ||
-                author.handle ||
-                author.fetchedPosts ||
-                author.newPostsDetected ||
-                author.netNewPosts ||
-                author.alreadyInRagSkipped ||
-                author.ingestedToRag ||
-                author.asanaCreated ||
-                author.error
-            );
-          });
-        const authorsWithErrors = processedAuthors.filter((author) => Boolean(author.error)).length;
-        const authorErrors: MonitorAuthorError[] = processedAuthors
-          .filter((author) => Boolean(author.error))
-          .map((author) => ({
-            author: normalizeSpace(author.author),
-            handle: normalizeSpace(author.handle),
-            error: normalizeSpace(author.error),
-          }));
-
-        const startedAt = safeIso(run?.startedAt);
-        const finishedAt = safeIso(run?.finishedAt);
-        const durationMs =
-          startedAt && finishedAt
-            ? Math.max(0, Date.parse(finishedAt) - Date.parse(startedAt))
-            : null;
-
-        const ingestedByAuthor = processedAuthors
-          .map((author) => {
-            const authorName = normalizeSpace(author.author);
-            const company = normalizeSpace(author.company);
-            if (!authorName) return null;
-
-            const ingestedPosts = (author.processedPosts || []).filter((post) => Boolean(post?.ingestedToRag));
-            if (!ingestedPosts.length) return null;
-
-            const sourceUris = new Set<string>();
-            const publishDates = new Set<string>();
-            let contentCreatedAtFrom = "";
-            let contentCreatedAtTo = "";
-
-            for (const post of ingestedPosts) {
-              const sourceUri = normalizeSpace(post?.sourceUri);
-              if (sourceUri) sourceUris.add(sourceUri.toLowerCase());
-
-              const createdAtIso = statusIdToIso(normalizeSpace(post?.statusId));
-              if (!createdAtIso) continue;
-
-              const publishDate = createdAtIso.slice(0, 10);
-              if (publishDate) publishDates.add(publishDate);
-              contentCreatedAtFrom = minDate(contentCreatedAtFrom, createdAtIso);
-              contentCreatedAtTo = maxDate(contentCreatedAtTo, createdAtIso);
-            }
-
-            return {
-              author: authorName,
-              companies: new Set(company ? [company] : []),
-              sourceUris,
-              publishDates,
-              contentCreatedAtFrom,
-              contentCreatedAtTo,
-              indexedAtFrom: startedAt || finishedAt || "",
-              indexedAtTo: finishedAt || startedAt || "",
-            };
-          })
-          .filter((value): value is AuthorIngestionDelta => Boolean(value));
-
-        return {
-          startedAt,
-          finishedAt,
-          durationMs,
-          skipped: Boolean(run?.skipped),
-          skipReason: normalizeSpace(run?.skipReason),
-          dryRun: Boolean(run?.dryRun),
-          backfill: Boolean(run?.backfill),
-          ingestToRag: Boolean(run?.ingestToRag),
-          batchSizeRequested: toNumber(run?.batchSizeRequested),
-          processedAuthorCount: toNumber(run?.processedAuthorCount),
-          authorsWithErrors,
-          fetchedPosts,
-          newPostsDetected,
-          processedPosts,
-          netNewPosts,
-          alreadyInRagSkipped,
-          ingestedToRag,
-          asanaCreated,
-          stateBlobPath: typeof run?.stateBlobPath === "string" ? run.stateBlobPath : "",
-          runBlobPath: blob.pathname,
-          authorErrors,
-          processedAuthors: processedAuthorRows,
-          ingestedByAuthor,
-        };
-      } catch (error) {
-        return {
-          startedAt: "",
-          finishedAt: "",
-          durationMs: null,
-          skipped: false,
-          skipReason: "",
-          dryRun: false,
-          backfill: false,
-          ingestToRag: false,
-          batchSizeRequested: 0,
-          processedAuthorCount: 0,
-          authorsWithErrors: 1,
-          fetchedPosts: 0,
-          newPostsDetected: 0,
-          processedPosts: 0,
-          netNewPosts: 0,
-          alreadyInRagSkipped: 0,
-          ingestedToRag: 0,
-          asanaCreated: 0,
-          stateBlobPath: "",
-          runBlobPath: blob.pathname,
-          error: error instanceof Error ? error.message : String(error),
-          authorErrors: [],
-          processedAuthors: [],
-          ingestedByAuthor: [],
-        };
-      }
-    })
-  );
+  const parsedRuns: ParsedMonitorRun[] = persistedRuns.map((record) => {
+    try {
+      return parseMonitorRunSummary((record.summary || {}) as JsonObject, {
+        id: record.id,
+        runKey: record.runKey,
+      });
+    } catch (error) {
+      return {
+        startedAt: "",
+        finishedAt: "",
+        durationMs: null,
+        skipped: false,
+        skipReason: "",
+        dryRun: false,
+        backfill: false,
+        ingestToRag: false,
+        batchSizeRequested: 0,
+        processedAuthorCount: 0,
+        authorsWithErrors: 1,
+        fetchedPosts: 0,
+        newPostsDetected: 0,
+        processedPosts: 0,
+        netNewPosts: 0,
+        alreadyInRagSkipped: 0,
+        ingestedToRag: 0,
+        asanaCreated: 0,
+        statePath: "",
+        runId: record.id,
+        runKey: record.runKey,
+        runPath: `db://monitor_runs/${record.id}`,
+        error: error instanceof Error ? error.message : String(error),
+        authorErrors: [],
+        processedAuthors: [],
+        ingestedByAuthor: [],
+      };
+    }
+  });
 
   const orderedRuns = parsedRuns.sort((a, b) => compareIsoDesc(a.startedAt, b.startedAt));
   const authorDeltas = new Map<string, AuthorIngestionDelta>();
@@ -1006,50 +991,6 @@ async function loadMonitorRunsFromBlobs(): Promise<MonitorRunsLoadResult> {
     },
     authorDeltas,
   };
-}
-
-function monitorRunIdentity(run: MonitorRunsReport["runs"][number], index: number): string {
-  return run.runBlobPath || `${run.startedAt}|${run.stateBlobPath || ""}|${index}`;
-}
-
-function summarizeMonitorRuns(runs: MonitorRunsReport["runs"]): MonitorRunsReport {
-  return {
-    generatedAt: new Date().toISOString(),
-    prefix: MONITOR_RUNS_PREFIX,
-    totals: {
-      runs: runs.length,
-      dryRuns: runs.filter((run) => run.dryRun).length,
-      runsWithErrors: runs.filter((run) => run.authorsWithErrors > 0 || run.error).length,
-      authorsProcessed: sum(runs.map((run) => run.processedAuthorCount)),
-      fetchedPosts: sum(runs.map((run) => run.fetchedPosts)),
-      newPostsDetected: sum(runs.map((run) => run.newPostsDetected)),
-      processedPosts: sum(runs.map((run) => run.processedPosts)),
-      netNewPosts: sum(runs.map((run) => toNumber(run.netNewPosts))),
-      alreadyInRagSkipped: sum(runs.map((run) => toNumber(run.alreadyInRagSkipped))),
-      ingestedToRag: sum(runs.map((run) => run.ingestedToRag)),
-      asanaCreated: sum(runs.map((run) => run.asanaCreated)),
-    },
-    runs,
-  };
-}
-
-function mergeMonitorRunsReports(
-  liveReport: MonitorRunsReport | undefined,
-  staticReport: MonitorRunsReport | undefined
-): MonitorRunsReport | undefined {
-  if (!liveReport?.runs?.length) return staticReport;
-  if (!staticReport?.runs?.length) return liveReport;
-
-  const mergedById = new Map<string, MonitorRunsReport["runs"][number]>();
-  for (const [index, run] of staticReport.runs.entries()) {
-    mergedById.set(monitorRunIdentity(run, index), run);
-  }
-  for (const [index, run] of liveReport.runs.entries()) {
-    mergedById.set(monitorRunIdentity(run, index), run);
-  }
-
-  const mergedRuns = Array.from(mergedById.values()).sort((a, b) => compareIsoDesc(a.startedAt, b.startedAt));
-  return summarizeMonitorRuns(mergedRuns);
 }
 
 function emptyReport(): IngestionReport {
@@ -1107,6 +1048,7 @@ export async function ReportingDashboardData({
 }: {
   initialTab?: ReportRouteTab;
 }) {
+  const managedWatchAuthorsPromise = loadManagedWatchAuthors();
   const reportPromise = loadJson<DashboardProps["report"]>("data/reports/ingestion-report.json").catch(
     () => fallbackReport as DashboardProps["report"]
   );
@@ -1117,7 +1059,7 @@ export async function ReportingDashboardData({
         "data/reports/soofi-replies-report.json"
       );
     } catch {
-      const fallbackFromBlobs = await loadSoofiRepliesReportFromBlobs();
+      const fallbackFromBlobs = await loadSoofiRepliesReportFromBlobs(await managedWatchAuthorsPromise);
       if (fallbackFromBlobs) return fallbackFromBlobs;
       return {
         generatedAt: new Date().toISOString(),
@@ -1137,12 +1079,12 @@ export async function ReportingDashboardData({
   let report = emptyReport();
   let repliesReport = emptyRepliesReport();
   let monitorRunsReport = emptyMonitorRunsReport();
+  const managedWatchAuthors = await managedWatchAuthorsPromise;
 
   if (initialTab === "authors") {
-    const [baseReport, monitorRunsLoad, managedWatchAuthors] = await Promise.all([
+    const [baseReport, monitorRunsLoad] = await Promise.all([
       reportPromise,
-      loadMonitorRunsFromBlobs(),
-      loadManagedWatchAuthors(),
+      loadMonitorRunsFromDb(),
     ]);
     const liveReport = mergeIngestionReportWithDeltas(baseReport, monitorRunsLoad.authorDeltas);
     const existingAuthors = new Set(liveReport.authors.map((row) => normalizeAuthor(row.author)));
@@ -1162,14 +1104,8 @@ export async function ReportingDashboardData({
   } else if (initialTab === "replies") {
     repliesReport = (await repliesReportPromise) || emptyRepliesReport();
   } else {
-    const [monitorRunsLoad, staticMonitorRunsReport] = await Promise.all([
-      loadMonitorRunsFromBlobs(),
-      loadJson<NonNullable<DashboardProps["monitorRunsReport"]>>(
-        "data/reports/x-monitor-runs-report.json"
-      ).catch(() => undefined),
-    ]);
-    monitorRunsReport =
-      mergeMonitorRunsReports(monitorRunsLoad.report, staticMonitorRunsReport) || emptyMonitorRunsReport();
+    const monitorRunsLoad = await loadMonitorRunsFromDb();
+    monitorRunsReport = monitorRunsLoad.report || emptyMonitorRunsReport();
   }
 
   return (
@@ -1177,6 +1113,7 @@ export async function ReportingDashboardData({
       report={report}
       repliesReport={repliesReport}
       monitorRunsReport={monitorRunsReport}
+      initialManagedWatchAuthors={managedWatchAuthors}
       initialTab={initialTab}
     />
   );

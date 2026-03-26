@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import styles from "@/app/reporting/reporting-layout.module.css";
 
 type ThemeMode = "auto" | "light" | "dark";
@@ -31,10 +32,24 @@ function applyTheme(mode: ThemeMode) {
   }
 }
 
+type ShellAction = "open-automation-settings" | "open-add-author-settings";
+
+function actionForPathname(pathname: string): { label: string; action: ShellAction } | null {
+  if (pathname === "/polling") {
+    return { label: "Automation Settings", action: "open-automation-settings" };
+  }
+  if (pathname === "/authors" || pathname === "/reporting") {
+    return { label: "Add Author X Account", action: "open-add-author-settings" };
+  }
+  return null;
+}
+
 export function HeroThemeToggle() {
+  const pathname = usePathname();
   const [themeMode, setThemeMode] = useState<ThemeMode>("auto");
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const routeAction = useMemo(() => actionForPathname(pathname), [pathname]);
 
   useEffect(() => {
     const initial = readStoredTheme();
@@ -73,6 +88,15 @@ export function HeroThemeToggle() {
     setIsOpen(false);
   }, []);
 
+  const triggerRouteAction = useCallback((action: ShellAction) => {
+    window.dispatchEvent(
+      new CustomEvent("reporting-shell-action", {
+        detail: { action },
+      })
+    );
+    setIsOpen(false);
+  }, []);
+
   return (
     <div className={styles.heroThemeControl} ref={containerRef}>
       <button
@@ -96,26 +120,40 @@ export function HeroThemeToggle() {
         </span>
       </button>
       {isOpen ? (
-        <div className={styles.heroThemePopup} role="dialog" aria-label="Appearance settings">
-          <p className={styles.heroThemeHeading}>Theme</p>
-          <div className={styles.heroThemeOptions}>
-            {[
-              { value: "auto" as ThemeMode, label: "Auto" },
-              { value: "light" as ThemeMode, label: "Light" },
-              { value: "dark" as ThemeMode, label: "Dark" },
-            ].map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                className={`${styles.heroThemeOption} ${
-                  themeMode === option.value ? styles.heroThemeOptionActive : ""
-                }`}
-                onClick={() => setTheme(option.value)}
-              >
-                {option.label}
-              </button>
-            ))}
+        <div className={styles.heroThemePopup} role="dialog" aria-label="Page settings">
+          <div className={styles.heroThemeSection}>
+            <p className={styles.heroThemeHeading}>Theme</p>
+            <div className={styles.heroThemeOptions}>
+              {[
+                { value: "auto" as ThemeMode, label: "Auto" },
+                { value: "light" as ThemeMode, label: "Light" },
+                { value: "dark" as ThemeMode, label: "Dark" },
+              ].map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`${styles.heroThemeOption} ${
+                    themeMode === option.value ? styles.heroThemeOptionActive : ""
+                  }`}
+                  onClick={() => setTheme(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
+          {routeAction ? (
+            <div className={styles.heroThemeSection}>
+              <p className={styles.heroThemeHeading}>Actions</p>
+              <button
+                type="button"
+                className={styles.heroThemeOption}
+                onClick={() => triggerRouteAction(routeAction.action)}
+              >
+                {routeAction.label}
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

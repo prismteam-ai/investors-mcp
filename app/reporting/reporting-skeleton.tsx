@@ -39,7 +39,7 @@ function tableHeaders(tab: ReportRouteTab): string[] {
   }
   if (tab === "polling") {
     return [
-      "Started At (Local)",
+      "Started At",
       "Duration",
       "Authors",
       "Fetched",

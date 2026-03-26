@@ -38,6 +38,11 @@ function asString(value: unknown): string | undefined {
   return text ? text : undefined;
 }
 
+function asStringArray(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.map((row) => String(row ?? ""));
+}
+
 function toSettingsPatch(body: unknown): Partial<MonitorAutomationSettings> {
   const source = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
 
@@ -60,6 +65,11 @@ function toSettingsPatch(body: unknown): Partial<MonitorAutomationSettings> {
   const modelId = asString(source.modelId);
   if (modelId !== undefined) {
     patch.modelId = modelId;
+  }
+
+  const draftResponsePrompts = asStringArray(source.draftResponsePrompts);
+  if (draftResponsePrompts !== undefined) {
+    patch.draftResponsePrompts = draftResponsePrompts;
   }
 
   const draftResponsePrompt = asString(source.draftResponsePrompt);
@@ -113,7 +123,6 @@ export async function POST(req: Request): Promise<Response> {
       ok: true,
       settings: saved.settings,
       settingsPath: saved.pathname,
-      settingsBlobPath: saved.pathname,
     });
   } catch (error) {
     return jsonResponse(500, {

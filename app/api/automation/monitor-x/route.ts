@@ -3,8 +3,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { load } from "cheerio";
 import { generateText } from "ai";
-import { del, head, list, put } from "@vercel/blob";
-import fallbackAuthorHandles from "@/data/config/author-x-handles.json";
+import { head, list, put } from "@vercel/blob";
 import fallbackIngestionReport from "@/data/reports/ingestion-report.json";
 import { createPreferredGateway } from "@/lib/ai/gateway";
 import { embedQuery } from "@/lib/ai/embeddings";
@@ -14,6 +13,7 @@ import { normalizeAuthor } from "@/lib/investors/normalizeAuthor";
 import { queryInvestorVector, upsertInvestorVector } from "@/lib/upstash/vectorIndex";
 import { isAutomationAuthorized } from "@/lib/automation/auth";
 import {
+  DRAFT_RESPONSE_PROMPT_SLOTS,
   DEFAULT_DRAFT_RESPONSE_PROMPT,
   DEFAULT_RESPONSE_TONES,
   loadMonitorSettings,
@@ -21,8 +21,12 @@ import {
 } from "@/lib/automation/monitor-settings";
 import { loadManagedWatchAuthors } from "@/lib/automation/watchlist";
 import {
+  acquireMonitorRunLockInDb,
   MONITOR_STATE_KEY,
+  type JsonObject,
   loadMonitorStateFromDb,
+  releaseMonitorRunLockInDb,
+  saveMonitorRunToDb,
   saveMonitorStateToDb,
 } from "@/lib/db/monitor-admin";
 import { isPostgresConfigured } from "@/lib/db/postgres";
@@ -33,15 +37,9 @@ export const maxDuration = 180;
 
 const gateway = createPreferredGateway();
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
-const STATE_PREFIX = "automation/x-monitor-state/";
-const STATE_LATEST_PATH = `${STATE_PREFIX}latest.json`;
-const RUN_LOCK_PATH = `${STATE_PREFIX}run-lock.json`;
-const RUNS_PREFIX = "automation/x-monitor-runs/";
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 const DB_STATE_PATH = `db://monitor_state/${MONITOR_STATE_KEY}`;
-const MONITOR_ADMIN_DUAL_WRITE_BLOB = /^(1|true|yes|on)$/i.test(
-  String(process.env.MONITOR_ADMIN_DUAL_WRITE_BLOB || "")
-);
+const DB_RUNS_PREFIX = "db://monitor_runs";
 const DEFAULT_X_WEB_ARTICLE_ENTITY_QUERY_ID = "i1GUp3zg_bzMUQdEuT3XPg";
 const DEFAULT_X_WEB_ARTICLE_ENTITY_OPERATION = "ArticleEntityResultByRestId";
 const X_V2_TWEET_FIELDS =
@@ -69,8 +67,6 @@ const DEFAULT_CENTROID_SEGMENT_TYPES: Array<"post_full" | "article_full"> = [
   "article_full",
 ];
 const SOOFI_CENTROID_SEGMENT_TYPES: Array<"post_full" | "article_full"> = ["article_full"];
-
-type AuthorHandleMap = Record<string, string>;
 
 type IngestionReport = {
   authors: Array<{
@@ -105,17 +101,6 @@ type MonitorState = {
   asanaTaskedSourceUrisByHandle?: Record<string, string[]>;
   asanaTaskedStatusIdsByHandle?: Record<string, string[]>;
   lastRunStartedAt?: string;
-};
-
-type MonitorRunLock = {
-  version: 1;
-  owner: string;
-  acquiredAt: string;
-  expiresAt: string;
-  startedAt: string;
-  dryRun: boolean;
-  forceRun: boolean;
-  authorFilter?: string;
 };
 
 type ParsedPost = {
@@ -197,6 +182,12 @@ type SoofiArticleSimilarity = {
 type SoofiArticleRecommendation = SoofiArticleSimilarity & {
   whyRecommended: string;
   suggestedResponse: string;
+  suggestedResponses: Array<{
+    promptIndex: number;
+    promptLabel: string;
+    prompt: string;
+    text: string;
+  }>;
 };
 
 type CreatedAsanaRecommendationSubtask = {
@@ -1714,14 +1705,10 @@ async function loadJsonWithFallback<T>(relativePath: string, fallback: T): Promi
 }
 
 async function loadWatchlist(): Promise<WatchAuthor[]> {
-  const [ingestionReport, authorHandleMap, managedAuthors] = await Promise.all([
+  const [ingestionReport, managedAuthors] = await Promise.all([
     loadJsonWithFallback<IngestionReport>(
       "data/reports/ingestion-report.json",
       fallbackIngestionReport as IngestionReport
-    ),
-    loadJsonWithFallback<AuthorHandleMap>(
-      "data/config/author-x-handles.json",
-      fallbackAuthorHandles as AuthorHandleMap
     ),
     loadManagedWatchAuthors(),
   ]);
@@ -1732,67 +1719,30 @@ async function loadWatchlist(): Promise<WatchAuthor[]> {
       .filter(Boolean) ?? [];
 
   const selectedSet = new Set(selectedAuthors.map((value) => value.toLowerCase()));
-
-  const byHandle = new Map<string, WatchAuthor>();
+  const companyByAuthor = new Map<string, string>();
   for (const row of ingestionReport.authors || []) {
-    if (/test|temporal|deploy/i.test(row.author)) continue;
-    if (selectedSet.size > 0 && !selectedSet.has(row.author.toLowerCase())) continue;
-
-    const handle = authorHandleMap[row.author];
-    if (!handle) continue;
-
-    const normalizedHandle = handle.toLowerCase();
-    if (byHandle.has(normalizedHandle)) continue;
-
-    byHandle.set(normalizedHandle, {
-      author: row.author,
-      handle,
-      company: row.companies?.[0] || "",
-    });
+    const normalizedAuthor = row.author.trim().toLowerCase();
+    if (!normalizedAuthor) continue;
+    companyByAuthor.set(normalizedAuthor, row.companies?.[0] || "");
   }
 
+  const byHandle = new Map<string, WatchAuthor>();
   for (const row of managedAuthors) {
+    if (/test|temporal|deploy/i.test(row.author)) continue;
+    if (selectedSet.size > 0 && !selectedSet.has(row.author.toLowerCase())) continue;
     if (!row.handle) continue;
+
     const normalizedHandle = row.handle.toLowerCase();
     if (byHandle.has(normalizedHandle)) continue;
+
     byHandle.set(normalizedHandle, {
       author: row.author,
       handle: row.handle,
-      company: row.company || "",
+      company: row.company || companyByAuthor.get(row.author.trim().toLowerCase()) || "",
     });
   }
 
   return [...byHandle.values()].sort((a, b) => a.author.localeCompare(b.author));
-}
-
-async function loadLatestBlobJsonByPrefix<T>(prefix: string): Promise<T | null> {
-  let cursor: string | undefined = undefined;
-  let latestBlob: Awaited<ReturnType<typeof list>>["blobs"][number] | null = null;
-
-  while (true) {
-    let page: Awaited<ReturnType<typeof list>> | null = null;
-    try {
-      page = BLOB_TOKEN
-        ? await list({ token: BLOB_TOKEN, prefix, limit: 1000, cursor })
-        : await list({ prefix, limit: 1000, cursor });
-    } catch {
-      page = await list({ prefix, limit: 1000, cursor });
-    }
-    for (const blob of page.blobs) {
-      if (!latestBlob || blob.uploadedAt.getTime() > latestBlob.uploadedAt.getTime()) {
-        latestBlob = blob;
-      }
-    }
-
-    if (!page.hasMore || !page.cursor) break;
-    cursor = page.cursor;
-  }
-
-  if (!latestBlob) return null;
-
-  const response = await fetchWithTimeout(latestBlob.url);
-  if (!response.ok) return null;
-  return (await response.json()) as T;
 }
 
 async function loadBlobJsonByPath<T>(pathname: string): Promise<T | null> {
@@ -1820,17 +1770,6 @@ async function loadBlobJsonByPath<T>(pathname: string): Promise<T | null> {
   }
 }
 
-async function saveBlobJson(prefix: string, value: unknown): Promise<string> {
-  const pathname = `${prefix}${Date.now()}.json`;
-  const blob = await put(pathname, JSON.stringify(value), {
-    ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
-    access: "public",
-    addRandomSuffix: false,
-    contentType: "application/json",
-  });
-  return blob.pathname;
-}
-
 async function saveBlobJsonAtPath(pathname: string, value: unknown): Promise<string> {
   const blob = await put(pathname, JSON.stringify(value), {
     ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
@@ -1842,27 +1781,6 @@ async function saveBlobJsonAtPath(pathname: string, value: unknown): Promise<str
   return blob.pathname;
 }
 
-function buildMonitorRunLock(params: {
-  owner: string;
-  startedAt: string;
-  dryRun: boolean;
-  forceRun: boolean;
-  authorFilter: string;
-  ttlSeconds: number;
-}): MonitorRunLock {
-  const nowMs = Date.now();
-  return {
-    version: 1,
-    owner: params.owner,
-    acquiredAt: new Date(nowMs).toISOString(),
-    expiresAt: new Date(nowMs + params.ttlSeconds * 1000).toISOString(),
-    startedAt: params.startedAt,
-    dryRun: params.dryRun,
-    forceRun: params.forceRun,
-    ...(params.authorFilter ? { authorFilter: params.authorFilter } : {}),
-  };
-}
-
 async function acquireMonitorRunLock(params: {
   owner: string;
   startedAt: string;
@@ -1871,55 +1789,42 @@ async function acquireMonitorRunLock(params: {
   authorFilter: string;
   ttlSeconds: number;
 }): Promise<
-  | { acquired: true; lock: MonitorRunLock }
-  | { acquired: false; reason: string; lock?: MonitorRunLock }
+  | { acquired: true; lock: { owner: string; expiresAt: string } }
+  | { acquired: false; reason: string; lock?: { owner: string; expiresAt: string } }
 > {
-  const candidate = buildMonitorRunLock(params);
-  try {
-    await put(RUN_LOCK_PATH, JSON.stringify(candidate), {
-      ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: false,
-      contentType: "application/json",
-    });
-    return { acquired: true, lock: candidate };
-  } catch {
-    const existing = await loadBlobJsonByPath<MonitorRunLock>(RUN_LOCK_PATH);
-    const existingExpiresAt = Date.parse(String(existing?.expiresAt || ""));
-    if (existing && Number.isFinite(existingExpiresAt) && existingExpiresAt > Date.now()) {
-      return { acquired: false, reason: "lock-held", lock: existing };
-    }
-
-    try {
-      await put(RUN_LOCK_PATH, JSON.stringify(candidate), {
-        ...(BLOB_TOKEN ? { token: BLOB_TOKEN } : {}),
-        access: "public",
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        contentType: "application/json",
-      });
-      const confirmed = await loadBlobJsonByPath<MonitorRunLock>(RUN_LOCK_PATH);
-      if (confirmed?.owner === candidate.owner) {
-        return { acquired: true, lock: candidate };
-      }
-      return { acquired: false, reason: "lock-raced", lock: confirmed || undefined };
-    } catch {
-      return { acquired: false, reason: "lock-takeover-failed", lock: existing || undefined };
-    }
+  const result = await acquireMonitorRunLockInDb({
+    owner: params.owner,
+    startedAt: params.startedAt,
+    dryRun: params.dryRun,
+    forceRun: params.forceRun,
+    authorFilter: params.authorFilter,
+    ttlSeconds: params.ttlSeconds,
+  });
+  if (result.acquired) {
+    return {
+      acquired: true,
+      lock: {
+        owner: result.lock.owner,
+        expiresAt: result.lock.expiresAt,
+      },
+    };
   }
+  return {
+    acquired: false,
+    reason: result.lock ? "lock-held" : "lock-unavailable",
+    ...(result.lock
+      ? {
+          lock: {
+            owner: result.lock.owner,
+            expiresAt: result.lock.expiresAt,
+          },
+        }
+      : {}),
+  };
 }
 
-async function releaseMonitorRunLock(_owner: string): Promise<void> {
-  try {
-    if (BLOB_TOKEN) {
-      await del(RUN_LOCK_PATH, { token: BLOB_TOKEN });
-    } else {
-      await del(RUN_LOCK_PATH);
-    }
-  } catch {
-    await del(RUN_LOCK_PATH).catch(() => undefined);
-  }
+async function releaseMonitorRunLock(owner: string): Promise<void> {
+  await releaseMonitorRunLockInDb(owner);
 }
 
 function normalizeMonitorState(saved: MonitorState | null | undefined): MonitorState {
@@ -1944,45 +1849,42 @@ function normalizeMonitorState(saved: MonitorState | null | undefined): MonitorS
 }
 
 async function loadState(): Promise<MonitorState> {
-  if (isPostgresConfigured()) {
-    try {
-      const saved = await loadMonitorStateFromDb<MonitorState>(MONITOR_STATE_KEY);
-      if (saved) {
-        return normalizeMonitorState(saved);
-      }
-    } catch (error) {
-      console.warn("Failed to load monitor state from Postgres; falling back to Blob.", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
+  if (!isPostgresConfigured()) {
+    throw new Error(
+      "Monitor state is Postgres-backed. Set POSTGRES_URL_NON_POOLING, DATABASE_URL_UNPOOLED, POSTGRES_URL, or DATABASE_URL."
+    );
   }
-
-  const saved =
-    (await loadBlobJsonByPath<MonitorState>(STATE_LATEST_PATH)) ||
-    (await loadLatestBlobJsonByPrefix<MonitorState>(STATE_PREFIX));
+  const saved = await loadMonitorStateFromDb<MonitorState>(MONITOR_STATE_KEY);
   return normalizeMonitorState(saved);
 }
 
 async function saveMonitorState(state: MonitorState): Promise<string> {
-  if (isPostgresConfigured()) {
-    try {
-      await saveMonitorStateToDb(MONITOR_STATE_KEY, state);
-      if (MONITOR_ADMIN_DUAL_WRITE_BLOB) {
-        const stateBlobPath = await saveBlobJson(STATE_PREFIX, state);
-        await saveBlobJsonAtPath(STATE_LATEST_PATH, state);
-        return stateBlobPath;
-      }
-      return DB_STATE_PATH;
-    } catch (error) {
-      console.warn("Failed to save monitor state to Postgres; falling back to Blob.", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-    }
+  if (!isPostgresConfigured()) {
+    throw new Error(
+      "Monitor state is Postgres-backed. Set POSTGRES_URL_NON_POOLING, DATABASE_URL_UNPOOLED, POSTGRES_URL, or DATABASE_URL."
+    );
   }
+  await saveMonitorStateToDb(MONITOR_STATE_KEY, state);
+  return DB_STATE_PATH;
+}
 
-  const stateBlobPath = await saveBlobJson(STATE_PREFIX, state);
-  await saveBlobJsonAtPath(STATE_LATEST_PATH, state);
-  return stateBlobPath;
+async function persistMonitorRun(
+  runKey: string,
+  summary: JsonObject & {
+    startedAt: string;
+    finishedAt: string;
+  }
+): Promise<{ runId: string; runPath: string }> {
+  const record = await saveMonitorRunToDb({
+    runKey,
+    startedAt: summary.startedAt,
+    finishedAt: summary.finishedAt,
+    summary,
+  });
+  return {
+    runId: record.id,
+    runPath: `${DB_RUNS_PREFIX}/${record.id}`,
+  };
 }
 
 async function fetchLatestPostsForAuthor(
@@ -3238,10 +3140,31 @@ function buildAsanaRecommendationSubtaskNotes(
   }
 ): string {
   const { recommendation, post } = params;
-  const composeUrl = buildXReplyIntentUrl({
-    statusId: post.statusId,
-    text: recommendation.suggestedResponse,
-  });
+  const responseBlocks = recommendation.suggestedResponses.length
+    ? recommendation.suggestedResponses.flatMap((row) => {
+        const composeUrl = buildXReplyIntentUrl({
+          statusId: post.statusId,
+          text: row.text,
+        });
+        return [
+          row.promptLabel,
+          row.text || "(none)",
+          ...(composeUrl ? ["Open in X:", composeUrl] : []),
+          "",
+        ];
+      })
+    : [
+        "Prompt 1",
+        recommendation.suggestedResponse || "(none)",
+        ...(() => {
+          const composeUrl = buildXReplyIntentUrl({
+            statusId: post.statusId,
+            text: recommendation.suggestedResponse,
+          });
+          return composeUrl ? ["Open in X:", composeUrl, ""] : [""];
+        })(),
+      ];
+
   return [
     "Approval action:",
     "Approve this task when the drafted reply is ready for manual posting.",
@@ -3252,9 +3175,8 @@ function buildAsanaRecommendationSubtaskNotes(
     "Source status ID:",
     post.statusId || "(none)",
     "",
-    "Draft response:",
-    recommendation.suggestedResponse || "(none)",
-    ...(composeUrl ? ["", "Open in X:", composeUrl] : []),
+    "Draft responses:",
+    ...responseBlocks,
     "",
     "Why recommended:",
     recommendation.whyRecommended || "(none)",
@@ -3552,6 +3474,10 @@ function parseAsanaRecommendationPayload(rawText: string): Array<{
   sourceUri: string;
   whyRecommended: string;
   suggestedResponse: string;
+  suggestedResponses: Array<{
+    promptIndex: number;
+    suggestedResponse: string;
+  }>;
 }> {
   const firstBrace = rawText.indexOf("{");
   const lastBrace = rawText.lastIndexOf("}");
@@ -3562,16 +3488,52 @@ function parseAsanaRecommendationPayload(rawText: string): Array<{
       sourceUri?: unknown;
       whyRecommended?: unknown;
       suggestedResponse?: unknown;
+      suggestedResponses?: Array<{
+        promptIndex?: unknown;
+        suggestedResponse?: unknown;
+      }>;
     }>;
   };
 
   const rows = Array.isArray(parsed.recommendations) ? parsed.recommendations : [];
-  const out: Array<{ sourceUri: string; whyRecommended: string; suggestedResponse: string }> = [];
+  const out: Array<{
+    sourceUri: string;
+    whyRecommended: string;
+    suggestedResponse: string;
+    suggestedResponses: Array<{
+      promptIndex: number;
+      suggestedResponse: string;
+    }>;
+  }> = [];
 
   for (const row of rows) {
     const sourceUri = normalizeWhitespace(String(row?.sourceUri || ""));
     const whyRecommended = normalizeWhitespace(String(row?.whyRecommended || "")).slice(0, 300);
-    const suggestedResponse = normalizeWhitespace(String(row?.suggestedResponse || "")).slice(0, 280);
+    const suggestedResponses = (Array.isArray(row?.suggestedResponses) ? row.suggestedResponses : [])
+      .map((responseRow) => {
+        const promptIndex = Number.parseInt(String(responseRow?.promptIndex ?? ""), 10);
+        const suggestedResponse = normalizeWhitespace(String(responseRow?.suggestedResponse || "")).slice(0, 280);
+        if (!Number.isFinite(promptIndex) || promptIndex < 1 || promptIndex > DRAFT_RESPONSE_PROMPT_SLOTS) {
+          return null;
+        }
+        if (!suggestedResponse) return null;
+        return {
+          promptIndex,
+          suggestedResponse,
+        };
+      })
+      .filter(
+        (
+          responseRow
+        ): responseRow is {
+          promptIndex: number;
+          suggestedResponse: string;
+        } => Boolean(responseRow)
+      );
+    const suggestedResponse =
+      normalizeWhitespace(String(row?.suggestedResponse || "")).slice(0, 280) ||
+      suggestedResponses[0]?.suggestedResponse ||
+      "";
     if (!sourceUri) continue;
     if (!whyRecommended) continue;
     if (!suggestedResponse) continue;
@@ -3579,10 +3541,43 @@ function parseAsanaRecommendationPayload(rawText: string): Array<{
       sourceUri,
       whyRecommended,
       suggestedResponse,
+      suggestedResponses,
     });
   }
 
   return out;
+}
+
+function getConfiguredDraftResponsePrompts(settings: MonitorAutomationSettings): Array<{
+  promptIndex: number;
+  promptLabel: string;
+  prompt: string;
+}> {
+  const configured =
+    Array.isArray(settings.draftResponsePrompts) && settings.draftResponsePrompts.length > 0
+      ? settings.draftResponsePrompts
+      : [settings.draftResponsePrompt || DEFAULT_DRAFT_RESPONSE_PROMPT];
+
+  const prompts = configured
+    .slice(0, DRAFT_RESPONSE_PROMPT_SLOTS)
+    .map((prompt, index) => ({
+      promptIndex: index + 1,
+      promptLabel: `Prompt ${index + 1}`,
+      prompt: String(prompt || "").replace(/\r/g, "").trim(),
+    }))
+    .filter((row) => row.prompt);
+
+  if (prompts.length > 0) {
+    return prompts;
+  }
+
+  return [
+    {
+      promptIndex: 1,
+      promptLabel: "Prompt 1",
+      prompt: DEFAULT_DRAFT_RESPONSE_PROMPT,
+    },
+  ];
 }
 
 async function buildSoofiArticleRecommendationsForAsana(params: {
@@ -3609,20 +3604,23 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
       ].join("\n")
     )
     .join("\n\n");
-  const configuredDraftPrompt = String(
-    settings.draftResponsePrompt || DEFAULT_DRAFT_RESPONSE_PROMPT
-  )
-    .replace(/\r/g, "")
-    .trim();
+  const configuredPrompts = getConfiguredDraftResponsePrompts(settings);
+  const promptBlock = configuredPrompts
+    .map((row) =>
+      [
+        `${row.promptLabel}:`,
+        row.prompt,
+      ].join("\n")
+    )
+    .join("\n\n");
   const prompt = [
-    "Primary instruction:",
-    configuredDraftPrompt || DEFAULT_DRAFT_RESPONSE_PROMPT,
+    "Prompt instructions:",
+    promptBlock,
     "",
-    "You are preparing notes for an Asana task. Follow the primary instruction exactly.",
-    "If any instruction conflicts, the primary instruction takes priority (except JSON output schema).",
+    "You are preparing notes for an Asana task.",
     "For each candidate Soofi article, provide:",
     "1) whyRecommended: one concise sentence explaining why this article is relevant to the target post.",
-    "2) suggestedResponse: one concise Soofi-style reply to the target post in first-person voice, grounded in a concrete point from that article.",
+    "2) suggestedResponses: one concise Soofi-style reply per prompt instruction, each in first-person voice and grounded in a concrete point from that article.",
     "",
     "Constraints:",
     "- Keep each whyRecommended under 35 words.",
@@ -3636,11 +3634,12 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
     "- Do not mention article titles, article URLs, or source links in suggestedResponse.",
     "- Do not use phrases like 'in my article', 'this article', 'that post', or 'that thread'.",
     "- Return one recommendation row for every candidate article sourceUri (no omissions).",
+    "- Return one suggestedResponses entry for every configured promptIndex on every article row.",
     "- No hashtags.",
     "- No emojis.",
     "",
     "Return strict JSON only with this schema:",
-    '{"recommendations":[{"sourceUri":"...","whyRecommended":"...","suggestedResponse":"..."}]}',
+    '{"recommendations":[{"sourceUri":"...","whyRecommended":"...","suggestedResponse":"...","suggestedResponses":[{"promptIndex":1,"suggestedResponse":"..."}]}]}',
     "",
     "Target post text:",
     post.text,
@@ -3653,13 +3652,17 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
     sourceUri: string;
     whyRecommended: string;
     suggestedResponse: string;
+    suggestedResponses: Array<{
+      promptIndex: number;
+      suggestedResponse: string;
+    }>;
   }> = [];
   let llmFailureReason = "";
   try {
     const result = await generateText({
       model: gateway.languageModel(modelId),
       temperature: 0.2,
-      maxOutputTokens: 800,
+      maxOutputTokens: 1800,
       prompt,
     });
     parsedRows = parseAsanaRecommendationPayload(result.text);
@@ -3682,13 +3685,30 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
     const key = article.sourceUri.toLowerCase();
     const matched = bySource.get(key);
     const reason = llmFailureReason || "missing recommendation output for this article";
+    const suggestedResponses = configuredPrompts.map((promptConfig) => {
+      const matchedResponse = matched?.suggestedResponses.find(
+        (row) => row.promptIndex === promptConfig.promptIndex
+      );
+      return {
+        promptIndex: promptConfig.promptIndex,
+        promptLabel: promptConfig.promptLabel,
+        prompt: promptConfig.prompt,
+        text:
+          matchedResponse?.suggestedResponse ||
+          (promptConfig.promptIndex === 1
+            ? matched?.suggestedResponse || "LLM generation failed: no suggested response was produced."
+            : `LLM generation failed for ${promptConfig.promptLabel.toLowerCase()}: ${reason}.`),
+      };
+    });
     return {
       ...article,
       whyRecommended:
         matched?.whyRecommended || `LLM generation failed: ${reason}.`,
       suggestedResponse:
         matched?.suggestedResponse ||
+        suggestedResponses[0]?.text ||
         "LLM generation failed: no suggested response was produced.",
+      suggestedResponses,
     };
   });
 }
@@ -3741,7 +3761,14 @@ function buildAsanaSimilarityTaskNotes(params: {
       );
       lines.push(`   ${row.sourceUri}`);
       lines.push(`   Why recommended: ${row.whyRecommended}`);
-      lines.push(`   Suggested Soofi response: ${row.suggestedResponse}`);
+      if (row.suggestedResponses.length > 0) {
+        lines.push("   Suggested Soofi responses:");
+        for (const responseRow of row.suggestedResponses) {
+          lines.push(`   - ${responseRow.promptLabel}: ${responseRow.text}`);
+        }
+      } else {
+        lines.push(`   Suggested Soofi response: ${row.suggestedResponse}`);
+      }
     }
   }
 
@@ -4055,6 +4082,11 @@ async function handleMonitor(req: Request): Promise<Response> {
         "Missing or invalid automation token. Provide Authorization: Bearer <AUTOMATION_TRIGGER_TOKEN> or CRON_SECRET.",
     });
   }
+  if (!isPostgresConfigured()) {
+    throw new Error(
+      "Polling runtime metadata is Postgres-backed. Set POSTGRES_URL_NON_POOLING, DATABASE_URL_UNPOOLED, POSTGRES_URL, or DATABASE_URL."
+    );
+  }
 
   const startedAt = new Date().toISOString();
   const url = new URL(req.url);
@@ -4133,6 +4165,7 @@ async function handleMonitor(req: Request): Promise<Response> {
     3600
   );
   const runLockOwner = `${startedAt}:${Math.random().toString(36).slice(2, 10)}`;
+  const runKey = runLockOwner;
   let monitorLockAcquired = false;
 
   if (!dryRun) {
@@ -4146,6 +4179,7 @@ async function handleMonitor(req: Request): Promise<Response> {
     });
     if (!lockResult.acquired) {
       const runSummary = {
+        runKey,
         startedAt,
         finishedAt: new Date().toISOString(),
         dryRun,
@@ -4163,16 +4197,16 @@ async function handleMonitor(req: Request): Promise<Response> {
         lockExpiresAt: lockResult.lock?.expiresAt || "",
         processedAuthorCount: 0,
         processedAuthors: [],
-        stateBlobPath: "",
+        statePath: "",
       };
-      let runBlobPath = "";
+      let persistedRun: { runId: string; runPath: string } | null = null;
       if (recordSkippedPolls) {
-        runBlobPath = await saveBlobJson(RUNS_PREFIX, runSummary);
+        persistedRun = await persistMonitorRun(runKey, runSummary);
       }
       return jsonResponse(200, {
         ok: true,
         ...runSummary,
-        ...(runBlobPath ? { runBlobPath } : {}),
+        ...(persistedRun || {}),
       });
     }
     monitorLockAcquired = true;
@@ -4182,6 +4216,7 @@ async function handleMonitor(req: Request): Promise<Response> {
 
   if (settings.paused && !forceRun && !authorFilter) {
     const runSummary = {
+      runKey,
       startedAt,
       finishedAt: new Date().toISOString(),
       dryRun,
@@ -4197,24 +4232,25 @@ async function handleMonitor(req: Request): Promise<Response> {
       skipReason: "paused",
       processedAuthorCount: 0,
       processedAuthors: [],
-      stateBlobPath: "",
+      statePath: "",
     };
 
-    let runBlobPath = "";
+    let persistedRun: { runId: string; runPath: string } | null = null;
     if (recordSkippedPolls) {
-      runBlobPath = await saveBlobJson(RUNS_PREFIX, runSummary);
+      persistedRun = await persistMonitorRun(runKey, runSummary);
     }
 
     return jsonResponse(200, {
       ok: true,
       ...runSummary,
-      ...(runBlobPath ? { runBlobPath } : {}),
+      ...(persistedRun || {}),
     });
   }
 
   const watchlist = await loadWatchlist();
   if (watchlist.length === 0) {
     const runSummary = {
+      runKey,
       startedAt,
       finishedAt: new Date().toISOString(),
       dryRun,
@@ -4229,19 +4265,19 @@ async function handleMonitor(req: Request): Promise<Response> {
       skipReason: "watchlist-empty",
       processedAuthorCount: 0,
       processedAuthors: [],
-      stateBlobPath: "",
+      statePath: "",
     };
 
-    const runBlobPath = await saveBlobJson(RUNS_PREFIX, runSummary);
+    const persistedRun = await persistMonitorRun(runKey, runSummary);
     console.warn("X monitor watchlist is empty; recorded skipped run.", {
-      runBlobPath,
+      runPath: persistedRun.runPath,
     });
 
     return jsonResponse(200, {
       ok: true,
       message: "No authors in watchlist.",
       ...runSummary,
-      ...(runBlobPath ? { runBlobPath } : {}),
+      ...persistedRun,
     });
   }
 
@@ -4276,6 +4312,7 @@ async function handleMonitor(req: Request): Promise<Response> {
   ) {
     const nextEligibleAt = new Date(lastRunTs + pollIntervalMs).toISOString();
     const runSummary = {
+      runKey,
       startedAt,
       finishedAt: new Date().toISOString(),
       dryRun,
@@ -4292,23 +4329,23 @@ async function handleMonitor(req: Request): Promise<Response> {
       nextEligibleAt,
       processedAuthorCount: 0,
       processedAuthors: [],
-      stateBlobPath: "",
+      statePath: "",
     };
 
-    let runBlobPath = "";
+    let persistedRun: { runId: string; runPath: string } | null = null;
     if (recordSkippedPolls) {
-      runBlobPath = await saveBlobJson(RUNS_PREFIX, runSummary);
+      persistedRun = await persistMonitorRun(runKey, runSummary);
     }
     console.info("X monitor skipped due poll interval not reached.", {
       pollIntervalMinutes: settings.pollIntervalMinutes,
       lastRunStartedAt: runSummary.lastRunStartedAt,
       nextEligibleAt,
-      runBlobPath,
+      runPath: persistedRun?.runPath || "",
     });
     return jsonResponse(200, {
       ok: true,
       ...runSummary,
-      ...(runBlobPath ? { runBlobPath } : {}),
+      ...(persistedRun || {}),
     });
   }
 
@@ -4616,12 +4653,13 @@ async function handleMonitor(req: Request): Promise<Response> {
   state.lastRunStartedAt = startedAt;
   state.updatedAt = new Date().toISOString();
 
-  let stateBlobPath = "";
+  let statePath = "";
   if (!dryRun) {
-    stateBlobPath = await saveMonitorState(state);
+    statePath = await saveMonitorState(state);
   }
 
   const runSummary = {
+    runKey,
     startedAt,
     finishedAt: new Date().toISOString(),
     dryRun,
@@ -4637,15 +4675,15 @@ async function handleMonitor(req: Request): Promise<Response> {
     pollIntervalMinutes: settings.pollIntervalMinutes,
     processedAuthorCount: processedAuthors.length,
     processedAuthors,
-    stateBlobPath,
+    statePath,
   };
 
-  const runBlobPath = await saveBlobJson(RUNS_PREFIX, runSummary);
+  const persistedRun = await persistMonitorRun(runKey, runSummary);
 
   return jsonResponse(200, {
     ok: true,
     ...runSummary,
-    runBlobPath,
+    ...persistedRun,
   });
   } finally {
     if (monitorLockAcquired) {
