@@ -86,10 +86,6 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
   return (
     <div className={styles.content} aria-busy="true" aria-live="polite">
       <section className={styles.controlsRow}>
-        <label>
-          {searchLabel(initialTab)}
-          <div className={`${styles.skeletonField} ${styles.skeletonPulse}`} />
-        </label>
         <div className={styles.tabBar} aria-label="Sections">
           <span
             className={`${styles.tabButton} ${
@@ -113,6 +109,10 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
             Polling Runs
           </span>
         </div>
+        <label>
+          {searchLabel(initialTab)}
+          <div className={`${styles.skeletonField} ${styles.skeletonPulse}`} />
+        </label>
       </section>
 
       <section className={styles.metrics}>
