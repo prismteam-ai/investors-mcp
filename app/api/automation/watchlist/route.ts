@@ -1,9 +1,9 @@
-import { isAutomationAuthorized } from "@/lib/automation/auth";
 import {
   addManagedWatchAuthor,
   loadManagedWatchAuthors,
   updateManagedWatchAuthor,
 } from "@/lib/automation/watchlist";
+import { isDashboardAdminAuthorized } from "@/lib/dashboard-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,11 +42,10 @@ function parseBodyToEntry(body: unknown): {
 }
 
 export async function GET(req: Request): Promise<Response> {
-  if (!isAutomationAuthorized(req)) {
+  if (!(await isDashboardAdminAuthorized(req))) {
     return jsonResponse(401, {
       error: "unauthorized",
-      message:
-        "Missing or invalid automation token. Provide Authorization: Bearer <AUTOMATION_TRIGGER_TOKEN> or CRON_SECRET.",
+      message: "Missing valid dashboard session or automation token.",
     });
   }
 
@@ -65,11 +64,10 @@ export async function GET(req: Request): Promise<Response> {
 }
 
 export async function POST(req: Request): Promise<Response> {
-  if (!isAutomationAuthorized(req)) {
+  if (!(await isDashboardAdminAuthorized(req))) {
     return jsonResponse(401, {
       error: "unauthorized",
-      message:
-        "Missing or invalid automation token. Provide Authorization: Bearer <AUTOMATION_TRIGGER_TOKEN> or CRON_SECRET.",
+      message: "Missing valid dashboard session or automation token.",
     });
   }
 
@@ -93,11 +91,10 @@ export async function POST(req: Request): Promise<Response> {
 }
 
 export async function PATCH(req: Request): Promise<Response> {
-  if (!isAutomationAuthorized(req)) {
+  if (!(await isDashboardAdminAuthorized(req))) {
     return jsonResponse(401, {
       error: "unauthorized",
-      message:
-        "Missing or invalid automation token. Provide Authorization: Bearer <AUTOMATION_TRIGGER_TOKEN> or CRON_SECRET.",
+      message: "Missing valid dashboard session or automation token.",
     });
   }
 

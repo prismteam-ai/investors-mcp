@@ -9,6 +9,7 @@ import { createPreferredGateway } from "@/lib/ai/gateway";
 import { embedQuery } from "@/lib/ai/embeddings";
 import { getBlobJson } from "@/lib/blob/getBlobJson";
 import { deleteBlobJson, putBlobJson } from "@/lib/blob/putBlobJson";
+import { isDashboardAdminAuthorized } from "@/lib/dashboard-auth";
 import { normalizeAuthor } from "@/lib/investors/normalizeAuthor";
 import { queryInvestorVector, upsertInvestorVector } from "@/lib/upstash/vectorIndex";
 import { isAutomationAuthorized } from "@/lib/automation/auth";
@@ -3605,107 +3606,113 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
     )
     .join("\n\n");
   const configuredPrompts = getConfiguredDraftResponsePrompts(settings);
-  const promptBlock = configuredPrompts
-    .map((row) =>
-      [
-        `${row.promptLabel}:`,
-        row.prompt,
-      ].join("\n")
-    )
-    .join("\n\n");
-  const prompt = [
-    "Prompt instructions:",
-    promptBlock,
-    "",
-    "You are preparing notes for an Asana task.",
-    "For each candidate Soofi article, provide:",
-    "1) whyRecommended: one concise sentence explaining why this article is relevant to the target post.",
-    "2) suggestedResponses: one concise Soofi-style reply per prompt instruction, each in first-person voice and grounded in a concrete point from that article.",
-    "",
-    "Constraints:",
-    "- Keep each whyRecommended under 35 words.",
-    "- Keep each suggestedResponse under 260 characters.",
-    "- Do not restate or paraphrase the target post.",
-    "- Write suggestedResponse in first person singular (use 'I', 'my', 'me').",
-    "- Do not write in third person about Soofi.",
-    "- Make each response precise, grounded in the candidate article content, and aligned with sentiment/verbiage from the article.",
-    "- Each suggestedResponse must include one short phrase from the candidate article excerpt in quotes.",
-    "- End each suggestedResponse with one thought-provoking question.",
-    "- Do not mention article titles, article URLs, or source links in suggestedResponse.",
-    "- Do not use phrases like 'in my article', 'this article', 'that post', or 'that thread'.",
-    "- Return one recommendation row for every candidate article sourceUri (no omissions).",
-    "- Return one suggestedResponses entry for every configured promptIndex on every article row.",
-    "- No hashtags.",
-    "- No emojis.",
-    "",
-    "Return strict JSON only with this schema:",
-    '{"recommendations":[{"sourceUri":"...","whyRecommended":"...","suggestedResponse":"...","suggestedResponses":[{"promptIndex":1,"suggestedResponse":"..."}]}]}',
-    "",
-    "Target post text:",
-    post.text,
-    "",
-    "Candidate articles:",
-    articleBlock,
-  ].join("\n");
+  const promptResults = await Promise.all(
+    configuredPrompts.map(async (promptConfig) => {
+      const prompt = [
+        "Prompt instruction:",
+        promptConfig.prompt,
+        "",
+        "You are preparing notes for an Asana task.",
+        "For each candidate Soofi article, provide:",
+        "1) whyRecommended: one concise sentence explaining why this article is relevant to the target post.",
+        "2) suggestedResponse: one concise Soofi-style reply that specifically follows the prompt instruction above.",
+        "",
+        "Constraints:",
+        "- Keep each whyRecommended under 35 words.",
+        "- Keep each suggestedResponse under 260 characters.",
+        "- The suggestedResponse must explicitly follow the prompt instruction above, not a generic version of a different prompt.",
+        "- Do not restate or paraphrase the target post.",
+        "- Write suggestedResponse in first person singular (use 'I', 'my', 'me').",
+        "- Do not write in third person about Soofi.",
+        "- Make the response precise, grounded in the candidate article content, and aligned with sentiment/verbiage from the article.",
+        "- Include one short phrase from the candidate article excerpt in quotes.",
+        "- End the suggestedResponse with one thought-provoking question.",
+        "- Do not mention article titles, article URLs, or source links in suggestedResponse.",
+        "- Do not use phrases like 'in my article', 'this article', 'that post', or 'that thread'.",
+        "- Return one recommendation row for every candidate article sourceUri (no omissions).",
+        "- No hashtags.",
+        "- No emojis.",
+        "",
+        "Return strict JSON only with this schema:",
+        '{"recommendations":[{"sourceUri":"...","whyRecommended":"...","suggestedResponse":"..."}]}',
+        "",
+        "Target post text:",
+        post.text,
+        "",
+        "Candidate articles:",
+        articleBlock,
+      ].join("\n");
 
-  let parsedRows: Array<{
-    sourceUri: string;
-    whyRecommended: string;
-    suggestedResponse: string;
-    suggestedResponses: Array<{
-      promptIndex: number;
-      suggestedResponse: string;
-    }>;
-  }> = [];
-  let llmFailureReason = "";
-  try {
-    const result = await generateText({
-      model: gateway.languageModel(modelId),
-      temperature: 0.2,
-      maxOutputTokens: 1800,
-      prompt,
-    });
-    parsedRows = parseAsanaRecommendationPayload(result.text);
-    if (parsedRows.length === 0) {
-      llmFailureReason = "invalid or empty model output";
-    }
-  } catch (error) {
-    llmFailureReason = normalizeWhitespace(error instanceof Error ? error.message : String(error));
-    console.warn("Asana recommendation generation failed.", {
-      error: llmFailureReason,
-      sourceUri: post.sourceUri,
-    });
-  }
+      let parsedRows: Array<{
+        sourceUri: string;
+        whyRecommended: string;
+        suggestedResponse: string;
+        suggestedResponses: Array<{
+          promptIndex: number;
+          suggestedResponse: string;
+        }>;
+      }> = [];
+      let llmFailureReason = "";
+      try {
+        const result = await generateText({
+          model: gateway.languageModel(modelId),
+          temperature: 0.2,
+          maxOutputTokens: 1200,
+          prompt,
+        });
+        parsedRows = parseAsanaRecommendationPayload(result.text);
+        if (parsedRows.length === 0) {
+          llmFailureReason = "invalid or empty model output";
+        }
+      } catch (error) {
+        llmFailureReason = normalizeWhitespace(error instanceof Error ? error.message : String(error));
+        console.warn("Asana recommendation generation failed.", {
+          error: llmFailureReason,
+          sourceUri: post.sourceUri,
+          promptIndex: promptConfig.promptIndex,
+        });
+      }
 
-  const bySource = new Map(
-    parsedRows.map((row) => [normalizeWhitespace(row.sourceUri).toLowerCase(), row] as const)
+      return {
+        promptConfig,
+        llmFailureReason,
+        bySource: new Map(
+          parsedRows.map((row) => [normalizeWhitespace(row.sourceUri).toLowerCase(), row] as const)
+        ),
+      };
+    })
   );
 
   return topSimilarArticles.map((article) => {
     const key = article.sourceUri.toLowerCase();
-    const matched = bySource.get(key);
-    const reason = llmFailureReason || "missing recommendation output for this article";
+    const primaryResult = promptResults[0];
+    const primaryMatch = primaryResult?.bySource.get(key);
     const suggestedResponses = configuredPrompts.map((promptConfig) => {
-      const matchedResponse = matched?.suggestedResponses.find(
-        (row) => row.promptIndex === promptConfig.promptIndex
+      const promptResult = promptResults.find(
+        (row) => row.promptConfig.promptIndex === promptConfig.promptIndex
       );
+      const matched = promptResult?.bySource.get(key);
+      const reason = promptResult?.llmFailureReason || "missing recommendation output for this article";
       return {
         promptIndex: promptConfig.promptIndex,
         promptLabel: promptConfig.promptLabel,
         prompt: promptConfig.prompt,
         text:
-          matchedResponse?.suggestedResponse ||
-          (promptConfig.promptIndex === 1
-            ? matched?.suggestedResponse || "LLM generation failed: no suggested response was produced."
-            : `LLM generation failed for ${promptConfig.promptLabel.toLowerCase()}: ${reason}.`),
+          matched?.suggestedResponse ||
+          `LLM generation failed for ${promptConfig.promptLabel.toLowerCase()}: ${reason}.`,
       };
     });
+    const whyRecommended =
+      primaryMatch?.whyRecommended ||
+      promptResults
+        .map((row) => row.bySource.get(key)?.whyRecommended || "")
+        .find(Boolean) ||
+      `LLM generation failed: ${primaryResult?.llmFailureReason || "missing recommendation output for this article"}.`;
     return {
       ...article,
-      whyRecommended:
-        matched?.whyRecommended || `LLM generation failed: ${reason}.`,
+      whyRecommended,
       suggestedResponse:
-        matched?.suggestedResponse ||
+        primaryMatch?.suggestedResponse ||
         suggestedResponses[0]?.text ||
         "LLM generation failed: no suggested response was produced.",
       suggestedResponses,
@@ -4075,11 +4082,10 @@ async function findExistingAsanaTaskForPost(params: {
 }
 
 async function handleMonitor(req: Request): Promise<Response> {
-  if (!isAutomationAuthorized(req)) {
+  if (!(await isDashboardAdminAuthorized(req))) {
     return jsonResponse(401, {
       error: "unauthorized",
-      message:
-        "Missing or invalid automation token. Provide Authorization: Bearer <AUTOMATION_TRIGGER_TOKEN> or CRON_SECRET.",
+      message: "Missing valid dashboard session or automation token.",
     });
   }
   if (!isPostgresConfigured()) {

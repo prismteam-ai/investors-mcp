@@ -390,6 +390,26 @@ It provides:
 - search and sorting
 - CSV export
 - Soofi replies reporting
+
+## Dashboard Auth
+
+The reporting routes (`/authors`, `/polling`, `/replies`, `/reporting`) are protected by Google sign-in.
+
+Required environment variables:
+
+- `NEXTAUTH_SECRET`
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `AUTH_ALLOWED_GOOGLE_DOMAIN`
+
+Recommended value for `AUTH_ALLOWED_GOOGLE_DOMAIN`:
+
+- `elephant-labs.xyz`
+
+For local development, add Google OAuth callback URLs for:
+
+- `http://localhost:3000/api/auth/callback/google`
+- `https://investors-mcp.vercel.app/api/auth/callback/google`
 - polling run reporting (run timestamp, duration, fetched/new posts, and task counts)
 
 ## Notes for Production on Vercel

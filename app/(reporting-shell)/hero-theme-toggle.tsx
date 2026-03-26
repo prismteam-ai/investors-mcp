@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import styles from "@/app/reporting/reporting-layout.module.css";
 
 type ThemeMode = "auto" | "light" | "dark";
@@ -44,7 +45,7 @@ function actionForPathname(pathname: string): { label: string; action: ShellActi
   return null;
 }
 
-export function HeroThemeToggle() {
+export function HeroThemeToggle({ email }: { email: string }) {
   const pathname = usePathname();
   const [themeMode, setThemeMode] = useState<ThemeMode>("auto");
   const [isOpen, setIsOpen] = useState(false);
@@ -154,6 +155,17 @@ export function HeroThemeToggle() {
               </button>
             </div>
           ) : null}
+          <div className={styles.heroThemeSection}>
+            <p className={styles.heroThemeHeading}>Account</p>
+            <p className={styles.heroThemeAccountEmail}>{email}</p>
+            <button
+              type="button"
+              className={styles.heroThemeOption}
+              onClick={() => void signOut({ callbackUrl: "/sign-in" })}
+            >
+              Sign Out
+            </button>
+          </div>
         </div>
       ) : null}
     </div>

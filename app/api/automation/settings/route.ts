@@ -4,7 +4,7 @@ import {
   saveMonitorSettings,
   type MonitorAutomationSettings,
 } from "@/lib/automation/monitor-settings";
-import { isAutomationAuthorized } from "@/lib/automation/auth";
+import { isDashboardAdminAuthorized } from "@/lib/dashboard-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -81,11 +81,10 @@ function toSettingsPatch(body: unknown): Partial<MonitorAutomationSettings> {
 }
 
 export async function GET(req: Request): Promise<Response> {
-  if (!isAutomationAuthorized(req)) {
+  if (!(await isDashboardAdminAuthorized(req))) {
     return jsonResponse(401, {
       error: "unauthorized",
-      message:
-        "Missing or invalid automation token. Provide Authorization: Bearer <AUTOMATION_TRIGGER_TOKEN> or CRON_SECRET.",
+      message: "Missing valid dashboard session or automation token.",
     });
   }
 
@@ -104,11 +103,10 @@ export async function GET(req: Request): Promise<Response> {
 }
 
 export async function POST(req: Request): Promise<Response> {
-  if (!isAutomationAuthorized(req)) {
+  if (!(await isDashboardAdminAuthorized(req))) {
     return jsonResponse(401, {
       error: "unauthorized",
-      message:
-        "Missing or invalid automation token. Provide Authorization: Bearer <AUTOMATION_TRIGGER_TOKEN> or CRON_SECRET.",
+      message: "Missing valid dashboard session or automation token.",
     });
   }
 

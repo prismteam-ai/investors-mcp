@@ -403,7 +403,6 @@ export function ReportingDashboard({
   const [showAutomationSettings, setShowAutomationSettings] = useState(false);
   const [showAddAuthorSettings, setShowAddAuthorSettings] = useState(false);
   const [expandedPollingRunKeys, setExpandedPollingRunKeys] = useState<Record<string, boolean>>({});
-  const [automationToken, setAutomationToken] = useState("");
   const [settingsDraft, setSettingsDraft] = useState<AutomationSettings | null>(null);
   const [settingsLoading, setSettingsLoading] = useState(false);
   const [settingsSaving, setSettingsSaving] = useState(false);
@@ -423,7 +422,7 @@ export function ReportingDashboard({
     useState<ManagedWatchAuthor[]>(initialManagedWatchAuthors);
   const [watchlistLoading, setWatchlistLoading] = useState(false);
   const [watchlistError, setWatchlistError] = useState("");
-  const [watchlistAutoLoadedToken, setWatchlistAutoLoadedToken] = useState("");
+  const [watchlistLoaded, setWatchlistLoaded] = useState(initialManagedWatchAuthors.length > 0);
   const [addAuthorName, setAddAuthorName] = useState("");
   const [addAuthorHandle, setAddAuthorHandle] = useState("");
   const [addAuthorCompany, setAddAuthorCompany] = useState("");
@@ -602,140 +601,85 @@ export function ReportingDashboard({
     return Array.from(mergedByAuthor.values());
   }, [authorRows, managedWatchAuthorByAuthor]);
 
-  useEffect(() => {
+  const loadAutomationSettings = useCallback(async () => {
+    setSettingsLoading(true);
+    setSettingsError("");
+    setSettingsStatus("");
+
     try {
-      const storedToken = window.localStorage.getItem("automationSettingsToken") || "";
-      if (storedToken) setAutomationToken(storedToken);
-    } catch {
-      // ignore localStorage access issues
+      const response = await fetch("/api/automation/settings", {
+        method: "GET",
+        cache: "no-store",
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message =
+          typeof payload?.message === "string"
+            ? payload.message
+            : `Failed to load settings (HTTP ${response.status})`;
+        throw new Error(message);
+      }
+
+      const settings = (payload as { settings?: AutomationSettings }).settings;
+      if (!settings) {
+        throw new Error("Settings payload was empty.");
+      }
+
+      setSettingsDraft(settings);
+      setPollIntervalInput(String(settings.pollIntervalMinutes));
+      setBatchSizeInput(String(settings.defaultBatchSize));
+      setMaxPostsInput(String(settings.defaultMaxPostsPerAuthor));
+      setModelIdInput(settings.modelId || DEFAULT_DRAFT_MODEL_ID);
+      setDraftPromptInputs(
+        normalizeDraftPromptInputs(
+          settings.draftResponsePrompts?.length
+            ? settings.draftResponsePrompts
+            : [settings.draftResponsePrompt?.trim() || DEFAULT_AUTOMATION_DRAFT_PROMPT]
+        )
+      );
+      setSettingsStatus(
+        `Loaded settings from ${formatDateTime(settings.updatedAt || new Date().toISOString())}.`
+      );
+    } catch (error) {
+      setSettingsError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setSettingsLoading(false);
+    }
+  }, [normalizeDraftPromptInputs]);
+
+  const loadManagedWatchlist = useCallback(async () => {
+    setWatchlistLoading(true);
+    setWatchlistError("");
+    try {
+      const response = await fetch("/api/automation/watchlist", {
+        method: "GET",
+        cache: "no-store",
+      });
+
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message =
+          typeof payload?.message === "string"
+            ? payload.message
+            : `Failed to load watchlist (HTTP ${response.status})`;
+        throw new Error(message);
+      }
+
+      setManagedWatchAuthors(
+        Array.isArray((payload as { authors?: ManagedWatchAuthor[] }).authors)
+          ? ((payload as { authors?: ManagedWatchAuthor[] }).authors ?? [])
+          : []
+      );
+      setWatchlistLoaded(true);
+    } catch (error) {
+      setWatchlistError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setWatchlistLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    const trimmed = automationToken.trim();
-    if (!trimmed) {
-      setWatchlistAutoLoadedToken("");
-      return;
-    }
-    if (watchlistAutoLoadedToken && watchlistAutoLoadedToken !== trimmed) {
-      setWatchlistAutoLoadedToken("");
-    }
-  }, [automationToken, watchlistAutoLoadedToken]);
-
-  const loadAutomationSettings = useCallback(
-    async (tokenOverride?: string) => {
-      const token = (tokenOverride ?? automationToken).trim();
-      if (!token) {
-        setSettingsError("Enter an automation token to load settings.");
-        setSettingsStatus("");
-        return;
-      }
-
-      setSettingsLoading(true);
-      setSettingsError("");
-      setSettingsStatus("");
-
-      try {
-        const response = await fetch("/api/automation/settings", {
-          method: "GET",
-          cache: "no-store",
-          headers: {
-            authorization: `Bearer ${token}`,
-          },
-        });
-
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          const message =
-            typeof payload?.message === "string"
-              ? payload.message
-              : `Failed to load settings (HTTP ${response.status})`;
-          throw new Error(message);
-        }
-
-        const settings = (payload as { settings?: AutomationSettings }).settings;
-        if (!settings) {
-          throw new Error("Settings payload was empty.");
-        }
-
-        setSettingsDraft(settings);
-        setPollIntervalInput(String(settings.pollIntervalMinutes));
-        setBatchSizeInput(String(settings.defaultBatchSize));
-        setMaxPostsInput(String(settings.defaultMaxPostsPerAuthor));
-        setModelIdInput(settings.modelId || DEFAULT_DRAFT_MODEL_ID);
-        setDraftPromptInputs(
-          normalizeDraftPromptInputs(
-            settings.draftResponsePrompts?.length
-              ? settings.draftResponsePrompts
-              : [settings.draftResponsePrompt?.trim() || DEFAULT_AUTOMATION_DRAFT_PROMPT]
-          )
-        );
-        setSettingsStatus(
-          `Loaded settings from ${formatDateTime(settings.updatedAt || new Date().toISOString())}.`
-        );
-        try {
-          window.localStorage.setItem("automationSettingsToken", token);
-        } catch {
-          // ignore localStorage access issues
-        }
-      } catch (error) {
-        setSettingsError(error instanceof Error ? error.message : String(error));
-      } finally {
-        setSettingsLoading(false);
-      }
-    },
-    [automationToken, normalizeDraftPromptInputs]
-  );
-
-  const loadManagedWatchlist = useCallback(
-    async (tokenOverride?: string) => {
-      const token = (tokenOverride ?? automationToken).trim();
-      if (!token) {
-        setWatchlistError("Enter an automation token to load managed watchlist.");
-        return;
-      }
-
-      setWatchlistLoading(true);
-      setWatchlistError("");
-      try {
-        const response = await fetch("/api/automation/watchlist", {
-          method: "GET",
-          cache: "no-store",
-          headers: {
-            authorization: `Bearer ${token}`,
-          },
-        });
-
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          const message =
-            typeof payload?.message === "string"
-              ? payload.message
-              : `Failed to load watchlist (HTTP ${response.status})`;
-          throw new Error(message);
-        }
-
-        setManagedWatchAuthors(
-          Array.isArray((payload as { authors?: ManagedWatchAuthor[] }).authors)
-            ? ((payload as { authors?: ManagedWatchAuthor[] }).authors ?? [])
-            : []
-        );
-      } catch (error) {
-        setWatchlistError(error instanceof Error ? error.message : String(error));
-      } finally {
-        setWatchlistLoading(false);
-      }
-    },
-    [automationToken]
-  );
-
   const saveAutomationSettings = useCallback(async () => {
-    const token = automationToken.trim();
-    if (!token) {
-      setSettingsError("Enter an automation token to save settings.");
-      setSettingsStatus("");
-      return;
-    }
     if (!settingsDraft) {
       setSettingsError("Load settings before saving.");
       setSettingsStatus("");
@@ -772,7 +716,6 @@ export function ReportingDashboard({
       const response = await fetch("/api/automation/settings", {
         method: "POST",
         headers: {
-          authorization: `Bearer ${token}`,
           "content-type": "application/json",
         },
         body: JSON.stringify({
@@ -815,18 +758,12 @@ export function ReportingDashboard({
       setSettingsStatus(
         `Saved settings at ${formatDateTime(updated.updatedAt || new Date().toISOString())}.`
       );
-      try {
-        window.localStorage.setItem("automationSettingsToken", token);
-      } catch {
-        // ignore localStorage access issues
-      }
     } catch (error) {
       setSettingsError(error instanceof Error ? error.message : String(error));
     } finally {
       setSettingsSaving(false);
     }
   }, [
-    automationToken,
     settingsDraft,
     pollIntervalInput,
     batchSizeInput,
@@ -844,12 +781,6 @@ export function ReportingDashboard({
   }, [modelIdInput]);
 
   const toggleAutomationPaused = useCallback(async () => {
-    const token = automationToken.trim();
-    if (!token) {
-      setSettingsError("Enter an automation token to update pause state.");
-      setSettingsStatus("");
-      return;
-    }
     if (!settingsDraft) {
       setSettingsError("Load settings before updating pause state.");
       setSettingsStatus("");
@@ -865,7 +796,6 @@ export function ReportingDashboard({
       const response = await fetch("/api/automation/settings", {
         method: "POST",
         headers: {
-          authorization: `Bearer ${token}`,
           "content-type": "application/json",
         },
         body: JSON.stringify({
@@ -898,19 +828,14 @@ export function ReportingDashboard({
     } finally {
       setSettingsSaving(false);
     }
-  }, [automationToken, settingsDraft]);
+  }, [settingsDraft]);
 
   const addAuthorAndIngest = useCallback(async () => {
-    const token = automationToken.trim();
     const author = addAuthorName.trim();
     const handle = normalizeHandleInput(addAuthorHandle);
     const company = addAuthorCompany.trim();
     const companyHandle = normalizeHandleInput(addAuthorCompanyHandle);
 
-    if (!token) {
-      setWatchlistError("Enter an automation token before adding an author.");
-      return;
-    }
     if (!author) {
       setWatchlistError("Author name is required.");
       return;
@@ -940,7 +865,6 @@ export function ReportingDashboard({
       const watchlistResponse = await fetch("/api/automation/watchlist", {
         method: "POST",
         headers: {
-          authorization: `Bearer ${token}`,
           "content-type": "application/json",
         },
         body: JSON.stringify({ author, handle, company, companyHandle }),
@@ -971,9 +895,6 @@ export function ReportingDashboard({
       });
       const monitorResponse = await fetch(`/api/automation/monitor-x?${params.toString()}`, {
         method: "GET",
-        headers: {
-          authorization: `Bearer ${token}`,
-        },
       });
       const monitorPayload = await monitorResponse.json().catch(() => ({}));
       if (!monitorResponse.ok) {
@@ -1016,7 +937,6 @@ export function ReportingDashboard({
       setAddAuthorSubmitting(false);
     }
   }, [
-    automationToken,
     addAuthorName,
     addAuthorHandle,
     addAuthorCompany,
@@ -1047,7 +967,6 @@ export function ReportingDashboard({
   }, []);
 
   const updateManagedAuthor = useCallback(async () => {
-    const token = automationToken.trim();
     const id = editingWatchAuthorId.trim();
     const originalHandle = normalizeHandleInput(editingWatchAuthorHandle);
     const author = editAuthorName.trim();
@@ -1055,10 +974,6 @@ export function ReportingDashboard({
     const company = editAuthorCompany.trim();
     const companyHandle = normalizeHandleInput(editAuthorCompanyHandle);
 
-    if (!token) {
-      setWatchlistError("Enter an automation token before updating an author.");
-      return;
-    }
     if (!author) {
       setWatchlistError("Author name is required.");
       return;
@@ -1080,7 +995,6 @@ export function ReportingDashboard({
       const response = await fetch("/api/automation/watchlist", {
         method: "PATCH",
         headers: {
-          authorization: `Bearer ${token}`,
           "content-type": "application/json",
         },
         body: JSON.stringify({
@@ -1125,7 +1039,6 @@ export function ReportingDashboard({
       setUpdateAuthorSubmitting(false);
     }
   }, [
-    automationToken,
     editingWatchAuthorId,
     editingWatchAuthorHandle,
     editAuthorName,
@@ -1196,13 +1109,11 @@ export function ReportingDashboard({
   useEffect(() => {
     if (activeTab !== "pollingRuns") return;
     if (!showAutomationSettings) return;
-    if (!automationToken.trim()) return;
     if (settingsDraft || settingsLoading) return;
     void loadAutomationSettings();
   }, [
     activeTab,
     showAutomationSettings,
-    automationToken,
     loadAutomationSettings,
     settingsDraft,
     settingsLoading,
@@ -1210,17 +1121,13 @@ export function ReportingDashboard({
 
   useEffect(() => {
     if (activeTab !== "authors") return;
-    const token = automationToken.trim();
-    if (!token) return;
     if (watchlistLoading) return;
-    if (watchlistAutoLoadedToken === token) return;
-    setWatchlistAutoLoadedToken(token);
-    void loadManagedWatchlist(token);
+    if (watchlistLoaded) return;
+    void loadManagedWatchlist();
   }, [
     activeTab,
-    automationToken,
     watchlistLoading,
-    watchlistAutoLoadedToken,
+    watchlistLoaded,
     loadManagedWatchlist,
   ]);
 
@@ -1817,15 +1724,6 @@ export function ReportingDashboard({
                   ×
                 </button>
               </div>
-              <label>
-                Automation Token
-                <input
-                  type="password"
-                  value={automationToken}
-                  onChange={(event) => setAutomationToken(event.target.value)}
-                  placeholder="AUTOMATION_TRIGGER_TOKEN or CRON_SECRET"
-                />
-              </label>
               <div className={styles.settingsActions}>
                 <button
                   type="button"
@@ -1968,18 +1866,6 @@ export function ReportingDashboard({
                   ×
                 </button>
               </div>
-              <label>
-                Automation Token
-                <input
-                  type="password"
-                  value={automationToken}
-                  onChange={(event) => setAutomationToken(event.target.value)}
-                  placeholder="AUTOMATION_TRIGGER_TOKEN or CRON_SECRET"
-                />
-              </label>
-              <p className={styles.settingsHint}>
-                Watchlist loads automatically when a valid automation token is present.
-              </p>
               {watchlistError ? <p className={styles.settingsError}>{watchlistError}</p> : null}
               {addAuthorStatus ? <p className={styles.settingsStatus}>{addAuthorStatus}</p> : null}
               <div className={styles.settingsGrid}>
@@ -2400,15 +2286,6 @@ export function ReportingDashboard({
                 Update the managed author registry. Polling only uses rows that have an X handle. Existing RAG blobs
                 are not renamed retroactively.
               </p>
-              <label>
-                Automation Token
-                <input
-                  type="password"
-                  value={automationToken}
-                  onChange={(event) => setAutomationToken(event.target.value)}
-                  placeholder="AUTOMATION_TRIGGER_TOKEN or CRON_SECRET"
-                />
-              </label>
               {watchlistError ? <p className={styles.settingsError}>{watchlistError}</p> : null}
               {updateAuthorStatus ? <p className={styles.settingsStatus}>{updateAuthorStatus}</p> : null}
               <div className={styles.settingsGrid}>

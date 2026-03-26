@@ -22,6 +22,7 @@
     "cheerio": "^1.0.0",
     "mcp-handler": "^1.0.1",
     "next": "^15.2.6",
+    "next-auth": "^4.24.13",
     "postgres": "^3.4.8",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
