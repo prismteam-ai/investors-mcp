@@ -43,7 +43,7 @@ export type ReportRouteTab = "authors" | "replies" | "polling";
 
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
 const MONITOR_RUNS_PREFIX = "db://monitor_runs";
-const MONITOR_RUNS_FETCH_LIMIT = 80;
+const MONITOR_RUNS_FETCH_LIMIT = 500;
 const SOOFI_AUTHOR = "Soofi Safavi";
 const SOOFI_PREFIX = "investors/soofisafavi/";
 const SOOFI_REPLIES_FETCH_LIMIT = 3000;
