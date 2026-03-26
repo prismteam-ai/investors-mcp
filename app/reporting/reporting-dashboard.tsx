@@ -9,7 +9,6 @@ type AuthorReport = {
   author: string;
   records: number;
   uniqueSources: number;
-  centroidStatus?: "Ready" | "Pending";
   centroidSimilarityScore?: number;
   centroidSimilarityRaw?: number;
   companies: string[];
@@ -128,6 +127,7 @@ type AutomationSettings = {
   pollIntervalMinutes: number;
   defaultBatchSize: number;
   defaultMaxPostsPerAuthor: number;
+  articleSimilarityThreshold: number;
   modelId: string;
   responseConstraints: string[];
   draftResponsePrompts: string[];
@@ -149,7 +149,6 @@ type SortKey =
   | "author"
   | "company"
   | "uniqueSources"
-  | "centroidStatus"
   | "similarityToSoofi"
   | "dateRange";
 type ReplySortKey = "target" | "replyRecords" | "dateRange" | "replyLinks";
@@ -330,6 +329,27 @@ function parseRequiredInteger(
   return parsed;
 }
 
+function parseRequiredDecimal(
+  rawValue: string,
+  label: string,
+  min: number,
+  max: number
+): number {
+  const value = rawValue.trim();
+  if (!value) {
+    throw new Error(`${label} is required.`);
+  }
+
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) {
+    throw new Error(`${label} must be a number.`);
+  }
+  if (parsed < min || parsed > max) {
+    throw new Error(`${label} must be between ${min} and ${max}.`);
+  }
+  return parsed;
+}
+
 function normalizeHandleInput(value: string): string {
   return value.replace(/^@+/, "").trim().toLowerCase();
 }
@@ -381,7 +401,7 @@ function getAuthorType(row: AuthorReport): "person" | "company" {
 
 function formatSimilarityScore(score?: number): string {
   if (!Number.isFinite(score)) return "-";
-  return (score as number).toFixed(6);
+  return (score as number).toFixed(2);
 }
 
 export function ReportingDashboard({
@@ -400,7 +420,7 @@ export function ReportingDashboard({
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState("");
-  const [sortKey, setSortKey] = useState<SortKey>("uniqueSources");
+  const [sortKey, setSortKey] = useState<SortKey>("dateRange");
   const [descending, setDescending] = useState(true);
   const [replySortKey, setReplySortKey] = useState<ReplySortKey>("dateRange");
   const [replySortDescending, setReplySortDescending] = useState(true);
@@ -418,6 +438,7 @@ export function ReportingDashboard({
   const [pollIntervalInput, setPollIntervalInput] = useState("");
   const [batchSizeInput, setBatchSizeInput] = useState("");
   const [maxPostsInput, setMaxPostsInput] = useState("");
+  const [articleSimilarityThresholdInput, setArticleSimilarityThresholdInput] = useState("0.7");
   const [modelIdInput, setModelIdInput] = useState(DEFAULT_DRAFT_MODEL_ID);
   const [responseConstraintsInput, setResponseConstraintsInput] = useState(
     DEFAULT_AUTOMATION_RESPONSE_CONSTRAINTS.join("\n")
@@ -549,7 +570,6 @@ export function ReportingDashboard({
         author,
         records: 0,
         uniqueSources: 0,
-        centroidStatus: "Pending",
         companies: company ? [company] : [],
         publishDateFrom: "",
         publishDateTo: "",
@@ -592,10 +612,6 @@ export function ReportingDashboard({
         ...existing,
         records: Math.max(existing.records, resolvedRow.records),
         uniqueSources: Math.max(existing.uniqueSources, resolvedRow.uniqueSources),
-        centroidStatus:
-          existing.centroidStatus === "Ready" || resolvedRow.centroidStatus === "Ready"
-            ? "Ready"
-            : existing.centroidStatus || resolvedRow.centroidStatus,
         centroidSimilarityScore:
           existing.centroidSimilarityRaw ?? -1 >= (resolvedRow.centroidSimilarityRaw ?? -1)
             ? existing.centroidSimilarityScore
@@ -660,6 +676,7 @@ export function ReportingDashboard({
       setPollIntervalInput(String(settings.pollIntervalMinutes));
       setBatchSizeInput(String(settings.defaultBatchSize));
       setMaxPostsInput(String(settings.defaultMaxPostsPerAuthor));
+      setArticleSimilarityThresholdInput(String(settings.articleSimilarityThreshold));
       setModelIdInput(settings.modelId || DEFAULT_DRAFT_MODEL_ID);
       setResponseConstraintsInput(
         normalizeResponseConstraintsInput(settings.responseConstraints).join("\n")
@@ -722,6 +739,7 @@ export function ReportingDashboard({
     let pollIntervalMinutes = 0;
     let defaultBatchSize = 0;
     let defaultMaxPostsPerAuthor = 0;
+    let articleSimilarityThreshold = 0;
     const responseConstraints = normalizeResponseConstraintsInput(responseConstraintsInput);
     const draftResponsePrompts = normalizeDraftPromptInputs(draftPromptInputs);
     try {
@@ -733,6 +751,12 @@ export function ReportingDashboard({
       );
       defaultBatchSize = parseRequiredInteger(batchSizeInput, "Batch Size", 1, 20);
       defaultMaxPostsPerAuthor = parseRequiredInteger(maxPostsInput, "Max Posts / Author", 1, 100);
+      articleSimilarityThreshold = parseRequiredDecimal(
+        articleSimilarityThresholdInput,
+        "Article Similarity Threshold",
+        0,
+        1
+      );
       if (!draftResponsePrompts.some((prompt) => prompt.trim())) {
         throw new Error("At least one response prompt is required.");
       }
@@ -757,6 +781,7 @@ export function ReportingDashboard({
           pollIntervalMinutes,
           defaultBatchSize,
           defaultMaxPostsPerAuthor,
+          articleSimilarityThreshold,
           modelId: modelIdInput.trim(),
           responseConstraints,
           draftResponsePrompts,
@@ -782,6 +807,7 @@ export function ReportingDashboard({
       setPollIntervalInput(String(updated.pollIntervalMinutes));
       setBatchSizeInput(String(updated.defaultBatchSize));
       setMaxPostsInput(String(updated.defaultMaxPostsPerAuthor));
+      setArticleSimilarityThresholdInput(String(updated.articleSimilarityThreshold));
       setModelIdInput(updated.modelId || DEFAULT_DRAFT_MODEL_ID);
       setResponseConstraintsInput(
         normalizeResponseConstraintsInput(updated.responseConstraints).join("\n")
@@ -806,6 +832,7 @@ export function ReportingDashboard({
     pollIntervalInput,
     batchSizeInput,
     maxPostsInput,
+    articleSimilarityThresholdInput,
     modelIdInput,
     responseConstraintsInput,
     draftPromptInputs,
@@ -1179,7 +1206,6 @@ export function ReportingDashboard({
     setDescending(
       nextKey === "uniqueSources" ||
         nextKey === "dateRange" ||
-        nextKey === "centroidStatus" ||
         nextKey === "similarityToSoofi"
     );
   }
@@ -1230,8 +1256,7 @@ export function ReportingDashboard({
       const companyText = row.companies.join(" ").toLowerCase();
       return (
         row.author.toLowerCase().includes(normalizedQuery) ||
-        companyText.includes(normalizedQuery) ||
-        (row.centroidStatus || "Pending").toLowerCase().includes(normalizedQuery)
+        companyText.includes(normalizedQuery)
       );
     });
 
@@ -1249,16 +1274,6 @@ export function ReportingDashboard({
         const endCompare = getDateTo(a).localeCompare(getDateTo(b));
         if (endCompare !== 0) return endCompare * dir;
         return getDateFrom(a).localeCompare(getDateFrom(b)) * dir;
-      }
-      if (sortKey === "centroidStatus") {
-        const aStatus = a.centroidStatus || "Pending";
-        const bStatus = b.centroidStatus || "Pending";
-        if (aStatus !== bStatus) {
-          const aRank = aStatus === "Ready" ? 1 : 0;
-          const bRank = bStatus === "Ready" ? 1 : 0;
-          return (aRank - bRank) * dir;
-        }
-        return a.author.localeCompare(b.author) * dir;
       }
       if (sortKey === "similarityToSoofi") {
         const aScore = Number.isFinite(a.centroidSimilarityRaw ?? NaN)
@@ -1779,6 +1794,7 @@ export function ReportingDashboard({
                     !pollIntervalInput.trim() ||
                     !batchSizeInput.trim() ||
                     !maxPostsInput.trim() ||
+                    !articleSimilarityThresholdInput.trim() ||
                     !modelIdInput.trim() ||
                     !draftPromptInputs.some((prompt) => prompt.trim())
                   }
@@ -1832,6 +1848,17 @@ export function ReportingDashboard({
                       />
                     </label>
                     <label>
+                      Article Similarity Threshold
+                      <input
+                        type="number"
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={articleSimilarityThresholdInput}
+                        onChange={(event) => setArticleSimilarityThresholdInput(event.target.value)}
+                      />
+                    </label>
+                    <label>
                       Draft Model
                       <select
                         value={modelIdInput}
@@ -1854,6 +1881,9 @@ export function ReportingDashboard({
                       placeholder="One shared constraint per line."
                     />
                   </label>
+                  <p className={styles.settingsHint}>
+                    Responses and recommendation subtasks are created only when a matched article&apos;s raw similarity meets or exceeds this threshold.
+                  </p>
                   <p className={styles.settingsHint}>
                     Shared constraints supplement the built-in response rules.
                   </p>
@@ -2462,16 +2492,6 @@ export function ReportingDashboard({
                   <th className={styles.sortableHeader}>
                     <button
                       className={styles.sortButton}
-                      onClick={() => handleSort("centroidStatus")}
-                      type="button"
-                    >
-                      Centroid Status
-                      <span className={styles.sortIcon}>{sortIcon("centroidStatus")}</span>
-                    </button>
-                  </th>
-                  <th className={styles.sortableHeader}>
-                    <button
-                      className={styles.sortButton}
                       onClick={() => handleSort("similarityToSoofi")}
                       type="button"
                     >
@@ -2628,17 +2648,6 @@ export function ReportingDashboard({
                         )}
                       </td>
                       <td>{row.uniqueSources}</td>
-                      <td>
-                        <span
-                          className={`${styles.backfillStatusBadge} ${
-                            row.centroidStatus === "Ready"
-                              ? styles.backfillStatusReady
-                              : styles.backfillStatusPending
-                          }`}
-                        >
-                          {row.centroidStatus || "Pending"}
-                        </span>
-                      </td>
                       <td
                         title={
                           Number.isFinite(row.centroidSimilarityRaw ?? NaN)

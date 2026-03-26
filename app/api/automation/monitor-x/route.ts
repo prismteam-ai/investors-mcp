@@ -404,6 +404,13 @@ function normalizeVectorScoreTo100(rawScore: number): number {
   return 1;
 }
 
+function clampArticleSimilarityThreshold(value: number): number {
+  if (!Number.isFinite(value)) return 0.7;
+  if (value < 0) return 0;
+  if (value > 1) return 1;
+  return value;
+}
+
 function parseSoofiContextContentTypeScope(value: string | undefined): "post" | "article" | "all" {
   const normalized = normalizeWhitespace(String(value || "")).toLowerCase();
   if (normalized === "post" || normalized === "article" || normalized === "all") return normalized;
@@ -3854,6 +3861,8 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
 function buildAsanaSimilarityTaskNotes(params: {
   post: ParsedPost;
   topSimilarArticles: SoofiArticleRecommendation[];
+  articleSimilarityThreshold: number;
+  bestCandidateRawScore?: number | null;
 }): string {
   const { post, topSimilarArticles } = params;
   const uniqueReferences = Array.from(
@@ -3887,11 +3896,16 @@ function buildAsanaSimilarityTaskNotes(params: {
         ]
       : []),
     "",
+    `Recommendation threshold (raw similarity): ${params.articleSimilarityThreshold.toFixed(4)}`,
+    params.bestCandidateRawScore !== undefined && params.bestCandidateRawScore !== null
+      ? `Best article match before thresholding: ${params.bestCandidateRawScore.toFixed(4)}`
+      : "Best article match before thresholding: (none)",
+    "",
     "Top 3 similar Soofi Safavi articles (similarity score: raw + 1-100):",
   ];
 
   if (topSimilarArticles.length === 0) {
-    lines.push("- none found");
+    lines.push("- none met the similarity threshold");
   } else {
     for (const [index, row] of topSimilarArticles.entries()) {
       lines.push(
@@ -3969,10 +3983,16 @@ async function createAsanaTask(params: {
     2_000,
     60_000
   );
+  const articleSimilarityThreshold = clampArticleSimilarityThreshold(
+    params.settings.articleSimilarityThreshold
+  );
   let topArticleRecommendations: SoofiArticleRecommendation[] = [];
+  let bestCandidateRawScore: number | null = null;
   let taskNotes = buildAsanaSimilarityTaskNotes({
     post: params.post,
     topSimilarArticles: [],
+    articleSimilarityThreshold,
+    bestCandidateRawScore,
   });
 
   if (asanaEnrichmentEnabled) {
@@ -3982,10 +4002,17 @@ async function createAsanaTask(params: {
         asanaEnrichmentTimeoutMs,
         "asana article similarity"
       );
+      bestCandidateRawScore =
+        topSimilarArticles.length > 0
+          ? Math.max(...topSimilarArticles.map((row) => row.rawScore))
+          : null;
+      const thresholdQualifiedArticles = topSimilarArticles.filter(
+        (row) => row.rawScore >= articleSimilarityThreshold
+      );
       const recommendedArticles = await withTimeout(
         buildSoofiArticleRecommendationsForAsana({
           post: params.post,
-          topSimilarArticles,
+          topSimilarArticles: thresholdQualifiedArticles,
           settings: params.settings,
         }),
         asanaEnrichmentTimeoutMs,
@@ -3995,6 +4022,8 @@ async function createAsanaTask(params: {
       taskNotes = buildAsanaSimilarityTaskNotes({
         post: params.post,
         topSimilarArticles: recommendedArticles,
+        articleSimilarityThreshold,
+        bestCandidateRawScore,
       });
     } catch (error) {
       console.warn("Asana enrichment timed out or failed; using minimal task notes.", {
@@ -4011,9 +4040,11 @@ async function createAsanaTask(params: {
   };
   const { parentTaskFieldGid } = getAsanaSimilarityScoreFieldGids();
   const topSimilarityScore =
-    topArticleRecommendations.length > 0
-      ? Math.max(...topArticleRecommendations.map((row) => row.rawScore))
-      : null;
+    bestCandidateRawScore !== null
+      ? bestCandidateRawScore
+      : topArticleRecommendations.length > 0
+        ? Math.max(...topArticleRecommendations.map((row) => row.rawScore))
+        : null;
   const parentSimilarityCustomFields = buildAsanaSimilarityCustomFields(
     parentTaskFieldGid,
     topSimilarityScore

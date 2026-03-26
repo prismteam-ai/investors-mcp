@@ -21,6 +21,11 @@ function asInt(value: unknown): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
+function asFloat(value: unknown): number | undefined {
+  const parsed = Number.parseFloat(String(value ?? ""));
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
 function asBoolean(value: unknown): boolean | undefined {
   if (typeof value === "boolean") return value;
   if (typeof value === "number") return value !== 0;
@@ -60,6 +65,11 @@ function toSettingsPatch(body: unknown): Partial<MonitorAutomationSettings> {
   const defaultMaxPostsPerAuthor = asInt(source.defaultMaxPostsPerAuthor);
   if (defaultMaxPostsPerAuthor !== undefined) {
     patch.defaultMaxPostsPerAuthor = defaultMaxPostsPerAuthor;
+  }
+
+  const articleSimilarityThreshold = asFloat(source.articleSimilarityThreshold);
+  if (articleSimilarityThreshold !== undefined) {
+    patch.articleSimilarityThreshold = articleSimilarityThreshold;
   }
 
   const modelId = asString(source.modelId);

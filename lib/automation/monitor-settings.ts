@@ -15,6 +15,8 @@ const POSTS_MIN = 1;
 const POSTS_MAX = 100;
 const TOP_K_MIN = 1;
 const TOP_K_MAX = 20;
+const ARTICLE_SIMILARITY_THRESHOLD_MIN = 0;
+const ARTICLE_SIMILARITY_THRESHOLD_MAX = 1;
 const RESPONSE_TONES_MIN = 3;
 const RESPONSE_TONES_MAX = 5;
 const RESPONSE_CONSTRAINTS_MAX = 8;
@@ -44,6 +46,7 @@ export type MonitorAutomationSettings = {
   defaultBatchSize: number;
   defaultMaxPostsPerAuthor: number;
   defaultTopK: number;
+  articleSimilarityThreshold: number;
   modelId: string;
   responseTones: string[];
   responseConstraints: string[];
@@ -59,6 +62,7 @@ export const DEFAULT_MONITOR_SETTINGS: MonitorAutomationSettings = {
   defaultBatchSize: 5,
   defaultMaxPostsPerAuthor: 20,
   defaultTopK: 6,
+  articleSimilarityThreshold: 0.7,
   modelId: process.env.RAG_AUTOREPLY_MODEL || "openai/gpt-4.1-mini",
   responseTones: DEFAULT_RESPONSE_TONES,
   responseConstraints: DEFAULT_RESPONSE_CONSTRAINTS,
@@ -78,6 +82,14 @@ function clampInt(value: unknown, fallback: number, min: number, max: number): n
   if (parsed < min) return min;
   if (parsed > max) return max;
   return parsed;
+}
+
+function clampFloat(value: unknown, fallback: number, min: number, max: number): number {
+  const parsed = Number.parseFloat(String(value ?? ""));
+  if (!Number.isFinite(parsed)) return fallback;
+  if (parsed < min) return min;
+  if (parsed > max) return max;
+  return Math.round(parsed * 10_000) / 10_000;
 }
 
 function cleanText(value: unknown, fallback: string): string {
@@ -208,6 +220,12 @@ function normalizeSettings(input: unknown, fallbackUpdatedAt: string): MonitorAu
       POSTS_MAX
     ),
     defaultTopK: clampInt(source.defaultTopK, defaults.defaultTopK, TOP_K_MIN, TOP_K_MAX),
+    articleSimilarityThreshold: clampFloat(
+      source.articleSimilarityThreshold,
+      defaults.articleSimilarityThreshold,
+      ARTICLE_SIMILARITY_THRESHOLD_MIN,
+      ARTICLE_SIMILARITY_THRESHOLD_MAX
+    ),
     modelId: cleanText(source.modelId, defaults.modelId).slice(0, 120),
     responseTones: normalizeResponseTones(source.responseTones, defaults.responseTones),
     responseConstraints: normalizeResponseConstraints(

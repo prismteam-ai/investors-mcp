@@ -56,7 +56,6 @@ function tableHeaders(tab: ReportRouteTab): string[] {
     "Author",
     "Company",
     "Unique Sources",
-    "Centroid Status",
     "Similarity to Soofi",
     "Date Range",
     "Manage",
@@ -67,6 +66,12 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
   const labels = metricLabels(initialTab);
   const headers = tableHeaders(initialTab);
   const skeletonRowCount = 25;
+  const tableClassName =
+    initialTab === "authors"
+      ? `${styles.table} ${styles.authorsTable}`
+      : initialTab === "replies"
+        ? styles.replyTable
+        : styles.pollingTable;
 
   function skeletonSizeClass(rowIndex: number, columnIndex: number): string {
     const selector = (rowIndex + columnIndex) % 4;
@@ -124,15 +129,6 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
         ))}
       </section>
 
-      {initialTab === "authors" ? (
-        <section className={styles.controls}>
-          <div className={styles.settingsActions}>
-            <button type="button" className={styles.settingsToggleButton}>
-              Show Add Author X Account
-            </button>
-          </div>
-        </section>
-      ) : null}
       {initialTab === "polling" ? (
         <section className={styles.pollingControls}>
           <label className={styles.toggle}>
@@ -147,7 +143,7 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
       ) : null}
 
       <section className={styles.tableWrap}>
-        <table className={styles.table}>
+        <table className={tableClassName}>
           <thead>
             <tr>
               {headers.map((header) => (

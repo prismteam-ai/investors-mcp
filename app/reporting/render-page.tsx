@@ -27,7 +27,6 @@ type AuthorIngestionDelta = {
   indexedAtFrom: string;
   indexedAtTo: string;
 };
-type ReadyState = "Ready" | "Pending";
 type AuthorCentroidSimilarity = {
   score: number;
   raw: number;
@@ -189,17 +188,14 @@ async function loadCentroidSimilarityByAuthor(
   authors: string[],
   anchorAuthor = SOOFI_AUTHOR
 ): Promise<{
-  centroidStatusByAuthor: Map<string, ReadyState>;
   centroidSimilarityByAuthor: Map<string, AuthorCentroidSimilarity>;
 }> {
-  const centroidStatusByAuthor = new Map<string, ReadyState>();
   const similarityByAuthor = new Map<string, AuthorCentroidSimilarity>();
   const uniqueAuthors = Array.from(
     new Set(authors.map((author) => normalizeAuthor(author)).filter(Boolean))
   );
   if (!uniqueAuthors.length) {
     return {
-      centroidStatusByAuthor,
       centroidSimilarityByAuthor: similarityByAuthor,
     };
   }
@@ -207,7 +203,6 @@ async function loadCentroidSimilarityByAuthor(
   const anchorAuthorNormalized = normalizeAuthor(anchorAuthor);
   if (!anchorAuthorNormalized) {
     return {
-      centroidStatusByAuthor,
       centroidSimilarityByAuthor: similarityByAuthor,
     };
   }
@@ -225,7 +220,6 @@ async function loadCentroidSimilarityByAuthor(
     vectors = await fetchInvestorVectorsByIds(ids);
   } catch {
     return {
-      centroidStatusByAuthor,
       centroidSimilarityByAuthor: similarityByAuthor,
     };
   }
@@ -236,19 +230,9 @@ async function loadCentroidSimilarityByAuthor(
     embeddingById.set(row.id, row.embedding);
   }
 
-  for (const authorNormalized of uniqueAuthors) {
-    const candidateEmbedding = embeddingById.get(centroidVectorIdForAuthor(authorNormalized));
-    if (!candidateEmbedding) {
-      centroidStatusByAuthor.set(authorNormalized, "Pending");
-      continue;
-    }
-    centroidStatusByAuthor.set(authorNormalized, "Ready");
-  }
-
   const anchorEmbedding = embeddingById.get(centroidVectorIdForAuthor(anchorAuthorNormalized));
   if (!anchorEmbedding) {
     return {
-      centroidStatusByAuthor,
       centroidSimilarityByAuthor: similarityByAuthor,
     };
   }
@@ -265,7 +249,6 @@ async function loadCentroidSimilarityByAuthor(
   }
 
   return {
-    centroidStatusByAuthor,
     centroidSimilarityByAuthor: similarityByAuthor,
   };
 }
@@ -586,16 +569,14 @@ function mergeIngestionReportWithRows(
   };
 }
 
-function applyAuthorStatusesToReport(
+function applyAuthorSimilarityToReport(
   report: IngestionReport,
-  centroidStatusByAuthor: Map<string, ReadyState>,
   centroidSimilarityByAuthor: Map<string, AuthorCentroidSimilarity>
 ): IngestionReport {
   return {
     ...report,
     authors: report.authors.map((row) => ({
       ...row,
-      centroidStatus: centroidStatusByAuthor.get(normalizeAuthor(row.author)) || "Pending",
       centroidSimilarityScore: centroidSimilarityByAuthor.get(normalizeAuthor(row.author))?.score,
       centroidSimilarityRaw: centroidSimilarityByAuthor.get(normalizeAuthor(row.author))?.raw,
     })),
@@ -1096,11 +1077,7 @@ export async function ReportingDashboardData({
     const centroidMetrics = await loadCentroidSimilarityByAuthor(
       mergedReport.authors.map((row) => row.author)
     );
-    report = applyAuthorStatusesToReport(
-      mergedReport,
-      centroidMetrics.centroidStatusByAuthor,
-      centroidMetrics.centroidSimilarityByAuthor
-    );
+    report = applyAuthorSimilarityToReport(mergedReport, centroidMetrics.centroidSimilarityByAuthor);
   } else if (initialTab === "replies") {
     repliesReport = (await repliesReportPromise) || emptyRepliesReport();
   } else {
