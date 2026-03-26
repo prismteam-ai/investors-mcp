@@ -3145,9 +3145,10 @@ function buildAsanaRecommendationSubtaskNotes(
   const { recommendation, post } = params;
   const responseBlocks = recommendation.suggestedResponses.length
     ? recommendation.suggestedResponses.flatMap((row) => {
+        const isFailurePlaceholder = row.text.startsWith("LLM generation failed");
         const composeUrl = buildXReplyIntentUrl({
           statusId: post.statusId,
-          text: row.text,
+          text: isFailurePlaceholder ? "" : row.text,
         });
         return [
           row.promptLabel,
@@ -3575,6 +3576,107 @@ function getConfiguredResponseConstraints(settings: MonitorAutomationSettings): 
     : [];
 }
 
+function buildAsanaArticleResponseConstraintsBlock(responseConstraints: string[]): string {
+  return responseConstraints.length
+    ? responseConstraints.map((row) => `- ${row}`).join("\n")
+    : "- (none)";
+}
+
+function buildAsanaArticleSupportBlock(supportingParagraphs: string[]): string {
+  return supportingParagraphs.length
+    ? supportingParagraphs.map((row, index) => `Passage ${index + 1}: ${row}`).join("\n")
+    : "(none)";
+}
+
+function buildAsanaArticlePromptSchemaExample(
+  configuredPrompts: Array<{
+    promptIndex: number;
+  }>
+): string {
+  const rows = configuredPrompts.map(
+    (row) => `{"promptIndex":${row.promptIndex},"suggestedResponse":"..."}`
+  );
+  return `{"whyRecommended":"...","suggestedResponses":[${rows.join(",")}]}`
+}
+
+async function recoverMissingAsanaArticleResponse(params: {
+  modelId: string;
+  post: ParsedPost;
+  article: SoofiArticleSimilarity;
+  supportingParagraphs: string[];
+  responseConstraints: string[];
+  promptConfig: {
+    promptIndex: number;
+    promptLabel: string;
+    prompt: string;
+  };
+}): Promise<string> {
+  const { modelId, post, article, supportingParagraphs, responseConstraints, promptConfig } = params;
+  const articleContext = article.contextExcerpt || article.excerpt || "";
+  const supportBlock = buildAsanaArticleSupportBlock(supportingParagraphs);
+  const responseConstraintsBlock = buildAsanaArticleResponseConstraintsBlock(responseConstraints);
+  const prompt = [
+    "You are repairing one missing drafted response for one Asana approval subtask.",
+    "Return only the drafted X reply text for the single prompt instruction below.",
+    "",
+    "Constraints:",
+    "- Maximum 260 characters.",
+    "- Clearly reflect the prompt instruction below.",
+    "- Do not restate or paraphrase the target post.",
+    "- Write in first person singular (use 'I', 'my', 'me').",
+    "- Do not write in third person about Soofi.",
+    "- Ground the response in a concrete point from the matched article context below.",
+    '- Include one short phrase from the article excerpt or supporting passages in quotes.',
+    "- End with one thought-provoking question.",
+    "- Do not mention article titles, article URLs, or source links.",
+    "- Do not use phrases like 'in my article', 'this article', 'that post', or 'that thread'.",
+    "- No hashtags.",
+    "- No emojis.",
+    "",
+    "Shared response constraints:",
+    responseConstraintsBlock,
+    "",
+    "Return only the drafted reply text. Do not return JSON.",
+    "",
+    "Target post text:",
+    post.text,
+    "",
+    "Matched Soofi article:",
+    `sourceUri: ${article.sourceUri}`,
+    `title: ${article.title || "(untitled)"}`,
+    `similarityScoreRaw: ${article.rawScore}`,
+    `similarityScore1to100: ${article.score}`,
+    "",
+    "Article excerpt:",
+    articleContext || "(none)",
+    "",
+    "Supporting passages:",
+    supportBlock,
+    "",
+    `${promptConfig.promptLabel}:`,
+    promptConfig.prompt,
+  ].join("\n");
+
+  try {
+    const result = await generateText({
+      model: gateway.languageModel(modelId),
+      temperature: 0.2,
+      maxOutputTokens: 260,
+      system: DRAFT_SYSTEM_PROMPT,
+      prompt,
+    });
+    return normalizeWhitespace(result.text).slice(0, 280);
+  } catch (error) {
+    console.warn("Asana article prompt recovery failed.", {
+      error: error instanceof Error ? error.message : String(error),
+      sourceUri: post.sourceUri,
+      articleSourceUri: article.sourceUri,
+      promptIndex: promptConfig.promptIndex,
+    });
+    return "";
+  }
+}
+
 async function buildSoofiArticleRecommendationsForAsana(params: {
   post: ParsedPost;
   topSimilarArticles: SoofiArticleSimilarity[];
@@ -3620,12 +3722,9 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
       const promptBlock = configuredPrompts
         .map((row) => [`${row.promptLabel}:`, row.prompt].join("\n"))
         .join("\n\n");
-      const supportBlock = supportingParagraphs.length
-        ? supportingParagraphs.map((row, index) => `Passage ${index + 1}: ${row}`).join("\n")
-        : "(none)";
-      const responseConstraintsBlock = responseConstraints.length
-        ? responseConstraints.map((row) => `- ${row}`).join("\n")
-        : "- (none)";
+      const supportBlock = buildAsanaArticleSupportBlock(supportingParagraphs);
+      const responseConstraintsBlock = buildAsanaArticleResponseConstraintsBlock(responseConstraints);
+      const schemaExample = buildAsanaArticlePromptSchemaExample(configuredPrompts);
       const prompt = [
         "You are preparing one Asana approval subtask for one matched Soofi Safavi article.",
         "Return exactly one article-level recommendation and one drafted response per prompt instruction.",
@@ -3633,6 +3732,7 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
         "Output requirements:",
         "1) whyRecommended: one concise sentence explaining why this specific article is relevant to the target post.",
         "2) suggestedResponses: one concise Soofi-style reply for each promptIndex below.",
+        `3) suggestedResponses must contain exactly ${configuredPrompts.length} items, one for each configured promptIndex.`,
         "",
         "Constraints:",
         "- Keep whyRecommended under 35 words.",
@@ -3653,7 +3753,7 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
         responseConstraintsBlock,
         "",
         "Return strict JSON only with this schema:",
-        '{"whyRecommended":"...","suggestedResponses":[{"promptIndex":1,"suggestedResponse":"..."}]}',
+        schemaExample,
         "",
         "Target post text:",
         post.text,
@@ -3681,6 +3781,7 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
           model: gateway.languageModel(modelId),
           temperature: 0.2,
           maxOutputTokens: 900,
+          system: DRAFT_SYSTEM_PROMPT,
           prompt,
         });
         parsed = parseAsanaArticleRecommendationPayload(result.text);
@@ -3699,17 +3800,40 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
       const whyRecommended =
         parsed?.whyRecommended ||
         `This article is one of the closest thematic matches to the source post and offers reusable framing for a reply.`;
+      const parsedResponsesByPromptIndex = new Map(
+        (parsed?.suggestedResponses || []).map((row) => [row.promptIndex, row.suggestedResponse])
+      );
+      const missingPromptConfigs = configuredPrompts.filter(
+        (promptConfig) => !parsedResponsesByPromptIndex.has(promptConfig.promptIndex)
+      );
+      const recoveredResponses = missingPromptConfigs.length
+        ? await Promise.all(
+            missingPromptConfigs.map(async (promptConfig) => ({
+              promptIndex: promptConfig.promptIndex,
+              suggestedResponse: await recoverMissingAsanaArticleResponse({
+                modelId,
+                post,
+                article,
+                supportingParagraphs,
+                responseConstraints,
+                promptConfig,
+              }),
+            }))
+          )
+        : [];
+      for (const recovered of recoveredResponses) {
+        if (!recovered.suggestedResponse) continue;
+        parsedResponsesByPromptIndex.set(recovered.promptIndex, recovered.suggestedResponse);
+      }
       const suggestedResponses = configuredPrompts.map((promptConfig) => {
-        const matchedResponse = parsed?.suggestedResponses.find(
-          (row) => row.promptIndex === promptConfig.promptIndex
-        );
+        const matchedResponse = parsedResponsesByPromptIndex.get(promptConfig.promptIndex);
         const reason = llmFailureReason || "missing response output for this article";
         return {
           promptIndex: promptConfig.promptIndex,
           promptLabel: promptConfig.promptLabel,
           prompt: promptConfig.prompt,
           text:
-            matchedResponse?.suggestedResponse ||
+            matchedResponse ||
             `LLM generation failed for ${promptConfig.promptLabel.toLowerCase()}: ${reason}.`,
         };
       });
