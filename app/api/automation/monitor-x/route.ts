@@ -178,6 +178,8 @@ type SoofiArticleSimilarity = {
   title: string;
   sourceUri: string;
   excerpt: string;
+  contextExcerpt: string;
+  supportingParagraphs: string[];
 };
 
 type SoofiArticleRecommendation = SoofiArticleSimilarity & {
@@ -3182,6 +3184,13 @@ function buildAsanaRecommendationSubtaskNotes(
     "Why recommended:",
     recommendation.whyRecommended || "(none)",
     "",
+    ...(recommendation.supportingParagraphs.length
+      ? [
+          "Supporting article passages:",
+          ...recommendation.supportingParagraphs.map((row) => `- ${row}`),
+          "",
+        ]
+      : []),
     "Soofi article:",
     recommendation.title || "(untitled)",
     recommendation.sourceUri || "(no source)",
@@ -3379,6 +3388,7 @@ async function getTopSoofiArticleSimilarities(
     const content = normalizeWhitespace(String(blob?.content || ""));
     const title = titleFromBlob || truncateToHeader(content || sourceUri);
     const excerpt = content ? truncateToHeader(content, 320) : "";
+    const contextExcerpt = content ? truncateToHeader(content, 1600) : excerpt;
     const rawScore = Number.isFinite(Number(result.score)) ? Number(result.score) : 0;
     const score = normalizeVectorScoreTo100(result.score);
     const key = sourceUri.toLowerCase();
@@ -3390,6 +3400,8 @@ async function getTopSoofiArticleSimilarities(
         title,
         sourceUri,
         excerpt,
+        contextExcerpt,
+        supportingParagraphs: [],
       });
     }
   }
@@ -3471,82 +3483,55 @@ async function getTopSoofiArticleParagraphSimilarities(
     .slice(0, 3);
 }
 
-function parseAsanaRecommendationPayload(rawText: string): Array<{
-  sourceUri: string;
+function parseAsanaArticleRecommendationPayload(rawText: string): {
   whyRecommended: string;
-  suggestedResponse: string;
   suggestedResponses: Array<{
     promptIndex: number;
     suggestedResponse: string;
   }>;
-}> {
+} | null {
   const firstBrace = rawText.indexOf("{");
   const lastBrace = rawText.lastIndexOf("}");
-  if (firstBrace === -1 || lastBrace <= firstBrace) return [];
+  if (firstBrace === -1 || lastBrace <= firstBrace) return null;
 
   const parsed = JSON.parse(rawText.slice(firstBrace, lastBrace + 1)) as {
-    recommendations?: Array<{
-      sourceUri?: unknown;
-      whyRecommended?: unknown;
+    whyRecommended?: unknown;
+    suggestedResponses?: Array<{
+      promptIndex?: unknown;
       suggestedResponse?: unknown;
-      suggestedResponses?: Array<{
-        promptIndex?: unknown;
-        suggestedResponse?: unknown;
-      }>;
     }>;
   };
 
-  const rows = Array.isArray(parsed.recommendations) ? parsed.recommendations : [];
-  const out: Array<{
-    sourceUri: string;
-    whyRecommended: string;
-    suggestedResponse: string;
-    suggestedResponses: Array<{
-      promptIndex: number;
-      suggestedResponse: string;
-    }>;
-  }> = [];
+  const whyRecommended = normalizeWhitespace(String(parsed?.whyRecommended || "")).slice(0, 300);
+  const suggestedResponses = (Array.isArray(parsed?.suggestedResponses) ? parsed.suggestedResponses : [])
+    .map((responseRow) => {
+      const promptIndex = Number.parseInt(String(responseRow?.promptIndex ?? ""), 10);
+      const suggestedResponse = normalizeWhitespace(String(responseRow?.suggestedResponse || "")).slice(0, 280);
+      if (!Number.isFinite(promptIndex) || promptIndex < 1 || promptIndex > DRAFT_RESPONSE_PROMPT_SLOTS) {
+        return null;
+      }
+      if (!suggestedResponse) return null;
+      return {
+        promptIndex,
+        suggestedResponse,
+      };
+    })
+    .filter(
+      (
+        responseRow
+      ): responseRow is {
+        promptIndex: number;
+        suggestedResponse: string;
+      } => Boolean(responseRow)
+    );
 
-  for (const row of rows) {
-    const sourceUri = normalizeWhitespace(String(row?.sourceUri || ""));
-    const whyRecommended = normalizeWhitespace(String(row?.whyRecommended || "")).slice(0, 300);
-    const suggestedResponses = (Array.isArray(row?.suggestedResponses) ? row.suggestedResponses : [])
-      .map((responseRow) => {
-        const promptIndex = Number.parseInt(String(responseRow?.promptIndex ?? ""), 10);
-        const suggestedResponse = normalizeWhitespace(String(responseRow?.suggestedResponse || "")).slice(0, 280);
-        if (!Number.isFinite(promptIndex) || promptIndex < 1 || promptIndex > DRAFT_RESPONSE_PROMPT_SLOTS) {
-          return null;
-        }
-        if (!suggestedResponse) return null;
-        return {
-          promptIndex,
-          suggestedResponse,
-        };
-      })
-      .filter(
-        (
-          responseRow
-        ): responseRow is {
-          promptIndex: number;
-          suggestedResponse: string;
-        } => Boolean(responseRow)
-      );
-    const suggestedResponse =
-      normalizeWhitespace(String(row?.suggestedResponse || "")).slice(0, 280) ||
-      suggestedResponses[0]?.suggestedResponse ||
-      "";
-    if (!sourceUri) continue;
-    if (!whyRecommended) continue;
-    if (!suggestedResponse) continue;
-    out.push({
-      sourceUri,
-      whyRecommended,
-      suggestedResponse,
-      suggestedResponses,
-    });
-  }
+  if (!whyRecommended) return null;
+  if (suggestedResponses.length === 0) return null;
 
-  return out;
+  return {
+    whyRecommended,
+    suggestedResponses,
+  };
 }
 
 function getConfiguredDraftResponsePrompts(settings: MonitorAutomationSettings): Array<{
@@ -3581,6 +3566,15 @@ function getConfiguredDraftResponsePrompts(settings: MonitorAutomationSettings):
   ];
 }
 
+function getConfiguredResponseConstraints(settings: MonitorAutomationSettings): string[] {
+  return Array.isArray(settings.responseConstraints)
+    ? settings.responseConstraints
+        .map((row) => normalizeWhitespace(String(row || "")).slice(0, 240))
+        .filter(Boolean)
+        .slice(0, 8)
+    : [];
+}
+
 async function buildSoofiArticleRecommendationsForAsana(params: {
   post: ParsedPost;
   topSimilarArticles: SoofiArticleSimilarity[];
@@ -3593,131 +3587,144 @@ async function buildSoofiArticleRecommendationsForAsana(params: {
     process.env.AUTOMATION_ASANA_RECOMMENDATION_MODEL ||
     process.env.RAG_AUTOREPLY_MODEL ||
     "openai/gpt-4.1-mini";
-  const articleBlock = topSimilarArticles
-    .map((row, index) =>
-      [
-        `Article ${index + 1}:`,
-        `sourceUri: ${row.sourceUri}`,
-        `title: ${row.title}`,
-        `similarityScoreRaw: ${row.rawScore}`,
-        `similarityScore1to100: ${row.score}`,
-        `excerpt: ${row.excerpt || "(none)"}`,
-      ].join("\n")
-    )
-    .join("\n\n");
   const configuredPrompts = getConfiguredDraftResponsePrompts(settings);
-  const promptResults = await Promise.all(
-    configuredPrompts.map(async (promptConfig) => {
+  const responseConstraints = getConfiguredResponseConstraints(settings);
+  const paragraphTopK = Math.max(topSimilarArticles.length * 6, 12);
+  let paragraphMatches: SoofiArticleParagraphSimilarity[] = [];
+  try {
+    paragraphMatches = await getTopSoofiArticleParagraphSimilarities(post.text, paragraphTopK);
+  } catch (error) {
+    console.warn("Article paragraph similarity lookup failed; continuing with article excerpts only.", {
+      error: error instanceof Error ? error.message : String(error),
+      sourceUri: post.sourceUri,
+    });
+  }
+
+  const supportedSourceUris = new Set(topSimilarArticles.map((row) => row.sourceUri.toLowerCase()));
+  const supportingParagraphsBySource = new Map<string, string[]>();
+  for (const match of paragraphMatches) {
+    const key = match.sourceUri.toLowerCase();
+    if (!supportedSourceUris.has(key)) continue;
+    const excerpt = normalizeWhitespace(match.excerpt || "").slice(0, 360);
+    if (!excerpt) continue;
+    const existing = supportingParagraphsBySource.get(key) || [];
+    if (existing.some((row) => row === excerpt)) continue;
+    existing.push(excerpt);
+    supportingParagraphsBySource.set(key, existing.slice(0, 3));
+  }
+
+  return Promise.all(
+    topSimilarArticles.map(async (article) => {
+      const supportingParagraphs = supportingParagraphsBySource.get(article.sourceUri.toLowerCase()) || [];
+      const articleContext = article.contextExcerpt || article.excerpt || "";
+      const promptBlock = configuredPrompts
+        .map((row) => [`${row.promptLabel}:`, row.prompt].join("\n"))
+        .join("\n\n");
+      const supportBlock = supportingParagraphs.length
+        ? supportingParagraphs.map((row, index) => `Passage ${index + 1}: ${row}`).join("\n")
+        : "(none)";
+      const responseConstraintsBlock = responseConstraints.length
+        ? responseConstraints.map((row) => `- ${row}`).join("\n")
+        : "- (none)";
       const prompt = [
-        "Prompt instruction:",
-        promptConfig.prompt,
+        "You are preparing one Asana approval subtask for one matched Soofi Safavi article.",
+        "Return exactly one article-level recommendation and one drafted response per prompt instruction.",
         "",
-        "You are preparing notes for an Asana task.",
-        "For each candidate Soofi article, provide:",
-        "1) whyRecommended: one concise sentence explaining why this article is relevant to the target post.",
-        "2) suggestedResponse: one concise Soofi-style reply that specifically follows the prompt instruction above.",
+        "Output requirements:",
+        "1) whyRecommended: one concise sentence explaining why this specific article is relevant to the target post.",
+        "2) suggestedResponses: one concise Soofi-style reply for each promptIndex below.",
         "",
         "Constraints:",
-        "- Keep each whyRecommended under 35 words.",
+        "- Keep whyRecommended under 35 words.",
         "- Keep each suggestedResponse under 260 characters.",
-        "- The suggestedResponse must explicitly follow the prompt instruction above, not a generic version of a different prompt.",
+        "- Each suggestedResponse must clearly reflect its prompt instruction, not a generic response.",
         "- Do not restate or paraphrase the target post.",
-        "- Write suggestedResponse in first person singular (use 'I', 'my', 'me').",
+        "- Write in first person singular (use 'I', 'my', 'me').",
         "- Do not write in third person about Soofi.",
-        "- Make the response precise, grounded in the candidate article content, and aligned with sentiment/verbiage from the article.",
-        "- Include one short phrase from the candidate article excerpt in quotes.",
-        "- End the suggestedResponse with one thought-provoking question.",
+        "- Ground each response in a concrete point from the matched article context below.",
+        '- Include one short phrase from the article excerpt or supporting passages in quotes.',
+        "- End each suggestedResponse with one thought-provoking question.",
         "- Do not mention article titles, article URLs, or source links in suggestedResponse.",
         "- Do not use phrases like 'in my article', 'this article', 'that post', or 'that thread'.",
-        "- Return one recommendation row for every candidate article sourceUri (no omissions).",
         "- No hashtags.",
         "- No emojis.",
         "",
+        "Shared response constraints:",
+        responseConstraintsBlock,
+        "",
         "Return strict JSON only with this schema:",
-        '{"recommendations":[{"sourceUri":"...","whyRecommended":"...","suggestedResponse":"..."}]}',
+        '{"whyRecommended":"...","suggestedResponses":[{"promptIndex":1,"suggestedResponse":"..."}]}',
         "",
         "Target post text:",
         post.text,
         "",
-        "Candidate articles:",
-        articleBlock,
+        "Matched Soofi article:",
+        `sourceUri: ${article.sourceUri}`,
+        `title: ${article.title || "(untitled)"}`,
+        `similarityScoreRaw: ${article.rawScore}`,
+        `similarityScore1to100: ${article.score}`,
+        "",
+        "Article excerpt:",
+        articleContext || "(none)",
+        "",
+        "Supporting passages:",
+        supportBlock,
+        "",
+        "Prompt instructions:",
+        promptBlock,
       ].join("\n");
 
-      let parsedRows: Array<{
-        sourceUri: string;
-        whyRecommended: string;
-        suggestedResponse: string;
-        suggestedResponses: Array<{
-          promptIndex: number;
-          suggestedResponse: string;
-        }>;
-      }> = [];
+      let parsed: ReturnType<typeof parseAsanaArticleRecommendationPayload> = null;
       let llmFailureReason = "";
       try {
         const result = await generateText({
           model: gateway.languageModel(modelId),
           temperature: 0.2,
-          maxOutputTokens: 1200,
+          maxOutputTokens: 900,
           prompt,
         });
-        parsedRows = parseAsanaRecommendationPayload(result.text);
-        if (parsedRows.length === 0) {
+        parsed = parseAsanaArticleRecommendationPayload(result.text);
+        if (!parsed) {
           llmFailureReason = "invalid or empty model output";
         }
       } catch (error) {
         llmFailureReason = normalizeWhitespace(error instanceof Error ? error.message : String(error));
-        console.warn("Asana recommendation generation failed.", {
+        console.warn("Asana article recommendation generation failed.", {
           error: llmFailureReason,
           sourceUri: post.sourceUri,
-          promptIndex: promptConfig.promptIndex,
+          articleSourceUri: article.sourceUri,
         });
       }
 
+      const whyRecommended =
+        parsed?.whyRecommended ||
+        `This article is one of the closest thematic matches to the source post and offers reusable framing for a reply.`;
+      const suggestedResponses = configuredPrompts.map((promptConfig) => {
+        const matchedResponse = parsed?.suggestedResponses.find(
+          (row) => row.promptIndex === promptConfig.promptIndex
+        );
+        const reason = llmFailureReason || "missing response output for this article";
+        return {
+          promptIndex: promptConfig.promptIndex,
+          promptLabel: promptConfig.promptLabel,
+          prompt: promptConfig.prompt,
+          text:
+            matchedResponse?.suggestedResponse ||
+            `LLM generation failed for ${promptConfig.promptLabel.toLowerCase()}: ${reason}.`,
+        };
+      });
+
       return {
-        promptConfig,
-        llmFailureReason,
-        bySource: new Map(
-          parsedRows.map((row) => [normalizeWhitespace(row.sourceUri).toLowerCase(), row] as const)
-        ),
+        ...article,
+        supportingParagraphs,
+        whyRecommended,
+        suggestedResponse:
+          suggestedResponses[0]?.text ||
+          "LLM generation failed: no suggested response was produced.",
+        suggestedResponses,
       };
     })
   );
-
-  return topSimilarArticles.map((article) => {
-    const key = article.sourceUri.toLowerCase();
-    const primaryResult = promptResults[0];
-    const primaryMatch = primaryResult?.bySource.get(key);
-    const suggestedResponses = configuredPrompts.map((promptConfig) => {
-      const promptResult = promptResults.find(
-        (row) => row.promptConfig.promptIndex === promptConfig.promptIndex
-      );
-      const matched = promptResult?.bySource.get(key);
-      const reason = promptResult?.llmFailureReason || "missing recommendation output for this article";
-      return {
-        promptIndex: promptConfig.promptIndex,
-        promptLabel: promptConfig.promptLabel,
-        prompt: promptConfig.prompt,
-        text:
-          matched?.suggestedResponse ||
-          `LLM generation failed for ${promptConfig.promptLabel.toLowerCase()}: ${reason}.`,
-      };
-    });
-    const whyRecommended =
-      primaryMatch?.whyRecommended ||
-      promptResults
-        .map((row) => row.bySource.get(key)?.whyRecommended || "")
-        .find(Boolean) ||
-      `LLM generation failed: ${primaryResult?.llmFailureReason || "missing recommendation output for this article"}.`;
-    return {
-      ...article,
-      whyRecommended,
-      suggestedResponse:
-        primaryMatch?.suggestedResponse ||
-        suggestedResponses[0]?.text ||
-        "LLM generation failed: no suggested response was produced.",
-      suggestedResponses,
-    };
-  });
 }
 
 function buildAsanaSimilarityTaskNotes(params: {

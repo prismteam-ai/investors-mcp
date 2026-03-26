@@ -17,6 +17,7 @@ const TOP_K_MIN = 1;
 const TOP_K_MAX = 20;
 const RESPONSE_TONES_MIN = 3;
 const RESPONSE_TONES_MAX = 5;
+const RESPONSE_CONSTRAINTS_MAX = 8;
 
 export const DEFAULT_RESPONSE_TONES = [
   "agree",
@@ -27,6 +28,12 @@ export const DEFAULT_RESPONSE_TONES = [
 ];
 export const DEFAULT_DRAFT_RESPONSE_PROMPT =
   "recommend soofi's articles that are most closely related to this post. in addition, draft a few responses to the post based on the content from the given article. use direct sentiment and verbiage from the soofi articles. in the responses, ask a thought provoking question.";
+export const DEFAULT_RESPONSE_CONSTRAINTS = [
+  "Maximum of 280 characters.",
+  "Use short, simple sentences.",
+  "Use word selection and vocabulary consistent with the matched article.",
+  "Maintain a professional, non-confrontational tone.",
+];
 export const DRAFT_RESPONSE_PROMPT_SLOTS = 4;
 
 export type MonitorAutomationSettings = {
@@ -39,6 +46,7 @@ export type MonitorAutomationSettings = {
   defaultTopK: number;
   modelId: string;
   responseTones: string[];
+  responseConstraints: string[];
   draftResponsePrompts: string[];
   draftResponsePrompt: string;
 };
@@ -53,6 +61,7 @@ export const DEFAULT_MONITOR_SETTINGS: MonitorAutomationSettings = {
   defaultTopK: 6,
   modelId: process.env.RAG_AUTOREPLY_MODEL || "openai/gpt-4.1-mini",
   responseTones: DEFAULT_RESPONSE_TONES,
+  responseConstraints: DEFAULT_RESPONSE_CONSTRAINTS,
   draftResponsePrompts: [DEFAULT_DRAFT_RESPONSE_PROMPT, "", "", ""],
   draftResponsePrompt: DEFAULT_DRAFT_RESPONSE_PROMPT,
 };
@@ -144,6 +153,33 @@ function normalizeDraftResponsePrompts(value: unknown, fallback: string[]): stri
   return prompts;
 }
 
+function normalizeResponseConstraints(value: unknown, fallback: string[]): string[] {
+  const rawRows = Array.isArray(value)
+    ? value.map((row) => String(row ?? ""))
+    : typeof value === "string"
+      ? value.split(/\r?\n/)
+      : [];
+
+  const deduped: string[] = [];
+  const seen = new Set<string>();
+
+  for (const row of rawRows) {
+    const cleaned = row.replace(/\r/g, "").replace(/\s+/g, " ").trim().slice(0, 240);
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(cleaned);
+    if (deduped.length >= RESPONSE_CONSTRAINTS_MAX) break;
+  }
+
+  if (deduped.length > 0) {
+    return deduped.slice(0, RESPONSE_CONSTRAINTS_MAX);
+  }
+
+  return fallback.slice(0, RESPONSE_CONSTRAINTS_MAX);
+}
+
 function normalizeSettings(input: unknown, fallbackUpdatedAt: string): MonitorAutomationSettings {
   const source = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const defaults = DEFAULT_MONITOR_SETTINGS;
@@ -174,6 +210,10 @@ function normalizeSettings(input: unknown, fallbackUpdatedAt: string): MonitorAu
     defaultTopK: clampInt(source.defaultTopK, defaults.defaultTopK, TOP_K_MIN, TOP_K_MAX),
     modelId: cleanText(source.modelId, defaults.modelId).slice(0, 120),
     responseTones: normalizeResponseTones(source.responseTones, defaults.responseTones),
+    responseConstraints: normalizeResponseConstraints(
+      source.responseConstraints,
+      defaults.responseConstraints
+    ),
     draftResponsePrompts,
     draftResponsePrompt: primaryDraftResponsePrompt,
   };

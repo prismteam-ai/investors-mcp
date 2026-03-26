@@ -67,6 +67,11 @@ function toSettingsPatch(body: unknown): Partial<MonitorAutomationSettings> {
     patch.modelId = modelId;
   }
 
+  const responseConstraints = asStringArray(source.responseConstraints);
+  if (responseConstraints !== undefined) {
+    patch.responseConstraints = responseConstraints;
+  }
+
   const draftResponsePrompts = asStringArray(source.draftResponsePrompts);
   if (draftResponsePrompts !== undefined) {
     patch.draftResponsePrompts = draftResponsePrompts;

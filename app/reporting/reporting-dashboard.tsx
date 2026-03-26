@@ -129,6 +129,7 @@ type AutomationSettings = {
   defaultBatchSize: number;
   defaultMaxPostsPerAuthor: number;
   modelId: string;
+  responseConstraints: string[];
   draftResponsePrompts: string[];
   draftResponsePrompt: string;
 };
@@ -185,6 +186,12 @@ const AUTHORS_TAB_AUTO_REFRESH_MS = 30_000;
 const DEFAULT_DRAFT_MODEL_ID = "openai/gpt-4.1-mini";
 const DEFAULT_AUTOMATION_DRAFT_PROMPT =
   "recommend soofi's articles that are most closely related to this post. in addition, draft a few responses to the post based on the content from the given article. use direct sentiment and verbiage from the soofi articles. in the responses, ask a thought provoking question.";
+const DEFAULT_AUTOMATION_RESPONSE_CONSTRAINTS = [
+  "Maximum of 280 characters.",
+  "Use short, simple sentences.",
+  "Use word selection and vocabulary consistent with the matched article.",
+  "Maintain a professional, non-confrontational tone.",
+];
 const AUTOMATION_DRAFT_PROMPT_SLOTS = 4;
 const DRAFT_MODEL_OPTIONS = [
   "openai/gpt-5.4",
@@ -412,6 +419,9 @@ export function ReportingDashboard({
   const [batchSizeInput, setBatchSizeInput] = useState("");
   const [maxPostsInput, setMaxPostsInput] = useState("");
   const [modelIdInput, setModelIdInput] = useState(DEFAULT_DRAFT_MODEL_ID);
+  const [responseConstraintsInput, setResponseConstraintsInput] = useState(
+    DEFAULT_AUTOMATION_RESPONSE_CONSTRAINTS.join("\n")
+  );
   const [draftPromptInputs, setDraftPromptInputs] = useState<string[]>([
     DEFAULT_AUTOMATION_DRAFT_PROMPT,
     "",
@@ -456,6 +466,26 @@ export function ReportingDashboard({
       prompts[0] = DEFAULT_AUTOMATION_DRAFT_PROMPT;
     }
     return prompts;
+  }, []);
+
+  const normalizeResponseConstraintsInput = useCallback((value?: string[] | string) => {
+    const rows = Array.isArray(value)
+      ? value
+      : typeof value === "string"
+        ? value.split(/\r?\n/)
+        : [];
+    const deduped: string[] = [];
+    const seen = new Set<string>();
+    for (const row of rows) {
+      const cleaned = String(row ?? "").replace(/\r/g, "").replace(/\s+/g, " ").trim();
+      if (!cleaned) continue;
+      const key = cleaned.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(cleaned);
+      if (deduped.length >= 8) break;
+    }
+    return deduped.length > 0 ? deduped : [...DEFAULT_AUTOMATION_RESPONSE_CONSTRAINTS];
   }, []);
 
   const managedHandleByAuthor = useMemo<Record<string, string>>(() => {
@@ -631,6 +661,9 @@ export function ReportingDashboard({
       setBatchSizeInput(String(settings.defaultBatchSize));
       setMaxPostsInput(String(settings.defaultMaxPostsPerAuthor));
       setModelIdInput(settings.modelId || DEFAULT_DRAFT_MODEL_ID);
+      setResponseConstraintsInput(
+        normalizeResponseConstraintsInput(settings.responseConstraints).join("\n")
+      );
       setDraftPromptInputs(
         normalizeDraftPromptInputs(
           settings.draftResponsePrompts?.length
@@ -646,7 +679,7 @@ export function ReportingDashboard({
     } finally {
       setSettingsLoading(false);
     }
-  }, [normalizeDraftPromptInputs]);
+  }, [normalizeDraftPromptInputs, normalizeResponseConstraintsInput]);
 
   const loadManagedWatchlist = useCallback(async () => {
     setWatchlistLoading(true);
@@ -689,6 +722,7 @@ export function ReportingDashboard({
     let pollIntervalMinutes = 0;
     let defaultBatchSize = 0;
     let defaultMaxPostsPerAuthor = 0;
+    const responseConstraints = normalizeResponseConstraintsInput(responseConstraintsInput);
     const draftResponsePrompts = normalizeDraftPromptInputs(draftPromptInputs);
     try {
       pollIntervalMinutes = parseRequiredInteger(
@@ -724,6 +758,7 @@ export function ReportingDashboard({
           defaultBatchSize,
           defaultMaxPostsPerAuthor,
           modelId: modelIdInput.trim(),
+          responseConstraints,
           draftResponsePrompts,
           draftResponsePrompt: draftResponsePrompts.find((prompt) => prompt.trim()) || "",
         }),
@@ -748,6 +783,9 @@ export function ReportingDashboard({
       setBatchSizeInput(String(updated.defaultBatchSize));
       setMaxPostsInput(String(updated.defaultMaxPostsPerAuthor));
       setModelIdInput(updated.modelId || DEFAULT_DRAFT_MODEL_ID);
+      setResponseConstraintsInput(
+        normalizeResponseConstraintsInput(updated.responseConstraints).join("\n")
+      );
       setDraftPromptInputs(
         normalizeDraftPromptInputs(
           updated.draftResponsePrompts?.length
@@ -769,8 +807,10 @@ export function ReportingDashboard({
     batchSizeInput,
     maxPostsInput,
     modelIdInput,
+    responseConstraintsInput,
     draftPromptInputs,
     normalizeDraftPromptInputs,
+    normalizeResponseConstraintsInput,
   ]);
 
   const modelOptions = useMemo(() => {
@@ -1805,6 +1845,18 @@ export function ReportingDashboard({
                       </select>
                     </label>
                   </div>
+                  <label>
+                    Response Constraints
+                    <textarea
+                      rows={5}
+                      value={responseConstraintsInput}
+                      onChange={(event) => setResponseConstraintsInput(event.target.value)}
+                      placeholder="One shared constraint per line."
+                    />
+                  </label>
+                  <p className={styles.settingsHint}>
+                    Shared constraints supplement the built-in response rules.
+                  </p>
                   {draftPromptInputs.map((prompt, index) => (
                     <label key={`draft-prompt-${index}`}>
                       {`Response Prompt ${index + 1}`}
