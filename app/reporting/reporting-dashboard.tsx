@@ -1019,19 +1019,7 @@ export function ReportingDashboard({
         ? ((payload as { authors?: ManagedWatchAuthor[] }).authors ?? [])
         : [];
       setManagedWatchAuthors(nextAuthors);
-      const updatedAuthor = (payload as { updated?: ManagedWatchAuthor }).updated;
-      setEditingWatchAuthorId(updatedAuthor?.id || id);
-      setEditingWatchAuthorHandle(handle);
-      setEditAuthorHandle(handle);
-      if (originalHandle && handle) {
-        setUpdateAuthorStatus(
-          originalHandle === handle ? `Updated @${handle}.` : `Updated @${originalHandle} to @${handle}.`
-        );
-      } else if (handle) {
-        setUpdateAuthorStatus(`Updated ${author} with @${handle}.`);
-      } else {
-        setUpdateAuthorStatus(`Updated ${author}.`);
-      }
+      closeManagedAuthorEditor();
       router.refresh();
     } catch (error) {
       setWatchlistError(error instanceof Error ? error.message : String(error));
@@ -1045,6 +1033,7 @@ export function ReportingDashboard({
     editAuthorHandle,
     editAuthorCompany,
     editAuthorCompanyHandle,
+    closeManagedAuthorEditor,
     router,
   ]);
 
@@ -1091,12 +1080,15 @@ export function ReportingDashboard({
   }, [activeTab]);
 
   useEffect(() => {
-    if (!showAutomationSettings && !showAddAuthorSettings) return;
+    if (!showAutomationSettings && !showAddAuthorSettings && !editingWatchAuthorId && !editingWatchAuthorHandle) {
+      return;
+    }
 
     function onDialogKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setShowAutomationSettings(false);
         setShowAddAuthorSettings(false);
+        closeManagedAuthorEditor();
       }
     }
 
@@ -1104,7 +1096,13 @@ export function ReportingDashboard({
     return () => {
       document.removeEventListener("keydown", onDialogKeyDown);
     };
-  }, [showAddAuthorSettings, showAutomationSettings]);
+  }, [
+    closeManagedAuthorEditor,
+    editingWatchAuthorHandle,
+    editingWatchAuthorId,
+    showAddAuthorSettings,
+    showAutomationSettings,
+  ]);
 
   useEffect(() => {
     if (activeTab !== "pollingRuns") return;
@@ -1491,28 +1489,6 @@ export function ReportingDashboard({
   return (
     <div className={styles.content}>
       <section className={styles.controlsRow}>
-        <label>
-          {searchLabel}
-          <div className={styles.searchWrap}>
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={searchPlaceholder}
-            />
-            {query.length > 0 ? (
-              <button
-                type="button"
-                className={styles.searchClear}
-                onClick={() => setQuery("")}
-                aria-label="Clear search"
-                title="Clear search"
-              >
-                <span aria-hidden="true">×</span>
-                <span className={styles.srOnly}>Clear search</span>
-              </button>
-            ) : null}
-          </div>
-        </label>
         <div className={styles.tabBar}>
           <Link
             href={tabToPath("authors")}
@@ -1582,6 +1558,28 @@ export function ReportingDashboard({
             </Link>
           ) : null}
         </div>
+        <label>
+          {searchLabel}
+          <div className={styles.searchWrap}>
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={searchPlaceholder}
+            />
+            {query.length > 0 ? (
+              <button
+                type="button"
+                className={styles.searchClear}
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                title="Clear search"
+              >
+                <span aria-hidden="true">×</span>
+                <span className={styles.srOnly}>Clear search</span>
+              </button>
+            ) : null}
+          </div>
+        </label>
       </section>
 
       <section className={styles.metrics}>
@@ -2076,7 +2074,7 @@ export function ReportingDashboard({
                       <span className={styles.sortIcon}>{pollingSortIcon("mode")}</span>
                     </button>
                   </th>
-                  <th className={styles.sortableHeader}>
+                  <th className={`${styles.sortableHeader} ${styles.pollingStatusColumn}`}>
                     <button
                       className={styles.sortButton}
                       onClick={() => handlePollingSort("status")}
@@ -2151,7 +2149,7 @@ export function ReportingDashboard({
                         <td>{formatPollingValue(run.ingestedToRag)}</td>
                         <td>{formatPollingValue(run.asanaCreated)}</td>
                         <td>{isSkipped ? `${mode} (skipped)` : mode}</td>
-                        <td>
+                        <td className={styles.pollingStatusColumn}>
                           {hasErrors ? (
                             <details className={styles.errorDetails}>
                               <summary className={styles.statusSummary}>
@@ -2242,7 +2240,7 @@ export function ReportingDashboard({
                                 <td>{formatPollingValue(authorRow.ingestedToRag)}</td>
                                 <td>{formatPollingValue(authorRow.asanaCreated)}</td>
                                 <td />
-                                <td>
+                                <td className={styles.pollingStatusColumn}>
                                   {authorRow.error ? (
                                     <span
                                       className={`${styles.statusDot} ${styles.statusDotError}`}
@@ -2280,74 +2278,103 @@ export function ReportingDashboard({
       {activeTab === "authors" ? (
         <>
           {editingWatchAuthorId || editingWatchAuthorHandle ? (
-            <section className={styles.settingsCard}>
-              <h3>Edit Author X Account</h3>
-              <p className={styles.settingsHint}>
-                Update the managed author registry. Polling only uses rows that have an X handle. Existing RAG blobs
-                are not renamed retroactively.
-              </p>
-              {watchlistError ? <p className={styles.settingsError}>{watchlistError}</p> : null}
-              {updateAuthorStatus ? <p className={styles.settingsStatus}>{updateAuthorStatus}</p> : null}
-              <div className={styles.settingsGrid}>
-                <label>
-                  Author Name
-                  <input
-                    type="text"
-                    value={editAuthorName}
-                    onChange={(event) => setEditAuthorName(event.target.value)}
-                    placeholder="e.g. Jane Doe"
-                  />
-                </label>
-                <label>
-                  X Handle (optional)
-                  <input
-                    type="text"
-                    value={editAuthorHandle}
-                    onChange={(event) => setEditAuthorHandle(event.target.value)}
-                    placeholder="e.g. janedoe (or @janedoe)"
-                  />
-                </label>
-                <label>
-                  Company (optional)
-                  <input
-                    type="text"
-                    value={editAuthorCompany}
-                    onChange={(event) => setEditAuthorCompany(event.target.value)}
-                    placeholder="e.g. dragonfly"
-                  />
-                </label>
-                <label>
-                  Company X Handle (optional)
-                  <input
-                    type="text"
-                    value={editAuthorCompanyHandle}
-                    onChange={(event) => setEditAuthorCompanyHandle(event.target.value)}
-                    placeholder="e.g. dragonfly_xyz (or @dragonfly_xyz)"
-                  />
-                </label>
+            <div
+              className={styles.dialogBackdrop}
+              role="presentation"
+              onClick={(event) => {
+                if (event.target === event.currentTarget) {
+                  closeManagedAuthorEditor();
+                }
+              }}
+            >
+              <div
+                className={styles.dialogShell}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Edit Author X Account"
+              >
+                <section className={styles.settingsCard}>
+                  <div className={styles.dialogHeader}>
+                    <div>
+                      <h3>Edit Author X Account</h3>
+                      <p className={styles.settingsHint}>
+                        Update the managed author registry. Polling only uses rows that have an X handle. Existing RAG
+                        blobs are not renamed retroactively.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.dialogCloseButton}
+                      onClick={closeManagedAuthorEditor}
+                      aria-label="Close edit author dialog"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  {watchlistError ? <p className={styles.settingsError}>{watchlistError}</p> : null}
+                  {updateAuthorStatus ? <p className={styles.settingsStatus}>{updateAuthorStatus}</p> : null}
+                  <div className={styles.settingsGrid}>
+                    <label>
+                      Author Name
+                      <input
+                        type="text"
+                        value={editAuthorName}
+                        onChange={(event) => setEditAuthorName(event.target.value)}
+                        placeholder="e.g. Jane Doe"
+                      />
+                    </label>
+                    <label>
+                      X Handle (optional)
+                      <input
+                        type="text"
+                        value={editAuthorHandle}
+                        onChange={(event) => setEditAuthorHandle(event.target.value)}
+                        placeholder="e.g. janedoe (or @janedoe)"
+                      />
+                    </label>
+                    <label>
+                      Company (optional)
+                      <input
+                        type="text"
+                        value={editAuthorCompany}
+                        onChange={(event) => setEditAuthorCompany(event.target.value)}
+                        placeholder="e.g. dragonfly"
+                      />
+                    </label>
+                    <label>
+                      Company X Handle (optional)
+                      <input
+                        type="text"
+                        value={editAuthorCompanyHandle}
+                        onChange={(event) => setEditAuthorCompanyHandle(event.target.value)}
+                        placeholder="e.g. dragonfly_xyz (or @dragonfly_xyz)"
+                      />
+                    </label>
+                  </div>
+                  <div className={styles.settingsActions}>
+                    <button
+                      type="button"
+                      onClick={() => void updateManagedAuthor()}
+                      disabled={updateAuthorSubmitting}
+                    >
+                      {updateAuthorSubmitting ? "Saving..." : "Save Changes"}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.secondaryActionButton}
+                      onClick={closeManagedAuthorEditor}
+                      disabled={updateAuthorSubmitting}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </section>
               </div>
-              <div className={styles.settingsActions}>
-                <button
-                  type="button"
-                  onClick={() => void updateManagedAuthor()}
-                  disabled={updateAuthorSubmitting}
-                >
-                  {updateAuthorSubmitting ? "Saving..." : "Save Changes"}
-                </button>
-                <button
-                  type="button"
-                  className={styles.secondaryActionButton}
-                  onClick={closeManagedAuthorEditor}
-                  disabled={updateAuthorSubmitting}
-                >
-                  Cancel
-                </button>
-              </div>
-            </section>
+            </div>
           ) : null}
 
           <section className={styles.tableWrap}>
-            <table className={styles.table}>
+            <table className={`${styles.table} ${styles.authorsTable}`}>
               <thead>
                 <tr>
                   <th className={styles.sortableHeader}>
@@ -2455,7 +2482,7 @@ export function ReportingDashboard({
                   };
                   const hasCompanyLink = row.companies.some((company) => Boolean(resolveCompanyHandle(company)));
                   return (
-                    <tr key={row.author}>
+                    <tr key={row.author} className={styles.authorRow}>
                       <td className={authorHandle ? styles.linkCell : undefined}>
                         {authorHandle ? (
                           <a
@@ -2519,18 +2546,26 @@ export function ReportingDashboard({
                                 {row.companies.map((company, index) => {
                                   const handle = resolveCompanyHandle(company);
                                   const key = `${row.author}-${company}-${index}`;
-                                  return handle ? (
-                                    <a
-                                      key={key}
-                                      className={styles.companyCellLink}
-                                      href={`https://x.com/${handle}`}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                    >
-                                      {company}
-                                    </a>
-                                  ) : (
-                                    <span key={key}>{company}</span>
+                                  return (
+                                    <Fragment key={key}>
+                                      {index > 0 ? (
+                                        <span className={styles.companyCellSeparator} aria-hidden="true">
+                                          ,
+                                        </span>
+                                      ) : null}
+                                      {handle ? (
+                                        <a
+                                          className={styles.companyCellLink}
+                                          href={`https://x.com/${handle}`}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                        >
+                                          {company}
+                                        </a>
+                                      ) : (
+                                        <span>{company}</span>
+                                      )}
+                                    </Fragment>
                                   );
                                 })}
                               </div>
@@ -2564,11 +2599,13 @@ export function ReportingDashboard({
                       <td>
                         {formatDate(getDateFrom(row))} to {formatDate(getDateTo(row))}
                       </td>
-                      <td>
+                      <td className={styles.rowActionCell}>
                         <button
                           type="button"
                           className={styles.rowActionButton}
                           onClick={() => openManagedAuthorEditor(editableAuthor)}
+                          aria-label={`Edit ${editableAuthor.author}`}
+                          title={`Edit ${editableAuthor.author}`}
                         >
                           Edit
                         </button>

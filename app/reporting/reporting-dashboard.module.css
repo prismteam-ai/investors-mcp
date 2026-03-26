@@ -418,6 +418,10 @@
   color: var(--ink-muted);
 }
 
+.pollingStatusColumn {
+  text-align: center !important;
+}
+
 .statusDot {
   display: inline-block;
   width: 0.62rem;
@@ -668,7 +672,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 700px;
+  min-width: 980px;
 }
 
 .table th,
@@ -678,6 +682,7 @@
   text-align: left;
   vertical-align: top;
   font-size: 0.86rem;
+  white-space: nowrap;
 }
 
 .table th {
@@ -688,6 +693,13 @@
   letter-spacing: 0.02em;
   font-size: 0.76rem;
   text-transform: uppercase;
+}
+
+.authorsTable th,
+.authorsTable td {
+  padding-top: 0.44rem;
+  padding-bottom: 0.44rem;
+  vertical-align: middle;
 }
 
 .sortButton {
@@ -746,6 +758,13 @@
   padding: 0.66rem 0.72rem;
 }
 
+.authorsTable .cellLink {
+  margin-top: -0.44rem;
+  margin-bottom: -0.44rem;
+  padding-top: 0.44rem;
+  padding-bottom: 0.44rem;
+}
+
 .cellLinkCompact {
   display: block;
   color: var(--link);
@@ -760,24 +779,53 @@
 }
 
 .companyCellList {
-  display: grid;
-  gap: 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  white-space: nowrap;
+}
+
+.companyCellSeparator {
+  color: var(--ink-muted);
 }
 
 .companyCellLink {
-  display: block;
+  display: inline-flex;
   color: var(--link);
 }
 
 .rowActionButton {
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--panel-subtle);
-  color: var(--ink);
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
   font: inherit;
-  font-size: 0.76rem;
-  padding: 0.28rem 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  padding: 0;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease,
+    color 120ms ease;
+}
+
+.rowActionButton:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--link) 58%, transparent);
+  outline-offset: 2px;
+}
+
+.rowActionCell {
+  width: 2.4rem;
+  text-align: right;
+}
+
+.authorsTable .rowActionCell {
+  vertical-align: middle;
 }
 
 .backfillStatusBadge {
@@ -835,13 +883,25 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .authorRow .rowActionButton {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(1px);
+  }
+
+  .authorRow:hover .rowActionButton,
+  .authorRow:focus-within .rowActionButton {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
   .xLink:hover {
     color: var(--link-hover);
   }
 
   .rowActionButton:hover {
-    background: var(--panel-soft);
-    color: var(--ink);
+    color: var(--link-hover);
   }
 
   .cellLink:hover,
