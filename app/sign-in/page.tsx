@@ -40,16 +40,26 @@ export default async function SignInPage({
   return (
     <main className={styles.page}>
       <section className={styles.card}>
-        <p className={styles.kicker}>Elephant x Investors MCP</p>
-        <h1 className={styles.title}>Sign In</h1>
+        <div className={styles.brand}>
+          <div className={styles.brandMark} aria-hidden="true">
+            EL
+          </div>
+          <p className={styles.brandName}>Elephant x Investors MCP</p>
+        </div>
+        <p className={styles.kicker}>Sign in with Google</p>
+        <h1 className={styles.title}>Sign in</h1>
         <p className={styles.copy}>
-          Access to the RAG dashboard is restricted to Google Workspace users from{" "}
-          <span className={styles.domain}>@{AUTH_ALLOWED_GOOGLE_DOMAIN}</span>.
+          Use your Google account to continue to{" "}
+          <span className={styles.appName}>Investors RAG Reporting</span>.
         </p>
         {errorMessage ? <p className={styles.error}>{errorMessage}</p> : null}
         <div className={styles.actions}>
           <SignInButton callbackUrl={callbackUrl} />
-          <p className={styles.note}>Use your Elephant Labs Google account.</p>
+          <p className={styles.note}>
+            Only Google Workspace accounts from{" "}
+            <span className={styles.domain}>@{AUTH_ALLOWED_GOOGLE_DOMAIN}</span> can access this
+            dashboard.
+          </p>
         </div>
       </section>
     </main>

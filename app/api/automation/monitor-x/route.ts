@@ -411,6 +411,10 @@ function clampArticleSimilarityThreshold(value: number): number {
   return value;
 }
 
+function shouldSkipAsanaTaskForAuthor(author: string): boolean {
+  return normalizeAuthorForBlobPath(author) === SOOFI_AUTHOR_NORMALIZED;
+}
+
 function parseSoofiContextContentTypeScope(value: string | undefined): "post" | "article" | "all" {
   const normalized = normalizeWhitespace(String(value || "")).toLowerCase();
   if (normalized === "post" || normalized === "article" || normalized === "all") return normalized;
@@ -3935,6 +3939,10 @@ async function createAsanaTask(params: {
 }): Promise<AsanaResult> {
   if (params.dryRun) {
     return { created: false, reason: "dry-run" };
+  }
+
+  if (shouldSkipAsanaTaskForAuthor(params.watch.author)) {
+    return { created: false, reason: "excluded-soofi-author" };
   }
 
   const accessToken = process.env.ASANA_ACCESS_TOKEN;
