@@ -43,6 +43,12 @@ type ReplyTarget = {
   sourceExamples: string[];
 };
 
+type DailyReplyActivity = {
+  date: string;
+  posts: number;
+  replies: number;
+};
+
 type AuthorRepliesReport = {
   generatedAt: string;
   author: string;
@@ -53,6 +59,7 @@ type AuthorRepliesReport = {
     uniqueReplyTargets: number;
     fetchErrors: number;
   };
+  dailyActivity: DailyReplyActivity[];
   replies: ReplyTarget[];
 };
 
@@ -211,6 +218,14 @@ function formatDate(value: string): string {
   if (!value) return "-";
   const date = new Date(value.length === 10 ? `${value}T00:00:00.000Z` : value);
   if (Number.isNaN(date.getTime())) return value;
+  return date.toISOString().slice(0, 10);
+}
+
+function shiftIsoDate(value: string, days: number): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime())) return "";
+  date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
 
@@ -426,6 +441,7 @@ export function ReportingDashboard({
   const [replySortDescending, setReplySortDescending] = useState(true);
   const [pollingSortKey, setPollingSortKey] = useState<PollingSortKey>("startedAt");
   const [pollingSortDescending, setPollingSortDescending] = useState(true);
+  const [selectedReplyDate, setSelectedReplyDate] = useState("");
   const [showAllPollingRuns, setShowAllPollingRuns] = useState(false);
   const [showAutomationSettings, setShowAutomationSettings] = useState(false);
   const [showAddAuthorSettings, setShowAddAuthorSettings] = useState(false);
@@ -1338,6 +1354,58 @@ export function ReportingDashboard({
     });
   }, [knownAuthorByHandle, normalizedQuery, repliesReport, replySortDescending, replySortKey]);
 
+  const dailyReplyActivityRows = useMemo(() => {
+    if (!repliesReport?.dailyActivity?.length) return [];
+    return [...repliesReport.dailyActivity].sort((a, b) => b.date.localeCompare(a.date));
+  }, [repliesReport]);
+
+  const dailyReplyActivityByDate = useMemo(() => {
+    return new Map(dailyReplyActivityRows.map((row) => [row.date, row]));
+  }, [dailyReplyActivityRows]);
+
+  const latestReplyActivityDate = dailyReplyActivityRows[0]?.date || "";
+  const oldestReplyActivityDate = dailyReplyActivityRows[dailyReplyActivityRows.length - 1]?.date || "";
+
+  useEffect(() => {
+    if (!dailyReplyActivityRows.length) {
+      if (selectedReplyDate) {
+        setSelectedReplyDate("");
+      }
+      return;
+    }
+    if (!selectedReplyDate) {
+      setSelectedReplyDate(latestReplyActivityDate);
+    }
+  }, [dailyReplyActivityRows, latestReplyActivityDate, selectedReplyDate]);
+
+  const selectedReplyActivity = useMemo(() => {
+    const effectiveDate = selectedReplyDate || latestReplyActivityDate;
+    if (!effectiveDate) return null;
+    return (
+      dailyReplyActivityByDate.get(effectiveDate) || {
+        date: effectiveDate,
+        posts: 0,
+        replies: 0,
+      }
+    );
+  }, [dailyReplyActivityByDate, latestReplyActivityDate, selectedReplyDate]);
+
+  const canGoToPreviousReplyDate = Boolean(
+    selectedReplyActivity?.date && oldestReplyActivityDate && selectedReplyActivity.date > oldestReplyActivityDate
+  );
+  const canGoToNextReplyDate = Boolean(
+    selectedReplyActivity?.date && latestReplyActivityDate && selectedReplyActivity.date < latestReplyActivityDate
+  );
+
+  function handleShiftReplyDate(days: number) {
+    if (!selectedReplyActivity?.date) return;
+    const nextDate = shiftIsoDate(selectedReplyActivity.date, days);
+    if (!nextDate) return;
+    if (oldestReplyActivityDate && nextDate < oldestReplyActivityDate) return;
+    if (latestReplyActivityDate && nextDate > latestReplyActivityDate) return;
+    setSelectedReplyDate(nextDate);
+  }
+
   const monitorRunRows = useMemo(() => {
     if (!monitorRunsReport?.runs?.length) return [];
     const cutoff = Date.now() - 24 * 60 * 60 * 1000;
@@ -1637,7 +1705,9 @@ export function ReportingDashboard({
         </label>
       </section>
 
-      <section className={styles.metrics}>
+      <section
+        className={activeTab === "soofiResponses" ? styles.replyMetrics : styles.metrics}
+      >
         {metrics.map((metric) => (
           <article key={metric.label}>
             <h2>{metric.label}</h2>
@@ -1648,100 +1718,149 @@ export function ReportingDashboard({
 
       {activeTab === "soofiResponses" && repliesReport ? (
         <section className={styles.replySection}>
-          <div className={styles.replyTableWrap}>
-            <table className={styles.replyTable}>
-              <thead>
-                <tr>
-                  <th className={styles.sortableHeader}>
+          {selectedReplyActivity ? (
+            <div className={styles.replyPanel}>
+              <h3 className={styles.replyPanelTitle}>Daily Activity</h3>
+              <div className={styles.replyActivityShell}>
+                <label className={styles.replyDatePicker}>
+                  <div className={styles.replyDateControls}>
                     <button
-                      className={styles.sortButton}
-                      onClick={() => handleReplySort("target")}
                       type="button"
+                      className={styles.replyDateStepButton}
+                      onClick={() => handleShiftReplyDate(-1)}
+                      disabled={!canGoToPreviousReplyDate}
                     >
-                      Target / Known Author
-                      <span className={styles.sortIcon}>{replySortIcon("target")}</span>
+                      Previous
                     </button>
-                  </th>
-                  <th className={styles.sortableHeader}>
+                    <input
+                      className={styles.replyDateInput}
+                      type="date"
+                      aria-label="Select activity date"
+                      value={selectedReplyActivity.date}
+                      min={oldestReplyActivityDate || undefined}
+                      max={latestReplyActivityDate || undefined}
+                      onChange={(event) => setSelectedReplyDate(event.target.value)}
+                    />
                     <button
-                      className={styles.sortButton}
-                      onClick={() => handleReplySort("replyRecords")}
                       type="button"
+                      className={styles.replyDateStepButton}
+                      onClick={() => handleShiftReplyDate(1)}
+                      disabled={!canGoToNextReplyDate}
                     >
-                      Replies
-                      <span className={styles.sortIcon}>{replySortIcon("replyRecords")}</span>
+                      Next
                     </button>
-                  </th>
-                  <th className={styles.sortableHeader}>
-                    <button
-                      className={styles.sortButton}
-                      onClick={() => handleReplySort("dateRange")}
-                      type="button"
-                    >
-                      Date Range
-                      <span className={styles.sortIcon}>{replySortIcon("dateRange")}</span>
-                    </button>
-                  </th>
-                  <th className={styles.sortableHeader}>
-                    <button
-                      className={styles.sortButton}
-                      onClick={() => handleReplySort("replyLinks")}
-                      type="button"
-                    >
-                      All Replies
-                      <span className={styles.sortIcon}>{replySortIcon("replyLinks")}</span>
-                    </button>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {replyRows.map((row) => {
-                  const knownAuthorForRow = knownAuthorByHandle[row.handle.toLowerCase()] || "";
-                  const hasKnownAuthorName = Boolean((row.knownAuthor || knownAuthorForRow).trim());
-                  const targetLabel = hasKnownAuthorName ? row.resolvedKnownAuthor : `@${row.handle}`;
-                  return (
-                    <tr key={row.handle}>
-                      <td className={styles.linkCell}>
-                        <a
-                          className={styles.cellLinkCompact}
-                          href={`https://x.com/${row.handle}`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {targetLabel}
-                        </a>
-                      </td>
-                      <td>{row.replyRecords}</td>
-                      <td>
-                        {formatDate(row.firstReplyDate)} to {formatDate(row.lastReplyDate)}
-                      </td>
-                      <td className={row.sourceExamples?.length ? styles.linkCell : undefined}>
-                        {row.sourceExamples?.length ? (
-                          <details className={styles.replyLinks}>
-                            <summary>Open ({row.sourceExamples.length})</summary>
-                            <div className={styles.replyLinksList}>
-                              {row.sourceExamples.map((uri, index) => (
-                                <a
-                                  key={`${row.handle}-${index}`}
-                                  className={styles.xLink}
-                                  href={uri}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                >
-                                  #{index + 1}
-                                </a>
-                              ))}
-                            </div>
-                          </details>
-                        ) : (
-                          "-"
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                  </div>
+                </label>
+                <div className={styles.replyActivityCards}>
+                  <article className={styles.replyActivityCard}>
+                    <h4>Posts</h4>
+                    <p>{selectedReplyActivity.posts}</p>
+                  </article>
+                  <article className={styles.replyActivityCard}>
+                    <h4>Replies</h4>
+                    <p>{selectedReplyActivity.replies}</p>
+                  </article>
+                </div>
+              </div>
+            </div>
+          ) : null}
+          <div className={styles.replyPanel}>
+            <h3 className={styles.replyPanelTitle}>Reply Targets</h3>
+            <div className={styles.replyTableWrap}>
+              <table className={styles.replyTable}>
+                <thead>
+                  <tr>
+                    <th className={styles.sortableHeader}>
+                      <button
+                        className={styles.sortButton}
+                        onClick={() => handleReplySort("target")}
+                        type="button"
+                      >
+                        Target / Known Author
+                        <span className={styles.sortIcon}>{replySortIcon("target")}</span>
+                      </button>
+                    </th>
+                    <th className={styles.sortableHeader}>
+                      <button
+                        className={styles.sortButton}
+                        onClick={() => handleReplySort("replyRecords")}
+                        type="button"
+                      >
+                        Replies
+                        <span className={styles.sortIcon}>{replySortIcon("replyRecords")}</span>
+                      </button>
+                    </th>
+                    <th className={styles.sortableHeader}>
+                      <button
+                        className={styles.sortButton}
+                        onClick={() => handleReplySort("dateRange")}
+                        type="button"
+                      >
+                        Date Range
+                        <span className={styles.sortIcon}>{replySortIcon("dateRange")}</span>
+                      </button>
+                    </th>
+                    <th className={styles.sortableHeader}>
+                      <button
+                        className={styles.sortButton}
+                        onClick={() => handleReplySort("replyLinks")}
+                        type="button"
+                      >
+                        All Replies
+                        <span className={styles.sortIcon}>{replySortIcon("replyLinks")}</span>
+                      </button>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {replyRows.map((row) => {
+                    const knownAuthorForRow = knownAuthorByHandle[row.handle.toLowerCase()] || "";
+                    const hasKnownAuthorName = Boolean((row.knownAuthor || knownAuthorForRow).trim());
+                    const targetLabel = hasKnownAuthorName ? row.resolvedKnownAuthor : `@${row.handle}`;
+                    return (
+                      <tr key={row.handle}>
+                        <td className={styles.linkCell}>
+                          <a
+                            className={styles.cellLinkCompact}
+                            href={`https://x.com/${row.handle}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {targetLabel}
+                          </a>
+                        </td>
+                        <td>{row.replyRecords}</td>
+                        <td>
+                          {formatDate(row.firstReplyDate)} to {formatDate(row.lastReplyDate)}
+                        </td>
+                        <td className={row.sourceExamples?.length ? styles.linkCell : undefined}>
+                          {row.sourceExamples?.length ? (
+                            <details className={styles.replyLinks}>
+                              <summary>Open ({row.sourceExamples.length})</summary>
+                              <div className={styles.replyLinksList}>
+                                {row.sourceExamples.map((uri, index) => (
+                                  <a
+                                    key={`${row.handle}-${index}`}
+                                    className={styles.xLink}
+                                    href={uri}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                  >
+                                    #{index + 1}
+                                  </a>
+                                ))}
+                              </div>
+                            </details>
+                          ) : (
+                            "-"
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       ) : null}

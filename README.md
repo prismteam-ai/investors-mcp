@@ -290,7 +290,8 @@ BLOB_READ_WRITE_TOKEN=<token> node scripts/report-rag-ingestion.mjs \
 ## Tracking Author Replies (e.g., Soofi on X)
 
 Use this script to detect who an author replied to, based on reply-style posts
-that begin with one or more `@handle` mentions:
+that begin with one or more `@handle` mentions. The JSON output also includes
+daily post and reply counts for the author:
 
 ```bash
 BLOB_READ_WRITE_TOKEN=<token> node scripts/report-author-replies.mjs \

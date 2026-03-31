@@ -82,7 +82,101 @@
 }
 
 .replySection {
+  display: grid;
+  gap: 0.8rem;
   margin: 0 0 1rem;
+}
+
+.replyPanel {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.replyPanelTitle {
+  margin: 0;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.replyActivityShell {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.replyDatePicker {
+  display: grid;
+  gap: 0.3rem;
+  width: fit-content;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+}
+
+.replyDateInput {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  height: 2.25rem;
+  padding: 0.45rem 0.7rem;
+  font: inherit;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.replyDateControls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.replyDateControls .skeletonField {
+  width: 11.5rem;
+}
+
+.replyDateStepButton {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-subtle);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.42rem 0.7rem;
+  cursor: pointer;
+}
+
+.replyDateStepButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.replyActivityCards {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.replyActivityCard {
+  background: linear-gradient(180deg, var(--panel) 0%, var(--panel-soft) 100%);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.82rem 0.95rem;
+  box-shadow: 0 8px 22px rgba(var(--shadow-rgb), 0.06);
+}
+
+.replyActivityCard h4 {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.replyActivityCard p {
+  margin: 0.34rem 0 0;
+  font-size: 1.32rem;
+  font-weight: 600;
 }
 
 .pollingSection {
@@ -319,6 +413,14 @@
   min-width: 620px;
 }
 
+.replyActivityTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 320px;
+}
+
+.replyActivityTable th,
+.replyActivityTable td,
 .replyTable th,
 .replyTable td {
   border-bottom: 1px solid var(--surface-border-soft);
@@ -328,6 +430,7 @@
   font-size: 0.84rem;
 }
 
+.replyActivityTable th,
 .replyTable th {
   position: sticky;
   top: 0;
@@ -934,6 +1037,13 @@
   background: color-mix(in oklab, var(--panel-subtle) 68%, var(--line) 32%);
 }
 
+.skeletonButton {
+  width: 5.5rem;
+  height: 2.25rem;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--panel-subtle) 68%, var(--line) 32%);
+}
+
 .skeletonCell {
   height: 0.86rem;
   border-radius: 8px;
@@ -998,6 +1108,14 @@
 
   .replyMetrics {
     grid-template-columns: 1fr;
+  }
+
+  .replyActivityCards {
+    grid-template-columns: 1fr;
+  }
+
+  .replyDateControls {
+    align-items: stretch;
   }
 
   .settingsGrid {

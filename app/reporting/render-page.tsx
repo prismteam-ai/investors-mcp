@@ -45,6 +45,7 @@ const MONITOR_RUNS_PREFIX = "db://monitor_runs";
 const MONITOR_RUNS_FETCH_LIMIT = 500;
 const SOOFI_AUTHOR = "Soofi Safavi";
 const SOOFI_PREFIX = "investors/soofisafavi/";
+const SOOFI_SELF_HANDLE = "ssafavi";
 const SOOFI_REPLIES_FETCH_LIMIT = 3000;
 
 async function loadJson<T>(relativePath: string): Promise<T> {
@@ -122,6 +123,38 @@ function inferStructuredSegmentFromBlobPath(pathname: string, prefix: string): s
     return "article_paragraph";
   }
   return "";
+}
+
+function looksLikeXStatusUrl(sourceUri: unknown, expectedHandle?: string): boolean {
+  const normalizedSourceUri = normalizeSpace(sourceUri);
+  if (!normalizedSourceUri) return false;
+
+  const match = normalizedSourceUri.match(
+    /^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/([^/]+)\/status\/\d+/i
+  );
+  if (!match) return false;
+  if (!expectedHandle) return true;
+
+  return match[1]?.toLowerCase() === expectedHandle.toLowerCase();
+}
+
+function isLikelyAuthoredXPostRecord(
+  pathname: string,
+  prefix: string,
+  sourceUri: unknown,
+  selfHandle?: string
+): boolean {
+  const inferredSegmentType = inferStructuredSegmentFromBlobPath(pathname, prefix);
+  if (inferredSegmentType === "post_full") return true;
+  if (
+    inferredSegmentType === "article_full" ||
+    inferredSegmentType === "article_paragraph" ||
+    inferredSegmentType === "schema_marker"
+  ) {
+    return false;
+  }
+
+  return looksLikeXStatusUrl(sourceUri, selfHandle);
 }
 
 function centroidVectorIdForAuthor(authorNormalized: string): string {
@@ -380,27 +413,63 @@ async function loadSoofiRepliesReportFromBlobs(
       sourceExamples: string[];
     }
   >();
+  const dailyActivity = new Map<
+    string,
+    {
+      date: string;
+      posts: number;
+      replies: number;
+    }
+  >();
 
   let scannedRecords = 0;
   let replyStyleRecords = 0;
   let fetchErrors = 0;
 
-  for (const item of fetched) {
+  for (const [index, item] of fetched.entries()) {
     if (!item.ok) {
       fetchErrors += 1;
       continue;
     }
 
-    scannedRecords += 1;
     const record = item.record || {};
+    const blobPathname = blobs[index]?.pathname || "";
+    if (
+      !isLikelyAuthoredXPostRecord(
+        blobPathname,
+        SOOFI_PREFIX,
+        (record as { sourceUri?: string }).sourceUri,
+        SOOFI_SELF_HANDLE
+      )
+    ) {
+      continue;
+    }
+
+    scannedRecords += 1;
     const handles = extractLeadingMentionHandles((record as { content?: string }).content);
-    if (!handles.length) continue;
-    replyStyleRecords += 1;
 
     const parsedDate =
       parseIsoOrDate((record as { contentCreatedAt?: string }).contentCreatedAt) ||
       parseIsoOrDate((record as { date?: string }).date) ||
       parseIsoOrDate((record as { createdAt?: string }).createdAt);
+    const activityDate = parsedDate?.iso.slice(0, 10) || "";
+
+    if (activityDate) {
+      if (!dailyActivity.has(activityDate)) {
+        dailyActivity.set(activityDate, {
+          date: activityDate,
+          posts: 0,
+          replies: 0,
+        });
+      }
+      dailyActivity.get(activityDate)!.posts += 1;
+    }
+
+    if (!handles.length) continue;
+    replyStyleRecords += 1;
+    if (activityDate) {
+      dailyActivity.get(activityDate)!.replies += 1;
+    }
 
     for (const handle of handles) {
       if (!handle || handle === "ssafavi") continue;
@@ -445,6 +514,7 @@ async function loadSoofiRepliesReportFromBlobs(
       return a.handle.localeCompare(b.handle);
     })
     .map(({ firstTs: _firstTs, lastTs: _lastTs, ...row }) => row);
+  const dailyActivityRows = Array.from(dailyActivity.values()).sort((a, b) => b.date.localeCompare(a.date));
 
   return {
     generatedAt: new Date().toISOString(),
@@ -456,6 +526,7 @@ async function loadSoofiRepliesReportFromBlobs(
       uniqueReplyTargets: replies.length,
       fetchErrors,
     },
+    dailyActivity: dailyActivityRows,
     replies,
   };
 }
@@ -999,6 +1070,7 @@ function emptyRepliesReport(): AuthorRepliesReport {
       uniqueReplyTargets: 0,
       fetchErrors: 0,
     },
+    dailyActivity: [],
     replies: [],
   };
 }
@@ -1036,9 +1108,18 @@ export async function ReportingDashboardData({
 
   const repliesReportPromise = (async (): Promise<DashboardProps["repliesReport"]> => {
     try {
-      return await loadJson<NonNullable<DashboardProps["repliesReport"]>>(
+      const report = await loadJson<NonNullable<DashboardProps["repliesReport"]>>(
         "data/reports/soofi-replies-report.json"
       );
+      if (Array.isArray(report.dailyActivity)) return report;
+
+      const fallbackFromBlobs = await loadSoofiRepliesReportFromBlobs(await managedWatchAuthorsPromise);
+      if (fallbackFromBlobs) return fallbackFromBlobs;
+
+      return {
+        ...report,
+        dailyActivity: [],
+      };
     } catch {
       const fallbackFromBlobs = await loadSoofiRepliesReportFromBlobs(await managedWatchAuthorsPromise);
       if (fallbackFromBlobs) return fallbackFromBlobs;
@@ -1052,6 +1133,7 @@ export async function ReportingDashboardData({
           uniqueReplyTargets: 0,
           fetchErrors: 0,
         },
+        dailyActivity: [],
         replies: [],
       };
     }

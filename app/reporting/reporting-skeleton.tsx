@@ -129,6 +129,29 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
         ))}
       </section>
 
+      {initialTab === "replies" ? (
+        <section className={styles.replySection}>
+          <div className={styles.replyPanel}>
+            <h3 className={styles.replyPanelTitle}>Daily Activity</h3>
+            <div className={styles.replyActivityShell}>
+              <div className={styles.replyDateControls}>
+                <div className={`${styles.skeletonButton} ${styles.skeletonPulse}`} />
+                <div className={`${styles.skeletonField} ${styles.skeletonPulse}`} />
+                <div className={`${styles.skeletonButton} ${styles.skeletonPulse}`} />
+              </div>
+              <div className={styles.replyActivityCards}>
+                {["Posts", "Replies"].map((label) => (
+                  <article key={label} className={styles.replyActivityCard}>
+                    <h4>{label}</h4>
+                    <p className={`${styles.skeletonMetricCompact} ${styles.skeletonPulse}`} />
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {initialTab === "polling" ? (
         <section className={styles.pollingControls}>
           <label className={styles.toggle}>

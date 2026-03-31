@@ -139,6 +139,57 @@ function parseIsoOrDate(value) {
   return { raw, iso: new Date(ts).toISOString(), ts };
 }
 
+function inferStructuredSegmentFromBlobPath(pathname, prefix) {
+  const normalizedPathname = normalizeSpace(pathname);
+  const normalizedPrefix = normalizeSpace(prefix);
+  const relativePath =
+    normalizedPrefix && normalizedPathname.startsWith(normalizedPrefix)
+      ? normalizedPathname.slice(normalizedPrefix.length)
+      : normalizedPathname;
+  const fileName = relativePath.split("/").pop() || relativePath;
+  const normalizedFileName = fileName.toLowerCase();
+
+  if (
+    normalizedFileName === "_schema-v2-ready.json" ||
+    normalizedFileName === "_schema-v2-pending.json"
+  ) {
+    return "schema_marker";
+  }
+  if (/^post(?:-[^.]+)?\.json$/.test(normalizedFileName)) return "post_full";
+  if (/^article-full(?:-[^.]+)?\.json$/.test(normalizedFileName)) return "article_full";
+  if (/^article-paragraph(?:-[^.]+)?\.json$/.test(normalizedFileName)) {
+    return "article_paragraph";
+  }
+  return "";
+}
+
+function looksLikeXStatusUrl(sourceUri, expectedHandle) {
+  const normalizedSourceUri = normalizeSpace(sourceUri);
+  if (!normalizedSourceUri) return false;
+
+  const match = normalizedSourceUri.match(
+    /^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/([^/]+)\/status\/\d+/i
+  );
+  if (!match) return false;
+  if (!expectedHandle) return true;
+
+  return match[1]?.toLowerCase() === expectedHandle.toLowerCase();
+}
+
+function isLikelyAuthoredXPostRecord(blob, record, prefix, selfHandle) {
+  const inferredSegmentType = inferStructuredSegmentFromBlobPath(blob?.pathname || "", prefix);
+  if (inferredSegmentType === "post_full") return true;
+  if (
+    inferredSegmentType === "article_full" ||
+    inferredSegmentType === "article_paragraph" ||
+    inferredSegmentType === "schema_marker"
+  ) {
+    return false;
+  }
+
+  return looksLikeXStatusUrl(record?.sourceUri, selfHandle);
+}
+
 function parseAuthorHandleMap(filePath) {
   const absolutePath = filePath.startsWith("/")
     ? filePath
@@ -354,6 +405,7 @@ async function main() {
   });
 
   const targets = new Map();
+  const dailyActivity = new Map();
   let scannedRecords = 0;
   let replyStyleRecords = 0;
   let fetchErrors = 0;
@@ -364,16 +416,36 @@ async function main() {
       continue;
     }
 
-    scannedRecords += 1;
     const record = item.record || {};
+    if (!isLikelyAuthoredXPostRecord(item.blob, record, options.prefix, selfHandle)) {
+      continue;
+    }
+
+    scannedRecords += 1;
     const handles = extractLeadingMentionHandles(record.content);
-    if (handles.length === 0) continue;
-    replyStyleRecords += 1;
 
     const parsedDate =
       parseIsoOrDate(record.contentCreatedAt) ||
       parseIsoOrDate(record.date) ||
       parseIsoOrDate(record.createdAt);
+    const activityDate = parsedDate?.iso.slice(0, 10) || "";
+
+    if (activityDate) {
+      if (!dailyActivity.has(activityDate)) {
+        dailyActivity.set(activityDate, {
+          date: activityDate,
+          posts: 0,
+          replies: 0,
+        });
+      }
+      dailyActivity.get(activityDate).posts += 1;
+    }
+
+    if (handles.length === 0) continue;
+    replyStyleRecords += 1;
+    if (activityDate) {
+      dailyActivity.get(activityDate).replies += 1;
+    }
 
     for (const handle of handles) {
       if (!handle) continue;
@@ -422,6 +494,7 @@ async function main() {
       return a.handle.localeCompare(b.handle);
     })
     .map(({ firstTs, lastTs, ...rest }) => rest);
+  const dailyActivityRows = Array.from(dailyActivity.values()).sort((a, b) => b.date.localeCompare(a.date));
 
   const output = {
     generatedAt: new Date().toISOString(),
@@ -433,6 +506,7 @@ async function main() {
       uniqueReplyTargets: rows.length,
       fetchErrors,
     },
+    dailyActivity: dailyActivityRows,
     replies: rows,
   };
 
