@@ -35,6 +35,7 @@ export interface VectorFetchResult {
 export interface QueryInvestorVectorParams {
   embedding: number[];
   authorNormalized?: string;
+  authorNormalizeds?: string[];
   company?: string;
   contentType?: string;
   segmentType?: string;
@@ -100,6 +101,7 @@ function getIndex(): Index {
 export async function queryInvestorVector({
   embedding,
   authorNormalized,
+  authorNormalizeds,
   company,
   contentType,
   segmentType,
@@ -113,65 +115,84 @@ export async function queryInvestorVector({
 }: QueryInvestorVectorParams): Promise<VectorQueryResult[]> {
   const index = getIndex();
 
-  // Build the query options
-  const queryOptions: {
-    vector: number[];
-    topK: number;
-    includeMetadata: true;
-    filter?: string;
-  } = {
-    vector: embedding,
-    topK,
-    includeMetadata: true,
-  };
+  const requestedAuthors = Array.from(
+    new Set(
+      (Array.isArray(authorNormalizeds) ? authorNormalizeds : [])
+        .concat(authorNormalized ? [authorNormalized] : [])
+        .map((value) => String(value || "").trim())
+        .filter(Boolean)
+    )
+  );
 
-  // Build filter expression
-  const filters: string[] = [];
-  if (authorNormalized) {
-    filters.push(`authorNormalized = '${escapeFilterValue(authorNormalized)}'`);
-  }
-  if (company) {
-    filters.push(`company = '${escapeFilterValue(company)}'`);
-  }
-  if (contentType) {
-    filters.push(`contentType = '${escapeFilterValue(contentType)}'`);
-  }
-  if (segmentType) {
-    filters.push(`segmentType = '${escapeFilterValue(segmentType)}'`);
-  }
-  if (dateFromTs !== undefined) {
-    filters.push(`dateTs >= ${dateFromTs}`);
-  }
-  if (dateToTs !== undefined) {
-    filters.push(`dateTs <= ${dateToTs}`);
-  }
-  if (contentCreatedAtFromTs !== undefined) {
-    filters.push(`contentCreatedAtTs >= ${contentCreatedAtFromTs}`);
-  }
-  if (contentCreatedAtToTs !== undefined) {
-    filters.push(`contentCreatedAtTs <= ${contentCreatedAtToTs}`);
-  }
-  if (createdAtFromTs !== undefined) {
-    filters.push(`createdAtTs >= ${createdAtFromTs}`);
-  }
-  if (createdAtToTs !== undefined) {
-    filters.push(`createdAtTs <= ${createdAtToTs}`);
+  const authorFilters = requestedAuthors.length ? requestedAuthors : [undefined];
+  const mergedResults = new Map<string, VectorQueryResult>();
+
+  for (const authorFilter of authorFilters) {
+    const queryOptions: {
+      vector: number[];
+      topK: number;
+      includeMetadata: true;
+      filter?: string;
+    } = {
+      vector: embedding,
+      topK,
+      includeMetadata: true,
+    };
+
+    const filters: string[] = [];
+    if (authorFilter) {
+      filters.push(`authorNormalized = '${escapeFilterValue(authorFilter)}'`);
+    }
+    if (company) {
+      filters.push(`company = '${escapeFilterValue(company)}'`);
+    }
+    if (contentType) {
+      filters.push(`contentType = '${escapeFilterValue(contentType)}'`);
+    }
+    if (segmentType) {
+      filters.push(`segmentType = '${escapeFilterValue(segmentType)}'`);
+    }
+    if (dateFromTs !== undefined) {
+      filters.push(`dateTs >= ${dateFromTs}`);
+    }
+    if (dateToTs !== undefined) {
+      filters.push(`dateTs <= ${dateToTs}`);
+    }
+    if (contentCreatedAtFromTs !== undefined) {
+      filters.push(`contentCreatedAtTs >= ${contentCreatedAtFromTs}`);
+    }
+    if (contentCreatedAtToTs !== undefined) {
+      filters.push(`contentCreatedAtTs <= ${contentCreatedAtToTs}`);
+    }
+    if (createdAtFromTs !== undefined) {
+      filters.push(`createdAtTs >= ${createdAtFromTs}`);
+    }
+    if (createdAtToTs !== undefined) {
+      filters.push(`createdAtTs <= ${createdAtToTs}`);
+    }
+
+    if (filters.length > 0) {
+      queryOptions.filter = filters.join(" AND ");
+    }
+
+    const results = await index.query(queryOptions);
+    for (const result of results) {
+      if (!result.metadata) continue;
+      const mapped: VectorQueryResult = {
+        id: String(result.id),
+        score: result.score,
+        metadata: result.metadata as VectorMetadata,
+      };
+      const existing = mergedResults.get(mapped.id);
+      if (!existing || mapped.score > existing.score) {
+        mergedResults.set(mapped.id, mapped);
+      }
+    }
   }
 
-  if (filters.length > 0) {
-    queryOptions.filter = filters.join(" AND ");
-  }
-
-  const results = await index.query(queryOptions);
-
-  // Map results to our expected shape
-  return results
-    .filter((result) => result.metadata)
-    .map((result) => ({
-      id: String(result.id),
-      score: result.score,
-      metadata: result.metadata as VectorMetadata,
-    }));
+  return Array.from(mergedResults.values())
+    .sort((left, right) => right.score - left.score)
+    .slice(0, topK);
 }
 
 /**

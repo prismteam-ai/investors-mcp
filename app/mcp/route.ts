@@ -1,9 +1,14 @@
-import { createMcpHandler, withMcpAuth } from "mcp-handler";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
+import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
 import { list } from "@vercel/blob";
 import { embedQuery } from "@/lib/ai/embeddings";
-import { normalizeAuthor } from "@/lib/investors/normalizeAuthor";
+import {
+  canonicalizeAuthor,
+  normalizeAuthor,
+  resolveAuthorAliases,
+} from "@/lib/investors/normalizeAuthor";
 import { authorProfiles } from "@/lib/investors/authorProfiles";
 import {
   fetchInvestorVectorsByIds,
@@ -62,6 +67,30 @@ function toIsoDateTimeEpochMs(isoDateTime: string): number {
 
 function centroidVectorId(authorNormalized: string): string {
   return `investors/${authorNormalized}/_centroid.json`;
+}
+
+function parseAuthorNormalizedFromBlobPath(pathname: string): string {
+  const match = String(pathname || "").match(/^investors\/([^/]+)\//i);
+  return String(match?.[1] || "").trim().toLowerCase();
+}
+
+async function listBlobPathnamesForAuthor(author: string): Promise<string[]> {
+  const authorKeys = resolveAuthorAliases(author);
+  const groups = await Promise.all(
+    authorKeys.map((authorKey) => listBlobPathnames(`investors/${authorKey}/`))
+  );
+  return Array.from(new Set(groups.flat()));
+}
+
+function pickFirstMatchingValue<T>(
+  values: Map<string, T>,
+  author: string
+): { key: string; value: T } | null {
+  for (const alias of resolveAuthorAliases(author)) {
+    const value = values.get(alias);
+    if (value) return { key: alias, value };
+  }
+  return null;
 }
 
 function cosineSimilarity(left: number[], right: number[]): number | null {
@@ -537,9 +566,7 @@ async function verifyToken(
   };
 }
 
-// StreamableHttp server
-const handler = createMcpHandler(
-  (server) => {
+function registerTools(server: McpServer) {
     // Original echo tool
     server.registerTool(
       "echo",
@@ -681,7 +708,8 @@ const handler = createMcpHandler(
           }
 
           // Normalize author if provided
-          const authorNormalized = author ? normalizeAuthor(author) : undefined;
+          const authorNormalized = author ? canonicalizeAuthor(author) : undefined;
+          const authorNormalizeds = author ? resolveAuthorAliases(author) : undefined;
           const normalizedContentType = normalizeContentType(contentType);
           const normalizedSegmentType = normalizeSegmentType(segmentType);
 
@@ -692,6 +720,7 @@ const handler = createMcpHandler(
           const vectorResults = await queryInvestorVector({
             embedding,
             authorNormalized,
+            authorNormalizeds,
             company,
             contentType: normalizedContentType,
             segmentType: normalizedSegmentType,
@@ -737,7 +766,11 @@ const handler = createMcpHandler(
 
           // Collect relevant author keys for profile lookup
           const relevantAuthors = new Set<string>();
-          if (authorNormalized) {
+          if (authorNormalizeds?.length) {
+            for (const key of authorNormalizeds) {
+              relevantAuthors.add(key);
+            }
+          } else if (authorNormalized) {
             relevantAuthors.add(authorNormalized);
           }
           for (const result of vectorResults) {
@@ -768,6 +801,9 @@ const handler = createMcpHandler(
           }
           if (authorNormalized) {
             response.authorNormalized = authorNormalized;
+          }
+          if ((authorNormalizeds?.length || 0) > 1) {
+            response.authorResolvedKeys = authorNormalizeds;
           }
           if (company) {
             response.company = company;
@@ -930,7 +966,8 @@ const handler = createMcpHandler(
         sortOrder,
       }) => {
         try {
-          const authorNormalized = normalizeAuthor(author);
+          const authorNormalized = canonicalizeAuthor(author);
+          const authorResolvedKeys = resolveAuthorAliases(author);
           const normalizedCompany = String(company || "").trim().toLowerCase();
           const normalizedContentType = normalizeContentType(contentType);
           const normalizedSegmentType = normalizeSegmentType(segmentType);
@@ -983,12 +1020,12 @@ const handler = createMcpHandler(
             throw new Error("createdAtFrom must be less than or equal to createdAtTo");
           }
 
-          const prefix = `investors/${authorNormalized}/`;
-          const blobPathnames = await listBlobPathnames(prefix);
+          const blobPathnames = await listBlobPathnamesForAuthor(author);
           const rows = await mapWithConcurrency(
             blobPathnames,
             20,
             async (pathname): Promise<Record<string, unknown> | null> => {
+              const storedAuthorNormalized = parseAuthorNormalizedFromBlobPath(pathname);
               const blob = await getBlobJson<InvestorBlobRecord>(pathname).catch(() => null);
               if (!blob) return null;
 
@@ -1048,7 +1085,7 @@ const handler = createMcpHandler(
               const row: Record<string, unknown> = {
                 key: pathname,
                 author: rowAuthor,
-                authorNormalized,
+                authorNormalized: storedAuthorNormalized || authorNormalized,
                 company: rowCompany || undefined,
                 title: rowTitle || undefined,
                 sourceUri: rowSourceUri || undefined,
@@ -1096,6 +1133,7 @@ const handler = createMcpHandler(
           const response = {
             author,
             authorNormalized,
+            ...(authorResolvedKeys.length > 1 ? { authorResolvedKeys } : {}),
             filters: {
               company: company || undefined,
               contentType: normalizedContentType,
@@ -1187,9 +1225,9 @@ const handler = createMcpHandler(
       async ({ request, author, limit, includeContent }) => {
         try {
           const responseAuthor = String(author || "Soofi Safavi").trim() || "Soofi Safavi";
-          const authorNormalized = normalizeAuthor(responseAuthor);
-          const prefix = `investors/${authorNormalized}/`;
-          const blobPathnames = await listBlobPathnames(prefix);
+          const authorNormalized = canonicalizeAuthor(responseAuthor);
+          const authorResolvedKeys = resolveAuthorAliases(responseAuthor);
+          const blobPathnames = await listBlobPathnamesForAuthor(responseAuthor);
 
           type SoofiResponseRow = {
             key: string;
@@ -1421,6 +1459,7 @@ const handler = createMcpHandler(
                       request,
                       author: responseAuthor,
                       authorNormalized,
+                      ...(authorResolvedKeys.length > 1 ? { authorResolvedKeys } : {}),
                       mode: "didRespondToPost",
                       timeframe: timeframe || { label: "all-time" },
                       didRespond: matches.length > 0,
@@ -1488,6 +1527,7 @@ const handler = createMcpHandler(
                     request,
                     author: responseAuthor,
                     authorNormalized,
+                    ...(authorResolvedKeys.length > 1 ? { authorResolvedKeys } : {}),
                     mode: "listResponses",
                     timeframe: timeframe || { label: "all-time" },
                     ...(hasTimeframeHint && !timeframe
@@ -1552,15 +1592,21 @@ const handler = createMcpHandler(
             throw new Error("authorA is required.");
           }
 
-          const leftNormalized = normalizeAuthor(leftAuthor);
-          const rightNormalized = normalizeAuthor(rightAuthor);
+          const leftNormalized = canonicalizeAuthor(leftAuthor);
+          const rightNormalized = canonicalizeAuthor(rightAuthor);
           if (!leftNormalized || !rightNormalized) {
             throw new Error("Unable to normalize one or both author names.");
           }
 
-          const leftCentroidId = centroidVectorId(leftNormalized);
-          const rightCentroidId = centroidVectorId(rightNormalized);
-          const ids = Array.from(new Set([leftCentroidId, rightCentroidId]));
+          const leftAliases = resolveAuthorAliases(leftAuthor);
+          const rightAliases = resolveAuthorAliases(rightAuthor);
+          const ids = Array.from(
+            new Set(
+              leftAliases
+                .concat(rightAliases)
+                .map((authorKey) => centroidVectorId(authorKey))
+            )
+          );
 
           const vectors = await fetchInvestorVectorsByIds(ids);
           const embeddingById = new Map<string, number[]>();
@@ -1569,8 +1615,22 @@ const handler = createMcpHandler(
             embeddingById.set(row.id, row.embedding);
           }
 
-          const leftEmbedding = embeddingById.get(leftCentroidId);
-          const rightEmbedding = embeddingById.get(rightCentroidId);
+          const leftMatch = leftAliases
+            .map((authorKey) => ({
+              authorKey,
+              centroidId: centroidVectorId(authorKey),
+              embedding: embeddingById.get(centroidVectorId(authorKey)),
+            }))
+            .find((row) => Boolean(row.embedding));
+          const rightMatch = rightAliases
+            .map((authorKey) => ({
+              authorKey,
+              centroidId: centroidVectorId(authorKey),
+              embedding: embeddingById.get(centroidVectorId(authorKey)),
+            }))
+            .find((row) => Boolean(row.embedding));
+          const leftEmbedding = leftMatch?.embedding;
+          const rightEmbedding = rightMatch?.embedding;
           if (!leftEmbedding || !rightEmbedding) {
             return {
               content: [
@@ -1581,10 +1641,12 @@ const handler = createMcpHandler(
                       error: "Missing centroid embedding for one or both authors.",
                       authorA: leftAuthor,
                       authorANormalized: leftNormalized,
+                      ...(leftAliases.length > 1 ? { authorAResolvedKeys: leftAliases } : {}),
                       authorB: rightAuthor,
                       authorBNormalized: rightNormalized,
-                      centroidIdA: leftCentroidId,
-                      centroidIdB: rightCentroidId,
+                      ...(rightAliases.length > 1 ? { authorBResolvedKeys: rightAliases } : {}),
+                      centroidIdA: leftMatch?.centroidId || centroidVectorId(leftNormalized),
+                      centroidIdB: rightMatch?.centroidId || centroidVectorId(rightNormalized),
                       foundCentroidA: Boolean(leftEmbedding),
                       foundCentroidB: Boolean(rightEmbedding),
                     },
@@ -1613,10 +1675,12 @@ const handler = createMcpHandler(
                   {
                     authorA: leftAuthor,
                     authorANormalized: leftNormalized,
+                    ...(leftAliases.length > 1 ? { authorAResolvedKeys: leftAliases } : {}),
                     authorB: rightAuthor,
                     authorBNormalized: rightNormalized,
-                    centroidIdA: leftCentroidId,
-                    centroidIdB: rightCentroidId,
+                    ...(rightAliases.length > 1 ? { authorBResolvedKeys: rightAliases } : {}),
+                    centroidIdA: leftMatch?.centroidId || centroidVectorId(leftNormalized),
+                    centroidIdB: rightMatch?.centroidId || centroidVectorId(rightNormalized),
                     rawCosineSimilarity: raw,
                     similarityScore1To100: score,
                   },
@@ -1682,7 +1746,7 @@ const handler = createMcpHandler(
       async ({ topK, anchorAuthor, minSourceCount, scopeAuthors }) => {
         try {
           const anchorAuthorName = String(anchorAuthor || "Soofi Safavi").trim() || "Soofi Safavi";
-          const anchorAuthorNormalized = normalizeAuthor(anchorAuthorName);
+          const anchorAuthorNormalized = canonicalizeAuthor(anchorAuthorName);
           if (!anchorAuthorNormalized) {
             throw new Error("Unable to normalize anchor author.");
           }
@@ -1691,7 +1755,7 @@ const handler = createMcpHandler(
           const minCount = minSourceCount ?? 1;
           const scopedNormalizedAuthors = new Set(
             (Array.isArray(scopeAuthors) ? scopeAuthors : [])
-              .map((value) => normalizeAuthor(String(value || "")))
+              .map((value) => canonicalizeAuthor(String(value || "")))
               .filter(Boolean)
           );
 
@@ -1712,28 +1776,34 @@ const handler = createMcpHandler(
           const byAuthorNormalized = new Map<string, ParsedAuthorCentroid>();
           for (const row of centroidRows) {
             if (!row) continue;
-            const existing = byAuthorNormalized.get(row.authorNormalized);
+            const canonicalAuthorNormalized = canonicalizeAuthor(row.authorNormalized);
+            const normalizedRow = {
+              ...row,
+              authorNormalized: canonicalAuthorNormalized,
+            };
+            const existing = byAuthorNormalized.get(canonicalAuthorNormalized);
             if (!existing) {
-              byAuthorNormalized.set(row.authorNormalized, row);
+              byAuthorNormalized.set(canonicalAuthorNormalized, normalizedRow);
               continue;
             }
 
             const existingUpdatedAtTs = Number.isFinite(Date.parse(existing.updatedAt))
               ? Date.parse(existing.updatedAt)
               : 0;
-            const rowUpdatedAtTs = Number.isFinite(Date.parse(row.updatedAt))
-              ? Date.parse(row.updatedAt)
+            const rowUpdatedAtTs = Number.isFinite(Date.parse(normalizedRow.updatedAt))
+              ? Date.parse(normalizedRow.updatedAt)
               : 0;
 
             if (
-              row.count > existing.count ||
-              (row.count === existing.count && rowUpdatedAtTs >= existingUpdatedAtTs)
+              normalizedRow.count > existing.count ||
+              (normalizedRow.count === existing.count && rowUpdatedAtTs >= existingUpdatedAtTs)
             ) {
-              byAuthorNormalized.set(row.authorNormalized, row);
+              byAuthorNormalized.set(canonicalAuthorNormalized, normalizedRow);
             }
           }
 
-          const anchorCentroid = byAuthorNormalized.get(anchorAuthorNormalized);
+          const anchorMatch = pickFirstMatchingValue(byAuthorNormalized, anchorAuthorName);
+          const anchorCentroid = anchorMatch?.value;
           if (!anchorCentroid) {
             return {
               content: [
@@ -1744,6 +1814,7 @@ const handler = createMcpHandler(
                       error: "Anchor centroid not found.",
                       anchorAuthor: anchorAuthorName,
                       anchorAuthorNormalized,
+                      anchorAuthorResolvedKeys: resolveAuthorAliases(anchorAuthorName),
                       availableCentroidAuthors: byAuthorNormalized.size,
                     },
                     null,
@@ -1755,6 +1826,7 @@ const handler = createMcpHandler(
             };
           }
 
+          const anchorResolvedKeys = new Set(resolveAuthorAliases(anchorAuthorName));
           const rankings: Array<{
             author: string;
             authorNormalized: string;
@@ -1768,7 +1840,7 @@ const handler = createMcpHandler(
           }> = [];
 
           for (const row of byAuthorNormalized.values()) {
-            if (row.authorNormalized === anchorAuthorNormalized) continue;
+            if (anchorResolvedKeys.has(row.authorNormalized)) continue;
             if (row.count < minCount) continue;
             if (scopedNormalizedAuthors.size && !scopedNormalizedAuthors.has(row.authorNormalized)) {
               continue;
@@ -1805,6 +1877,9 @@ const handler = createMcpHandler(
                   {
                     anchorAuthor: anchorCentroid.author,
                     anchorAuthorNormalized,
+                    ...(anchorResolvedKeys.size > 1
+                      ? { anchorAuthorResolvedKeys: Array.from(anchorResolvedKeys) }
+                      : {}),
                     anchorCentroidCount: anchorCentroid.count,
                     totalCentroidAuthors: byAuthorNormalized.size,
                     comparedAuthors: rankings.length,
@@ -2100,21 +2175,111 @@ const handler = createMcpHandler(
         }
       }
     );
-  },
-  {
-    capabilities: {
-      tools: {},
+}
+
+async function createTransportForRequest() {
+  const server = new McpServer(
+    {
+      name: "investors-mcp",
+      version: "1.0.0",
     },
-  },
-  {
-    basePath: "",
-    verboseLogs: true,
-    maxDuration: 60,
+    {
+      capabilities: {
+        tools: {},
+      },
+    }
+  );
+
+  registerTools(server);
+  const transport = new WebStandardStreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+  });
+  await server.connect(transport);
+  return transport;
+}
+
+export async function GET(request: Request) {
+  const acceptHeader = request.headers.get("accept") || "";
+  if (acceptHeader.includes("text/event-stream")) {
+    const encoder = new TextEncoder();
+    let heartbeatId: ReturnType<typeof setInterval> | undefined;
+
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode(": connected\n\n"));
+
+        heartbeatId = setInterval(() => {
+          controller.enqueue(encoder.encode(": keepalive\n\n"));
+        }, 15000);
+      },
+      cancel() {
+        if (heartbeatId) {
+          clearInterval(heartbeatId);
+        }
+      },
+    });
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+        Allow: "POST",
+      },
+    });
   }
-);
 
-const authHandler = withMcpAuth(handler, verifyToken, {
-  required: false,
-});
+  return new Response(
+    JSON.stringify({
+      name: "investors-mcp",
+      status: "ok",
+      transport: "streamable-http",
+      endpoint: "/mcp",
+      methods: ["POST"],
+      authentication: {
+        read: "none",
+        write: "bearer",
+      },
+    }),
+    {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        Allow: "POST",
+        "Cache-Control": "no-store",
+      },
+    }
+  );
+}
 
-export { authHandler as GET, authHandler as POST, authHandler as DELETE };
+export async function POST(request: Request) {
+  const authHeader = request.headers.get("Authorization");
+  const bearerToken = authHeader?.startsWith("Bearer ")
+    ? authHeader.slice(7)
+    : undefined;
+  const authInfo = await verifyToken(request, bearerToken);
+
+  const transport = await createTransportForRequest();
+  return transport.handleRequest(request, { authInfo });
+}
+
+export async function DELETE() {
+  return new Response(
+    JSON.stringify({
+      jsonrpc: "2.0",
+      error: {
+        code: -32000,
+        message: "Method not allowed.",
+      },
+      id: null,
+    }),
+    {
+      status: 405,
+      headers: {
+        "Content-Type": "application/json",
+        Allow: "POST",
+      },
+    }
+  );
+}

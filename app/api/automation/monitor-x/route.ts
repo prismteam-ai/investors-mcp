@@ -193,11 +193,19 @@ type SoofiArticleRecommendation = SoofiArticleSimilarity & {
   }>;
 };
 
+type AsanaRecommendationResponse = {
+  promptIndex: number;
+  promptLabel: string;
+  prompt: string;
+  text: string;
+};
+
 type CreatedAsanaRecommendationSubtask = {
   gid: string;
   name: string;
   permalinkUrl: string;
   recommendation: SoofiArticleRecommendation;
+  response: AsanaRecommendationResponse;
 };
 
 type SoofiArticleParagraphSimilarity = {
@@ -3151,34 +3159,15 @@ function buildAsanaRecommendationSubtaskNotes(
   params: {
     recommendation: SoofiArticleRecommendation;
     post: ParsedPost;
+    response: AsanaRecommendationResponse;
   }
 ): string {
-  const { recommendation, post } = params;
-  const responseBlocks = recommendation.suggestedResponses.length
-    ? recommendation.suggestedResponses.flatMap((row) => {
-        const isFailurePlaceholder = row.text.startsWith("LLM generation failed");
-        const composeUrl = buildXReplyIntentUrl({
-          statusId: post.statusId,
-          text: isFailurePlaceholder ? "" : row.text,
-        });
-        return [
-          row.promptLabel,
-          row.text || "(none)",
-          ...(composeUrl ? ["Open in X:", composeUrl] : []),
-          "",
-        ];
-      })
-    : [
-        "Prompt 1",
-        recommendation.suggestedResponse || "(none)",
-        ...(() => {
-          const composeUrl = buildXReplyIntentUrl({
-            statusId: post.statusId,
-            text: recommendation.suggestedResponse,
-          });
-          return composeUrl ? ["Open in X:", composeUrl, ""] : [""];
-        })(),
-      ];
+  const { recommendation, post, response } = params;
+  const isFailurePlaceholder = response.text.startsWith("LLM generation failed");
+  const composeUrl = buildXReplyIntentUrl({
+    statusId: post.statusId,
+    text: isFailurePlaceholder ? "" : response.text,
+  });
 
   return [
     "Approval action:",
@@ -3190,8 +3179,13 @@ function buildAsanaRecommendationSubtaskNotes(
     "Source status ID:",
     post.statusId || "(none)",
     "",
-    "Draft responses:",
-    ...responseBlocks,
+    "Prompt:",
+    response.promptLabel,
+    response.prompt || "(none)",
+    "",
+    "Draft response:",
+    response.text || "(none)",
+    ...(composeUrl ? ["", "Open in X:", composeUrl] : []),
     "",
     "Why recommended:",
     recommendation.whyRecommended || "(none)",
@@ -3304,65 +3298,87 @@ async function createAsanaRecommendationSubtasks(params: {
   const { subtaskFieldGid } = getAsanaSimilarityScoreFieldGids();
   const created: CreatedAsanaRecommendationSubtask[] = [];
   for (const row of recommendations) {
-    const subtaskName = `Approve X Reply - ${truncateToHeader(row.title || row.sourceUri || "Soofi article", 110)}`;
-    const similarityCustomFields = buildAsanaSimilarityCustomFields(subtaskFieldGid, row.score);
-    const payload: Record<string, unknown> = {
-      name: subtaskName,
-      notes: buildAsanaRecommendationSubtaskNotes({ recommendation: row, post }),
-      resource_subtype: "approval",
-      approval_status: "pending",
-    };
-    if (similarityCustomFields) {
-      payload.custom_fields = similarityCustomFields;
-    }
-    if (process.env.ASANA_ASSIGNEE_GID) {
-      payload.assignee = process.env.ASANA_ASSIGNEE_GID;
-    }
+    const responseRows: AsanaRecommendationResponse[] = row.suggestedResponses.length
+      ? row.suggestedResponses
+      : [
+          {
+            promptIndex: 1,
+            promptLabel: "Prompt 1",
+            prompt: "",
+            text: row.suggestedResponse || "",
+          },
+        ];
 
-    const response = await fetchWithTimeout(
-      `https://app.asana.com/api/1.0/tasks/${parentTaskGid}/subtasks?opt_fields=gid,name,permalink_url`,
-      {
-        method: "POST",
-        headers: {
-          authorization: `Bearer ${accessToken}`,
-          "content-type": "application/json",
-          accept: "application/json",
-        },
-        body: JSON.stringify({ data: payload }),
-      }
-    );
-
-    if (!response.ok) {
-      const body = await response.text();
-      throw new Error(`Asana subtask create failed: HTTP ${response.status} ${body.slice(0, 500)}`);
-    }
-
-    const json = (await response.json()) as {
-      data?: {
-        gid?: string;
-        name?: string;
-        permalink_url?: string;
+    for (const responseRow of responseRows) {
+      const articleLabel = row.title || row.sourceUri || "Soofi article";
+      const subtaskName = `Approve X Reply - ${truncateToHeader(
+        `${responseRow.promptLabel}: ${articleLabel}`,
+        110
+      )}`;
+      const similarityCustomFields = buildAsanaSimilarityCustomFields(subtaskFieldGid, row.score);
+      const payload: Record<string, unknown> = {
+        name: subtaskName,
+        notes: buildAsanaRecommendationSubtaskNotes({
+          recommendation: row,
+          post,
+          response: responseRow,
+        }),
+        resource_subtype: "approval",
+        approval_status: "pending",
       };
-    };
-    const gid = normalizeWhitespace(json.data?.gid || "");
-    if (!gid) {
-      throw new Error("Asana subtask create returned no gid");
+      if (similarityCustomFields) {
+        payload.custom_fields = similarityCustomFields;
+      }
+      if (process.env.ASANA_ASSIGNEE_GID) {
+        payload.assignee = process.env.ASANA_ASSIGNEE_GID;
+      }
+
+      const response = await fetchWithTimeout(
+        `https://app.asana.com/api/1.0/tasks/${parentTaskGid}/subtasks?opt_fields=gid,name,permalink_url`,
+        {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${accessToken}`,
+            "content-type": "application/json",
+            accept: "application/json",
+          },
+          body: JSON.stringify({ data: payload }),
+        }
+      );
+
+      if (!response.ok) {
+        const body = await response.text();
+        throw new Error(`Asana subtask create failed: HTTP ${response.status} ${body.slice(0, 500)}`);
+      }
+
+      const json = (await response.json()) as {
+        data?: {
+          gid?: string;
+          name?: string;
+          permalink_url?: string;
+        };
+      };
+      const gid = normalizeWhitespace(json.data?.gid || "");
+      if (!gid) {
+        throw new Error("Asana subtask create returned no gid");
+      }
+
+      created.push({
+        gid,
+        name: normalizeWhitespace(json.data?.name || subtaskName) || subtaskName,
+        permalinkUrl: normalizeWhitespace(json.data?.permalink_url || ""),
+        recommendation: row,
+        response: responseRow,
+      });
+
+      await updateAsanaTaskSimilarityScore({
+        accessToken,
+        taskGid: gid,
+        customFieldGid: subtaskFieldGid,
+        score: row.rawScore,
+        context: "subtask",
+      });
     }
-
-    created.push({
-      gid,
-      name: normalizeWhitespace(json.data?.name || subtaskName) || subtaskName,
-      permalinkUrl: normalizeWhitespace(json.data?.permalink_url || ""),
-      recommendation: row,
-    });
-
-    await updateAsanaTaskSimilarityScore({
-      accessToken,
-      taskGid: gid,
-      customFieldGid: subtaskFieldGid,
-      score: row.rawScore,
-      context: "subtask",
-    });
   }
 
   return created;
