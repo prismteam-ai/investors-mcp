@@ -134,6 +134,7 @@ type AutomationSettings = {
   pollIntervalMinutes: number;
   defaultBatchSize: number;
   defaultMaxPostsPerAuthor: number;
+  asanaTaskSimilarityThreshold: number;
   articleSimilarityThreshold: number;
   modelId: string;
   responseConstraints: string[];
@@ -152,6 +153,7 @@ type ManagedWatchAuthor = {
   createdAt: string;
 };
 
+type AddAccountMode = "person" | "company";
 type SortKey =
   | "author"
   | "company"
@@ -454,6 +456,7 @@ export function ReportingDashboard({
   const [pollIntervalInput, setPollIntervalInput] = useState("");
   const [batchSizeInput, setBatchSizeInput] = useState("");
   const [maxPostsInput, setMaxPostsInput] = useState("");
+  const [asanaTaskSimilarityThresholdInput, setAsanaTaskSimilarityThresholdInput] = useState("0");
   const [articleSimilarityThresholdInput, setArticleSimilarityThresholdInput] = useState("0.7");
   const [modelIdInput, setModelIdInput] = useState(DEFAULT_DRAFT_MODEL_ID);
   const [responseConstraintsInput, setResponseConstraintsInput] = useState(
@@ -470,10 +473,13 @@ export function ReportingDashboard({
   const [watchlistLoading, setWatchlistLoading] = useState(false);
   const [watchlistError, setWatchlistError] = useState("");
   const [watchlistLoaded, setWatchlistLoaded] = useState(initialManagedWatchAuthors.length > 0);
+  const [addAccountMode, setAddAccountMode] = useState<AddAccountMode>("person");
   const [addAuthorName, setAddAuthorName] = useState("");
   const [addAuthorHandle, setAddAuthorHandle] = useState("");
   const [addAuthorCompany, setAddAuthorCompany] = useState("");
   const [addAuthorCompanyHandle, setAddAuthorCompanyHandle] = useState("");
+  const [addCompanyName, setAddCompanyName] = useState("");
+  const [addCompanyHandle, setAddCompanyHandle] = useState("");
   const [addAuthorPostsInput, setAddAuthorPostsInput] = useState("20");
   const [addAuthorSubmitting, setAddAuthorSubmitting] = useState(false);
   const [addAuthorStatus, setAddAuthorStatus] = useState("");
@@ -692,6 +698,7 @@ export function ReportingDashboard({
       setPollIntervalInput(String(settings.pollIntervalMinutes));
       setBatchSizeInput(String(settings.defaultBatchSize));
       setMaxPostsInput(String(settings.defaultMaxPostsPerAuthor));
+      setAsanaTaskSimilarityThresholdInput(String(settings.asanaTaskSimilarityThreshold ?? 0));
       setArticleSimilarityThresholdInput(String(settings.articleSimilarityThreshold));
       setModelIdInput(settings.modelId || DEFAULT_DRAFT_MODEL_ID);
       setResponseConstraintsInput(
@@ -755,6 +762,7 @@ export function ReportingDashboard({
     let pollIntervalMinutes = 0;
     let defaultBatchSize = 0;
     let defaultMaxPostsPerAuthor = 0;
+    let asanaTaskSimilarityThreshold = 0;
     let articleSimilarityThreshold = 0;
     const responseConstraints = normalizeResponseConstraintsInput(responseConstraintsInput);
     const draftResponsePrompts = normalizeDraftPromptInputs(draftPromptInputs);
@@ -767,9 +775,15 @@ export function ReportingDashboard({
       );
       defaultBatchSize = parseRequiredInteger(batchSizeInput, "Batch Size", 1, 20);
       defaultMaxPostsPerAuthor = parseRequiredInteger(maxPostsInput, "Max Posts / Author", 1, 100);
+      asanaTaskSimilarityThreshold = parseRequiredDecimal(
+        asanaTaskSimilarityThresholdInput,
+        "Asana Task Similarity Threshold",
+        0,
+        1
+      );
       articleSimilarityThreshold = parseRequiredDecimal(
         articleSimilarityThresholdInput,
-        "Article Similarity Threshold",
+        "Article Recommendation Threshold",
         0,
         1
       );
@@ -797,6 +811,7 @@ export function ReportingDashboard({
           pollIntervalMinutes,
           defaultBatchSize,
           defaultMaxPostsPerAuthor,
+          asanaTaskSimilarityThreshold,
           articleSimilarityThreshold,
           modelId: modelIdInput.trim(),
           responseConstraints,
@@ -823,6 +838,7 @@ export function ReportingDashboard({
       setPollIntervalInput(String(updated.pollIntervalMinutes));
       setBatchSizeInput(String(updated.defaultBatchSize));
       setMaxPostsInput(String(updated.defaultMaxPostsPerAuthor));
+      setAsanaTaskSimilarityThresholdInput(String(updated.asanaTaskSimilarityThreshold ?? 0));
       setArticleSimilarityThresholdInput(String(updated.articleSimilarityThreshold));
       setModelIdInput(updated.modelId || DEFAULT_DRAFT_MODEL_ID);
       setResponseConstraintsInput(
@@ -848,6 +864,7 @@ export function ReportingDashboard({
     pollIntervalInput,
     batchSizeInput,
     maxPostsInput,
+    asanaTaskSimilarityThresholdInput,
     articleSimilarityThresholdInput,
     modelIdInput,
     responseConstraintsInput,
@@ -914,15 +931,24 @@ export function ReportingDashboard({
   }, [settingsDraft]);
 
   const addAuthorAndIngest = useCallback(async () => {
-    const author = addAuthorName.trim();
-    const handle = normalizeHandleInput(addAuthorHandle);
-    const company = addAuthorCompany.trim();
-    const companyHandle = normalizeHandleInput(addAuthorCompanyHandle);
+    const isCompanyAccount = addAccountMode === "company";
+    const author = isCompanyAccount ? addCompanyName.trim() : addAuthorName.trim();
+    const handle = normalizeHandleInput(isCompanyAccount ? addCompanyHandle : addAuthorHandle);
+    const company = isCompanyAccount ? addCompanyName.trim() : addAuthorCompany.trim();
+    const companyHandle = normalizeHandleInput(
+      isCompanyAccount ? addCompanyHandle : addAuthorCompanyHandle
+    );
 
-    if (!author) {
+    if (isCompanyAccount) {
+      if (!company) {
+        setWatchlistError("Company name is required.");
+        return;
+      }
+    } else if (!author) {
       setWatchlistError("Author name is required.");
       return;
     }
+
     if (!handle) {
       setWatchlistError("X handle is required.");
       return;
@@ -950,14 +976,19 @@ export function ReportingDashboard({
         headers: {
           "content-type": "application/json",
         },
-        body: JSON.stringify({ author, handle, company, companyHandle }),
+        body: JSON.stringify({
+          author,
+          handle,
+          company,
+          companyHandle,
+        }),
       });
       const watchlistPayload = await watchlistResponse.json().catch(() => ({}));
       if (!watchlistResponse.ok) {
         const message =
           typeof watchlistPayload?.message === "string"
             ? watchlistPayload.message
-            : `Failed to add author (HTTP ${watchlistResponse.status})`;
+            : `Failed to add account (HTTP ${watchlistResponse.status})`;
         throw new Error(message);
       }
 
@@ -984,7 +1015,7 @@ export function ReportingDashboard({
         const message =
           typeof monitorPayload?.message === "string"
             ? monitorPayload.message
-            : `Failed to ingest author posts (HTTP ${monitorResponse.status})`;
+            : `Failed to ingest account posts (HTTP ${monitorResponse.status})`;
         throw new Error(message);
       }
 
@@ -1005,14 +1036,21 @@ export function ReportingDashboard({
         : undefined;
 
       setAddAuthorStatus(
-        `Added @${handle}. Fetched ${processedAuthor?.fetchedPosts ?? 0}, new ${
-          processedAuthor?.newPostsDetected ?? 0
-        }, processed ${(processedAuthor?.processedPosts || []).length}.`
+        `${isCompanyAccount ? "Added company" : "Added"} @${handle}. Fetched ${
+          processedAuthor?.fetchedPosts ?? 0
+        }, new ${processedAuthor?.newPostsDetected ?? 0}, processed ${
+          (processedAuthor?.processedPosts || []).length
+        }.`
       );
-      setAddAuthorName("");
-      setAddAuthorHandle("");
-      setAddAuthorCompany("");
-      setAddAuthorCompanyHandle("");
+      if (isCompanyAccount) {
+        setAddCompanyName("");
+        setAddCompanyHandle("");
+      } else {
+        setAddAuthorName("");
+        setAddAuthorHandle("");
+        setAddAuthorCompany("");
+        setAddAuthorCompanyHandle("");
+      }
       router.refresh();
     } catch (error) {
       setWatchlistError(error instanceof Error ? error.message : String(error));
@@ -1020,10 +1058,13 @@ export function ReportingDashboard({
       setAddAuthorSubmitting(false);
     }
   }, [
+    addAccountMode,
     addAuthorName,
     addAuthorHandle,
     addAuthorCompany,
     addAuthorCompanyHandle,
+    addCompanyName,
+    addCompanyHandle,
     addAuthorPostsInput,
     router,
   ]);
@@ -1913,6 +1954,7 @@ export function ReportingDashboard({
                     !pollIntervalInput.trim() ||
                     !batchSizeInput.trim() ||
                     !maxPostsInput.trim() ||
+                    !asanaTaskSimilarityThresholdInput.trim() ||
                     !articleSimilarityThresholdInput.trim() ||
                     !modelIdInput.trim() ||
                     !draftPromptInputs.some((prompt) => prompt.trim())
@@ -1967,7 +2009,18 @@ export function ReportingDashboard({
                       />
                     </label>
                     <label>
-                      Article Similarity Threshold
+                      Asana Task Similarity Threshold
+                      <input
+                        type="number"
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={asanaTaskSimilarityThresholdInput}
+                        onChange={(event) => setAsanaTaskSimilarityThresholdInput(event.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Article Recommendation Threshold
                       <input
                         type="number"
                         min={0}
@@ -1991,6 +2044,9 @@ export function ReportingDashboard({
                       </select>
                     </label>
                   </div>
+                  <p className={styles.settingsHint}>
+                    Parent Asana tasks are created only when the best Soofi article raw similarity meets or exceeds this threshold. Set to <strong>0</strong> to always allow task creation.
+                  </p>
                   <label>
                     Response Constraints
                     <textarea
@@ -2001,7 +2057,7 @@ export function ReportingDashboard({
                     />
                   </label>
                   <p className={styles.settingsHint}>
-                    Responses and recommendation subtasks are created only when a matched article&apos;s raw similarity meets or exceeds this threshold.
+                    Recommendations and Asana subtasks are generated only when a matched article&apos;s raw similarity meets or exceeds the article recommendation threshold.
                   </p>
                   <p className={styles.settingsHint}>
                     Shared constraints supplement the built-in response rules.
@@ -2046,64 +2102,115 @@ export function ReportingDashboard({
             className={styles.dialogShell}
             role="dialog"
             aria-modal="true"
-            aria-label="Add Author X Account"
+            aria-label="Add X Account"
           >
             <section className={styles.settingsCard}>
               <div className={styles.dialogHeader}>
                 <div>
-                  <h3>Add Author X Account</h3>
+                  <h3>Add X Account</h3>
                   <p className={styles.settingsHint}>
-                    Add a custom author to the polling watchlist and ingest their latest posts into RAG.
+                    {addAccountMode === "company"
+                      ? "Add a custom company X account to the polling watchlist and ingest its latest posts into RAG."
+                      : "Add a custom author to the polling watchlist and ingest their latest posts into RAG."}
                   </p>
                 </div>
                 <button
                   type="button"
                   className={styles.dialogCloseButton}
                   onClick={() => setShowAddAuthorSettings(false)}
-                  aria-label="Close add author dialog"
+                  aria-label="Close add account dialog"
                 >
                   ×
                 </button>
               </div>
               {watchlistError ? <p className={styles.settingsError}>{watchlistError}</p> : null}
               {addAuthorStatus ? <p className={styles.settingsStatus}>{addAuthorStatus}</p> : null}
+              <div className={styles.tabBar} role="tablist" aria-label="Account type">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={addAccountMode === "person"}
+                  className={`${styles.tabButton} ${
+                    addAccountMode === "person" ? styles.tabButtonActive : ""
+                  }`}
+                  onClick={() => setAddAccountMode("person")}
+                >
+                  Author Account
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={addAccountMode === "company"}
+                  className={`${styles.tabButton} ${
+                    addAccountMode === "company" ? styles.tabButtonActive : ""
+                  }`}
+                  onClick={() => setAddAccountMode("company")}
+                >
+                  Company Account
+                </button>
+              </div>
               <div className={styles.settingsGrid}>
-                <label>
-                  Author Name
-                  <input
-                    type="text"
-                    value={addAuthorName}
-                    onChange={(event) => setAddAuthorName(event.target.value)}
-                    placeholder="e.g. Jane Doe"
-                  />
-                </label>
-                <label>
-                  X Handle
-                  <input
-                    type="text"
-                    value={addAuthorHandle}
-                    onChange={(event) => setAddAuthorHandle(event.target.value)}
-                    placeholder="e.g. janedoe (or @janedoe)"
-                  />
-                </label>
-                <label>
-                  Company (optional)
-                  <input
-                    type="text"
-                    value={addAuthorCompany}
-                    onChange={(event) => setAddAuthorCompany(event.target.value)}
-                    placeholder="e.g. dragonfly"
-                  />
-                </label>
-                <label>
-                  Company X Handle (optional)
-                  <input
-                    type="text"
-                    value={addAuthorCompanyHandle}
-                    onChange={(event) => setAddAuthorCompanyHandle(event.target.value)}
-                    placeholder="e.g. dragonfly_xyz (or @dragonfly_xyz)"
-                  />
-                </label>
+                {addAccountMode === "company" ? (
+                  <>
+                    <label>
+                      Company Name
+                      <input
+                        type="text"
+                        value={addCompanyName}
+                        onChange={(event) => setAddCompanyName(event.target.value)}
+                        placeholder="e.g. dragonfly"
+                      />
+                    </label>
+                    <label>
+                      Company X Handle
+                      <input
+                        type="text"
+                        value={addCompanyHandle}
+                        onChange={(event) => setAddCompanyHandle(event.target.value)}
+                        placeholder="e.g. dragonfly_xyz (or @dragonfly_xyz)"
+                      />
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    <label>
+                      Author Name
+                      <input
+                        type="text"
+                        value={addAuthorName}
+                        onChange={(event) => setAddAuthorName(event.target.value)}
+                        placeholder="e.g. Jane Doe"
+                      />
+                    </label>
+                    <label>
+                      X Handle
+                      <input
+                        type="text"
+                        value={addAuthorHandle}
+                        onChange={(event) => setAddAuthorHandle(event.target.value)}
+                        placeholder="e.g. janedoe (or @janedoe)"
+                      />
+                    </label>
+                    <label>
+                      Company (optional)
+                      <input
+                        type="text"
+                        value={addAuthorCompany}
+                        onChange={(event) => setAddAuthorCompany(event.target.value)}
+                        placeholder="e.g. dragonfly"
+                      />
+                    </label>
+                    <label>
+                      Company X Handle (optional)
+                      <input
+                        type="text"
+                        value={addAuthorCompanyHandle}
+                        onChange={(event) => setAddAuthorCompanyHandle(event.target.value)}
+                        placeholder="e.g. dragonfly_xyz (or @dragonfly_xyz)"
+                      />
+                    </label>
+                  </>
+                )}
                 <label>
                   Initial Posts to Ingest
                   <input
@@ -2121,7 +2228,11 @@ export function ReportingDashboard({
                   onClick={() => void addAuthorAndIngest()}
                   disabled={addAuthorSubmitting}
                 >
-                  {addAuthorSubmitting ? "Adding..." : "Add Author + Ingest"}
+                  {addAuthorSubmitting
+                    ? "Adding..."
+                    : addAccountMode === "company"
+                      ? "Add Company + Ingest"
+                      : "Add Author + Ingest"}
                 </button>
               </div>
               <p className={styles.settingsHint}>Managed authors: {managedWatchAuthors.length}</p>
@@ -2492,12 +2603,12 @@ export function ReportingDashboard({
                 className={styles.dialogShell}
                 role="dialog"
                 aria-modal="true"
-                aria-label="Edit Author X Account"
+                aria-label="Edit X Account"
               >
                 <section className={styles.settingsCard}>
                   <div className={styles.dialogHeader}>
                     <div>
-                      <h3>Edit Author X Account</h3>
+                      <h3>Edit X Account</h3>
                       <p className={styles.settingsHint}>
                         Update the managed author registry. Polling only uses rows that have an X handle. Existing RAG
                         blobs are not renamed retroactively.
@@ -2507,7 +2618,7 @@ export function ReportingDashboard({
                       type="button"
                       className={styles.dialogCloseButton}
                       onClick={closeManagedAuthorEditor}
-                      aria-label="Close edit author dialog"
+                      aria-label="Close edit account dialog"
                     >
                       ×
                     </button>

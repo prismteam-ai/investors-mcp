@@ -67,6 +67,11 @@ function toSettingsPatch(body: unknown): Partial<MonitorAutomationSettings> {
     patch.defaultMaxPostsPerAuthor = defaultMaxPostsPerAuthor;
   }
 
+  const asanaTaskSimilarityThreshold = asFloat(source.asanaTaskSimilarityThreshold);
+  if (asanaTaskSimilarityThreshold !== undefined) {
+    patch.asanaTaskSimilarityThreshold = asanaTaskSimilarityThreshold;
+  }
+
   const articleSimilarityThreshold = asFloat(source.articleSimilarityThreshold);
   if (articleSimilarityThreshold !== undefined) {
     patch.articleSimilarityThreshold = articleSimilarityThreshold;

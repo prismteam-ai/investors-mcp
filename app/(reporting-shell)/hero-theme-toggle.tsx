@@ -40,7 +40,7 @@ function actionForPathname(pathname: string): { label: string; action: ShellActi
     return { label: "Automation Settings", action: "open-automation-settings" };
   }
   if (pathname === "/authors" || pathname === "/reporting") {
-    return { label: "Add Author X Account", action: "open-add-author-settings" };
+    return { label: "Add X Account", action: "open-add-author-settings" };
   }
   return null;
 }

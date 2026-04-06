@@ -46,6 +46,7 @@ export type MonitorAutomationSettings = {
   defaultBatchSize: number;
   defaultMaxPostsPerAuthor: number;
   defaultTopK: number;
+  asanaTaskSimilarityThreshold: number;
   articleSimilarityThreshold: number;
   modelId: string;
   responseTones: string[];
@@ -62,6 +63,7 @@ export const DEFAULT_MONITOR_SETTINGS: MonitorAutomationSettings = {
   defaultBatchSize: 5,
   defaultMaxPostsPerAuthor: 20,
   defaultTopK: 6,
+  asanaTaskSimilarityThreshold: 0,
   articleSimilarityThreshold: 0.7,
   modelId: process.env.RAG_AUTOREPLY_MODEL || "openai/gpt-4.1-mini",
   responseTones: DEFAULT_RESPONSE_TONES,
@@ -220,6 +222,12 @@ function normalizeSettings(input: unknown, fallbackUpdatedAt: string): MonitorAu
       POSTS_MAX
     ),
     defaultTopK: clampInt(source.defaultTopK, defaults.defaultTopK, TOP_K_MIN, TOP_K_MAX),
+    asanaTaskSimilarityThreshold: clampFloat(
+      source.asanaTaskSimilarityThreshold,
+      defaults.asanaTaskSimilarityThreshold,
+      ARTICLE_SIMILARITY_THRESHOLD_MIN,
+      ARTICLE_SIMILARITY_THRESHOLD_MAX
+    ),
     articleSimilarityThreshold: clampFloat(
       source.articleSimilarityThreshold,
       defaults.articleSimilarityThreshold,
