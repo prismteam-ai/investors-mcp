@@ -713,6 +713,37 @@ export function ReportingDashboard({
     return Array.from(mergedByAuthor.values());
   }, [authorRows, managedWatchAuthorByAuthor]);
 
+  const watchedAuthorRows = useMemo<AuthorReport[]>(() => {
+    if (!managedWatchAuthors.length) return [];
+
+    const byAuthorKey = new Map(
+      resolvedAuthorRows.map((row) => [normalizeAuthorKey(row.author), row] as const)
+    );
+
+    return managedWatchAuthors.map((managedRow) => {
+      const author = managedRow.author.trim();
+      const key = normalizeAuthorKey(author);
+      const existing = byAuthorKey.get(key);
+      if (existing) return existing;
+
+      const company = managedCompanyDisplay(managedRow);
+      return {
+        author,
+        records: 0,
+        uniqueSources: 0,
+        companies: company ? [company] : [],
+        publishDateFrom: "",
+        publishDateTo: "",
+        contentCreatedAtFrom: "",
+        contentCreatedAtTo: "",
+        indexedAtFrom: "",
+        indexedAtTo: "",
+        uniquePublishDates: 0,
+        missingDateFields: 0,
+      };
+    });
+  }, [managedWatchAuthors, resolvedAuthorRows]);
+
   const loadAutomationSettings = useCallback(async () => {
     setSettingsLoading(true);
     setSettingsError("");
@@ -1349,10 +1380,7 @@ export function ReportingDashboard({
   const normalizedQuery = query.trim().toLowerCase();
 
   const filtered = useMemo(() => {
-    const rows = resolvedAuthorRows.filter((row) => {
-      if (/test|temporal|deploy/i.test(row.author)) {
-        return false;
-      }
+    const rows = watchedAuthorRows.filter((row) => {
       if (!normalizedQuery) return true;
       const companyText = row.companies.join(" ").toLowerCase();
       return (
@@ -1390,7 +1418,7 @@ export function ReportingDashboard({
     });
 
     return rows;
-  }, [resolvedAuthorRows, normalizedQuery, sortKey, descending]);
+  }, [watchedAuthorRows, normalizedQuery, sortKey, descending]);
 
   const visibleTotals = useMemo(
     () => ({
