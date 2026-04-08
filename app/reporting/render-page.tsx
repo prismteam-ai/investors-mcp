@@ -6,7 +6,9 @@ import fallbackReport from "@/data/reports/ingestion-report.json";
 import { loadManagedWatchAuthors } from "@/lib/automation/watchlist";
 import {
   listRecentMonitorRunsFromDb,
+  loadAuthorRagConsumptionSummaryFromDb,
   loadAuthorRepliesReportFromDb,
+  type AuthorRagConsumptionSummaryRow,
   type JsonObject,
 } from "@/lib/db/monitor-admin";
 import { fetchInvestorVectorsByIds } from "@/lib/upstash/vectorIndex";
@@ -749,6 +751,55 @@ function mergeIngestionReportWithRows(
   };
 }
 
+function mergeIngestionReportWithConsumptionRows(
+  baseReport: IngestionReport,
+  consumptionRows: AuthorRagConsumptionSummaryRow[]
+): IngestionReport {
+  if (!consumptionRows.length) return baseReport;
+
+  const byAuthor = new Map<string, IngestionReport["authors"][number]>();
+  for (const row of baseReport.authors) {
+    byAuthor.set(normalizeAuthor(row.author), {
+      ...row,
+      companies: [...row.companies],
+    });
+  }
+
+  for (const row of consumptionRows) {
+    const key = normalizeAuthor(row.author || row.authorNormalized);
+    if (!key) continue;
+
+    const existing = byAuthor.get(key);
+    byAuthor.set(key, {
+      author: normalizeSpace(row.author) || existing?.author || row.authorNormalized,
+      records: Math.max(0, row.records),
+      uniqueSources: Math.max(0, row.uniqueSources),
+      companies: existing ? [...existing.companies] : [],
+      publishDateFrom: row.publishDateFrom || existing?.publishDateFrom || "",
+      publishDateTo: row.publishDateTo || existing?.publishDateTo || "",
+      contentCreatedAtFrom: row.contentCreatedAtFrom || existing?.contentCreatedAtFrom || "",
+      contentCreatedAtTo: row.contentCreatedAtTo || existing?.contentCreatedAtTo || "",
+      indexedAtFrom: row.indexedAtFrom || existing?.indexedAtFrom || "",
+      indexedAtTo: row.indexedAtTo || existing?.indexedAtTo || "",
+      uniquePublishDates: Math.max(0, row.uniquePublishDates),
+      missingDateFields: Math.max(0, row.missingDateFields),
+    });
+  }
+
+  const authors = Array.from(byAuthor.values()).sort((a, b) => a.author.localeCompare(b.author));
+  return {
+    ...baseReport,
+    generatedAt: new Date().toISOString(),
+    totals: {
+      ...baseReport.totals,
+      authors: authors.length,
+      records: authors.reduce((sum, row) => sum + row.records, 0),
+      uniqueSources: authors.reduce((sum, row) => sum + row.uniqueSources, 0),
+    },
+    authors,
+  };
+}
+
 function applyAuthorSimilarityToReport(
   report: IngestionReport,
   centroidSimilarityByAuthor: Map<string, AuthorCentroidSimilarity>
@@ -1303,16 +1354,24 @@ export async function ReportingDashboardData({
   const managedWatchAuthors = await managedWatchAuthorsPromise;
 
   if (initialTab === "authors") {
-    const [baseReport, monitorRunsLoad] = await Promise.all([
+    const [baseReport, monitorRunsLoad, ragConsumptionRows] = await Promise.all([
       reportPromise,
       loadMonitorRunsFromDb(),
+      loadAuthorRagConsumptionSummaryFromDb().catch(() => []),
     ]);
-    const liveReport = mergeIngestionReportWithDeltas(baseReport, monitorRunsLoad.authorDeltas);
-    const existingAuthors = new Set(liveReport.authors.map((row) => normalizeAuthor(row.author)));
-    const missingManagedAuthors = managedWatchAuthors.filter(
-      (row) => !existingAuthors.has(normalizeAuthor(row.author))
+    const liveReportWithDeltas = mergeIngestionReportWithDeltas(baseReport, monitorRunsLoad.authorDeltas);
+    const liveReport = mergeIngestionReportWithConsumptionRows(liveReportWithDeltas, ragConsumptionRows);
+    const baseReportWithConsumption = mergeIngestionReportWithConsumptionRows(
+      baseReport,
+      ragConsumptionRows
     );
-    const managedAuthorRows = await loadAuthorRowsFromBlobs(missingManagedAuthors);
+    const baseReportAuthors = new Set(
+      baseReportWithConsumption.authors.map((row) => normalizeAuthor(row.author))
+    );
+    const managedAuthorsMissingFromBase = managedWatchAuthors.filter(
+      (row) => !baseReportAuthors.has(normalizeAuthor(row.author))
+    );
+    const managedAuthorRows = await loadAuthorRowsFromBlobs(managedAuthorsMissingFromBase);
     const mergedReport = mergeIngestionReportWithRows(liveReport, managedAuthorRows);
     const centroidMetrics = await loadCentroidSimilarityByAuthor(
       mergedReport.authors.map((row) => row.author)

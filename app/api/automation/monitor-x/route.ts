@@ -769,7 +769,16 @@ function classifyReplyTrackingTargets(post: ParsedPost, authorHandle: string): {
   };
 }
 
-async function trackProcessedPostInDb(post: ParsedPost, watch: WatchAuthor): Promise<void> {
+async function trackProcessedPostInDb(
+  post: ParsedPost,
+  watch: WatchAuthor,
+  options?: {
+    isInRag?: boolean;
+    ragReason?: string;
+    runKey?: string;
+    seenAt?: string;
+  }
+): Promise<void> {
   const authorNormalized = normalizeAuthorForBlobPath(watch.author, post.statusId);
   const classification = classifyReplyTrackingTargets(post, watch.handle);
 
@@ -788,6 +797,10 @@ async function trackProcessedPostInDb(post: ParsedPost, watch: WatchAuthor): Pro
     interactionDetectionMethod: post.interaction?.detectionMethod || "",
     replyTargetHandles: classification.replyTargetHandles,
     isReplyToOther: classification.isReplyToOther,
+    isInRag: Boolean(options?.isInRag),
+    ragReason: options?.ragReason || "",
+    runKey: options?.runKey || "",
+    seenAt: options?.seenAt || "",
     metadata: {
       contentType: post.contentType,
       canonicalSource: Boolean(post.canonicalSource),
@@ -4926,8 +4939,15 @@ async function handleMonitor(req: Request): Promise<Response> {
 
         if (!dryRun) {
           try {
+            const seenAt = new Date().toISOString();
+            const isInRag = ingestedToRag || ragSkippedReason === "already-in-rag";
             await withTimeout(
-              trackProcessedPostInDb(post, ingestWatch),
+              trackProcessedPostInDb(post, ingestWatch, {
+                isInRag,
+                ragReason: ragSkippedReason || (ingestedToRag ? "ingested" : ""),
+                runKey,
+                seenAt,
+              }),
               perPostIngestTimeoutMs,
               `track ${post.statusId}`
             );

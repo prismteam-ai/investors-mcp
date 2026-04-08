@@ -59,7 +59,26 @@ export type TrackedXPostUpsertInput = {
   interactionDetectionMethod?: TrackedXPostDetectionMethod;
   replyTargetHandles?: string[];
   isReplyToOther?: boolean;
+  isInRag?: boolean;
+  seenAt?: string;
+  ragReason?: string;
+  runKey?: string;
   metadata?: JsonValue;
+};
+
+export type AuthorRagConsumptionSummaryRow = {
+  authorNormalized: string;
+  author: string;
+  records: number;
+  uniqueSources: number;
+  publishDateFrom: string;
+  publishDateTo: string;
+  contentCreatedAtFrom: string;
+  contentCreatedAtTo: string;
+  indexedAtFrom: string;
+  indexedAtTo: string;
+  uniquePublishDates: number;
+  missingDateFields: number;
 };
 
 export type AuthorRepliesDailyActivityRecord = {
@@ -728,6 +747,13 @@ function normalizeRunKey(value: string): string {
   return normalizeWhitespace(value).slice(0, 160);
 }
 
+function isMissingColumnError(error: unknown, columns: string[]): boolean {
+  const code = (error as { code?: string } | null)?.code;
+  if (code !== "42703") return false;
+  const message = String((error as { message?: string } | null)?.message || "").toLowerCase();
+  return columns.some((column) => message.includes(column.toLowerCase()));
+}
+
 function toMonitorRunLockRecord(row: {
   key: string;
   owner: string;
@@ -917,63 +943,253 @@ export async function upsertTrackedXPostInDb(input: TrackedXPostUpsertInput): Pr
   const interactionDetectionMethod = normalizeTrackedDetectionMethod(input.interactionDetectionMethod);
   const replyTargetHandles = normalizeReplyTargetHandles(input.replyTargetHandles || []);
   const isReplyToOther = Boolean(input.isReplyToOther);
+  const isInRag = Boolean(input.isInRag);
+  const seenAt = normalizeIsoDateTime(input.seenAt) || new Date().toISOString();
+  const seenInRagAt = isInRag ? seenAt : "";
+  const ragReason = normalizeWhitespace(input.ragReason);
+  const runKey = normalizeRunKey(input.runKey || "");
   const metadata =
     input.metadata && typeof input.metadata === "object" ? input.metadata : ({} as JsonValue);
 
-  await sql`
-    insert into tracked_x_posts (
-      author_normalized,
-      author,
-      author_handle,
-      source_uri,
-      source_uri_normalized,
-      status_id,
-      title,
-      post_date,
-      content_created_at,
-      interaction_type,
-      interaction_parent_status_id,
-      interaction_parent_author_handle,
-      interaction_detection_method,
-      reply_target_handles,
-      is_reply_to_other,
-      metadata
-    ) values (
-      ${authorNormalized},
-      ${author},
-      ${authorHandle},
-      ${sourceUri},
-      ${sourceUriNormalized},
-      ${statusId},
-      ${title},
-      ${postDate || null},
-      ${contentCreatedAt || null},
-      ${interactionType},
-      ${interactionParentStatusId},
-      ${interactionParentAuthorHandle},
-      ${interactionDetectionMethod},
-      ${replyTargetHandles},
-      ${isReplyToOther},
-      ${sql.json(metadata)}
-    )
-    on conflict (author_normalized, status_id)
-    do update set
-      author = excluded.author,
-      author_handle = excluded.author_handle,
-      source_uri = excluded.source_uri,
-      source_uri_normalized = excluded.source_uri_normalized,
-      title = excluded.title,
-      post_date = excluded.post_date,
-      content_created_at = excluded.content_created_at,
-      interaction_type = excluded.interaction_type,
-      interaction_parent_status_id = excluded.interaction_parent_status_id,
-      interaction_parent_author_handle = excluded.interaction_parent_author_handle,
-      interaction_detection_method = excluded.interaction_detection_method,
-      reply_target_handles = excluded.reply_target_handles,
-      is_reply_to_other = excluded.is_reply_to_other,
-      metadata = excluded.metadata,
-      updated_at = now()
-  `;
+  try {
+    await sql`
+      insert into tracked_x_posts (
+        author_normalized,
+        author,
+        author_handle,
+        source_uri,
+        source_uri_normalized,
+        status_id,
+        title,
+        post_date,
+        content_created_at,
+        interaction_type,
+        interaction_parent_status_id,
+        interaction_parent_author_handle,
+        interaction_detection_method,
+        reply_target_handles,
+        is_reply_to_other,
+        is_in_rag,
+        first_seen_in_rag_at,
+        last_seen_in_rag_at,
+        last_seen_at,
+        last_rag_reason,
+        last_run_key,
+        metadata
+      ) values (
+        ${authorNormalized},
+        ${author},
+        ${authorHandle},
+        ${sourceUri},
+        ${sourceUriNormalized},
+        ${statusId},
+        ${title},
+        ${postDate || null},
+        ${contentCreatedAt || null},
+        ${interactionType},
+        ${interactionParentStatusId},
+        ${interactionParentAuthorHandle},
+        ${interactionDetectionMethod},
+        ${replyTargetHandles},
+        ${isReplyToOther},
+        ${isInRag},
+        ${seenInRagAt || null},
+        ${seenInRagAt || null},
+        ${seenAt}::timestamptz,
+        ${ragReason},
+        ${runKey},
+        ${sql.json(metadata)}
+      )
+      on conflict (author_normalized, status_id)
+      do update set
+        author = excluded.author,
+        author_handle = excluded.author_handle,
+        source_uri = excluded.source_uri,
+        source_uri_normalized = excluded.source_uri_normalized,
+        title = excluded.title,
+        post_date = excluded.post_date,
+        content_created_at = excluded.content_created_at,
+        interaction_type = excluded.interaction_type,
+        interaction_parent_status_id = excluded.interaction_parent_status_id,
+        interaction_parent_author_handle = excluded.interaction_parent_author_handle,
+        interaction_detection_method = excluded.interaction_detection_method,
+        reply_target_handles = excluded.reply_target_handles,
+        is_reply_to_other = excluded.is_reply_to_other,
+        is_in_rag = tracked_x_posts.is_in_rag or excluded.is_in_rag,
+        first_seen_in_rag_at = coalesce(
+          tracked_x_posts.first_seen_in_rag_at,
+          case
+            when excluded.is_in_rag then excluded.first_seen_in_rag_at
+            else null
+          end
+        ),
+        last_seen_in_rag_at = case
+          when excluded.is_in_rag then coalesce(excluded.last_seen_in_rag_at, now())
+          else tracked_x_posts.last_seen_in_rag_at
+        end,
+        last_seen_at = coalesce(excluded.last_seen_at, now()),
+        last_rag_reason = excluded.last_rag_reason,
+        last_run_key = excluded.last_run_key,
+        metadata = excluded.metadata,
+        updated_at = now()
+    `;
+  } catch (error) {
+    if (
+      !isMissingColumnError(error, [
+        "is_in_rag",
+        "first_seen_in_rag_at",
+        "last_seen_in_rag_at",
+        "last_seen_at",
+        "last_rag_reason",
+        "last_run_key",
+      ])
+    ) {
+      throw error;
+    }
+
+    await sql`
+      insert into tracked_x_posts (
+        author_normalized,
+        author,
+        author_handle,
+        source_uri,
+        source_uri_normalized,
+        status_id,
+        title,
+        post_date,
+        content_created_at,
+        interaction_type,
+        interaction_parent_status_id,
+        interaction_parent_author_handle,
+        interaction_detection_method,
+        reply_target_handles,
+        is_reply_to_other,
+        metadata
+      ) values (
+        ${authorNormalized},
+        ${author},
+        ${authorHandle},
+        ${sourceUri},
+        ${sourceUriNormalized},
+        ${statusId},
+        ${title},
+        ${postDate || null},
+        ${contentCreatedAt || null},
+        ${interactionType},
+        ${interactionParentStatusId},
+        ${interactionParentAuthorHandle},
+        ${interactionDetectionMethod},
+        ${replyTargetHandles},
+        ${isReplyToOther},
+        ${sql.json(metadata)}
+      )
+      on conflict (author_normalized, status_id)
+      do update set
+        author = excluded.author,
+        author_handle = excluded.author_handle,
+        source_uri = excluded.source_uri,
+        source_uri_normalized = excluded.source_uri_normalized,
+        title = excluded.title,
+        post_date = excluded.post_date,
+        content_created_at = excluded.content_created_at,
+        interaction_type = excluded.interaction_type,
+        interaction_parent_status_id = excluded.interaction_parent_status_id,
+        interaction_parent_author_handle = excluded.interaction_parent_author_handle,
+        interaction_detection_method = excluded.interaction_detection_method,
+        reply_target_handles = excluded.reply_target_handles,
+        is_reply_to_other = excluded.is_reply_to_other,
+        metadata = excluded.metadata,
+        updated_at = now()
+    `;
+  }
+}
+
+export async function loadAuthorRagConsumptionSummaryFromDb(): Promise<AuthorRagConsumptionSummaryRow[]> {
+  const sql = requirePostgresSql();
+  type SummaryRow = {
+    authorNormalized: string;
+    author: string | null;
+    records: number | null;
+    uniqueSources: number | null;
+    publishDateFrom: string | null;
+    publishDateTo: string | null;
+    contentCreatedAtFrom: string | null;
+    contentCreatedAtTo: string | null;
+    indexedAtFrom: string | null;
+    indexedAtTo: string | null;
+    uniquePublishDates: number | null;
+    missingDateFields: number | null;
+  };
+
+  const mapRows = (rows: SummaryRow[]): AuthorRagConsumptionSummaryRow[] => {
+    return rows
+      .map((row) => ({
+        authorNormalized: normalizeAuthorKey(row.authorNormalized),
+        author: normalizeWhitespace(row.author),
+        records: Number(row.records) || 0,
+        uniqueSources: Number(row.uniqueSources) || 0,
+        publishDateFrom: normalizeWhitespace(row.publishDateFrom),
+        publishDateTo: normalizeWhitespace(row.publishDateTo),
+        contentCreatedAtFrom: normalizeIsoDateTime(row.contentCreatedAtFrom),
+        contentCreatedAtTo: normalizeIsoDateTime(row.contentCreatedAtTo),
+        indexedAtFrom: normalizeIsoDateTime(row.indexedAtFrom),
+        indexedAtTo: normalizeIsoDateTime(row.indexedAtTo),
+        uniquePublishDates: Number(row.uniquePublishDates) || 0,
+        missingDateFields: Number(row.missingDateFields) || 0,
+      }))
+      .filter((row) => Boolean(row.authorNormalized));
+  };
+
+  try {
+    const rows = await sql<SummaryRow[]>`
+      select
+        author_normalized as "authorNormalized",
+        max(author) as "author",
+        count(distinct source_uri_normalized)::int as "records",
+        count(distinct source_uri_normalized)::int as "uniqueSources",
+        min(coalesce(content_created_at::date, post_date, created_at::date))::text as "publishDateFrom",
+        max(coalesce(content_created_at::date, post_date, created_at::date))::text as "publishDateTo",
+        min(content_created_at)::text as "contentCreatedAtFrom",
+        max(content_created_at)::text as "contentCreatedAtTo",
+        min(first_seen_in_rag_at)::text as "indexedAtFrom",
+        max(coalesce(last_seen_in_rag_at, first_seen_in_rag_at))::text as "indexedAtTo",
+        count(distinct coalesce(content_created_at::date, post_date)) filter (
+          where coalesce(content_created_at::date, post_date) is not null
+        )::int as "uniquePublishDates",
+        count(*) filter (where content_created_at is null and post_date is null)::int as "missingDateFields"
+      from tracked_x_posts
+      where is_in_rag = true
+      group by author_normalized
+      order by author_normalized asc
+    `;
+    return mapRows(rows);
+  } catch (error) {
+    if (!isMissingColumnError(error, ["is_in_rag", "first_seen_in_rag_at", "last_seen_in_rag_at"])) {
+      throw error;
+    }
+
+    const rows = await sql<SummaryRow[]>`
+      select
+        author_normalized as "authorNormalized",
+        max(author) as "author",
+        count(distinct source_uri_normalized)::int as "records",
+        count(distinct source_uri_normalized)::int as "uniqueSources",
+        min(coalesce(content_created_at::date, post_date, created_at::date))::text as "publishDateFrom",
+        max(coalesce(content_created_at::date, post_date, created_at::date))::text as "publishDateTo",
+        min(content_created_at)::text as "contentCreatedAtFrom",
+        max(content_created_at)::text as "contentCreatedAtTo",
+        min(created_at)::text as "indexedAtFrom",
+        max(created_at)::text as "indexedAtTo",
+        count(distinct coalesce(content_created_at::date, post_date)) filter (
+          where coalesce(content_created_at::date, post_date) is not null
+        )::int as "uniquePublishDates",
+        count(*) filter (where content_created_at is null and post_date is null)::int as "missingDateFields"
+      from tracked_x_posts
+      group by author_normalized
+      order by author_normalized asc
+    `;
+    return mapRows(rows);
+  }
 }
 
 export async function loadAuthorRepliesReportFromDb(params: {
