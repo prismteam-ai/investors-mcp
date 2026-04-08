@@ -66,6 +66,7 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
   const labels = metricLabels(initialTab);
   const headers = tableHeaders(initialTab);
   const skeletonRowCount = 25;
+  const metricsClassName = initialTab === "replies" ? styles.replyMetrics : styles.metrics;
   const tableClassName =
     initialTab === "authors"
       ? `${styles.table} ${styles.authorsTable}`
@@ -120,7 +121,7 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
         </label>
       </section>
 
-      <section className={styles.metrics}>
+      <section className={metricsClassName}>
         {labels.map((label) => (
           <article key={label}>
             <h2>{label}</h2>
@@ -139,6 +140,7 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
                 <div className={`${styles.skeletonField} ${styles.skeletonPulse}`} />
                 <div className={`${styles.skeletonButton} ${styles.skeletonPulse}`} />
               </div>
+              <div className={`${styles.replyActivityGraphSkeleton} ${styles.skeletonPulse}`} />
               <div className={styles.replyActivityCards}>
                 {["Posts", "Replies"].map((label) => (
                   <article key={label} className={styles.replyActivityCard}>

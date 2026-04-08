@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import styles from "./reporting-dashboard.module.css";
@@ -47,6 +47,11 @@ type DailyReplyActivity = {
   date: string;
   posts: number;
   replies: number;
+};
+
+type DailyReplyActivityChartPoint = DailyReplyActivity & {
+  dayLabel: string;
+  shortDateLabel: string;
 };
 
 type ReplyActivityEvent = {
@@ -325,6 +330,24 @@ function formatLocalIsoDate(value: string): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+function formatIsoWeekdayLabel(value: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: "UTC" }).format(date);
+}
+
+function formatIsoMonthDayLabel(value: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(undefined, {
+    month: "numeric",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(date);
 }
 
 function formatSkipReason(value?: string): string {
@@ -1501,6 +1524,32 @@ export function ReportingDashboard({
     );
   }, [dailyReplyActivityByDate, latestReplyActivityDate, selectedReplyDate]);
 
+  const lastSevenReplyActivity = useMemo<DailyReplyActivityChartPoint[]>(() => {
+    if (!latestReplyActivityDate) return [];
+    const byDate = new Map(dailyReplyActivityRows.map((row) => [row.date, row]));
+    const rows: DailyReplyActivityChartPoint[] = [];
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const date = shiftIsoDate(latestReplyActivityDate, -offset);
+      if (!date) continue;
+      const matched = byDate.get(date);
+      rows.push({
+        date,
+        posts: matched?.posts ?? 0,
+        replies: matched?.replies ?? 0,
+        dayLabel: formatIsoWeekdayLabel(date),
+        shortDateLabel: formatIsoMonthDayLabel(date),
+      });
+    }
+    return rows;
+  }, [dailyReplyActivityRows, latestReplyActivityDate]);
+
+  const lastSevenReplyActivityMax = useMemo(() => {
+    return lastSevenReplyActivity.reduce(
+      (max, row) => Math.max(max, row.posts, row.replies),
+      0
+    );
+  }, [lastSevenReplyActivity]);
+
   const canGoToPreviousReplyDate = Boolean(
     selectedReplyActivity?.date && oldestReplyActivityDate && selectedReplyActivity.date > oldestReplyActivityDate
   );
@@ -1862,6 +1911,81 @@ export function ReportingDashboard({
                     </button>
                   </div>
                 </label>
+                {lastSevenReplyActivity.length ? (
+                  <div className={styles.replyActivityGraph}>
+                    <div className={styles.replyActivityGraphHeader}>
+                      <h4 className={styles.replyActivityGraphTitle}>
+                        Posts and Replies by Day (Last 7 Days)
+                      </h4>
+                      <div className={styles.replyActivityGraphLegend} aria-hidden="true">
+                        <span className={styles.replyActivityGraphLegendItem}>
+                          <span
+                            className={`${styles.replyActivityGraphLegendSwatch} ${styles.replyActivityGraphLegendPosts}`}
+                          />
+                          Posts
+                        </span>
+                        <span className={styles.replyActivityGraphLegendItem}>
+                          <span
+                            className={`${styles.replyActivityGraphLegendSwatch} ${styles.replyActivityGraphLegendReplies}`}
+                          />
+                          Replies
+                        </span>
+                      </div>
+                    </div>
+                    <div className={styles.replyActivityGraphScroll}>
+                      <div
+                        className={styles.replyActivityGraphGrid}
+                        role="img"
+                        aria-label="Posts and replies by day for the last seven days"
+                      >
+                        {lastSevenReplyActivity.map((row) => {
+                          const postsBarHeight = lastSevenReplyActivityMax
+                            ? Math.max(
+                                (row.posts / lastSevenReplyActivityMax) * 100,
+                                row.posts > 0 ? 8 : 2
+                              )
+                            : 2;
+                          const repliesBarHeight = lastSevenReplyActivityMax
+                            ? Math.max(
+                                (row.replies / lastSevenReplyActivityMax) * 100,
+                                row.replies > 0 ? 8 : 2
+                              )
+                            : 2;
+                          const postsBarStyle: CSSProperties = { height: `${postsBarHeight}%` };
+                          const repliesBarStyle: CSSProperties = { height: `${repliesBarHeight}%` };
+                          return (
+                            <div key={row.date} className={styles.replyActivityGraphDay}>
+                              <div className={styles.replyActivityGraphBars}>
+                                <span
+                                  className={`${styles.replyActivityGraphBar} ${styles.replyActivityGraphBarPosts} ${
+                                    row.posts === 0 ? styles.replyActivityGraphBarZero : ""
+                                  }`}
+                                  style={postsBarStyle}
+                                  title={`Posts on ${row.date}: ${row.posts}`}
+                                />
+                                <span
+                                  className={`${styles.replyActivityGraphBar} ${styles.replyActivityGraphBarReplies} ${
+                                    row.replies === 0 ? styles.replyActivityGraphBarZero : ""
+                                  }`}
+                                  style={repliesBarStyle}
+                                  title={`Replies on ${row.date}: ${row.replies}`}
+                                />
+                              </div>
+                              <div className={styles.replyActivityGraphCounts}>
+                                <span>{row.posts}</span>
+                                <span>{row.replies}</span>
+                              </div>
+                              <div className={styles.replyActivityGraphDate}>
+                                <span>{row.dayLabel}</span>
+                                <span>{row.shortDateLabel}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
                 <div className={styles.replyActivityCards}>
                   <article className={styles.replyActivityCard}>
                     <h4>Posts</h4>
