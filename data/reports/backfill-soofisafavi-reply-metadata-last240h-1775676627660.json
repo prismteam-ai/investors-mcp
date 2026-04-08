@@ -1,0 +1,115 @@
+{
+  "startedAt": "2026-04-08T19:29:58.814Z",
+  "finishedAt": "2026-04-08T19:30:27.660Z",
+  "dryRun": false,
+  "author": "soofisafavi",
+  "windowHours": 240,
+  "cutoffIso": "2026-03-29T19:29:58.814Z",
+  "totals": {
+    "listedBlobs": 595,
+    "candidatePosts": 35,
+    "uniqueStatusIds": 35,
+    "updated": 11,
+    "unchanged": 24,
+    "missingFromX": 0,
+    "writeErrors": 0
+  },
+  "skipped": {
+    "nonJson": 0,
+    "nonPost": 204,
+    "noTimestamp": 0,
+    "olderThanWindow": 356,
+    "noStatusId": 0,
+    "fetchError": 0
+  },
+  "changedRows": [
+    {
+      "pathname": "investors/soofisafavi/post-67V4mbKJDcvfsJqzZlYhwWsp6MxOjs.json",
+      "sourceUri": "https://x.com/ssafavi/status/2041283367510167699",
+      "statusId": "2041283367510167699",
+      "interactionType": "reply",
+      "parentStatusId": "2040880146639667207",
+      "parentAuthorHandle": "branche_sc"
+    },
+    {
+      "pathname": "investors/soofisafavi/post-9G8tcaavs8B6gOcLRV9hFfIBE4uSiz.json",
+      "sourceUri": "https://x.com/ssafavi/status/2041278471662702594",
+      "statusId": "2041278471662702594",
+      "interactionType": "reply",
+      "parentStatusId": "2040795277385466294",
+      "parentAuthorHandle": "toly"
+    },
+    {
+      "pathname": "investors/soofisafavi/post-9phr3pCTHjsNcpDvImWEa0NtIVOHr7.json",
+      "sourceUri": "https://x.com/ssafavi/status/2039472173660676238",
+      "statusId": "2039472173660676238",
+      "interactionType": "reply",
+      "parentStatusId": "2039472052717912255",
+      "parentAuthorHandle": "ssafavi"
+    },
+    {
+      "pathname": "investors/soofisafavi/post-F8m5CCvqyceqSPHihvIGcBQOXSzfdn.json",
+      "sourceUri": "https://x.com/ssafavi/status/2041537349042212982",
+      "statusId": "2041537349042212982",
+      "interactionType": "reply",
+      "parentStatusId": "2041265590942220459",
+      "parentAuthorHandle": "katiemiller"
+    },
+    {
+      "pathname": "investors/soofisafavi/post-JvbacsiKDZco0mJbedQ0v1hevsyM7S.json",
+      "sourceUri": "https://x.com/ssafavi/status/2041304168632345036",
+      "statusId": "2041304168632345036",
+      "interactionType": "reply",
+      "parentStatusId": "2040187833651023906",
+      "parentAuthorHandle": "geoffreywoo"
+    },
+    {
+      "pathname": "investors/soofisafavi/post-OdzUpkr1RmiIZz6eO2RdlwUBZ3fdpf.json",
+      "sourceUri": "https://x.com/ssafavi/status/2041678840519671974",
+      "statusId": "2041678840519671974",
+      "interactionType": "reply",
+      "parentStatusId": "2041218797990994057",
+      "parentAuthorHandle": "a16z"
+    },
+    {
+      "pathname": "investors/soofisafavi/post-T2yV6yY1D9csIAwzYanbbJ3ADzadU3.json",
+      "sourceUri": "https://x.com/ssafavi/status/2041288704040550512",
+      "statusId": "2041288704040550512",
+      "interactionType": "reply",
+      "parentStatusId": "2040919227641856307",
+      "parentAuthorHandle": "pmarca"
+    },
+    {
+      "pathname": "investors/soofisafavi/post-Uf8xrFkxxhqEgNCfGyYUy3uOO1C2Kc.json",
+      "sourceUri": "https://x.com/ssafavi/status/2039824206872137875",
+      "statusId": "2039824206872137875",
+      "interactionType": "reply",
+      "parentStatusId": "2039390294857126373",
+      "parentAuthorHandle": "alekslarsen"
+    },
+    {
+      "pathname": "investors/soofisafavi/post-XA8NtZqHKKPQaHF0HEQINTN1cBeNvu.json",
+      "sourceUri": "https://x.com/ssafavi/status/2041487402485887122",
+      "statusId": "2041487402485887122",
+      "interactionType": "reply",
+      "parentStatusId": "2039037165079089160",
+      "parentAuthorHandle": "rohanpaul_ai"
+    },
+    {
+      "pathname": "investors/soofisafavi/post-ht5rjKIhr8JdcQZbzZCe5hYSyDpaR4.json",
+      "sourceUri": "https://x.com/ssafavi/status/2041687312120402150",
+      "statusId": "2041687312120402150",
+      "interactionType": "reply",
+      "parentStatusId": "2040606900308570400",
+      "parentAuthorHandle": "danrobinson"
+    },
+    {
+      "pathname": "investors/soofisafavi/post-kY60P1kashvU9EJ7n9pbF7DKclSl3b.json",
+      "sourceUri": "https://x.com/ssafavi/status/2039820882017927530",
+      "statusId": "2039820882017927530",
+      "interactionType": "quote",
+      "parentStatusId": "2039390294857126373",
+      "parentAuthorHandle": "alekslarsen"
+    }
+  ]
+}

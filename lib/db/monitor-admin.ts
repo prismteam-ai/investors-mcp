@@ -40,6 +40,69 @@ export type MonitorRunRecord<T extends JsonValue = JsonObject> = {
   createdAt: string;
 };
 
+export type TrackedXPostInteractionType = "original" | "reply" | "quote" | "repost" | "unknown" | "";
+
+export type TrackedXPostDetectionMethod = "x_api_metadata" | "heuristic" | "";
+
+export type TrackedXPostUpsertInput = {
+  authorNormalized: string;
+  author: string;
+  authorHandle: string;
+  sourceUri: string;
+  statusId: string;
+  title?: string;
+  postDate?: string;
+  contentCreatedAt?: string;
+  interactionType?: TrackedXPostInteractionType;
+  interactionParentStatusId?: string;
+  interactionParentAuthorHandle?: string;
+  interactionDetectionMethod?: TrackedXPostDetectionMethod;
+  replyTargetHandles?: string[];
+  isReplyToOther?: boolean;
+  metadata?: JsonValue;
+};
+
+export type AuthorRepliesDailyActivityRecord = {
+  date: string;
+  posts: number;
+  replies: number;
+};
+
+export type AuthorRepliesActivityEventRecord = {
+  activityAt: string;
+  isReply: boolean;
+};
+
+export type AuthorRepliesByHandleEventRecord = {
+  handle: string;
+  activityAt: string;
+};
+
+export type AuthorReplyTargetRecord = {
+  handle: string;
+  knownAuthor: string;
+  replyRecords: number;
+  firstReplyDate: string;
+  lastReplyDate: string;
+  sourceExamples: string[];
+};
+
+export type AuthorRepliesReportRecord = {
+  generatedAt: string;
+  author: string;
+  prefix: string;
+  totals: {
+    scannedRecords: number;
+    replyRecords: number;
+    uniqueReplyTargets: number;
+    fetchErrors: number;
+  };
+  dailyActivity: AuthorRepliesDailyActivityRecord[];
+  activityEvents: AuthorRepliesActivityEventRecord[];
+  replyActivityEvents: AuthorRepliesByHandleEventRecord[];
+  replies: AuthorReplyTargetRecord[];
+};
+
 type AliasType = "author" | "handle";
 
 type ManagedAuthorBaseRow = {
@@ -112,6 +175,59 @@ function normalizeAliases(values: unknown[], type: AliasType, primary: string): 
     if (!clean || !normalized || normalized === normalizedPrimary || seen.has(normalized)) continue;
     seen.add(normalized);
     out.push(clean);
+  }
+
+  return out;
+}
+
+function normalizeIsoDate(value: unknown): string {
+  const normalized = normalizeWhitespace(value);
+  if (!normalized) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return normalized;
+  const parsed = Date.parse(normalized);
+  if (Number.isNaN(parsed)) return "";
+  return new Date(parsed).toISOString().slice(0, 10);
+}
+
+function normalizeIsoDateTime(value: unknown): string {
+  const normalized = normalizeWhitespace(value);
+  if (!normalized) return "";
+  const parsed = Date.parse(normalized);
+  if (Number.isNaN(parsed)) return "";
+  return new Date(parsed).toISOString();
+}
+
+function normalizeTrackedInteractionType(value: unknown): TrackedXPostInteractionType {
+  const normalized = normalizeWhitespace(value).toLowerCase();
+  if (
+    normalized === "original" ||
+    normalized === "reply" ||
+    normalized === "quote" ||
+    normalized === "repost" ||
+    normalized === "unknown"
+  ) {
+    return normalized;
+  }
+  return "";
+}
+
+function normalizeTrackedDetectionMethod(value: unknown): TrackedXPostDetectionMethod {
+  const normalized = normalizeWhitespace(value).toLowerCase();
+  if (normalized === "x_api_metadata" || normalized === "heuristic") {
+    return normalized;
+  }
+  return "";
+}
+
+function normalizeReplyTargetHandles(values: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+
+  for (const value of values) {
+    const handle = normalizeHandle(value);
+    if (!handle || seen.has(handle)) continue;
+    seen.add(handle);
+    out.push(handle);
   }
 
   return out;
@@ -775,4 +891,214 @@ export async function listRecentMonitorRunsFromDb<T extends JsonValue = JsonObje
     order by started_at desc
     limit ${Math.max(1, Math.min(limit, 2000))}
   `;
+}
+
+export async function upsertTrackedXPostInDb(input: TrackedXPostUpsertInput): Promise<void> {
+  const sql = requirePostgresSql();
+  const authorNormalized = normalizeAuthorKey(input.authorNormalized);
+  const author = normalizeWhitespace(input.author);
+  const authorHandle = normalizeHandle(input.authorHandle);
+  const sourceUri = normalizeWhitespace(input.sourceUri);
+  const sourceUriNormalized = sourceUri.toLowerCase();
+  const statusId = normalizeWhitespace(input.statusId);
+
+  if (!authorNormalized) throw new Error("Tracked X post authorNormalized is required.");
+  if (!author) throw new Error("Tracked X post author is required.");
+  if (!authorHandle) throw new Error("Tracked X post authorHandle is required.");
+  if (!sourceUri) throw new Error("Tracked X post sourceUri is required.");
+  if (!statusId) throw new Error("Tracked X post statusId is required.");
+
+  const title = normalizeWhitespace(input.title);
+  const postDate = normalizeIsoDate(input.postDate);
+  const contentCreatedAt = normalizeIsoDateTime(input.contentCreatedAt);
+  const interactionType = normalizeTrackedInteractionType(input.interactionType);
+  const interactionParentStatusId = normalizeWhitespace(input.interactionParentStatusId);
+  const interactionParentAuthorHandle = normalizeHandle(input.interactionParentAuthorHandle);
+  const interactionDetectionMethod = normalizeTrackedDetectionMethod(input.interactionDetectionMethod);
+  const replyTargetHandles = normalizeReplyTargetHandles(input.replyTargetHandles || []);
+  const isReplyToOther = Boolean(input.isReplyToOther);
+  const metadata =
+    input.metadata && typeof input.metadata === "object" ? input.metadata : ({} as JsonValue);
+
+  await sql`
+    insert into tracked_x_posts (
+      author_normalized,
+      author,
+      author_handle,
+      source_uri,
+      source_uri_normalized,
+      status_id,
+      title,
+      post_date,
+      content_created_at,
+      interaction_type,
+      interaction_parent_status_id,
+      interaction_parent_author_handle,
+      interaction_detection_method,
+      reply_target_handles,
+      is_reply_to_other,
+      metadata
+    ) values (
+      ${authorNormalized},
+      ${author},
+      ${authorHandle},
+      ${sourceUri},
+      ${sourceUriNormalized},
+      ${statusId},
+      ${title},
+      ${postDate || null},
+      ${contentCreatedAt || null},
+      ${interactionType},
+      ${interactionParentStatusId},
+      ${interactionParentAuthorHandle},
+      ${interactionDetectionMethod},
+      ${replyTargetHandles},
+      ${isReplyToOther},
+      ${sql.json(metadata)}
+    )
+    on conflict (author_normalized, status_id)
+    do update set
+      author = excluded.author,
+      author_handle = excluded.author_handle,
+      source_uri = excluded.source_uri,
+      source_uri_normalized = excluded.source_uri_normalized,
+      title = excluded.title,
+      post_date = excluded.post_date,
+      content_created_at = excluded.content_created_at,
+      interaction_type = excluded.interaction_type,
+      interaction_parent_status_id = excluded.interaction_parent_status_id,
+      interaction_parent_author_handle = excluded.interaction_parent_author_handle,
+      interaction_detection_method = excluded.interaction_detection_method,
+      reply_target_handles = excluded.reply_target_handles,
+      is_reply_to_other = excluded.is_reply_to_other,
+      metadata = excluded.metadata,
+      updated_at = now()
+  `;
+}
+
+export async function loadAuthorRepliesReportFromDb(params: {
+  authorNormalized: string;
+  author?: string;
+  prefix?: string;
+}): Promise<AuthorRepliesReportRecord | null> {
+  const sql = requirePostgresSql();
+  const authorNormalized = normalizeAuthorKey(params.authorNormalized);
+  if (!authorNormalized) return null;
+
+  const totalsRows = await sql<
+    Array<{
+      author: string | null;
+      scannedRecords: number;
+      replyRecords: number;
+      uniqueReplyTargets: number;
+    }>
+  >`
+    with reply_targets as (
+      select distinct target.handle
+      from tracked_x_posts
+      cross join lateral unnest(reply_target_handles) as target(handle)
+      where author_normalized = ${authorNormalized}
+    )
+    select
+      max(author) as "author",
+      count(*)::int as "scannedRecords",
+      count(*) filter (where is_reply_to_other)::int as "replyRecords",
+      coalesce((select count(*)::int from reply_targets), 0)::int as "uniqueReplyTargets"
+    from tracked_x_posts
+    where author_normalized = ${authorNormalized}
+  `;
+
+  const totalsRow = totalsRows[0];
+  if (!totalsRow || totalsRow.scannedRecords === 0) return null;
+
+  const dailyActivity = await sql<AuthorRepliesDailyActivityRecord[]>`
+    select
+      coalesce(content_created_at::date, post_date, created_at::date)::text as "date",
+      count(*) filter (where not is_reply_to_other)::int as "posts",
+      count(*) filter (where is_reply_to_other)::int as "replies"
+    from tracked_x_posts
+    where author_normalized = ${authorNormalized}
+    group by 1
+    order by 1 desc
+  `;
+
+  const replies = await sql<
+    Array<{
+      handle: string;
+      replyRecords: number;
+      firstReplyDate: string;
+      lastReplyDate: string;
+      sourceExamples: string[] | null;
+    }>
+  >`
+    select
+      target.handle as "handle",
+      count(*)::int as "replyRecords",
+      min(coalesce(content_created_at::date, post_date, created_at::date))::text as "firstReplyDate",
+      max(coalesce(content_created_at::date, post_date, created_at::date))::text as "lastReplyDate",
+      array_remove(array_agg(distinct source_uri), null) as "sourceExamples"
+    from tracked_x_posts
+    cross join lateral unnest(reply_target_handles) as target(handle)
+    where author_normalized = ${authorNormalized}
+      and is_reply_to_other = true
+    group by target.handle
+    order by count(*) desc, target.handle asc
+  `;
+
+  const activityEvents = await sql<AuthorRepliesActivityEventRecord[]>`
+    select
+      coalesce(content_created_at, (post_date::timestamp at time zone 'UTC'), created_at)::text as "activityAt",
+      is_reply_to_other as "isReply"
+    from tracked_x_posts
+    where author_normalized = ${authorNormalized}
+  `;
+
+  const replyActivityEvents = await sql<AuthorRepliesByHandleEventRecord[]>`
+    select
+      target.handle as "handle",
+      coalesce(content_created_at, (post_date::timestamp at time zone 'UTC'), created_at)::text as "activityAt"
+    from tracked_x_posts
+    cross join lateral unnest(reply_target_handles) as target(handle)
+    where author_normalized = ${authorNormalized}
+      and is_reply_to_other = true
+  `;
+
+  return {
+    generatedAt: new Date().toISOString(),
+    author: normalizeWhitespace(totalsRow.author) || normalizeWhitespace(params.author),
+    prefix: normalizeWhitespace(params.prefix),
+    totals: {
+      scannedRecords: Number(totalsRow.scannedRecords) || 0,
+      replyRecords: Number(totalsRow.replyRecords) || 0,
+      uniqueReplyTargets: Number(totalsRow.uniqueReplyTargets) || 0,
+      fetchErrors: 0,
+    },
+    dailyActivity: dailyActivity.map((row) => ({
+      date: normalizeWhitespace(row.date),
+      posts: Number(row.posts) || 0,
+      replies: Number(row.replies) || 0,
+    })),
+    activityEvents: activityEvents
+      .map((row) => ({
+        activityAt: normalizeIsoDateTime(row.activityAt),
+        isReply: Boolean(row.isReply),
+      }))
+      .filter((row) => Boolean(row.activityAt)),
+    replyActivityEvents: replyActivityEvents
+      .map((row) => ({
+        handle: normalizeHandle(row.handle),
+        activityAt: normalizeIsoDateTime(row.activityAt),
+      }))
+      .filter((row) => Boolean(row.handle) && Boolean(row.activityAt)),
+    replies: replies.map((row) => ({
+      handle: normalizeHandle(row.handle),
+      knownAuthor: "",
+      replyRecords: Number(row.replyRecords) || 0,
+      firstReplyDate: normalizeWhitespace(row.firstReplyDate),
+      lastReplyDate: normalizeWhitespace(row.lastReplyDate),
+      sourceExamples: Array.isArray(row.sourceExamples)
+        ? row.sourceExamples.map((value) => normalizeWhitespace(value)).filter(Boolean)
+        : [],
+    })),
+  };
 }

@@ -1,0 +1,392 @@
+{
+  "ok": true,
+  "startedAt": "2026-03-11T19:51:08.964Z",
+  "finishedAt": "2026-03-11T19:51:32.093Z",
+  "dryRun": false,
+  "backfill": true,
+  "ingestToRag": true,
+  "forceRun": true,
+  "batchSizeRequested": 1,
+  "maxPostsPerAuthor": 20,
+  "topK": 4,
+  "pollIntervalMinutes": 5,
+  "processedAuthorCount": 1,
+  "processedAuthors": [
+    {
+      "author": "Alana Levin",
+      "handle": "AlanaDLevin",
+      "fetchedPosts": 19,
+      "newPostsDetected": 19,
+      "skippedAsBootstrap": false,
+      "processedPosts": [
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2028844329926611050",
+          "statusId": "2028844329926611050",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2029297119580790904",
+          "statusId": "2029297119580790904",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2029297211369009578",
+          "statusId": "2029297211369009578",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2029566975857332438",
+          "statusId": "2029566975857332438",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2029756176183721987",
+          "statusId": "2029756176183721987",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2029936722063003736",
+          "statusId": "2029936722063003736",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2029938241512616290",
+          "statusId": "2029938241512616290",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2029939104691941604",
+          "statusId": "2029939104691941604",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2029944493995118668",
+          "statusId": "2029944493995118668",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2030293302281482351",
+          "statusId": "2030293302281482351",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2030299251213733897",
+          "statusId": "2030299251213733897",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2030317595765686405",
+          "statusId": "2030317595765686405",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2030691589115257124",
+          "statusId": "2030691589115257124",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2030988770565149030",
+          "statusId": "2030988770565149030",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2031041789813989741",
+          "statusId": "2031041789813989741",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2031042218069238129",
+          "statusId": "2031042218069238129",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2031095785257906479",
+          "statusId": "2031095785257906479",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2031140546975060395",
+          "statusId": "2031140546975060395",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2031364156838826484",
+          "statusId": "2031364156838826484",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Alana Levin",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/stripe/status/2026294241450979364",
+          "statusId": "2026294241450979364",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Stripe",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2027423006817996825",
+          "statusId": "2027423006817996825",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/robinhoodapp/status/2022378336467718157",
+          "statusId": "2022378336467718157",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Robinhood",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/masonnystrom/status/2029288394187260181",
+          "statusId": "2029288394187260181",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mason Nystrom",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/star_okx/status/2029545290156716409",
+          "statusId": "2029545290156716409",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Star_OKX",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/bearlyai/status/2029685808308027644",
+          "statusId": "2029685808308027644",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Bearly AI",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jameschristoph/status/2029937321424933280",
+          "statusId": "2029937321424933280",
+          "ingestedToRag": true,
+          "ingestedAuthor": "James Christoph",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jameschristoph/status/2029938668287201293",
+          "statusId": "2029938668287201293",
+          "ingestedToRag": true,
+          "ingestedAuthor": "James Christoph",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/mparmstrong/status/2029940788793073740",
+          "statusId": "2029940788793073740",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mike 💪",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/alanadlevin/status/2028844329926611050",
+          "statusId": "2028844329926611050",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Alana Levin",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/mattturck/status/2029986462456832103",
+          "statusId": "2029986462456832103",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Matt Turck",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/jack_raines/status/2030863704867086394",
+          "statusId": "2030863704867086394",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jack Raines",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/pythianism/status/2031035693489893615",
+          "statusId": "2031035693489893615",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Vance Spencer",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/anay_sim/status/2031131550054813937",
+          "statusId": "2031131550054813937",
+          "ingestedToRag": true,
+          "ingestedAuthor": "anay",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        }
+      ]
+    }
+  ],
+  "stateBlobPath": "automation/x-monitor-state/1773258691874.json",
+  "runBlobPath": "automation/x-monitor-runs/1773258692093.json"
+}

@@ -1,0 +1,36 @@
+{
+  "startedAt": "2026-03-11T20:21:24.737Z",
+  "finishedAt": "2026-03-11T20:21:27.812Z",
+  "dryRun": false,
+  "authorFilter": "breckstodghill",
+  "totals": {
+    "scanned": 103,
+    "alreadyCanonical": 103,
+    "converted": 0,
+    "unresolved": 0
+  },
+  "authors": [
+    {
+      "author": "breckstodghill",
+      "scanned": 103,
+      "alreadyCanonical": 103,
+      "converted": 0,
+      "unresolved": 0,
+      "ready": true
+    }
+  ],
+  "markers": [
+    {
+      "markerPath": "investors/breckstodghill/_schema-v2-ready.json",
+      "version": 2,
+      "author": "breckstodghill",
+      "ready": true,
+      "updatedAt": "2026-03-11T20:21:27.563Z",
+      "scanned": 103,
+      "alreadyCanonical": 103,
+      "converted": 0,
+      "unresolved": 0
+    }
+  ],
+  "failures": []
+}

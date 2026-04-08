@@ -1,0 +1,1742 @@
+{
+  "generatedAt": "2026-03-11T19:15:27.392Z",
+  "dryRun": false,
+  "origin": "https://investors-mcp.vercel.app",
+  "prefix": "investors/jessewalden/",
+  "totals": {
+    "sourceGroups": 85,
+    "groupsNeedingMigration": 82,
+    "segmentsCreated": 82,
+    "legacyVectorsDeleted": 82,
+    "legacyBlobsDeleted": 82,
+    "groupsFailed": 0,
+    "groupsSkipped": 3,
+    "articleGroups": 0,
+    "articleGroupsEnriched": 0,
+    "articleGroupsWithFullFetchMiss": 0
+  },
+  "groups": [
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2028893844415160594",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-0Bv3oksUYDpWhMETg8jstVjvUkAepW.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2019816265456709900",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-0MEcIrRVJ7QLmFGq6oHRefAS7nN4MN.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022319353019138265",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-0yLhA2WbeS0iSQsNDv2E02snsQvWpn.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2024545334110654499",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-0zURDvIWdE6gDzFgAdFJMATKkuPni0.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2016640940614549714",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-1q0LU7ODhW74MZBiVThp6bEZyYhae5.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2011852228257083828",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-2gy6E43HE1YrjGH6XszZdueO6WyRHR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2019413749392896320",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-3UENfS2j9uBmCnHShVAMhgWRao1LvR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2026354574047514752",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-3i9mrgyKmydrehJi2CzV2oio2Ir4Xv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2019550167364690153",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-3illun5N0OeXhR6ccGWzkgrot3p7gp.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2026779497031221492",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-5QJaK1fiq7IoFQcodDhrXySa93eKyt.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2010757849618456981",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-5WKPXu4fsUm5QrQQelTJt4nXsqf4r2.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2011527505287794835",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-6UMQxG6LD2qsWzHQ91bIUQY0nFEYLI.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2020589311373296118",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-7YaTiPlhVDp4oZxnkf6VW9raEMarV2.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022414713477570672",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-7qJBz2PL7HxLYZBfpHU9tLoXz5Gwgk.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2011884710268649573",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-8CyNutXeLxI6zXYjMKUimssyFkOO0P.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2019971496219931011",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-9LzN60q4AX0p4qwJ91V8AGLBDqx8ss.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022307145488933153",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-9V3p25kFYjNw0cQbkOTNkgUUnldwK3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2010899340920046059",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-9gds9Txf0Metmobg6IjUsAqaQPQueJ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2029572563693711826",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-BZFow7taG455N4WYrUSd4Ix9Cq5pWk.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2028883929852248303",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-CTvST8KTttRXhgHX9EPdTNAxz9pDFY.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2011476479700336752",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-DjIhwJ0IGwgrEyam5Sr6eQnP5cGrJ5.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022318290094465410",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-EzynPMi38rnJgs7UN6y0G2bVnR4kIM.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2029688271391825925",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-FuD8DdS8pwip1ryFPJAEe0e6xdXhbq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2019228819669020944",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-GScRHv65vLLeywwppWJbAmwjVabS7w.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022355710835667067",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-GV9lfIATBKXEL9dzxCON6zfSkXk2ZL.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2014821412339323114",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-I3fo06BD5RCznqaqnoqDgQdokj8rwW.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022850539013181727",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-JSu6DLojAX1o2VPKczSPS0MfXQkE2o.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2011056769938620698",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-MDFLsOs57R32F04uPtORMNOEFFfYpy.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2024123599854928181",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-MbH4yucWZJ0VBqDRK6x8HGmsjqbYVx.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2018340856915263674",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-MiL2E3MXZKClgQk9oVgpPwMEvCuKDa.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2019413746914042248",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-N7PghjqWHjcY6SukHbOFDaSsAKUQjl.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2028884107267039330",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-NqWUAXHsJzXrT2zVLW3WrtR7RZhQdn.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2023210734251851894",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-OD7M3hYYXZTASrQTKQSriRpcgH5i96.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2030002900169109834",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-OTZanVeqznaVDY9Dnj4nxGMvX1Fxis.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2021719985786069425",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-OXUdL6iFpzS6839oTY0lV1o87e4WEX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2010799854977782252",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-P4zGlkf5LfAmLD7m08LEAcA8RbY18G.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022328691838386360",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-PZziZV27cxxYSFcE8TLuGTz1gbMTXw.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022291132080644339",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-Pe9m5m45U59YhynpKu5AX3vEUUdfRv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2019817688936165450",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-Pvj46AX75W5h2u4CWkagwmK1Uswypi.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022647061913702737",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-Q5Y57EwIwrKVdgRgRWkrCuC4F0wXNQ.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2024108883673764214",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-QotEKtongK4zQrDeBGDCgYjPW0mT2i.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2020676392686690530",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-SMWG251QZ8ZMmTEVST4P6l9EMu4mE4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022317858831909018",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-TCfmZgLG8SyUTnBYB7vhVNybydSSBb.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2011828951102935313",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-UGj6gAE44BdT1F2kXxx3JzBXO6MWT9.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2016394508343378151",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-UhV2Nl8WaQ8GQKmZv2sZ6j1lSjA5FF.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022304151942615188",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-Uk8WlWfYdcw08cFe2dsLwXAXbjpLr3.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022395296433737910",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-YMP7cmYytyYgtUkrHe4lVGDc5oOU5G.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2021247100512571844",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-a7wzlCaTTQV4YxrK6kYmkb6RP8r3x9.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2014487497644913130",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-aPe5PsTQiYyxI9y9vvYeM0sLroxPHr.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2021247105189179885",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-ai11fKdPE2drJaQhTPEtq9BQB7VZgr.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2024124492889325951",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-bbqUzl3bWcd60WvZs3a59wkCw9gdZR.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2028823310268518800",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-c5M9eD90SSDORIPZEZIZtmE6P9sXQS.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2019819210151514599",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-crKGhxKkZPPIrFyjJqQLmPtiBACfJv.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022698546537832875",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-eT0twmwy5CtvoVMJnGXGCGu9HeNmTE.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2029586911560409307",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-ekPNvRxIAxSNtAYExd2E4lmFj9GUNN.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022698440690479468",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-fTUZx90F5sTXOIZNMsakdv16WnYRvk.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2026285448390217961",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-gb7gsUXs4Q0qPjwPv8kPKUMHy1pPKg.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2017411602413207576",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-gkM0WdDkyQC4keMJUAHPzVapd3WqEh.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2029964053120946510",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-hyZrtOoWSAZrtVJs7VQK9Dm63aP80r.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2021247107097669692",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-iVWOmRah6WyaBRxNXSCq6SZhZyC0VV.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2019819993056280968",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-ih7MxXGcC96tzvoeMqD5KofgMUtJ3E.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2023492006203543969",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-jZv7MMby9SmCvIzOXJ4wy1fsYPNr5Q.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2023862325116383260",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-jpKC8QNyKk27HrRpyarQnPFEs41Xh2.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2021327919855915511",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-kEjAJ7DL4nL8ThUnuCLTBYAoBAVN3f.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2017959027569774964",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-li9uWkOzuTpod0uAUvLtUbhHOQ3vuX.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2023093145328652515",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-ltFLaSMWDv2QDNMwmGeMI97xkvbOVA.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2019413302951174180",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-n8etb3kIjjq5Hx8IbDMMOT2ZZFiO0E.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022416401278124032",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-n9RIc5gBojrq3RQcclx8RjWlIdbOJI.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2028894619086295062",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-oJchBvoNvRH3oB0qjt6pvhWROdeje7.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2021616669446025267",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-pmdKqba2gV9CobU660TvATawMLF3p4.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2019608924501209377",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-q5eV7ev115eL4SbDwsiIR2ohUoDpbj.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2030250182017732650",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-qPvfM6UC35RNqcgfI7v93xUG87HAQE.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2026403372769714643",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-qwpHlbF5CayiJZjFOyKi8dNxcxRMNO.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2024503325660430720",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-ra8C7UUfsvdP2JBr3E2NxCie09TZFT.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022629515810476404",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-u88Zm5XH1ayjIjPv0N3piOacqDN0cN.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2011440976670162959",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-uXdUwHetG7npe2nW76ACVa5J2xEpIw.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2020573509588603204",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-vsmvKP4L3oWoGmQM4BDIp5wVTYlOBq.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022683060651856004",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-vyQMdLZkY2zrCHyYpKqntrOh2xl184.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2018432506777784505",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-xqXwSPKcfKNfHuIPeXgdRholZn27HH.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2011844827789381691",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-y5Cp38UvVmQvS7k2IIQlKBzWl7ekcl.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2022650972456001589",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-yG0RfLnaH1AXA2BBUQOSmtIBeaeesK.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    },
+    {
+      "sourceUri": "https://x.com/jessewldn/status/2008662930494292410",
+      "contentType": "post",
+      "legacyRows": 1,
+      "structuredRows": 0,
+      "missingTargets": 1,
+      "created": [
+        {
+          "segmentType": "post_full",
+          "segmentIndex": 1,
+          "segmentCount": 1
+        }
+      ],
+      "deletedLegacy": [
+        {
+          "pathname": "investors/jessewalden/paragraph-z8q93YCJPwaCmFIBDEQPUuUargUJOa.json"
+        }
+      ],
+      "failed": false,
+      "error": ""
+    }
+  ]
+}

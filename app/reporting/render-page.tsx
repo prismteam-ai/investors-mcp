@@ -4,7 +4,11 @@ import type { ComponentProps } from "react";
 import { list } from "@vercel/blob";
 import fallbackReport from "@/data/reports/ingestion-report.json";
 import { loadManagedWatchAuthors } from "@/lib/automation/watchlist";
-import { listRecentMonitorRunsFromDb, type JsonObject } from "@/lib/db/monitor-admin";
+import {
+  listRecentMonitorRunsFromDb,
+  loadAuthorRepliesReportFromDb,
+  type JsonObject,
+} from "@/lib/db/monitor-admin";
 import { fetchInvestorVectorsByIds } from "@/lib/upstash/vectorIndex";
 import { ReportingDashboard } from "./reporting-dashboard";
 
@@ -145,9 +149,8 @@ function isLikelyAuthoredXPostRecord(
   selfHandle?: string
 ): boolean {
   const inferredSegmentType = inferStructuredSegmentFromBlobPath(pathname, prefix);
-  if (inferredSegmentType === "post_full") return true;
+  if (inferredSegmentType === "post_full" || inferredSegmentType === "article_full") return true;
   if (
-    inferredSegmentType === "article_full" ||
     inferredSegmentType === "article_paragraph" ||
     inferredSegmentType === "schema_marker"
   ) {
@@ -318,6 +321,61 @@ function extractLeadingMentionHandles(content: unknown): string[] {
   return Array.from(new Set(handles));
 }
 
+function normalizeInteractionType(
+  value: unknown
+): "" | "original" | "reply" | "quote" | "repost" | "unknown" {
+  const normalized = normalizeSpace(value).toLowerCase();
+  if (
+    normalized === "original" ||
+    normalized === "reply" ||
+    normalized === "quote" ||
+    normalized === "repost" ||
+    normalized === "unknown"
+  ) {
+    return normalized;
+  }
+  return "";
+}
+
+function classifySoofiReplyRecord(
+  record: {
+    content?: unknown;
+    interactionType?: unknown;
+    interactionParentAuthorHandle?: unknown;
+  },
+  selfHandle: string
+): {
+  isReplyToOther: boolean;
+  targetHandles: string[];
+} {
+  const interactionType = normalizeInteractionType(record.interactionType);
+  const parentAuthorHandle = normalizeSpace(record.interactionParentAuthorHandle).toLowerCase();
+  const heuristicHandles = extractLeadingMentionHandles(record.content).filter(
+    (handle) => handle && handle !== selfHandle
+  );
+
+  if (interactionType === "reply") {
+    const targetHandles =
+      parentAuthorHandle && parentAuthorHandle !== selfHandle ? [parentAuthorHandle] : [];
+    return {
+      isReplyToOther: !parentAuthorHandle || parentAuthorHandle !== selfHandle,
+      targetHandles,
+    };
+  }
+
+  if (interactionType === "quote" || interactionType === "repost") {
+    return {
+      isReplyToOther: false,
+      targetHandles: [],
+    };
+  }
+
+  return {
+    isReplyToOther: heuristicHandles.length > 0,
+    targetHandles: heuristicHandles,
+  };
+}
+
 function statusIdToIso(statusId: string): string {
   const value = normalizeSpace(statusId);
   if (!/^\d+$/.test(value)) return "";
@@ -351,6 +409,44 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
+function buildHandleToAuthorMap(
+  managedWatchAuthors: Awaited<ReturnType<typeof loadManagedWatchAuthors>>
+): Map<string, string> {
+  const handleToAuthor = new Map<string, string>();
+  for (const row of managedWatchAuthors) {
+    const author = normalizeSpace(row.author);
+    const handles = [row.handle, ...(row.handleAliases || [])]
+      .map((value) => normalizeSpace(value).toLowerCase())
+      .filter(Boolean);
+    if (!author) continue;
+    for (const handle of handles) {
+      if (handleToAuthor.has(handle)) continue;
+      handleToAuthor.set(handle, author);
+    }
+  }
+  return handleToAuthor;
+}
+
+async function loadSoofiRepliesReportFromDb(
+  managedWatchAuthors: Awaited<ReturnType<typeof loadManagedWatchAuthors>>
+): Promise<AuthorRepliesReport | undefined> {
+  const report = await loadAuthorRepliesReportFromDb({
+    authorNormalized: normalizeAuthor(SOOFI_AUTHOR),
+    author: SOOFI_AUTHOR,
+    prefix: SOOFI_PREFIX,
+  }).catch(() => null);
+  if (!report) return undefined;
+
+  const handleToAuthor = buildHandleToAuthorMap(managedWatchAuthors);
+  return {
+    ...report,
+    replies: report.replies.map((row) => ({
+      ...row,
+      knownAuthor: row.knownAuthor || handleToAuthor.get(row.handle) || "",
+    })),
+  };
+}
+
 async function loadSoofiRepliesReportFromBlobs(
   managedWatchAuthors: Awaited<ReturnType<typeof loadManagedWatchAuthors>>
 ): Promise<AuthorRepliesReport | undefined> {
@@ -374,18 +470,7 @@ async function loadSoofiRepliesReportFromBlobs(
 
   if (!blobs.length) return undefined;
 
-  const handleToAuthor = new Map<string, string>();
-  for (const row of managedWatchAuthors) {
-    const author = normalizeSpace(row.author);
-    const handles = [row.handle, ...(row.handleAliases || [])]
-      .map((value) => normalizeSpace(value).toLowerCase())
-      .filter(Boolean);
-    if (!author) continue;
-    for (const handle of handles) {
-      if (handleToAuthor.has(handle)) continue;
-      handleToAuthor.set(handle, author);
-    }
-  }
+  const handleToAuthor = buildHandleToAuthorMap(managedWatchAuthors);
 
   const fetched = await mapWithConcurrency(blobs.slice(0, SOOFI_REPLIES_FETCH_LIMIT), 20, async (blob) => {
     try {
@@ -423,8 +508,10 @@ async function loadSoofiRepliesReportFromBlobs(
   >();
 
   let scannedRecords = 0;
-  let replyStyleRecords = 0;
+  let replyRecords = 0;
   let fetchErrors = 0;
+  const activityEvents: Array<{ activityAt: string; isReply: boolean }> = [];
+  const replyActivityEvents: Array<{ handle: string; activityAt: string }> = [];
 
   for (const [index, item] of fetched.entries()) {
     if (!item.ok) {
@@ -446,33 +533,49 @@ async function loadSoofiRepliesReportFromBlobs(
     }
 
     scannedRecords += 1;
-    const handles = extractLeadingMentionHandles((record as { content?: string }).content);
+    const replyClassification = classifySoofiReplyRecord(
+      record as {
+        content?: string;
+        interactionType?: string;
+        interactionParentAuthorHandle?: string;
+      },
+      SOOFI_SELF_HANDLE
+    );
 
     const parsedDate =
       parseIsoOrDate((record as { contentCreatedAt?: string }).contentCreatedAt) ||
       parseIsoOrDate((record as { date?: string }).date) ||
       parseIsoOrDate((record as { createdAt?: string }).createdAt);
     const activityDate = parsedDate?.iso.slice(0, 10) || "";
-
-    if (activityDate) {
-      if (!dailyActivity.has(activityDate)) {
-        dailyActivity.set(activityDate, {
-          date: activityDate,
-          posts: 0,
-          replies: 0,
-        });
-      }
-      dailyActivity.get(activityDate)!.posts += 1;
+    if (parsedDate?.iso) {
+      activityEvents.push({
+        activityAt: parsedDate.iso,
+        isReply: replyClassification.isReplyToOther,
+      });
     }
 
-    if (!handles.length) continue;
-    replyStyleRecords += 1;
+    if (activityDate && !dailyActivity.has(activityDate)) {
+      dailyActivity.set(activityDate, {
+        date: activityDate,
+        posts: 0,
+        replies: 0,
+      });
+    }
+
+    if (!replyClassification.isReplyToOther) {
+      if (activityDate) {
+        dailyActivity.get(activityDate)!.posts += 1;
+      }
+      continue;
+    }
+
+    replyRecords += 1;
     if (activityDate) {
       dailyActivity.get(activityDate)!.replies += 1;
     }
 
-    for (const handle of handles) {
-      if (!handle || handle === "ssafavi") continue;
+    for (const handle of replyClassification.targetHandles) {
+      if (!handle) continue;
 
       if (!targets.has(handle)) {
         targets.set(handle, {
@@ -499,6 +602,10 @@ async function loadSoofiRepliesReportFromBlobs(
           entry.lastTs = parsedDate.ts;
           entry.lastReplyDate = parsedDate.iso.slice(0, 10);
         }
+        replyActivityEvents.push({
+          handle,
+          activityAt: parsedDate.iso,
+        });
       }
 
       const sourceUri = normalizeSpace((record as { sourceUri?: string }).sourceUri);
@@ -522,11 +629,13 @@ async function loadSoofiRepliesReportFromBlobs(
     prefix: SOOFI_PREFIX,
     totals: {
       scannedRecords,
-      replyStyleRecords,
+      replyRecords,
       uniqueReplyTargets: replies.length,
       fetchErrors,
     },
     dailyActivity: dailyActivityRows,
+    activityEvents,
+    replyActivityEvents,
     replies,
   };
 }
@@ -1066,12 +1175,76 @@ function emptyRepliesReport(): AuthorRepliesReport {
     prefix: SOOFI_PREFIX,
     totals: {
       scannedRecords: 0,
-      replyStyleRecords: 0,
+      replyRecords: 0,
       uniqueReplyTargets: 0,
       fetchErrors: 0,
     },
     dailyActivity: [],
+    activityEvents: [],
+    replyActivityEvents: [],
     replies: [],
+  };
+}
+
+function normalizeRepliesReport(rawReport: unknown): AuthorRepliesReport {
+  const report =
+    rawReport && typeof rawReport === "object" && !Array.isArray(rawReport)
+      ? (rawReport as Partial<AuthorRepliesReport> & {
+          totals?: Partial<AuthorRepliesReport["totals"]> & { replyStyleRecords?: unknown };
+        })
+      : {};
+
+  const isLegacyRepliesReport = report.totals?.replyStyleRecords !== undefined;
+
+  return {
+    generatedAt: normalizeSpace(report.generatedAt) || new Date().toISOString(),
+    author: normalizeSpace(report.author) || SOOFI_AUTHOR,
+    prefix: normalizeSpace(report.prefix) || SOOFI_PREFIX,
+    totals: {
+      scannedRecords: toNumber(report.totals?.scannedRecords),
+      replyRecords: toNumber(report.totals?.replyRecords ?? report.totals?.replyStyleRecords),
+      uniqueReplyTargets: toNumber(report.totals?.uniqueReplyTargets),
+      fetchErrors: toNumber(report.totals?.fetchErrors),
+    },
+    dailyActivity: Array.isArray(report.dailyActivity)
+      ? report.dailyActivity.map((row) => {
+          const rawPosts = toNumber((row as { posts?: unknown }).posts);
+          const rawReplies = toNumber((row as { replies?: unknown }).replies);
+          return {
+            date: normalizeSpace((row as { date?: unknown }).date),
+            posts: isLegacyRepliesReport ? Math.max(0, rawPosts - rawReplies) : rawPosts,
+            replies: rawReplies,
+          };
+        })
+      : [],
+    activityEvents: Array.isArray((report as { activityEvents?: unknown[] }).activityEvents)
+      ? ((report as { activityEvents: unknown[] }).activityEvents || [])
+          .map((row) => ({
+            activityAt: normalizeSpace((row as { activityAt?: unknown }).activityAt),
+            isReply: Boolean((row as { isReply?: unknown }).isReply),
+          }))
+          .filter((row) => Boolean(row.activityAt))
+      : [],
+    replyActivityEvents: Array.isArray((report as { replyActivityEvents?: unknown[] }).replyActivityEvents)
+      ? ((report as { replyActivityEvents: unknown[] }).replyActivityEvents || [])
+          .map((row) => ({
+            handle: normalizeSpace((row as { handle?: unknown }).handle).toLowerCase(),
+            activityAt: normalizeSpace((row as { activityAt?: unknown }).activityAt),
+          }))
+          .filter((row) => Boolean(row.handle) && Boolean(row.activityAt))
+      : [],
+    replies: Array.isArray(report.replies)
+      ? report.replies.map((row) => ({
+          handle: normalizeSpace((row as { handle?: unknown }).handle).toLowerCase(),
+          knownAuthor: normalizeSpace((row as { knownAuthor?: unknown }).knownAuthor),
+          replyRecords: toNumber((row as { replyRecords?: unknown }).replyRecords),
+          firstReplyDate: normalizeSpace((row as { firstReplyDate?: unknown }).firstReplyDate),
+          lastReplyDate: normalizeSpace((row as { lastReplyDate?: unknown }).lastReplyDate),
+          sourceExamples: Array.isArray((row as { sourceExamples?: unknown[] }).sourceExamples)
+            ? (row as { sourceExamples: unknown[] }).sourceExamples.map((value) => normalizeSpace(value)).filter(Boolean)
+            : [],
+        }))
+      : [],
   };
 }
 
@@ -1107,35 +1280,20 @@ export async function ReportingDashboardData({
   );
 
   const repliesReportPromise = (async (): Promise<DashboardProps["repliesReport"]> => {
+    const managedWatchAuthors = await managedWatchAuthorsPromise;
+    const reportFromDb = await loadSoofiRepliesReportFromDb(managedWatchAuthors);
+    if (reportFromDb) return reportFromDb;
+
+    const fallbackFromBlobs = await loadSoofiRepliesReportFromBlobs(managedWatchAuthors);
+    if (fallbackFromBlobs) return fallbackFromBlobs;
+
     try {
       const report = await loadJson<NonNullable<DashboardProps["repliesReport"]>>(
         "data/reports/soofi-replies-report.json"
       );
-      if (Array.isArray(report.dailyActivity)) return report;
-
-      const fallbackFromBlobs = await loadSoofiRepliesReportFromBlobs(await managedWatchAuthorsPromise);
-      if (fallbackFromBlobs) return fallbackFromBlobs;
-
-      return {
-        ...report,
-        dailyActivity: [],
-      };
+      return normalizeRepliesReport(report);
     } catch {
-      const fallbackFromBlobs = await loadSoofiRepliesReportFromBlobs(await managedWatchAuthorsPromise);
-      if (fallbackFromBlobs) return fallbackFromBlobs;
-      return {
-        generatedAt: new Date().toISOString(),
-        author: SOOFI_AUTHOR,
-        prefix: SOOFI_PREFIX,
-        totals: {
-          scannedRecords: 0,
-          replyStyleRecords: 0,
-          uniqueReplyTargets: 0,
-          fetchErrors: 0,
-        },
-        dailyActivity: [],
-        replies: [],
-      };
+      return emptyRepliesReport();
     }
   })();
 

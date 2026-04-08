@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-03-11T19:39:52.425Z",
+  "summary": {
+    "mode": "APPLY",
+    "prefix": "investors/",
+    "authorFilter": "shayonsengupta",
+    "scannedBlobs": 6308,
+    "eligibleRecords": 0,
+    "uniqueSourceKeys": 0,
+    "duplicateGroups": 0,
+    "recordsToDelete": 0,
+    "recordsToKeep": 0,
+    "skipped": 6308,
+    "fetchErrors": 0
+  },
+  "duplicateGroups": [],
+  "deletePathnames": []
+}

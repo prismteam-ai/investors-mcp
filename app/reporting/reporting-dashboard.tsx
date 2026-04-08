@@ -49,17 +49,29 @@ type DailyReplyActivity = {
   replies: number;
 };
 
+type ReplyActivityEvent = {
+  activityAt: string;
+  isReply: boolean;
+};
+
+type ReplyActivityByHandleEvent = {
+  handle: string;
+  activityAt: string;
+};
+
 type AuthorRepliesReport = {
   generatedAt: string;
   author: string;
   prefix: string;
   totals: {
     scannedRecords: number;
-    replyStyleRecords: number;
+    replyRecords: number;
     uniqueReplyTargets: number;
     fetchErrors: number;
   };
   dailyActivity: DailyReplyActivity[];
+  activityEvents?: ReplyActivityEvent[];
+  replyActivityEvents?: ReplyActivityByHandleEvent[];
   replies: ReplyTarget[];
 };
 
@@ -304,6 +316,15 @@ function formatDurationMs(value: number | null | undefined): string {
 
 function formatPollingValue(value: number): string {
   return value === 0 ? "" : String(value);
+}
+
+function formatLocalIsoDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 function formatSkipReason(value?: string): string {
@@ -1358,13 +1379,36 @@ export function ReportingDashboard({
 
   const replyRows = useMemo(() => {
     if (!repliesReport?.replies?.length) return [];
+    const localReplyDateRangeByHandle = new Map<string, { first: string; last: string }>();
+    if (Array.isArray(repliesReport.replyActivityEvents)) {
+      for (const event of repliesReport.replyActivityEvents) {
+        const handle = String(event.handle || "").trim().toLowerCase();
+        if (!handle) continue;
+        const date = formatLocalIsoDate(event.activityAt);
+        if (!date) continue;
+        const existing = localReplyDateRangeByHandle.get(handle);
+        if (!existing) {
+          localReplyDateRangeByHandle.set(handle, { first: date, last: date });
+          continue;
+        }
+        if (date < existing.first) existing.first = date;
+        if (date > existing.last) existing.last = date;
+      }
+    }
+
     const rows = repliesReport.replies
       .map((row) => {
         const resolvedKnownAuthor =
           row.knownAuthor ||
           knownAuthorByHandle[row.handle.toLowerCase()] ||
           `@${row.handle}`;
-        return { ...row, resolvedKnownAuthor };
+        const localDateRange = localReplyDateRangeByHandle.get(row.handle.toLowerCase());
+        return {
+          ...row,
+          resolvedKnownAuthor,
+          displayFirstReplyDate: localDateRange?.first || row.firstReplyDate,
+          displayLastReplyDate: localDateRange?.last || row.lastReplyDate,
+        };
       })
       .filter((row) => {
         if (!normalizedQuery) return true;
@@ -1388,14 +1432,40 @@ export function ReportingDashboard({
         const linksB = Array.isArray(b.sourceExamples) ? b.sourceExamples.length : 0;
         return (linksA - linksB) * direction;
       }
-      const dateCompare = (a.lastReplyDate || "").localeCompare(b.lastReplyDate || "") * direction;
+      const dateCompare =
+        (a.displayLastReplyDate || "").localeCompare(b.displayLastReplyDate || "") * direction;
       if (dateCompare !== 0) return dateCompare;
+      const startDateCompare =
+        (a.displayFirstReplyDate || "").localeCompare(b.displayFirstReplyDate || "") * direction;
+      if (startDateCompare !== 0) return startDateCompare;
       if (a.replyRecords !== b.replyRecords) return (a.replyRecords - b.replyRecords) * direction;
       return a.handle.localeCompare(b.handle) * direction;
     });
   }, [knownAuthorByHandle, normalizedQuery, repliesReport, replySortDescending, replySortKey]);
 
   const dailyReplyActivityRows = useMemo(() => {
+    if (Array.isArray(repliesReport?.activityEvents) && repliesReport.activityEvents.length) {
+      const grouped = new Map<string, DailyReplyActivity>();
+      for (const event of repliesReport.activityEvents) {
+        const date = formatLocalIsoDate(event.activityAt);
+        if (!date) continue;
+        if (!grouped.has(date)) {
+          grouped.set(date, {
+            date,
+            posts: 0,
+            replies: 0,
+          });
+        }
+        const row = grouped.get(date)!;
+        if (event.isReply) {
+          row.replies += 1;
+        } else {
+          row.posts += 1;
+        }
+      }
+      return Array.from(grouped.values()).sort((a, b) => b.date.localeCompare(a.date));
+    }
+
     if (!repliesReport?.dailyActivity?.length) return [];
     return [...repliesReport.dailyActivity].sort((a, b) => b.date.localeCompare(a.date));
   }, [repliesReport]);
@@ -1602,7 +1672,7 @@ export function ReportingDashboard({
     if (activeTab === "soofiResponses" && repliesReport) {
       return [
         { label: `${repliesReport.author} Reply Targets`, value: repliesReport.totals.uniqueReplyTargets },
-        { label: "Reply-style Posts", value: repliesReport.totals.replyStyleRecords },
+        { label: "Confirmed Replies", value: repliesReport.totals.replyRecords },
         { label: "Scanned Records", value: repliesReport.totals.scannedRecords },
       ];
     }
@@ -1872,7 +1942,8 @@ export function ReportingDashboard({
                         </td>
                         <td>{row.replyRecords}</td>
                         <td>
-                          {formatDate(row.firstReplyDate)} to {formatDate(row.lastReplyDate)}
+                          {formatDate(row.displayFirstReplyDate)} to{" "}
+                          {formatDate(row.displayLastReplyDate)}
                         </td>
                         <td className={row.sourceExamples?.length ? styles.linkCell : undefined}>
                           {row.sourceExamples?.length ? (

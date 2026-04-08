@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-03-13T20:44:04.516Z",
+  "dryRun": false,
+  "origin": "https://investors-mcp.vercel.app",
+  "prefix": "investors/reducto/",
+  "totals": {
+    "sourceGroups": 38,
+    "groupsNeedingMigration": 0,
+    "segmentsCreated": 0,
+    "legacyVectorsDeleted": 0,
+    "legacyBlobsDeleted": 0,
+    "groupsFailed": 0,
+    "groupsSkipped": 38,
+    "articleGroups": 0,
+    "articleGroupsEnriched": 0,
+    "articleGroupsWithFullFetchMiss": 0
+  },
+  "groups": []
+}

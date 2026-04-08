@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "startedAt": "2026-03-11T19:11:21.359Z",
+  "finishedAt": "2026-03-11T19:11:28.204Z",
+  "dryRun": false,
+  "backfill": true,
+  "ingestToRag": true,
+  "forceRun": true,
+  "batchSizeRequested": 1,
+  "maxPostsPerAuthor": 100,
+  "topK": 4,
+  "pollIntervalMinutes": 5,
+  "processedAuthorCount": 1,
+  "processedAuthors": [
+    {
+      "author": "Spencer Applebaum",
+      "handle": "SpencerApplebau",
+      "fetchedPosts": 0,
+      "newPostsDetected": 0,
+      "skippedAsBootstrap": false,
+      "processedPosts": [],
+      "error": "Embedding generation failed: AI Gateway authentication failed: No authentication provided.\n\nOption 1 - API key:\nCreate an API key: https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai%2Fapi-keys\nProvide via 'apiKey' option or 'AI_GATEWAY_API_KEY' environment variable.\n\nOption 2 - OIDC token:\nRun 'npx vercel link' to link your project, then 'vc env pull' to fetch the token."
+    }
+  ],
+  "stateBlobPath": "automation/x-monitor-state/1773256287927.json",
+  "runBlobPath": "automation/x-monitor-runs/1773256288204.json"
+}

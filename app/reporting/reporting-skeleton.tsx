@@ -9,7 +9,7 @@ function searchLabel(tab: ReportRouteTab): string {
 
 function metricLabels(tab: ReportRouteTab): string[] {
   if (tab === "replies") {
-    return ["Soofi Safavi Reply Targets", "Reply-style Posts", "Scanned Records"];
+    return ["Soofi Safavi Reply Targets", "Confirmed Replies", "Scanned Records"];
   }
   if (tab === "polling") {
     return [

@@ -12,7 +12,8 @@
     "report:ingestion": "node scripts/report-rag-ingestion.mjs",
     "report:author-replies": "node scripts/report-author-replies.mjs",
     "report:x-monitor-runs": "node scripts/report-x-monitor-runs.mjs",
-    "migrate:monitor-admin-db": "tsx scripts/migrate-monitor-admin-to-postgres.ts"
+    "migrate:monitor-admin-db": "tsx scripts/migrate-monitor-admin-to-postgres.ts",
+    "sync:soofi-replies-db": "tsx scripts/sync-soofi-replies-to-postgres.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^3.0.0",

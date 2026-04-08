@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-03-11T20:32:39.603Z",
+  "summary": {
+    "mode": "APPLY",
+    "prefix": "investors/",
+    "authorFilter": "georgioskonstantopoulos",
+    "scannedBlobs": 7387,
+    "eligibleRecords": 179,
+    "uniqueSourceKeys": 179,
+    "duplicateGroups": 0,
+    "recordsToDelete": 0,
+    "recordsToKeep": 179,
+    "skipped": 7208,
+    "fetchErrors": 0
+  },
+  "duplicateGroups": [],
+  "deletePathnames": []
+}

@@ -29,6 +29,7 @@ import {
   releaseMonitorRunLockInDb,
   saveMonitorRunToDb,
   saveMonitorStateToDb,
+  upsertTrackedXPostInDb,
 } from "@/lib/db/monitor-admin";
 import { isPostgresConfigured } from "@/lib/db/postgres";
 
@@ -564,34 +565,33 @@ function buildInteractionFromTweet(
       ? (tweet.referenced_tweets as Array<Record<string, unknown>>)
       : [];
   const referencedStatusIds: string[] = [];
-  let parentStatusId = "";
-  let interactionType: PostInteraction["type"] = "original";
+  let repliedToStatusId = "";
+  let quotedStatusId = "";
+  let repostedStatusId = "";
+  let fallbackStatusId = "";
 
   for (const row of referencedTweets) {
     const id = normalizeWhitespace(String(row.id || ""));
     if (!id) continue;
     if (!referencedStatusIds.includes(id)) referencedStatusIds.push(id);
     const rowType = normalizeWhitespace(String(row.type || "")).toLowerCase();
-    if (!parentStatusId && rowType === "replied_to") {
-      parentStatusId = id;
-      interactionType = "reply";
-      continue;
-    }
-    if (!parentStatusId && rowType === "quoted") {
-      parentStatusId = id;
-      interactionType = "quote";
-      continue;
-    }
-    if (!parentStatusId && rowType === "retweeted") {
-      parentStatusId = id;
-      interactionType = "repost";
-      continue;
-    }
-    if (!parentStatusId && rowType) {
-      parentStatusId = id;
-      interactionType = "unknown";
-    }
+    if (!repliedToStatusId && rowType === "replied_to") repliedToStatusId = id;
+    else if (!quotedStatusId && rowType === "quoted") quotedStatusId = id;
+    else if (!repostedStatusId && rowType === "retweeted") repostedStatusId = id;
+    else if (!fallbackStatusId && rowType) fallbackStatusId = id;
   }
+
+  const interactionType: PostInteraction["type"] = repliedToStatusId
+    ? "reply"
+    : quotedStatusId
+      ? "quote"
+      : repostedStatusId
+        ? "repost"
+        : fallbackStatusId
+          ? "unknown"
+          : "original";
+  const parentStatusId =
+    repliedToStatusId || quotedStatusId || repostedStatusId || fallbackStatusId || "";
 
   for (const row of referencedStatuses) {
     const id = normalizeWhitespace(row.statusId);
@@ -715,6 +715,87 @@ function inferContentType(sourceUri: string, text: string): "post" | "article" {
   if (normalizedSource.includes("/i/article/")) return "article";
   if (/(?:https?:\/\/)?x\.com\/i\/article\/[a-z0-9]+/i.test(normalizedText)) return "article";
   return "post";
+}
+
+function extractLeadingMentionHandles(content: string): string[] {
+  let text = normalizeWhitespace(content || "");
+  if (!text) return [];
+
+  text = text.replace(/^[\s"'([{<]+/, "");
+  text = text.replace(/^([.]+)\s*/, "");
+
+  const handles: string[] = [];
+  while (true) {
+    const match = text.match(/^@([A-Za-z0-9_]{1,15})\b/);
+    if (!match) break;
+    const handle = handleFromText(match[1] || "");
+    if (handle) handles.push(handle);
+    text = text.slice(match[0].length);
+    text = text.replace(/^[\s,.:;!?/\\\-–—)\]]+/, "");
+  }
+
+  return Array.from(new Set(handles));
+}
+
+function classifyReplyTrackingTargets(post: ParsedPost, authorHandle: string): {
+  isReplyToOther: boolean;
+  replyTargetHandles: string[];
+} {
+  const selfHandle = handleFromText(authorHandle);
+  const interactionType = post.interaction?.type || "";
+  const parentAuthorHandle = handleFromText(post.interaction?.parentAuthorHandle || "");
+  const heuristicMentionHandles = extractLeadingMentionHandles(post.text).filter(
+    (handle) => handle && handle !== selfHandle
+  );
+
+  if (interactionType === "reply") {
+    return {
+      isReplyToOther: !parentAuthorHandle || parentAuthorHandle !== selfHandle,
+      replyTargetHandles:
+        parentAuthorHandle && parentAuthorHandle !== selfHandle ? [parentAuthorHandle] : [],
+    };
+  }
+
+  if (interactionType === "quote" || interactionType === "repost") {
+    return {
+      isReplyToOther: false,
+      replyTargetHandles: [],
+    };
+  }
+
+  return {
+    isReplyToOther: heuristicMentionHandles.length > 0,
+    replyTargetHandles: heuristicMentionHandles,
+  };
+}
+
+async function trackProcessedPostInDb(post: ParsedPost, watch: WatchAuthor): Promise<void> {
+  const authorNormalized = normalizeAuthorForBlobPath(watch.author, post.statusId);
+  const classification = classifyReplyTrackingTargets(post, watch.handle);
+
+  await upsertTrackedXPostInDb({
+    authorNormalized,
+    author: watch.author,
+    authorHandle: watch.handle,
+    sourceUri: post.sourceUri,
+    statusId: post.statusId,
+    title: post.header,
+    postDate: post.date,
+    contentCreatedAt: post.contentCreatedAt,
+    interactionType: post.interaction?.type || "",
+    interactionParentStatusId: post.interaction?.parentStatusId || "",
+    interactionParentAuthorHandle: post.interaction?.parentAuthorHandle || "",
+    interactionDetectionMethod: post.interaction?.detectionMethod || "",
+    replyTargetHandles: classification.replyTargetHandles,
+    isReplyToOther: classification.isReplyToOther,
+    metadata: {
+      contentType: post.contentType,
+      canonicalSource: Boolean(post.canonicalSource),
+      referenceIngestOnly: Boolean(post.referenceIngestOnly),
+      referenceTaskOnly: Boolean(post.referenceTaskOnly),
+      referencesCount: Array.isArray(post.references) ? post.references.length : 0,
+    },
+  });
 }
 
 function pickFirstString(values: unknown[]): string {
@@ -4841,6 +4922,27 @@ async function handleMonitor(req: Request): Promise<Response> {
           globalAsanaTaskedSourceUris.add(sourceKey);
           if (statusKey) asanaTaskedStatusIds.add(statusKey);
           if (statusKey) globalAsanaTaskedStatusIds.add(statusKey);
+        }
+
+        if (!dryRun) {
+          try {
+            await withTimeout(
+              trackProcessedPostInDb(post, ingestWatch),
+              perPostIngestTimeoutMs,
+              `track ${post.statusId}`
+            );
+          } catch (error) {
+            const message = normalizeWhitespace(
+              error instanceof Error ? error.message : String(error)
+            );
+            console.warn("Failed to upsert tracked_x_posts row; continuing.", {
+              statusId: post.statusId,
+              sourceUri: post.sourceUri,
+              author: ingestWatch.author,
+              handle: ingestWatch.handle,
+              error: message.slice(0, 240),
+            });
+          }
         }
 
         processedPosts.push({

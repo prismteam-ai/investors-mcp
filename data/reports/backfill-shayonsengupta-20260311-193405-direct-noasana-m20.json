@@ -1,0 +1,425 @@
+{
+  "ok": true,
+  "startedAt": "2026-03-11T19:34:34.218Z",
+  "finishedAt": "2026-03-11T19:34:58.945Z",
+  "dryRun": false,
+  "backfill": true,
+  "ingestToRag": true,
+  "forceRun": true,
+  "batchSizeRequested": 1,
+  "maxPostsPerAuthor": 20,
+  "topK": 4,
+  "pollIntervalMinutes": 5,
+  "processedAuthorCount": 1,
+  "processedAuthors": [
+    {
+      "author": "Shayon Senguptar",
+      "handle": "shayonsengupta",
+      "fetchedPosts": 20,
+      "newPostsDetected": 20,
+      "skippedAsBootstrap": false,
+      "processedPosts": [
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2018807555032805506",
+          "statusId": "2018807555032805506",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2019157665960653054",
+          "statusId": "2019157665960653054",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2019833494365741561",
+          "statusId": "2019833494365741561",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2019833496114720824",
+          "statusId": "2019833496114720824",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2021258104730525964",
+          "statusId": "2021258104730525964",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2023924479714320895",
+          "statusId": "2023924479714320895",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2024169307157209209",
+          "statusId": "2024169307157209209",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2024169532974379374",
+          "statusId": "2024169532974379374",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2027485963035775075",
+          "statusId": "2027485963035775075",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2028882844152463780",
+          "statusId": "2028882844152463780",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031353562903589275",
+          "statusId": "2031353562903589275",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408639005647110",
+          "statusId": "2031408639005647110",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408640779837899",
+          "statusId": "2031408640779837899",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408642273009815",
+          "statusId": "2031408642273009815",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408643967508936",
+          "statusId": "2031408643967508936",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408645682978910",
+          "statusId": "2031408645682978910",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408647163568351",
+          "statusId": "2031408647163568351",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408648690294826",
+          "statusId": "2031408648690294826",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408650443514258",
+          "statusId": "2031408650443514258",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031787125243322854",
+          "statusId": "2031787125243322854",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/kylesamani/status/2018795138945089612",
+          "statusId": "2018795138945089612",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Kyle Samani",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/kylesamani/status/2019154455082725861",
+          "statusId": "2019154455082725861",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Kyle Samani",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2019833494365741561",
+          "statusId": "2019833494365741561",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2021252369929896155",
+          "statusId": "2021252369929896155",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2023840793887408477",
+          "statusId": "2023840793887408477",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/j__fort/status/2024122610485772383",
+          "statusId": "2024122610485772383",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jacob Fortinsky",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/masonnystrom/status/2024127275726492057",
+          "statusId": "2024127275726492057",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Mason Nystrom",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/whosknave/status/2028855963323711701",
+          "statusId": "2028855963323711701",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jack Kubinec",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/rachit/status/2031330447901479283",
+          "statusId": "2031330447901479283",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Rachit Agarwal",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408639005647110",
+          "statusId": "2031408639005647110",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408640779837899",
+          "statusId": "2031408640779837899",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408642273009815",
+          "statusId": "2031408642273009815",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408643967508936",
+          "statusId": "2031408643967508936",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408645682978910",
+          "statusId": "2031408645682978910",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408647163568351",
+          "statusId": "2031408647163568351",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/shayonsengupta/status/2031408648690294826",
+          "statusId": "2031408648690294826",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Shayon Senguptar",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        }
+      ]
+    }
+  ],
+  "stateBlobPath": "automation/x-monitor-state/1773257698538.json",
+  "runBlobPath": "automation/x-monitor-runs/1773257698945.json"
+}

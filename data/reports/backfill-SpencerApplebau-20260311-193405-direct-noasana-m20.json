@@ -1,0 +1,398 @@
+{
+  "ok": true,
+  "startedAt": "2026-03-11T19:34:59.044Z",
+  "finishedAt": "2026-03-11T19:35:10.272Z",
+  "dryRun": false,
+  "backfill": true,
+  "ingestToRag": true,
+  "forceRun": true,
+  "batchSizeRequested": 1,
+  "maxPostsPerAuthor": 20,
+  "topK": 4,
+  "pollIntervalMinutes": 5,
+  "processedAuthorCount": 1,
+  "processedAuthors": [
+    {
+      "author": "Spencer Applebaum",
+      "handle": "SpencerApplebau",
+      "fetchedPosts": 19,
+      "newPostsDetected": 19,
+      "skippedAsBootstrap": false,
+      "processedPosts": [
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1970556931480731859",
+          "statusId": "1970556931480731859",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998686067478733267",
+          "statusId": "1998686067478733267",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998686070008078806",
+          "statusId": "1998686070008078806",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998686072457355600",
+          "statusId": "1998686072457355600",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998686074714075250",
+          "statusId": "1998686074714075250",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998686289244410174",
+          "statusId": "1998686289244410174",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998687858341634330",
+          "statusId": "1998687858341634330",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998688040387330529",
+          "statusId": "1998688040387330529",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2018417079896961291",
+          "statusId": "2018417079896961291",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2019155953791258699",
+          "statusId": "2019155953791258699",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2019835610077245498",
+          "statusId": "2019835610077245498",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2019893069848404144",
+          "statusId": "2019893069848404144",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2021252369929896155",
+          "statusId": "2021252369929896155",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2021252371448238165",
+          "statusId": "2021252371448238165",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2023548152461287673",
+          "statusId": "2023548152461287673",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2023817478598783318",
+          "statusId": "2023817478598783318",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2023840793887408477",
+          "statusId": "2023840793887408477",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2023840795187654821",
+          "statusId": "2023840795187654821",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2031774933311758543",
+          "statusId": "2031774933311758543",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/jazgulati/status/1970065541303034060",
+          "statusId": "1970065541303034060",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Jaz",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998686067478733267",
+          "statusId": "1998686067478733267",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998686070008078806",
+          "statusId": "1998686070008078806",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998686072457355600",
+          "statusId": "1998686072457355600",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998686074714075250",
+          "statusId": "1998686074714075250",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998686289244410174",
+          "statusId": "1998686289244410174",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/1998687858341634330",
+          "statusId": "1998687858341634330",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/kylesamani/status/2019154455082725861",
+          "statusId": "2019154455082725861",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Kyle Samani",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/cryptomanran/status/2019879066812444826",
+          "statusId": "2019879066812444826",
+          "ingestedToRag": true,
+          "ingestedAuthor": "Ran Neuner",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2021252369929896155",
+          "statusId": "2021252369929896155",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2019835610077245498",
+          "statusId": "2019835610077245498",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/lifiprotocol/status/2023771013721584088",
+          "statusId": "2023771013721584088",
+          "ingestedToRag": true,
+          "ingestedAuthor": "LI.FI",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          }
+        },
+        {
+          "sourceUri": "https://x.com/spencerapplebau/status/2023840793887408477",
+          "statusId": "2023840793887408477",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Spencer Applebaum",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "missing-asana-config"
+          },
+          "ragSkippedReason": "already-in-rag"
+        },
+        {
+          "sourceUri": "https://x.com/ryanconnor/status/2031738685050245203",
+          "statusId": "2031738685050245203",
+          "ingestedToRag": false,
+          "ingestedAuthor": "Ryan | Blockworks Research 🇺🇸",
+          "referenceIngestOnly": true,
+          "asana": {
+            "created": false,
+            "reason": "already-tasked"
+          },
+          "ragSkippedReason": "already-in-rag"
+        }
+      ]
+    }
+  ],
+  "stateBlobPath": "automation/x-monitor-state/1773257710105.json",
+  "runBlobPath": "automation/x-monitor-runs/1773257710272.json"
+}

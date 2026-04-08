@@ -178,9 +178,8 @@ function looksLikeXStatusUrl(sourceUri, expectedHandle) {
 
 function isLikelyAuthoredXPostRecord(blob, record, prefix, selfHandle) {
   const inferredSegmentType = inferStructuredSegmentFromBlobPath(blob?.pathname || "", prefix);
-  if (inferredSegmentType === "post_full") return true;
+  if (inferredSegmentType === "post_full" || inferredSegmentType === "article_full") return true;
   if (
-    inferredSegmentType === "article_full" ||
     inferredSegmentType === "article_paragraph" ||
     inferredSegmentType === "schema_marker"
   ) {
@@ -430,18 +429,21 @@ async function main() {
       parseIsoOrDate(record.createdAt);
     const activityDate = parsedDate?.iso.slice(0, 10) || "";
 
-    if (activityDate) {
-      if (!dailyActivity.has(activityDate)) {
-        dailyActivity.set(activityDate, {
-          date: activityDate,
-          posts: 0,
-          replies: 0,
-        });
-      }
-      dailyActivity.get(activityDate).posts += 1;
+    if (activityDate && !dailyActivity.has(activityDate)) {
+      dailyActivity.set(activityDate, {
+        date: activityDate,
+        posts: 0,
+        replies: 0,
+      });
     }
 
-    if (handles.length === 0) continue;
+    if (handles.length === 0) {
+      if (activityDate) {
+        dailyActivity.get(activityDate).posts += 1;
+      }
+      continue;
+    }
+
     replyStyleRecords += 1;
     if (activityDate) {
       dailyActivity.get(activityDate).replies += 1;

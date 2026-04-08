@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-03-11T19:19:14.170Z",
+  "summary": {
+    "mode": "APPLY",
+    "prefix": "investors/",
+    "authorFilter": "jessewalden",
+    "scannedBlobs": 6173,
+    "eligibleRecords": 85,
+    "uniqueSourceKeys": 85,
+    "duplicateGroups": 0,
+    "recordsToDelete": 0,
+    "recordsToKeep": 85,
+    "skipped": 6088,
+    "fetchErrors": 0
+  },
+  "duplicateGroups": [],
+  "deletePathnames": []
+}
