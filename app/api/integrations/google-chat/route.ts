@@ -307,6 +307,7 @@ function isSummoned(params: {
   payload: GoogleChatEvent;
   messageText: string;
   assignedAgentEmail: string;
+  eventType: string;
   commandKind:
     | "help"
     | "agentEmail"
@@ -315,10 +316,11 @@ function isSummoned(params: {
     | "finalize"
     | "message";
 }): boolean {
-  const { payload, messageText, assignedAgentEmail, commandKind } = params;
+  const { payload, messageText, assignedAgentEmail, eventType, commandKind } = params;
 
   if (payload.space?.singleUserBotDm) return true;
   if (commandKind === "help" || commandKind === "agentEmail" || commandKind === "reset") return true;
+  if (eventType === "APP_COMMAND" || eventType === "CARD_CLICKED") return true;
 
   const lowerMessage = normalizeWhitespace(messageText).toLowerCase();
   const agentEmail = normalizeEmail(assignedAgentEmail);
@@ -329,9 +331,19 @@ function isSummoned(params: {
     ? payload.message?.annotations || []
     : [];
   for (const annotation of annotations) {
+    const annotationType = normalizeWhitespace(annotation?.type).toUpperCase();
+    const mentionType = normalizeWhitespace(annotation?.userMention?.type).toUpperCase();
+    const mentionedUserType = normalizeWhitespace(annotation?.userMention?.user?.type).toUpperCase();
     const mentionedEmail = normalizeEmail(annotation?.userMention?.user?.email);
     const mentionedDisplayName = normalizeWhitespace(annotation?.userMention?.user?.displayName).toLowerCase();
     const mentionedName = normalizeWhitespace(annotation?.userMention?.user?.name).toLowerCase();
+    if (
+      annotationType === "USER_MENTION" &&
+      (mentionType === "MENTION" || !mentionType) &&
+      mentionedUserType === "BOT"
+    ) {
+      return true;
+    }
     if (agentEmail && mentionedEmail === agentEmail) return true;
     if (localPart && mentionedDisplayName.includes(localPart)) return true;
     if (localPart && mentionedName.includes(localPart)) return true;
@@ -387,6 +399,7 @@ export async function POST(req: Request): Promise<Response> {
       payload,
       messageText,
       assignedAgentEmail,
+      eventType,
       commandKind: command.kind,
     })
   ) {
