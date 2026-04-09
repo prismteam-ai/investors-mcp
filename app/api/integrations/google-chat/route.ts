@@ -84,6 +84,8 @@ type GoogleChatEvent = {
     name?: string;
     displayName?: string;
     singleUserBotDm?: boolean;
+    type?: string;
+    spaceType?: string;
   };
   thread?: { name?: string };
 };
@@ -432,6 +434,16 @@ function selectSenderEmail(payload: GoogleChatEvent): string {
   );
 }
 
+function isDirectMessageSpace(payload: GoogleChatEvent): boolean {
+  if (payload.space?.singleUserBotDm) return true;
+  const directTypes = new Set(["DM", "DIRECT_MESSAGE"]);
+  const spaceType = normalizeWhitespace(payload.space?.type).toUpperCase();
+  const explicitSpaceType = normalizeWhitespace(payload.space?.spaceType).toUpperCase();
+  if (spaceType && directTypes.has(spaceType)) return true;
+  if (explicitSpaceType && directTypes.has(explicitSpaceType)) return true;
+  return false;
+}
+
 function isSummoned(params: {
   payload: GoogleChatEvent;
   messageText: string;
@@ -447,7 +459,7 @@ function isSummoned(params: {
 }): boolean {
   const { payload, messageText, assignedAgentEmail, eventType, commandKind } = params;
 
-  if (payload.space?.singleUserBotDm) return true;
+  if (isDirectMessageSpace(payload)) return true;
   if (commandKind === "help" || commandKind === "agentEmail" || commandKind === "reset") return true;
   if (eventType === "APP_COMMAND" || eventType === "CARD_CLICKED") return true;
 
