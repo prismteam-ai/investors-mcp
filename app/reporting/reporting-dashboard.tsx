@@ -173,6 +173,12 @@ type ManagedWatchAuthor = {
 type PitchPromptPolicyRevision = {
   revision: number;
   createdAt: string;
+  reviewer: {
+    id: string;
+    email: string;
+    displayName: string;
+    source: "google_chat" | "mcp" | "api" | "unknown";
+  } | null;
   summary: string;
   feedbackExcerpt: string;
   addedDirectives: string[];
@@ -1988,7 +1994,7 @@ export function ReportingDashboard({
     activeTab === "pollingRuns"
       ? "e.g. 2026-03-07, dry-run, db://monitor_runs"
       : activeTab === "pitchAgent"
-        ? "e.g. revision 4, ROI language, approval checkpoints"
+        ? "e.g. revision 4, sean.hogan, ROI language"
       : activeTab === "soofiResponses"
         ? "e.g. vitalikbuterin, Chris Dixon"
         : "e.g. Chris Dixon, @vitalikbuterin, a16z";
@@ -2001,6 +2007,10 @@ export function ReportingDashboard({
       const haystack = [
         `revision ${row.revision}`,
         row.createdAt,
+        row.reviewer?.id || "",
+        row.reviewer?.email || "",
+        row.reviewer?.displayName || "",
+        row.reviewer?.source || "",
         row.summary,
         row.feedbackExcerpt,
         ...(row.addedDirectives || []),
@@ -2513,6 +2523,7 @@ export function ReportingDashboard({
                   <tr>
                     <th>Revision</th>
                     <th>Created At ({hydrated ? localTimeZoneLabel : "Local"})</th>
+                    <th>Reviewer</th>
                     <th>Summary</th>
                     <th>Feedback Excerpt</th>
                     <th>Directive Delta</th>
@@ -2524,6 +2535,13 @@ export function ReportingDashboard({
                       <td className={styles.mono}>r{row.revision}</td>
                       <td className={styles.mono}>
                         {formatDateTimeToSecond(row.createdAt, { local: hydrated })}
+                      </td>
+                      <td>
+                        {row.reviewer
+                          ? row.reviewer.displayName
+                            || row.reviewer.email
+                            || row.reviewer.id
+                          : "-"}
                       </td>
                       <td>{row.summary || "-"}</td>
                       <td>{row.feedbackExcerpt || "-"}</td>

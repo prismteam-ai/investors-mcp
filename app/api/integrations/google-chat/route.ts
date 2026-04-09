@@ -26,6 +26,13 @@ type GoogleChatUser = {
   name?: string;
 };
 
+type PitchReviewerIdentity = {
+  id?: string;
+  email?: string;
+  displayName?: string;
+  source?: "google_chat";
+};
+
 type GoogleChatEvent = {
   type?: string;
   token?: string;
@@ -409,6 +416,27 @@ function selectSenderEmail(payload: GoogleChatEvent): string {
   );
 }
 
+function selectSenderIdentity(payload: GoogleChatEvent): PitchReviewerIdentity {
+  const email = selectSenderEmail(payload);
+  const displayName =
+    normalizeWhitespace(payload.user?.displayName) ||
+    normalizeWhitespace(payload.message?.sender?.displayName) ||
+    "";
+  const id =
+    normalizeWhitespace(payload.user?.name) ||
+    normalizeWhitespace(payload.message?.sender?.name) ||
+    email ||
+    displayName ||
+    "";
+
+  return {
+    id: id || undefined,
+    email: email || undefined,
+    displayName: displayName || undefined,
+    source: "google_chat",
+  };
+}
+
 function isDirectMessageSpace(payload: GoogleChatEvent): boolean {
   if (payload.space?.singleUserBotDm) return true;
   const directTypes = new Set(["DM", "DIRECT_MESSAGE"]);
@@ -508,6 +536,7 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const senderEmail = selectSenderEmail(payload);
+  const senderIdentity = selectSenderIdentity(payload);
   const eventType = inferEventType(payload);
   const { spaceName, threadName } = resolveSessionIdentity({
     payload,
@@ -575,9 +604,13 @@ export async function POST(req: Request): Promise<Response> {
   if (command.kind === "feedback") {
     callInput.action = "finalize";
     callInput.reviewerFeedback = command.feedback;
+    callInput.reviewerIdentity = senderIdentity;
   } else if (command.kind === "finalize") {
     callInput.action = "finalize";
-    if (command.feedback) callInput.reviewerFeedback = command.feedback;
+    if (command.feedback) {
+      callInput.reviewerFeedback = command.feedback;
+      callInput.reviewerIdentity = senderIdentity;
+    }
   } else {
     const hasState = Boolean(existingSession?.state);
     callInput.action = hasState ? "continue" : "start";

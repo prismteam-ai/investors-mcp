@@ -67,6 +67,14 @@ export async function GET(req: Request): Promise<Response> {
         revisions: promptPolicyResult.policy.revisions.map((revision) => ({
           revision: revision.revision,
           createdAt: revision.createdAt,
+          reviewer: revision.reviewer
+            ? {
+                id: revision.reviewer.id,
+                email: revision.reviewer.email || "",
+                displayName: revision.reviewer.displayName || "",
+                source: revision.reviewer.source,
+              }
+            : null,
           summary: revision.summary,
           feedbackExcerpt: revision.feedback.slice(0, 240),
           addedDirectives: revision.addedDirectives,

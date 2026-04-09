@@ -6,6 +6,7 @@ import {
   applyPitchPromptPolicyDelta,
   type PitchPromptPolicy,
   type PitchPromptPolicyDelta,
+  type PitchPromptPolicyReviewer,
   loadPitchPromptPolicy,
   savePitchPromptPolicy,
 } from "@/lib/mcp/pitchPromptPolicy";
@@ -239,6 +240,29 @@ function coerceAction(value: unknown): PitchBuilderAction | undefined {
   if (text === "finalize") return "finalize";
   if (text === "reset") return "reset";
   return undefined;
+}
+
+function coerceReviewerSource(value: unknown): PitchPromptPolicyReviewer["source"] {
+  const text = normalizeText(value).toLowerCase();
+  if (text === "google_chat") return "google_chat";
+  if (text === "mcp") return "mcp";
+  if (text === "api") return "api";
+  return "unknown";
+}
+
+function coerceReviewerIdentity(value: unknown): PitchPromptPolicyReviewer | undefined {
+  const record = asRecord(value);
+  if (!record) return undefined;
+  const email = normalizeText(record.email).toLowerCase().slice(0, 320);
+  const displayName = normalizeText(record.displayName).slice(0, 160);
+  const id = normalizeText(record.id).slice(0, 160) || email || displayName;
+  if (!id) return undefined;
+  return {
+    id,
+    email: email || undefined,
+    displayName: displayName || undefined,
+    source: coerceReviewerSource(record.source),
+  };
 }
 
 function uniqueTrimmed(values: string[], maxItems = 10): string[] {
@@ -823,6 +847,12 @@ export type AgentCapabilityPitchBuilderInput = {
   brainDump?: string;
   userResponse?: string;
   reviewerFeedback?: string;
+  reviewerIdentity?: {
+    id?: string;
+    email?: string;
+    displayName?: string;
+    source?: "google_chat" | "mcp" | "api" | "unknown";
+  };
   context?: string;
   mode?: "auto" | "pitch_builder" | "capability_card";
   action?: "start" | "continue" | "finalize" | "reset";
@@ -876,6 +906,7 @@ export async function runAgentCapabilityPitchBuilder(
   const nowIso = new Date().toISOString();
   const normalizedAction = coerceAction(input.action) || "continue";
   const reviewerFeedbackText = normalizeText(input.reviewerFeedback);
+  const reviewerIdentity = coerceReviewerIdentity(input.reviewerIdentity);
   const userText = [
     normalizeText(input.brainDump),
     normalizeText(input.userResponse),
@@ -979,6 +1010,7 @@ export async function runAgentCapabilityPitchBuilder(
       policy: promptPolicy,
       feedback: reviewerFeedbackText,
       delta: proposedDelta,
+      reviewer: reviewerIdentity,
       nowIso,
     });
     promptPolicy = applied.nextPolicy;
@@ -1124,6 +1156,17 @@ export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void
           .describe(
             "Optional reviewer feedback on the generated pitch. This is used to refine content and update the versioned prompt policy."
           ),
+        reviewerIdentity: z
+          .object({
+            id: z.string().optional(),
+            email: z.string().optional(),
+            displayName: z.string().optional(),
+            source: z.enum(["google_chat", "mcp", "api", "unknown"]).optional(),
+          })
+          .optional()
+          .describe(
+            "Optional reviewer identity metadata captured with prompt-policy version history."
+          ),
         context: z
           .string()
           .optional()
@@ -1139,12 +1182,22 @@ export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void
         state: z.any().optional().describe("Opaque state object returned by this tool"),
       },
     },
-    async ({ brainDump, userResponse, reviewerFeedback, context, mode, action, state }) => {
+    async ({
+      brainDump,
+      userResponse,
+      reviewerFeedback,
+      reviewerIdentity,
+      context,
+      mode,
+      action,
+      state,
+    }) => {
       try {
         const response = await runAgentCapabilityPitchBuilder({
           brainDump,
           userResponse,
           reviewerFeedback,
+          reviewerIdentity,
           context,
           mode,
           action,

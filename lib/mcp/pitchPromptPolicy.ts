@@ -8,11 +8,22 @@ const PITCH_PROMPT_POLICY_KEY = "agent-capability-pitch-policy";
 const MAX_DIRECTIVES = 40;
 const MAX_DIRECTIVE_LENGTH = 240;
 const MAX_REVISIONS = 120;
+const MAX_REVIEWER_ID_LENGTH = 160;
+const MAX_REVIEWER_EMAIL_LENGTH = 320;
+const MAX_REVIEWER_NAME_LENGTH = 160;
+
+export type PitchPromptPolicyReviewer = {
+  id: string;
+  email?: string;
+  displayName?: string;
+  source: "google_chat" | "mcp" | "api" | "unknown";
+};
 
 export type PitchPromptPolicyRevision = {
   revision: number;
   createdAt: string;
   trigger: "reviewer_feedback";
+  reviewer?: PitchPromptPolicyReviewer;
   feedback: string;
   summary: string;
   addedDirectives: string[];
@@ -47,6 +58,37 @@ function normalizeText(value: unknown): string {
     .replace(/\r/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function normalizeReviewerSource(
+  value: unknown
+): PitchPromptPolicyReviewer["source"] {
+  const source = normalizeText(value).toLowerCase();
+  if (source === "google_chat") return "google_chat";
+  if (source === "mcp") return "mcp";
+  if (source === "api") return "api";
+  return "unknown";
+}
+
+function normalizeReviewer(value: unknown): PitchPromptPolicyReviewer | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const source = value as Record<string, unknown>;
+
+  const email = normalizeText(source.email).toLowerCase().slice(0, MAX_REVIEWER_EMAIL_LENGTH);
+  const displayName = normalizeText(source.displayName).slice(0, MAX_REVIEWER_NAME_LENGTH);
+  const id = normalizeText(source.id)
+    .slice(0, MAX_REVIEWER_ID_LENGTH)
+    || email
+    || displayName
+    || "";
+  if (!id) return undefined;
+
+  return {
+    id,
+    email: email || undefined,
+    displayName: displayName || undefined,
+    source: normalizeReviewerSource(source.source),
+  };
 }
 
 function uniqueDirectives(values: unknown[]): string[] {
@@ -97,6 +139,7 @@ function normalizePolicy(value: unknown, nowIso: string): PitchPromptPolicy {
       const trigger: PitchPromptPolicyRevision["trigger"] =
         triggerRaw === "reviewer_feedback" ? "reviewer_feedback" : "reviewer_feedback";
       const createdAt = normalizeText(record.createdAt) || nowIso;
+      const reviewer = normalizeReviewer(record.reviewer);
       const feedback = normalizeText(record.feedback).slice(0, 8000);
       const summary = normalizeText(record.summary).slice(0, 2000);
       const addedDirectives = uniqueDirectives(
@@ -106,7 +149,7 @@ function normalizePolicy(value: unknown, nowIso: string): PitchPromptPolicy {
         Array.isArray(record.removedDirectives) ? record.removedDirectives : []
       );
       if (!Number.isFinite(revision) || revision < 1) return null;
-      return {
+      const next: PitchPromptPolicyRevision = {
         revision,
         createdAt,
         trigger,
@@ -115,8 +158,10 @@ function normalizePolicy(value: unknown, nowIso: string): PitchPromptPolicy {
         addedDirectives,
         removedDirectives,
       };
+      if (reviewer) next.reviewer = reviewer;
+      return next;
     })
-    .filter((row): row is PitchPromptPolicyRevision => Boolean(row))
+    .filter((row): row is PitchPromptPolicyRevision => row !== null)
     .sort((left, right) => left.revision - right.revision)
     .slice(-MAX_REVISIONS);
 
@@ -166,6 +211,7 @@ export function applyPitchPromptPolicyDelta(params: {
   policy: PitchPromptPolicy;
   feedback: string;
   delta: PitchPromptPolicyDelta;
+  reviewer?: PitchPromptPolicyReviewer | null;
   nowIso?: string;
 }): {
   nextPolicy: PitchPromptPolicy;
@@ -210,6 +256,8 @@ export function applyPitchPromptPolicyDelta(params: {
     addedDirectives,
     removedDirectives,
   };
+  const reviewer = normalizeReviewer(params.reviewer);
+  if (reviewer) revision.reviewer = reviewer;
 
   const nextPolicy: PitchPromptPolicy = {
     ...params.policy,
