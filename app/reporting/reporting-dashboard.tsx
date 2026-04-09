@@ -203,6 +203,16 @@ type PitchAgentDashboardData = {
     persisted: boolean;
     revisions: PitchPromptPolicyRevision[];
   };
+  fallbackQuestions: {
+    pitchBuilder: Array<{
+      field: string;
+      question: string;
+    }>;
+    capabilityCard: Array<{
+      field: string;
+      question: string;
+    }>;
+  };
 };
 
 type AddAccountMode = "person" | "company";
@@ -2515,6 +2525,30 @@ export function ReportingDashboard({
             <ul className={styles.pitchAgentDirectiveList}>
               {(pitchAgentData?.promptPolicy.activeDirectives || []).map((directive, index) => (
                 <li key={`active-directive-${index}`}>{directive}</li>
+              ))}
+            </ul>
+            <h4 className={styles.subsectionTitle}>Fallback Questions (Deterministic)</h4>
+            <p className={styles.settingsHint}>
+              Used when model output omits a usable next question.
+            </p>
+            <h4 className={styles.subsectionTitle}>Pitch Builder Fields</h4>
+            <ul className={styles.pitchAgentDirectiveList}>
+              {(pitchAgentData?.fallbackQuestions?.pitchBuilder || []).map((row, index) => (
+                <li key={`fallback-pitch-${row.field}-${index}`}>
+                  <span className={styles.mono}>{row.field}</span>
+                  {": "}
+                  {row.question}
+                </li>
+              ))}
+            </ul>
+            <h4 className={styles.subsectionTitle}>Capability Card Fields</h4>
+            <ul className={styles.pitchAgentDirectiveList}>
+              {(pitchAgentData?.fallbackQuestions?.capabilityCard || []).map((row, index) => (
+                <li key={`fallback-capability-${row.field}-${index}`}>
+                  <span className={styles.mono}>{row.field}</span>
+                  {": "}
+                  {row.question}
+                </li>
               ))}
             </ul>
             <div className={styles.pitchPolicyTableWrap}>

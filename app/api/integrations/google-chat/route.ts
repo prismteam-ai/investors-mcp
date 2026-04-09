@@ -514,12 +514,8 @@ function buildChatResponseText(params: {
   result: Awaited<ReturnType<typeof runAgentCapabilityPitchBuilder>>;
   persistenceEnabled: boolean;
 }): string {
-  const { senderEmail, result, persistenceEnabled } = params;
+  const { result } = params;
   const lines: string[] = [];
-  lines.push(`Sender: ${senderEmail || "(unknown)"}`);
-  lines.push(`Session persistence: ${persistenceEnabled ? "enabled" : "disabled"}`);
-  lines.push(`Mode: ${result.mode} | Phase: ${result.phase} | Readiness: ${result.readinessScore}%`);
-  lines.push("");
   lines.push(`Summary: ${result.summaryBack}`);
 
   if (result.pressureTest) {

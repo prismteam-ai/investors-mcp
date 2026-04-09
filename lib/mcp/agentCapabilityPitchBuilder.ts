@@ -210,6 +210,22 @@ const fallbackCapabilityQuestions: Record<CapabilityFieldKey, string> = {
   businessValue: "What business value does this capability create?",
 };
 
+export function getPitchBuilderFallbackQuestionCatalog(): {
+  pitchBuilder: Array<{ field: PitchFieldKey; question: string }>;
+  capabilityCard: Array<{ field: CapabilityFieldKey; question: string }>;
+} {
+  return {
+    pitchBuilder: pitchFieldKeys.map((field) => ({
+      field,
+      question: fallbackPitchQuestions[field],
+    })),
+    capabilityCard: capabilityFieldKeys.map((field) => ({
+      field,
+      question: fallbackCapabilityQuestions[field],
+    })),
+  };
+}
+
 function normalizeText(value: unknown): string {
   return String(value || "")
     .replace(/\r/g, "")

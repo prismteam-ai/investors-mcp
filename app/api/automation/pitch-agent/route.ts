@@ -1,5 +1,6 @@
 import { isDashboardAdminAuthorized } from "@/lib/dashboard-auth";
 import { isPostgresConfigured } from "@/lib/db/postgres";
+import { getPitchBuilderFallbackQuestionCatalog } from "@/lib/mcp/agentCapabilityPitchBuilder";
 import { loadPitchPromptPolicy } from "@/lib/mcp/pitchPromptPolicy";
 
 export const runtime = "nodejs";
@@ -49,6 +50,7 @@ export async function GET(req: Request): Promise<Response> {
   try {
     const promptPolicyResult = await loadPitchPromptPolicy();
     const environment = summarizeEnvironment();
+    const fallbackQuestions = getPitchBuilderFallbackQuestionCatalog();
 
     return jsonResponse(200, {
       ok: true,
@@ -84,6 +86,7 @@ export async function GET(req: Request): Promise<Response> {
           removedCount: revision.removedDirectives.length,
         })),
       },
+      fallbackQuestions,
     });
   } catch (error) {
     return jsonResponse(500, {
