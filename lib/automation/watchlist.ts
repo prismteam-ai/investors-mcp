@@ -183,6 +183,7 @@ export async function updateManagedWatchAuthor(input: {
   handle?: string;
   company?: string;
   companyHandle?: string;
+  isActive?: boolean;
 }): Promise<{ authors: ManagedWatchAuthor[]; pathname: string; updated: ManagedWatchAuthor }> {
   ensurePostgresConfigured();
 
@@ -240,7 +241,7 @@ export async function updateManagedWatchAuthor(input: {
     authorAliases: updated.authorAliases,
     handleAliases: updated.handleAliases,
     source: "manual",
-    isActive: true,
+    isActive: input.isActive ?? true,
   });
   const authors = await loadManagedWatchAuthors();
   return { authors, pathname: `${DB_WATCHLIST_PATH}/${persisted.id}`, updated: persisted };

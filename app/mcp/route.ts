@@ -17,6 +17,7 @@ import {
 } from "@/lib/upstash/vectorIndex";
 import { getBlobJson } from "@/lib/blob/getBlobJson";
 import { putBlobJson, deleteBlobJson } from "@/lib/blob/putBlobJson";
+import { registerAgentCapabilityPitchBuilderTool } from "@/lib/mcp/agentCapabilityPitchBuilder";
 
 const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN;
 
@@ -567,6 +568,8 @@ async function verifyToken(
 }
 
 function registerTools(server: McpServer) {
+    registerAgentCapabilityPitchBuilderTool(server);
+
     // Original echo tool
     server.registerTool(
       "echo",

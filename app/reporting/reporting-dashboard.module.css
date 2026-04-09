@@ -379,6 +379,11 @@
   background: transparent !important;
 }
 
+.dangerActionButton {
+  border-color: color-mix(in oklab, #c94848 58%, var(--line)) !important;
+  color: #c94848 !important;
+}
+
 .settingsActions button:disabled {
   cursor: not-allowed;
   opacity: 0.62;

@@ -282,7 +282,9 @@ function baseRowSelection() {
 
 async function listManagedAuthorBaseRows(): Promise<ManagedAuthorBaseRow[]> {
   const sql = requirePostgresSql();
-  return sql.unsafe<ManagedAuthorBaseRow[]>(`${baseRowSelection()} order by canonical_author_normalized asc`);
+  return sql.unsafe<ManagedAuthorBaseRow[]>(
+    `${baseRowSelection()} where is_active = true order by canonical_author_normalized asc`
+  );
 }
 
 async function listManagedAuthorAliasRows(authorIds?: string[]): Promise<ManagedAuthorAliasRow[]> {

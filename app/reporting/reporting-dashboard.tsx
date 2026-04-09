@@ -419,6 +419,22 @@ function normalizeAuthorKey(value: string): string {
   return value.replace(/\s+/g, "").trim().toLowerCase();
 }
 
+function isTestOrDevAuthorLabel(value: string): boolean {
+  const label = value.trim().toLowerCase();
+  if (!label) return false;
+
+  const compact = label.replace(/[^a-z0-9]/g, "");
+  if (
+    compact.startsWith("testinvestor") ||
+    compact.startsWith("deploytest") ||
+    compact.startsWith("temporaltest")
+  ) {
+    return true;
+  }
+
+  return /\b(test|deploy|temporal)\b/.test(label);
+}
+
 function managedCompanyDisplay(row: ManagedWatchAuthor): string {
   return row.company.trim() || (row.companyHandle ? `@${row.companyHandle}` : "");
 }
@@ -720,7 +736,9 @@ export function ReportingDashboard({
       resolvedAuthorRows.map((row) => [normalizeAuthorKey(row.author), row] as const)
     );
 
-    return managedWatchAuthors.map((managedRow) => {
+    return managedWatchAuthors
+      .filter((managedRow) => !isTestOrDevAuthorLabel(managedRow.author))
+      .map((managedRow) => {
       const author = managedRow.author.trim();
       const key = normalizeAuthorKey(author);
       const existing = byAuthorKey.get(key);
@@ -1232,6 +1250,70 @@ export function ReportingDashboard({
     editAuthorHandle,
     editAuthorCompany,
     editAuthorCompanyHandle,
+    closeManagedAuthorEditor,
+    router,
+  ]);
+
+  const removeManagedAuthorFromPolling = useCallback(async () => {
+    const id = editingWatchAuthorId.trim();
+    const originalHandle = normalizeHandleInput(editingWatchAuthorHandle);
+    const existing = managedWatchAuthors.find((row) =>
+      id ? row.id === id : normalizeHandleInput(row.handle) === originalHandle
+    );
+    if (!existing) {
+      setWatchlistError("Managed author was not found.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Remove ${existing.author} from polling? Existing RAG content will be kept.`
+    );
+    if (!confirmed) return;
+
+    setUpdateAuthorSubmitting(true);
+    setWatchlistError("");
+    setUpdateAuthorStatus("");
+
+    try {
+      const response = await fetch("/api/automation/watchlist", {
+        method: "PATCH",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          id: existing.id || id,
+          originalHandle: originalHandle || existing.handle,
+          author: existing.author,
+          handle: existing.handle,
+          company: existing.company,
+          companyHandle: existing.companyHandle,
+          isActive: false,
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message =
+          typeof payload?.message === "string"
+            ? payload.message
+            : `Failed to remove author from polling (HTTP ${response.status})`;
+        throw new Error(message);
+      }
+
+      const nextAuthors = Array.isArray((payload as { authors?: ManagedWatchAuthor[] }).authors)
+        ? ((payload as { authors?: ManagedWatchAuthor[] }).authors ?? [])
+        : [];
+      setManagedWatchAuthors(nextAuthors);
+      closeManagedAuthorEditor();
+      router.refresh();
+    } catch (error) {
+      setWatchlistError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setUpdateAuthorSubmitting(false);
+    }
+  }, [
+    editingWatchAuthorId,
+    editingWatchAuthorHandle,
+    managedWatchAuthors,
     closeManagedAuthorEditor,
     router,
   ]);
@@ -2893,6 +2975,17 @@ export function ReportingDashboard({
                       disabled={updateAuthorSubmitting}
                     >
                       {updateAuthorSubmitting ? "Saving..." : "Save Changes"}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.dangerActionButton}
+                      onClick={() => void removeManagedAuthorFromPolling()}
+                      disabled={
+                        updateAuthorSubmitting ||
+                        (!editingWatchAuthorId.trim() && !editingWatchAuthorHandle.trim())
+                      }
+                    >
+                      Remove From Polling
                     </button>
                     <button
                       type="button"

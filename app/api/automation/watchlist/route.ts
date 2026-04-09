@@ -22,6 +22,15 @@ function normalizeWhitespace(value: unknown): string {
     .trim();
 }
 
+function parseOptionalBoolean(value: unknown): boolean | undefined {
+  if (typeof value === "boolean") return value;
+  const normalized = normalizeWhitespace(value).toLowerCase();
+  if (!normalized) return undefined;
+  if (["1", "true", "yes", "y"].includes(normalized)) return true;
+  if (["0", "false", "no", "n"].includes(normalized)) return false;
+  return undefined;
+}
+
 function parseBodyToEntry(body: unknown): {
   id: string;
   originalHandle: string;
@@ -29,6 +38,7 @@ function parseBodyToEntry(body: unknown): {
   handle: string;
   company: string;
   companyHandle: string;
+  isActive?: boolean;
 } {
   const source = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
   return {
@@ -38,6 +48,7 @@ function parseBodyToEntry(body: unknown): {
     handle: normalizeWhitespace(source.handle),
     company: normalizeWhitespace(source.company),
     companyHandle: normalizeWhitespace(source.companyHandle),
+    isActive: parseOptionalBoolean(source.isActive),
   };
 }
 
