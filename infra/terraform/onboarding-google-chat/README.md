@@ -4,7 +4,7 @@ This Terraform package provisions Google Cloud resources for a **dedicated onboa
 
 - required APIs
 - dedicated service account
-- Secret Manager secrets for onboarding runtime configuration
+- optional Secret Manager secrets for onboarding runtime configuration
 - optional Secret Manager access grant for your runtime principal
 - optional service-account JSON key creation (disabled by default)
 
@@ -21,7 +21,13 @@ The onboarding chat agent is intended to have its own app identity (name/photo/w
 5. `terraform plan`
 6. `terraform apply`
 
-## Secrets created
+## No-billing path (env-only)
+
+If billing is not configured yet, keep `use_secret_manager = false` (the default) and provide onboarding config via your deployment environment variables instead of Secret Manager.
+
+## Secrets created (optional)
+
+Secret resources are created only when `use_secret_manager = true`.
 
 Default secret ids (customizable with `onboarding_secret_names`):
 
@@ -73,4 +79,4 @@ Terraform cannot complete everything end-to-end for Google Workspace onboarding.
 
 - Keep `create_service_account_key = false` whenever possible.
 - Prefer workload identity or platform-managed identity where available.
-- If you enable JSON key creation, store and rotate it via Secret Manager.
+- If you enable JSON key creation, store and rotate it via Secret Manager (or your secure secret store of choice).

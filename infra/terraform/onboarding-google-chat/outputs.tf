@@ -9,7 +9,7 @@ output "onboarding_service_account_unique_id" {
 }
 
 output "onboarding_secret_ids" {
-  description = "Created Secret Manager secret ids."
+  description = "Created Secret Manager secret ids (empty when use_secret_manager=false)."
   value       = [for secret in google_secret_manager_secret.onboarding : secret.secret_id]
 }
 

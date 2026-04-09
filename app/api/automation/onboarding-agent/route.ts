@@ -267,7 +267,7 @@ export async function GET(req: Request): Promise<Response> {
           {
             title: "Bootstrap platform Terraform foundation (first agent only)",
             details:
-              "Enable required project APIs, establish your Terraform state workflow, and validate Secret Manager/IAM conventions for your first agent.",
+              "Enable required project APIs, establish your Terraform state workflow, and validate IAM conventions for your first agent.",
           },
           {
             title: "Review Workspace delegation guidance",
@@ -281,7 +281,7 @@ export async function GET(req: Request): Promise<Response> {
           {
             title: "Provision agent-specific resources via Terraform",
             details:
-              "For each new agent (Pitch, Onboarding, Recruiting, etc.), provision its dedicated service account, webhook token secret, identity metadata secrets, and integration secrets.",
+              "For each new agent (Pitch, Onboarding, Recruiting, etc.), provision its dedicated service account and runtime configuration. You can store runtime values in environment variables now and move to Secret Manager later.",
           },
           {
             title: "Create a dedicated Google Chat app identity",

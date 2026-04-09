@@ -28,9 +28,14 @@ variable "enable_apis" {
     "admin.googleapis.com",
     "chat.googleapis.com",
     "iam.googleapis.com",
-    "secretmanager.googleapis.com",
     "serviceusage.googleapis.com"
   ]
+}
+
+variable "use_secret_manager" {
+  description = "Whether to provision Secret Manager resources for onboarding secrets. Keep false if billing is not configured yet."
+  type        = bool
+  default     = false
 }
 
 variable "onboarding_secret_names" {

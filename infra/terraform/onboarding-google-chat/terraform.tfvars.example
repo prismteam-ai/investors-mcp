@@ -1,6 +1,9 @@
 project_id = "my-gcp-project"
 region     = "us-central1"
 
+# Keep false to run without Secret Manager/billing (env-only configuration).
+use_secret_manager = false
+
 # Example runtime principal for secret access (Cloud Run / GKE / VM service account)
 runtime_secret_accessor_principal = "serviceAccount:my-runtime@my-gcp-project.iam.gserviceaccount.com"
 
