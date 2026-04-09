@@ -182,13 +182,6 @@ type PitchPromptPolicyRevision = {
 };
 
 type PitchAgentDashboardData = {
-  googleChat: {
-    assignedUserEmail: string;
-    source: "database" | "runtime" | "environment" | "none";
-    persisted: boolean;
-    dbAssignedUserEmail: string;
-    envAssignedUserEmail: string;
-  };
   requirements: {
     endpointPath: string;
     webhookTokenConfigured: boolean;
@@ -593,10 +586,8 @@ export function ReportingDashboard({
   const [localTimeZoneLabel, setLocalTimeZoneLabel] = useState("Local");
   const [pitchAgentData, setPitchAgentData] = useState<PitchAgentDashboardData | null>(null);
   const [pitchAgentLoading, setPitchAgentLoading] = useState(false);
-  const [pitchAgentSaving, setPitchAgentSaving] = useState(false);
   const [pitchAgentError, setPitchAgentError] = useState("");
   const [pitchAgentStatus, setPitchAgentStatus] = useState("");
-  const [pitchAgentEmailInput, setPitchAgentEmailInput] = useState("");
 
   useEffect(() => {
     setHydrated(true);
@@ -909,12 +900,11 @@ export function ReportingDashboard({
       const data = payload as PitchAgentDashboardData & {
         ok?: boolean;
       };
-      if (!data?.googleChat || !data?.promptPolicy || !data?.requirements) {
+      if (!data?.promptPolicy || !data?.requirements) {
         throw new Error("Pitch-agent payload was incomplete.");
       }
 
       setPitchAgentData(data);
-      setPitchAgentEmailInput(data.googleChat.assignedUserEmail || "");
       setPitchAgentStatus(
         `Loaded pitch-agent settings at ${formatDateTime(
           data.promptPolicy.updatedAt || new Date().toISOString()
@@ -926,54 +916,6 @@ export function ReportingDashboard({
       setPitchAgentLoading(false);
     }
   }, []);
-
-  const savePitchAgentEmail = useCallback(async () => {
-    const nextEmail = pitchAgentEmailInput.trim().toLowerCase();
-    if (!nextEmail) {
-      setPitchAgentError("Agent email is required.");
-      setPitchAgentStatus("");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) {
-      setPitchAgentError("Agent email must be a valid email address.");
-      setPitchAgentStatus("");
-      return;
-    }
-
-    setPitchAgentSaving(true);
-    setPitchAgentError("");
-    setPitchAgentStatus("");
-    try {
-      const response = await fetch("/api/automation/pitch-agent", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          assignedUserEmail: nextEmail,
-        }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const message =
-          typeof payload?.message === "string"
-            ? payload.message
-            : `Failed to save agent email (HTTP ${response.status})`;
-        throw new Error(message);
-      }
-
-      setPitchAgentStatus(
-        typeof payload?.message === "string"
-          ? payload.message
-          : "Saved pitch-agent email."
-      );
-      await loadPitchAgentData();
-    } catch (error) {
-      setPitchAgentError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setPitchAgentSaving(false);
-    }
-  }, [loadPitchAgentData, pitchAgentEmailInput]);
 
   const saveAutomationSettings = useCallback(async () => {
     if (!settingsDraft) {
@@ -1988,8 +1930,12 @@ export function ReportingDashboard({
     if (activeTab === "pitchAgent") {
       return [
         {
-          label: "Agent Email",
-          value: pitchAgentData?.googleChat?.assignedUserEmail || "-",
+          label: "Webhook Token",
+          value: pitchAgentData?.requirements?.webhookTokenConfigured ? "Configured" : "Missing",
+        },
+        {
+          label: "Session Persistence",
+          value: pitchAgentData?.requirements?.postgresConfigured ? "Enabled" : "Disabled",
         },
         {
           label: "Prompt Policy Revision",
@@ -2019,7 +1965,8 @@ export function ReportingDashboard({
     pollingTotals.netNewPosts,
     pollingTotals.runs,
     pollingTotals.runsWithErrors,
-    pitchAgentData?.googleChat?.assignedUserEmail,
+    pitchAgentData?.requirements?.postgresConfigured,
+    pitchAgentData?.requirements?.webhookTokenConfigured,
     pitchAgentData?.promptPolicy?.activeDirectiveCount,
     pitchAgentData?.promptPolicy?.currentRevision,
     pitchAgentData?.promptPolicy?.revisions?.length,
@@ -2436,50 +2383,24 @@ export function ReportingDashboard({
           <div className={styles.pitchAgentGrid}>
             <article className={styles.pitchAgentCard}>
               <div className={styles.pitchAgentCardHeader}>
-                <h3>Google Chat Agent Identity</h3>
+                <h3>Google Chat App Configuration</h3>
                 <button
                   type="button"
                   className={styles.settingsToggleButton}
                   onClick={() => void loadPitchAgentData()}
-                  disabled={pitchAgentLoading || pitchAgentSaving}
+                  disabled={pitchAgentLoading}
                 >
                   {pitchAgentLoading ? "Loading..." : "Reload"}
                 </button>
               </div>
               <p className={styles.settingsHint}>
-                Assign the global agent email identity used for summon/tag routing and dashboard configuration.
+                Agent identity is the Chat app itself. Configure summon and persistence requirements below.
               </p>
               {pitchAgentError ? <p className={styles.settingsError}>{pitchAgentError}</p> : null}
               {pitchAgentStatus ? <p className={styles.settingsStatus}>{pitchAgentStatus}</p> : null}
-              <div className={styles.pitchAgentConfigGrid}>
-                <label>
-                  Agent Email
-                  <input
-                    type="email"
-                    value={pitchAgentEmailInput}
-                    onChange={(event) => setPitchAgentEmailInput(event.target.value)}
-                    placeholder="agent@company.com"
-                  />
-                </label>
-                <div className={styles.pitchAgentConfigMeta}>
-                  <p>
-                    Source: <strong>{pitchAgentData?.googleChat.source || "none"}</strong>
-                  </p>
-                  <p>
-                    Persisted:{" "}
-                    <strong>{pitchAgentData?.googleChat.persisted ? "yes" : "no"}</strong>
-                  </p>
-                </div>
-              </div>
-              <div className={styles.settingsActions}>
-                <button
-                  type="button"
-                  onClick={() => void savePitchAgentEmail()}
-                  disabled={pitchAgentSaving || !pitchAgentEmailInput.trim()}
-                >
-                  {pitchAgentSaving ? "Saving..." : "Save Agent Email"}
-                </button>
-              </div>
+              <p className={styles.settingsHint}>
+                Summon in spaces by mentioning the Chat app directly. DM interactions do not require mention.
+              </p>
             </article>
 
             <article className={styles.pitchAgentCard}>

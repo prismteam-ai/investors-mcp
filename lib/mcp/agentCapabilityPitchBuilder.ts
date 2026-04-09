@@ -567,6 +567,32 @@ function wantsRecommendationAssistance(message: string): boolean {
   );
 }
 
+function shouldIncludePressureTest(params: {
+  candidate: string;
+  state: PitchBuilderState;
+  readinessScore: number;
+  latestUserInput: string;
+  splitRecommendation?: {
+    shouldSplit: boolean;
+  };
+}): boolean {
+  const candidate = normalizeText(params.candidate);
+  if (!candidate) return false;
+  if (params.splitRecommendation?.shouldSplit) return true;
+  if (wantsRecommendationAssistance(params.latestUserInput)) return false;
+
+  if (params.state.phase !== "understand_idea" && params.readinessScore >= 30) {
+    return false;
+  }
+
+  const lastPressure = normalizeText(params.state.pressureFlags.at(-1)).toLowerCase();
+  if (lastPressure && lastPressure === candidate.toLowerCase()) {
+    return false;
+  }
+
+  return true;
+}
+
 function buildFallbackQuestion(state: PitchBuilderState): string {
   if (state.mode === "capability_card") {
     const missingCapability = getMissingCapabilityFields(state.capabilityDraft);
@@ -684,7 +710,7 @@ function buildPrompt(params: {
     "",
     "Hard rules:",
     "1) Ask ONE focused question at a time.",
-    "2) Be opinionated and challenge vague ideas.",
+    "2) Be opinionated, but constructive. Challenge vague ideas briefly and then help the user progress.",
     "3) Think commercially: would someone pay, is this one Agent, what is the value unit.",
     "4) If the idea contains multiple agents, recommend splitting and propose clear agent boundaries.",
     "5) Avoid generic AI language.",
@@ -692,6 +718,7 @@ function buildPrompt(params: {
     "7) Keep fieldUpdates sparse. Leave unknown fields unset.",
     "8) Unless action is 'finalize', always return one nextQuestion.",
     "9) If the user asks for a recommendation, provide 2-3 concrete options with brief tradeoffs in summaryBack, then ask one decisive follow-up question. Do not restart the discovery flow.",
+    "10) Avoid repetitive gatekeeping. Once enough signal exists for a phase, move forward to the next phase.",
     "",
     "Living prompt policy directives (learned from prior reviewer feedback):",
     policyBlock,
@@ -933,13 +960,6 @@ export async function runAgentCapabilityPitchBuilder(
     );
   }
 
-  if (modelPayload?.pressureTest) {
-    workingState.pressureFlags = uniqueTrimmed(
-      workingState.pressureFlags.concat([modelPayload.pressureTest]),
-      30
-    );
-  }
-
   let promptPolicyUpdate:
     | {
         applied: boolean;
@@ -1012,11 +1032,26 @@ export async function runAgentCapabilityPitchBuilder(
 
   const splitRecommendation = modelPayload?.splitRecommendation;
   const summaryBack = modelPayload?.summaryBack || buildSummaryBack(workingState);
-  const pressureTest =
+  const pressureTestCandidate =
     modelPayload?.pressureTest ||
     (splitRecommendation?.shouldSplit
       ? "This may be multiple Agents. Splitting it will improve positioning and pricing clarity."
       : undefined);
+  const pressureTest = shouldIncludePressureTest({
+    candidate: pressureTestCandidate || "",
+    state: workingState,
+    readinessScore,
+    latestUserInput: userText,
+    splitRecommendation,
+  })
+    ? pressureTestCandidate
+    : undefined;
+  if (pressureTest) {
+    workingState.pressureFlags = uniqueTrimmed(
+      workingState.pressureFlags.concat([pressureTest]),
+      30
+    );
+  }
 
   const finalPitch = shouldFinalizePitch(workingState, normalizedAction)
     ? buildFinalPitch(workingState)

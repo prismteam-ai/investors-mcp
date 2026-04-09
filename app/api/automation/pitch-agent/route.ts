@@ -1,10 +1,5 @@
 import { isDashboardAdminAuthorized } from "@/lib/dashboard-auth";
 import { isPostgresConfigured } from "@/lib/db/postgres";
-import {
-  isValidAgentEmail,
-  loadGoogleChatAgentConfig,
-  saveGoogleChatAgentConfig,
-} from "@/lib/integrations/google-chat-config";
 import { loadPitchPromptPolicy } from "@/lib/mcp/pitchPromptPolicy";
 
 export const runtime = "nodejs";
@@ -28,18 +23,16 @@ function summarizeEnvironment() {
   const webhookTokenConfigured = Boolean(
     normalizeWhitespace(process.env.GOOGLE_CHAT_WEBHOOK_TOKEN)
   );
-  const agentEmailEnv = normalizeWhitespace(process.env.GOOGLE_CHAT_AGENT_USER_EMAIL).toLowerCase();
 
   return {
     endpointPath: "/api/integrations/google-chat",
     webhookTokenConfigured,
     webhookTokenRequiredInProduction: true,
-    agentEmailEnv,
     postgresConfigured: isPostgresConfigured(),
     summonRules: [
-      "In Google Chat rooms, the bot responds when the configured agent email is tagged/mentioned.",
+      "In Google Chat rooms, the bot responds when the Chat app is directly mentioned.",
       "In 1:1 DM with the bot, messages are handled without mention.",
-      "Commands `/help`, `/agent-email`, and `/reset` are always handled.",
+      "Commands `/help` and `/reset` are always handled.",
     ],
   };
 }
@@ -53,21 +46,11 @@ export async function GET(req: Request): Promise<Response> {
   }
 
   try {
-    const [agentConfigResult, promptPolicyResult] = await Promise.all([
-      loadGoogleChatAgentConfig(),
-      loadPitchPromptPolicy(),
-    ]);
+    const promptPolicyResult = await loadPitchPromptPolicy();
     const environment = summarizeEnvironment();
 
     return jsonResponse(200, {
       ok: true,
-      googleChat: {
-        assignedUserEmail: agentConfigResult.config.assignedUserEmail,
-        source: agentConfigResult.source,
-        persisted: agentConfigResult.persisted,
-        dbAssignedUserEmail: agentConfigResult.dbAssignedUserEmail,
-        envAssignedUserEmail: environment.agentEmailEnv,
-      },
       requirements: {
         endpointPath: environment.endpointPath,
         webhookTokenConfigured: environment.webhookTokenConfigured,
@@ -102,48 +85,9 @@ export async function GET(req: Request): Promise<Response> {
 }
 
 export async function POST(req: Request): Promise<Response> {
-  if (!(await isDashboardAdminAuthorized(req))) {
-    return jsonResponse(401, {
-      error: "unauthorized",
-      message: "Missing valid dashboard session or automation token.",
-    });
-  }
-
-  try {
-    const body = await req.json().catch(() => ({}));
-    const assignedUserEmail = normalizeWhitespace(
-      (body as { assignedUserEmail?: unknown })?.assignedUserEmail
-    ).toLowerCase();
-    if (!assignedUserEmail) {
-      return jsonResponse(400, {
-        error: "invalid-email",
-        message: "assignedUserEmail is required.",
-      });
-    }
-    if (!isValidAgentEmail(assignedUserEmail)) {
-      return jsonResponse(400, {
-        error: "invalid-email",
-        message: "assignedUserEmail must be a valid email address.",
-      });
-    }
-
-    const saved = await saveGoogleChatAgentConfig(assignedUserEmail);
-    return jsonResponse(200, {
-      ok: true,
-      googleChat: {
-        assignedUserEmail: saved.config.assignedUserEmail,
-        persisted: saved.persisted,
-        source: saved.source,
-        updatedAt: saved.config.updatedAt,
-      },
-      message: saved.persisted
-        ? "Saved global Google Chat agent email."
-        : "Updated runtime Google Chat agent email. Persistence requires Postgres.",
-    });
-  } catch (error) {
-    return jsonResponse(500, {
-      error: "pitch-agent-write-failed",
-      message: error instanceof Error ? error.message : String(error),
-    });
-  }
+  void req;
+  return jsonResponse(405, {
+    error: "method-not-allowed",
+    message: "Agent email configuration has been removed. Google Chat app identity is used directly.",
+  });
 }

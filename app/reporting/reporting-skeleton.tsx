@@ -23,7 +23,7 @@ function metricLabels(tab: ReportRouteTab): string[] {
     ];
   }
   if (tab === "pitch") {
-    return ["Agent Email", "Prompt Policy Revision", "Active Directives", "Policy Versions"];
+    return ["Webhook Token", "Session Persistence", "Prompt Policy Revision", "Policy Versions"];
   }
   return ["Authors", "Unique Sources"];
 }

@@ -5,11 +5,6 @@ import {
 } from "@/lib/db/monitor-admin";
 import { isPostgresConfigured } from "@/lib/db/postgres";
 import {
-  loadGoogleChatAgentConfig,
-  saveGoogleChatAgentConfig,
-  isValidAgentEmail,
-} from "@/lib/integrations/google-chat-config";
-import {
   runAgentCapabilityPitchBuilder,
   type AgentCapabilityPitchBuilderInput,
   type PitchBuilderState,
@@ -97,7 +92,6 @@ type GoogleChatPitchSession = {
   createdAt: string;
   spaceName: string;
   threadName: string;
-  assignedUserEmail: string;
   lastActorEmail: string;
   turnCount: number;
   state: PitchBuilderState | null;
@@ -292,7 +286,6 @@ async function loadSession(sessionKey: string): Promise<GoogleChatPitchSession |
     createdAt: normalizeWhitespace(source.createdAt),
     spaceName: normalizeWhitespace(source.spaceName),
     threadName: normalizeWhitespace(source.threadName),
-    assignedUserEmail: normalizeEmail(source.assignedUserEmail),
     lastActorEmail: normalizeEmail(source.lastActorEmail),
     turnCount: Number.parseInt(String(source.turnCount || "0"), 10) || 0,
     state,
@@ -316,7 +309,6 @@ async function clearSession(sessionKey: string): Promise<void> {
     createdAt: new Date().toISOString(),
     spaceName: "",
     threadName: "",
-    assignedUserEmail: "",
     lastActorEmail: "",
     turnCount: 0,
     state: null,
@@ -329,7 +321,6 @@ async function clearSession(sessionKey: string): Promise<void> {
 
 function parseCommand(input: string):
   | { kind: "help" }
-  | { kind: "agentEmail"; email: string }
   | { kind: "reset" }
   | { kind: "feedback"; feedback: string }
   | { kind: "finalize"; feedback: string }
@@ -338,9 +329,6 @@ function parseCommand(input: string):
   if (!text) return { kind: "help" };
 
   if (/^\/help\b/i.test(text)) return { kind: "help" };
-
-  const assignMatch = text.match(/^\/agent-email\s+([^\s]+@[^\s]+)$/i);
-  if (assignMatch) return { kind: "agentEmail", email: normalizeEmail(assignMatch[1]) };
 
   if (/^\/reset\b/i.test(text)) return { kind: "reset" };
 
@@ -357,26 +345,15 @@ function parseCommand(input: string):
   return { kind: "message", text };
 }
 
-function buildHelpText(
-  assignedUserEmail: string,
-  persistenceEnabled: boolean,
-  configPersisted: boolean
-): string {
+function buildHelpText(persistenceEnabled: boolean): string {
   return [
     "Pitch Builder is connected.",
-    assignedUserEmail
-      ? `Assigned user email: ${assignedUserEmail}`
-      : "Assigned user email: (not set)",
     persistenceEnabled
       ? "Session persistence: enabled"
       : "Session persistence: disabled (configure Postgres to keep thread history).",
-    configPersisted
-      ? "Agent-email config persistence: enabled"
-      : "Agent-email config persistence: disabled (set GOOGLE_CHAT_AGENT_USER_EMAIL for default).",
     "",
     "Commands:",
     "- Send plain text to continue the guided pitch conversation.",
-    "- `/agent-email user@company.com` to set the global agent user email.",
     "- `/feedback <changes>` to apply reviewer feedback and return an updated pitch.",
     "- `/finalize` to generate the full 3-pager from current state.",
     "- `/finalize <feedback>` to include reviewer feedback while finalizing.",
@@ -385,14 +362,12 @@ function buildHelpText(
 }
 
 function buildChatResponseText(params: {
-  assignedUserEmail: string;
   senderEmail: string;
   result: Awaited<ReturnType<typeof runAgentCapabilityPitchBuilder>>;
   persistenceEnabled: boolean;
 }): string {
-  const { assignedUserEmail, senderEmail, result, persistenceEnabled } = params;
+  const { senderEmail, result, persistenceEnabled } = params;
   const lines: string[] = [];
-  lines.push(`Agent user email: ${assignedUserEmail || "(unset)"}`);
   lines.push(`Sender: ${senderEmail || "(unknown)"}`);
   lines.push(`Session persistence: ${persistenceEnabled ? "enabled" : "disabled"}`);
   lines.push(`Mode: ${result.mode} | Phase: ${result.phase} | Readiness: ${result.readinessScore}%`);
@@ -478,30 +453,21 @@ function resolveSessionIdentity(params: {
 function isSummoned(params: {
   payload: GoogleChatEvent;
   messageText: string;
-  assignedAgentEmail: string;
   eventType: string;
   isWorkspaceAddon: boolean;
   commandKind:
     | "help"
-    | "agentEmail"
     | "reset"
     | "feedback"
     | "finalize"
     | "message";
 }): boolean {
-  const { payload, messageText, assignedAgentEmail, eventType, isWorkspaceAddon, commandKind } =
-    params;
+  const { payload, eventType, isWorkspaceAddon, commandKind } = params;
 
   if (isDirectMessageSpace(payload)) return true;
   if (isWorkspaceAddon && eventType === "MESSAGE" && !payload.space) return true;
-  if (commandKind === "help" || commandKind === "agentEmail" || commandKind === "reset") return true;
+  if (commandKind === "help" || commandKind === "reset") return true;
   if (eventType === "APP_COMMAND" || eventType === "CARD_CLICKED") return true;
-
-  const lowerMessage = normalizeWhitespace(messageText).toLowerCase();
-  const agentEmail = normalizeEmail(assignedAgentEmail);
-  if (agentEmail && lowerMessage.includes(agentEmail)) return true;
-
-  const localPart = agentEmail.split("@")[0] || "";
   const annotations = Array.isArray(payload.message?.annotations)
     ? payload.message?.annotations || []
     : [];
@@ -519,9 +485,9 @@ function isSummoned(params: {
     ) {
       return true;
     }
-    if (agentEmail && mentionedEmail === agentEmail) return true;
-    if (localPart && mentionedDisplayName.includes(localPart)) return true;
-    if (localPart && mentionedName.includes(localPart)) return true;
+    if (mentionedEmail || mentionedDisplayName || mentionedName) {
+      continue;
+    }
   }
 
   return false;
@@ -551,17 +517,10 @@ export async function POST(req: Request): Promise<Response> {
   });
   const sessionKey = toSessionKey(spaceName, threadName);
   const persistenceEnabled = isPostgresConfigured();
-  const { config: agentConfig, persisted: agentConfigPersisted } =
-    await loadGoogleChatAgentConfig();
-  const assignedAgentEmail = normalizeEmail(agentConfig.assignedUserEmail);
 
   if (eventType === "ADDED_TO_SPACE") {
     return googleChatTextResponse(
-      buildHelpText(
-        assignedAgentEmail,
-        persistenceEnabled,
-        agentConfigPersisted
-      ),
+      buildHelpText(persistenceEnabled),
       {
         threadName,
         workspaceAddon: isWorkspaceAddon,
@@ -578,7 +537,6 @@ export async function POST(req: Request): Promise<Response> {
     !isSummoned({
       payload,
       messageText,
-      assignedAgentEmail,
       eventType,
       isWorkspaceAddon,
       commandKind: command.kind,
@@ -588,33 +546,10 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const existingSession = (await loadSession(sessionKey)) || null;
-  const assignedUserEmail = assignedAgentEmail;
 
   if (command.kind === "help") {
     return googleChatTextResponse(
-      buildHelpText(assignedUserEmail, persistenceEnabled, agentConfigPersisted),
-      {
-        threadName,
-        workspaceAddon: isWorkspaceAddon,
-      }
-    );
-  }
-
-  if (command.kind === "agentEmail") {
-    if (!isValidAgentEmail(command.email)) {
-      return googleChatTextResponse(
-        "Invalid email format. Use `/agent-email user@company.com`.",
-        {
-          threadName,
-          workspaceAddon: isWorkspaceAddon,
-        }
-      );
-    }
-    const saved = await saveGoogleChatAgentConfig(command.email);
-    return googleChatTextResponse(
-      saved.persisted
-        ? `Global agent user email updated to ${saved.config.assignedUserEmail}.`
-        : `Global agent user email set to ${saved.config.assignedUserEmail} for this runtime only (persistence disabled).`,
+      buildHelpText(persistenceEnabled),
       {
         threadName,
         workspaceAddon: isWorkspaceAddon,
@@ -625,7 +560,7 @@ export async function POST(req: Request): Promise<Response> {
   if (command.kind === "reset") {
     await clearSession(sessionKey);
     return googleChatTextResponse(
-      `Session reset for this thread. Assigned user: ${assignedUserEmail || "(unset)"}.\nSend a new brain dump to start again.`,
+      "Session reset for this thread.\nSend a new brain dump to start again.",
       {
         threadName,
         workspaceAddon: isWorkspaceAddon,
@@ -685,7 +620,6 @@ export async function POST(req: Request): Promise<Response> {
       createdAt: existingSession?.createdAt || nowIso,
       spaceName,
       threadName,
-      assignedUserEmail,
       lastActorEmail: senderEmail,
       turnCount: (existingSession?.turnCount || 0) + 1,
       state: result.state,
@@ -696,7 +630,6 @@ export async function POST(req: Request): Promise<Response> {
     await saveSession(nextSession);
 
     const text = buildChatResponseText({
-      assignedUserEmail,
       senderEmail,
       result,
       persistenceEnabled,
