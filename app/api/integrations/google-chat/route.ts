@@ -48,6 +48,38 @@ type GoogleChatEvent = {
       };
     }>;
   };
+  messagePayload?: {
+    message?: {
+      text?: string;
+      argumentText?: string;
+      sender?: GoogleChatUser;
+      thread?: { name?: string };
+      annotations?: Array<{
+        type?: string;
+        userMention?: {
+          type?: string;
+          user?: GoogleChatUser;
+        };
+      }>;
+    };
+  };
+  appCommandPayload?: {
+    message?: {
+      text?: string;
+      argumentText?: string;
+      sender?: GoogleChatUser;
+      thread?: { name?: string };
+      annotations?: Array<{
+        type?: string;
+        userMention?: {
+          type?: string;
+          user?: GoogleChatUser;
+        };
+      }>;
+    };
+  };
+  addedToSpacePayload?: Record<string, unknown>;
+  removedFromSpacePayload?: Record<string, unknown>;
   space?: {
     name?: string;
     displayName?: string;
@@ -109,9 +141,75 @@ function responseJson(status: number, body: unknown): Response {
   });
 }
 
-function googleChatTextResponse(text: string, threadName?: string): Response {
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
+
+function normalizeIncomingPayload(payload: GoogleChatEvent): GoogleChatEvent {
+  if (payload.message) return payload;
+  if (payload.messagePayload?.message) {
+    return {
+      ...payload,
+      message: payload.messagePayload.message,
+    };
+  }
+  if (payload.appCommandPayload?.message) {
+    return {
+      ...payload,
+      message: payload.appCommandPayload.message,
+    };
+  }
+  return payload;
+}
+
+function inferEventType(payload: GoogleChatEvent): string {
+  const explicit = normalizeWhitespace(payload.type).toUpperCase();
+  if (explicit) return explicit;
+  if (payload.appCommandPayload) return "APP_COMMAND";
+  if (payload.messagePayload) return "MESSAGE";
+  if (payload.addedToSpacePayload) return "ADDED_TO_SPACE";
+  if (payload.removedFromSpacePayload) return "REMOVED_FROM_SPACE";
+  return "";
+}
+
+function parseGoogleChatRequest(raw: unknown): {
+  payload: GoogleChatEvent;
+  isWorkspaceAddon: boolean;
+  rootToken: string;
+} {
+  const root = asRecord(raw) || {};
+  const chatPayload = asRecord(root.chat);
+  const payload = normalizeIncomingPayload((chatPayload || root) as GoogleChatEvent);
+  return {
+    payload,
+    isWorkspaceAddon: Boolean(chatPayload),
+    rootToken: normalizeWhitespace(root.token),
+  };
+}
+
+function googleChatTextResponse(
+  text: string,
+  options?: {
+    threadName?: string;
+    workspaceAddon?: boolean;
+  }
+): Response {
+  if (options?.workspaceAddon) {
+    return responseJson(200, {
+      hostAppDataAction: {
+        chatDataAction: {
+          createMessageAction: {
+            message: {
+              text,
+            },
+          },
+        },
+      },
+    });
+  }
   const body: Record<string, unknown> = { text };
-  if (threadName) body.thread = { name: threadName };
+  if (options?.threadName) body.thread = { name: options.threadName };
   return responseJson(200, body);
 }
 
@@ -139,7 +237,11 @@ async function withTimeout<T>(
   }
 }
 
-function getWebhookTokenFromRequest(req: Request, payload: GoogleChatEvent): string {
+function getWebhookTokenFromRequest(
+  req: Request,
+  payload: GoogleChatEvent,
+  rootToken = ""
+): string {
   const url = new URL(req.url);
   const queryToken = normalizeWhitespace(url.searchParams.get("token"));
   const headerToken =
@@ -149,11 +251,15 @@ function getWebhookTokenFromRequest(req: Request, payload: GoogleChatEvent): str
   const bearerToken = authHeader.toLowerCase().startsWith("bearer ")
     ? authHeader.slice(7).trim()
     : "";
-  const payloadToken = normalizeWhitespace(payload.token);
+  const payloadToken = normalizeWhitespace(payload.token) || normalizeWhitespace(rootToken);
   return queryToken || headerToken || bearerToken || payloadToken;
 }
 
-function assertWebhookAuthorized(req: Request, payload: GoogleChatEvent): string | null {
+function assertWebhookAuthorized(
+  req: Request,
+  payload: GoogleChatEvent,
+  rootToken = ""
+): string | null {
   const expected = normalizeWhitespace(process.env.GOOGLE_CHAT_WEBHOOK_TOKEN);
   if (!expected) {
     if (process.env.NODE_ENV === "production") {
@@ -161,7 +267,7 @@ function assertWebhookAuthorized(req: Request, payload: GoogleChatEvent): string
     }
     return null;
   }
-  const provided = getWebhookTokenFromRequest(req, payload);
+  const provided = getWebhookTokenFromRequest(req, payload, rootToken);
   if (!provided || provided !== expected) {
     return "Unauthorized Google Chat webhook request.";
   }
@@ -376,14 +482,15 @@ function isSummoned(params: {
 }
 
 export async function POST(req: Request): Promise<Response> {
-  let payload: GoogleChatEvent = {};
+  let rawPayload: unknown = {};
   try {
-    payload = (await req.json().catch(() => ({}))) as GoogleChatEvent;
+    rawPayload = await req.json().catch(() => ({}));
   } catch {
-    payload = {};
+    rawPayload = {};
   }
+  const { payload, isWorkspaceAddon, rootToken } = parseGoogleChatRequest(rawPayload);
 
-  const authError = assertWebhookAuthorized(req, payload);
+  const authError = assertWebhookAuthorized(req, payload, rootToken);
   if (authError) {
     return responseJson(401, { error: "unauthorized", message: authError });
   }
@@ -395,7 +502,7 @@ export async function POST(req: Request): Promise<Response> {
     spaceName;
   const sessionKey = toSessionKey(spaceName, threadName);
   const senderEmail = selectSenderEmail(payload);
-  const eventType = normalizeWhitespace(payload.type).toUpperCase();
+  const eventType = inferEventType(payload);
   const persistenceEnabled = isPostgresConfigured();
   const { config: agentConfig, persisted: agentConfigPersisted } =
     await loadGoogleChatAgentConfig();
@@ -408,7 +515,10 @@ export async function POST(req: Request): Promise<Response> {
         persistenceEnabled,
         agentConfigPersisted
       ),
-      threadName
+      {
+        threadName,
+        workspaceAddon: isWorkspaceAddon,
+      }
     );
   }
 
@@ -435,7 +545,10 @@ export async function POST(req: Request): Promise<Response> {
   if (command.kind === "help") {
     return googleChatTextResponse(
       buildHelpText(assignedUserEmail, persistenceEnabled, agentConfigPersisted),
-      threadName
+      {
+        threadName,
+        workspaceAddon: isWorkspaceAddon,
+      }
     );
   }
 
@@ -443,7 +556,10 @@ export async function POST(req: Request): Promise<Response> {
     if (!isValidAgentEmail(command.email)) {
       return googleChatTextResponse(
         "Invalid email format. Use `/agent-email user@company.com`.",
-        threadName
+        {
+          threadName,
+          workspaceAddon: isWorkspaceAddon,
+        }
       );
     }
     const saved = await saveGoogleChatAgentConfig(command.email);
@@ -451,7 +567,10 @@ export async function POST(req: Request): Promise<Response> {
       saved.persisted
         ? `Global agent user email updated to ${saved.config.assignedUserEmail}.`
         : `Global agent user email set to ${saved.config.assignedUserEmail} for this runtime only (persistence disabled).`,
-      threadName
+      {
+        threadName,
+        workspaceAddon: isWorkspaceAddon,
+      }
     );
   }
 
@@ -459,7 +578,10 @@ export async function POST(req: Request): Promise<Response> {
     await clearSession(sessionKey);
     return googleChatTextResponse(
       `Session reset for this thread. Assigned user: ${assignedUserEmail || "(unset)"}.\nSend a new brain dump to start again.`,
-      threadName
+      {
+        threadName,
+        workspaceAddon: isWorkspaceAddon,
+      }
     );
   }
 
@@ -498,7 +620,10 @@ export async function POST(req: Request): Promise<Response> {
           "Please retry with a shorter input to continue the guided flow.",
           "You can also send `/help` to confirm connectivity.",
         ].join("\n"),
-        threadName
+        {
+          threadName,
+          workspaceAddon: isWorkspaceAddon,
+        }
       );
     }
 
@@ -528,11 +653,17 @@ export async function POST(req: Request): Promise<Response> {
       result,
       persistenceEnabled,
     });
-    return googleChatTextResponse(text, threadName);
+    return googleChatTextResponse(text, {
+      threadName,
+      workspaceAddon: isWorkspaceAddon,
+    });
   } catch (error) {
     return googleChatTextResponse(
       `Pitch builder failed: ${error instanceof Error ? error.message : String(error)}`,
-      threadName
+      {
+        threadName,
+        workspaceAddon: isWorkspaceAddon,
+      }
     );
   }
 }
