@@ -619,6 +619,9 @@ function buildPrompt(params: {
     "3) Think commercially: would someone pay, is this one Agent, what is the value unit.",
     "4) If the idea contains multiple agents, recommend splitting and propose clear agent boundaries.",
     "5) Avoid generic AI language.",
+    "6) Do not infer or invent missing facts. Only update fields explicitly grounded in user-provided content.",
+    "7) Keep fieldUpdates sparse. Leave unknown fields unset.",
+    "8) Unless action is 'finalize', always return one nextQuestion.",
     "",
     "Output strict JSON only with this exact shape:",
     '{',
@@ -679,8 +682,7 @@ function parseModelPayload(raw: string): SanitizedModelPayload | null {
 
 function shouldFinalizePitch(state: PitchBuilderState, action: PitchBuilderAction): boolean {
   if (state.mode !== "pitch_builder") return false;
-  const missing = getMissingPitchFields(state.fields);
-  return action === "finalize" || missing.length === 0;
+  return action === "finalize";
 }
 
 function completeCapabilityCardIfReady(state: PitchBuilderState): boolean {
