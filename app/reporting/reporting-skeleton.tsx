@@ -177,9 +177,6 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
             Show all history
           </label>
           <p className={styles.pollingWindowNote}>Defaulting to last 24 hours.</p>
-          <button type="button" className={styles.settingsToggleButton}>
-            Show automation settings
-          </button>
         </section>
       ) : null}
 

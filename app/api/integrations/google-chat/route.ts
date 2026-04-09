@@ -976,7 +976,6 @@ function buildHelpText(): string {
   return [
     "🧭 Natural language works (commands are optional):",
     "- Send plain text to continue the guided pitch conversation.",
-    "- Send a greeting like 'hello' and the bot will respond without starting a pitch session.",
     "- Attach a brain-dump file (.txt, .md, .docx, .json, .csv, .log, .yaml, .xml).",
     "- Say things like 'finalize this now' or 'apply this feedback: ...'.",
     "- Say 'reset and start over' to clear this thread's pitch session.",
