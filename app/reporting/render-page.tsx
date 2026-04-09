@@ -43,7 +43,7 @@ type MonitorRunsLoadResult = {
 type ParsedMonitorRun = MonitorRunsReport["runs"][number] & {
   ingestedByAuthor: AuthorIngestionDelta[];
 };
-export type ReportRouteTab = "authors" | "replies" | "polling";
+export type ReportRouteTab = "authors" | "replies" | "polling" | "pitch";
 
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
 const MONITOR_RUNS_PREFIX = "db://monitor_runs";
@@ -1097,7 +1097,7 @@ export async function ReportingDashboardData({
     report = applyAuthorSimilarityToReport(mergedReport, centroidMetrics.centroidSimilarityByAuthor);
   } else if (initialTab === "replies") {
     repliesReport = (await repliesReportPromise) || emptyRepliesReport();
-  } else {
+  } else if (initialTab === "polling") {
     const monitorRunsLoad = await loadMonitorRunsFromDb();
     monitorRunsReport = monitorRunsLoad.report || emptyMonitorRunsReport();
   }

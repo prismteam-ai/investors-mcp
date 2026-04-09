@@ -4,6 +4,7 @@ import styles from "./reporting-dashboard.module.css";
 function searchLabel(tab: ReportRouteTab): string {
   if (tab === "replies") return "Search handles/authors";
   if (tab === "polling") return "Search run logs";
+  if (tab === "pitch") return "Search prompt versions/directives";
   return "Search author/company";
 }
 
@@ -20,6 +21,9 @@ function metricLabels(tab: ReportRouteTab): string[] {
       "Net New Posts",
       "Asana Tasks Created",
     ];
+  }
+  if (tab === "pitch") {
+    return ["Agent Email", "Prompt Policy Revision", "Active Directives", "Policy Versions"];
   }
   return ["Authors", "Unique Sources"];
 }
@@ -52,6 +56,9 @@ function tableHeaders(tab: ReportRouteTab): string[] {
       "Status",
     ];
   }
+  if (tab === "pitch") {
+    return ["Revision", "Created At", "Summary", "Feedback Excerpt", "Directive Delta"];
+  }
   return [
     "Author",
     "Company",
@@ -72,7 +79,9 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
       ? `${styles.table} ${styles.authorsTable}`
       : initialTab === "replies"
         ? styles.replyTable
-        : styles.pollingTable;
+        : initialTab === "polling"
+          ? styles.pollingTable
+          : styles.pitchPolicyTable;
 
   function skeletonSizeClass(rowIndex: number, columnIndex: number): string {
     const selector = (rowIndex + columnIndex) % 4;
@@ -113,6 +122,13 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
             }`}
           >
             Polling Runs
+          </span>
+          <span
+            className={`${styles.tabButton} ${
+              initialTab === "pitch" ? styles.tabButtonActive : ""
+            }`}
+          >
+            Pitch Agent
           </span>
         </div>
         <label>

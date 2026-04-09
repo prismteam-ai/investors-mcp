@@ -783,6 +783,282 @@ function completeCapabilityCardIfReady(state: PitchBuilderState): boolean {
   return true;
 }
 
+export type AgentCapabilityPitchBuilderInput = {
+  brainDump?: string;
+  userResponse?: string;
+  reviewerFeedback?: string;
+  context?: string;
+  mode?: "auto" | "pitch_builder" | "capability_card";
+  action?: "start" | "continue" | "finalize" | "reset";
+  state?: unknown;
+};
+
+export type AgentCapabilityPitchBuilderResult = {
+  success: true;
+  mode: PitchBuilderMode;
+  phase: PitchBuilderPhase;
+  readinessScore: number;
+  summaryBack: string;
+  pressureTest?: string;
+  splitRecommendation?: {
+    shouldSplit: boolean;
+    rationale: string;
+    proposedAgents: string[];
+  };
+  capabilityCardCompleted: boolean;
+  capabilityCards: CapabilityCard[];
+  nextQuestion?: string;
+  finalPitch: {
+    sections: Array<{ title: string; content: string }>;
+    threePagerMarkdown: string;
+  } | null;
+  promptPolicy: {
+    currentRevision: number;
+    updatedAt: string;
+    activeDirectiveCount: number;
+    activeDirectives: string[];
+    persisted: boolean;
+    latestRevision?: unknown;
+  };
+  promptPolicyUpdate?:
+    | {
+        applied: boolean;
+        persisted: boolean;
+        revision?: number;
+        summary: string;
+        addedDirectives: string[];
+        removedDirectives: string[];
+        error?: string;
+      }
+    | undefined;
+  state: PitchBuilderState;
+};
+
+export async function runAgentCapabilityPitchBuilder(
+  input: AgentCapabilityPitchBuilderInput
+): Promise<AgentCapabilityPitchBuilderResult> {
+  const nowIso = new Date().toISOString();
+  const normalizedAction = coerceAction(input.action) || "continue";
+  const reviewerFeedbackText = normalizeText(input.reviewerFeedback);
+  const userText = [
+    normalizeText(input.brainDump),
+    normalizeText(input.userResponse),
+    normalizeText(input.context),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+  let workingState =
+    normalizedAction === "reset" ? createInitialState(nowIso) : coerceState(input.state, nowIso);
+
+  const requestedMode = normalizeText(input.mode).toLowerCase();
+  const explicitMode = requestedMode === "pitch_builder" || requestedMode === "capability_card"
+    ? (requestedMode as PitchBuilderMode)
+    : undefined;
+  if (explicitMode) workingState.mode = explicitMode;
+  if (requestedMode === "auto" && wantsCapabilityMode(userText)) {
+    workingState.mode = "capability_card";
+  }
+  if (wantsCapabilityMode(userText)) {
+    workingState.mode = "capability_card";
+  } else if (wantsPitchMode(userText)) {
+    workingState.mode = "pitch_builder";
+  }
+
+  if (!userText && normalizedAction === "start" && workingState.conversation.length === 0) {
+    throw new Error(
+      "Please provide an initial brainDump or userResponse to start the Agent Capability Pitch Builder."
+    );
+  }
+
+  if (userText) {
+    appendConversationTurn(workingState, "user", userText, nowIso);
+  }
+  if (reviewerFeedbackText) {
+    appendConversationTurn(
+      workingState,
+      "user",
+      `Reviewer feedback: ${reviewerFeedbackText}`,
+      nowIso
+    );
+  }
+
+  let {
+    policy: promptPolicy,
+    persisted: promptPolicyPersisted,
+  } = await loadPitchPromptPolicy(nowIso);
+
+  const modelId = process.env.AGENT_CAPABILITY_PITCH_MODEL || DEFAULT_PITCH_BUILDER_MODEL;
+  const prompt = buildPrompt({
+    state: workingState,
+    latestUserInput: userText,
+    reviewerFeedback: reviewerFeedbackText,
+    action: normalizedAction,
+    mode: workingState.mode,
+    promptPolicy,
+  });
+
+  let modelPayload: SanitizedModelPayload | null = null;
+  try {
+    const result = await generateText({
+      model: pitchBuilderGateway.languageModel(modelId),
+      temperature: 0.2,
+      maxOutputTokens: 1200,
+      prompt,
+    });
+    modelPayload = parseModelPayload(result.text);
+  } catch {
+    modelPayload = null;
+  }
+
+  if (modelPayload?.mode) {
+    workingState.mode = modelPayload.mode;
+  }
+  mergePitchFields(workingState, modelPayload?.fieldUpdates || {});
+  mergeCapabilityFields(workingState, modelPayload?.capabilityDraftUpdates || {});
+
+  if (modelPayload?.identifiedAgents?.length) {
+    workingState.identifiedAgents = uniqueTrimmed(
+      workingState.identifiedAgents.concat(modelPayload.identifiedAgents),
+      20
+    );
+  }
+
+  if (modelPayload?.pressureTest) {
+    workingState.pressureFlags = uniqueTrimmed(
+      workingState.pressureFlags.concat([modelPayload.pressureTest]),
+      30
+    );
+  }
+
+  let promptPolicyUpdate:
+    | {
+        applied: boolean;
+        persisted: boolean;
+        revision?: number;
+        summary: string;
+        addedDirectives: string[];
+        removedDirectives: string[];
+        error?: string;
+      }
+    | undefined;
+  if (reviewerFeedbackText) {
+    const proposedDelta =
+      modelPayload?.promptPolicyDelta ||
+      fallbackPromptPolicyDeltaFromFeedback(reviewerFeedbackText);
+    const applied = applyPitchPromptPolicyDelta({
+      policy: promptPolicy,
+      feedback: reviewerFeedbackText,
+      delta: proposedDelta,
+      nowIso,
+    });
+    promptPolicy = applied.nextPolicy;
+    if (applied.applied) {
+      try {
+        const saved = await savePitchPromptPolicy(promptPolicy);
+        promptPolicy = saved.policy;
+        promptPolicyPersisted = saved.persisted;
+        promptPolicyUpdate = {
+          applied: true,
+          persisted: saved.persisted,
+          revision: applied.revision?.revision,
+          summary: proposedDelta.summary,
+          addedDirectives: proposedDelta.addedDirectives,
+          removedDirectives: proposedDelta.removedDirectives,
+        };
+      } catch (error) {
+        promptPolicyUpdate = {
+          applied: true,
+          persisted: false,
+          revision: applied.revision?.revision,
+          summary: proposedDelta.summary,
+          addedDirectives: proposedDelta.addedDirectives,
+          removedDirectives: proposedDelta.removedDirectives,
+          error:
+            error instanceof Error
+              ? error.message
+              : "Failed to persist prompt policy update.",
+        };
+      }
+    } else {
+      promptPolicyUpdate = {
+        applied: false,
+        persisted: promptPolicyPersisted,
+        summary: proposedDelta.summary,
+        addedDirectives: proposedDelta.addedDirectives,
+        removedDirectives: proposedDelta.removedDirectives,
+      };
+    }
+  }
+
+  const capabilityCardCompleted = completeCapabilityCardIfReady(workingState);
+  workingState.phase = inferPitchPhase(workingState.fields);
+  workingState.lastUpdatedAt = nowIso;
+
+  const heuristicReadiness = computeReadiness(workingState);
+  const readinessScore =
+    typeof modelPayload?.readinessScore === "number"
+      ? Math.round((heuristicReadiness + modelPayload.readinessScore) / 2)
+      : heuristicReadiness;
+
+  const splitRecommendation = modelPayload?.splitRecommendation;
+  const summaryBack = modelPayload?.summaryBack || buildSummaryBack(workingState);
+  const pressureTest =
+    modelPayload?.pressureTest ||
+    (splitRecommendation?.shouldSplit
+      ? "This may be multiple Agents. Splitting it will improve positioning and pricing clarity."
+      : undefined);
+
+  const finalPitch = shouldFinalizePitch(workingState, normalizedAction)
+    ? buildFinalPitch(workingState)
+    : null;
+
+  let nextQuestion = "";
+  if (!finalPitch) {
+    if (capabilityCardCompleted) {
+      nextQuestion =
+        "Capability card captured. Do you want to define another capability or return to the main pitch?";
+    } else {
+      nextQuestion = toSingleQuestion(
+        modelPayload?.nextQuestion || "",
+        buildFallbackQuestion(workingState)
+      );
+    }
+  }
+
+  const assistantMessage = finalPitch
+    ? "Pitch draft is complete. Review sections and refine any weak commercial claims."
+    : [pressureTest, nextQuestion].filter(Boolean).join(" ");
+  appendConversationTurn(workingState, "assistant", assistantMessage, nowIso);
+
+  return {
+    success: true,
+    mode: workingState.mode,
+    phase: workingState.phase,
+    readinessScore,
+    summaryBack,
+    pressureTest: pressureTest || undefined,
+    splitRecommendation:
+      splitRecommendation && splitRecommendation.shouldSplit
+        ? splitRecommendation
+        : undefined,
+    capabilityCardCompleted,
+    capabilityCards: workingState.capabilityCards,
+    nextQuestion: finalPitch ? undefined : nextQuestion,
+    finalPitch,
+    promptPolicy: {
+      currentRevision: promptPolicy.currentRevision,
+      updatedAt: promptPolicy.updatedAt,
+      activeDirectiveCount: promptPolicy.activeDirectives.length,
+      activeDirectives: promptPolicy.activeDirectives,
+      persisted: promptPolicyPersisted,
+      latestRevision: promptPolicy.revisions.at(-1) || undefined,
+    },
+    promptPolicyUpdate,
+    state: workingState,
+  };
+}
+
 export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void {
   server.registerTool(
     "agentCapabilityPitchBuilder",
@@ -821,235 +1097,15 @@ export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void
     },
     async ({ brainDump, userResponse, reviewerFeedback, context, mode, action, state }) => {
       try {
-        const nowIso = new Date().toISOString();
-        const normalizedAction = coerceAction(action) || "continue";
-        const reviewerFeedbackText = normalizeText(reviewerFeedback);
-        const userText = [normalizeText(brainDump), normalizeText(userResponse), normalizeText(context)]
-          .filter(Boolean)
-          .join("\n\n");
-
-        let workingState =
-          normalizedAction === "reset" ? createInitialState(nowIso) : coerceState(state, nowIso);
-
-        const requestedMode = normalizeText(mode).toLowerCase();
-        const explicitMode = requestedMode === "pitch_builder" || requestedMode === "capability_card"
-          ? (requestedMode as PitchBuilderMode)
-          : undefined;
-        if (explicitMode) workingState.mode = explicitMode;
-        if (requestedMode === "auto" && wantsCapabilityMode(userText)) {
-          workingState.mode = "capability_card";
-        }
-        if (wantsCapabilityMode(userText)) {
-          workingState.mode = "capability_card";
-        } else if (wantsPitchMode(userText)) {
-          workingState.mode = "pitch_builder";
-        }
-
-        if (!userText && normalizedAction === "start" && workingState.conversation.length === 0) {
-          return {
-            content: [
-              {
-                type: "text",
-                text: JSON.stringify(
-                  {
-                    error:
-                      "Please provide an initial brainDump or userResponse to start the Agent Capability Pitch Builder.",
-                  },
-                  null,
-                  2
-                ),
-              },
-            ],
-            isError: true,
-          };
-        }
-
-        if (userText) {
-          appendConversationTurn(workingState, "user", userText, nowIso);
-        }
-        if (reviewerFeedbackText) {
-          appendConversationTurn(
-            workingState,
-            "user",
-            `Reviewer feedback: ${reviewerFeedbackText}`,
-            nowIso
-          );
-        }
-
-        let {
-          policy: promptPolicy,
-          persisted: promptPolicyPersisted,
-        } = await loadPitchPromptPolicy(nowIso);
-
-        const modelId = process.env.AGENT_CAPABILITY_PITCH_MODEL || DEFAULT_PITCH_BUILDER_MODEL;
-        const prompt = buildPrompt({
-          state: workingState,
-          latestUserInput: userText,
-          reviewerFeedback: reviewerFeedbackText,
-          action: normalizedAction,
-          mode: workingState.mode,
-          promptPolicy,
+        const response = await runAgentCapabilityPitchBuilder({
+          brainDump,
+          userResponse,
+          reviewerFeedback,
+          context,
+          mode,
+          action,
+          state,
         });
-
-        let modelPayload: SanitizedModelPayload | null = null;
-        try {
-          const result = await generateText({
-            model: pitchBuilderGateway.languageModel(modelId),
-            temperature: 0.2,
-            maxOutputTokens: 1200,
-            prompt,
-          });
-          modelPayload = parseModelPayload(result.text);
-        } catch {
-          modelPayload = null;
-        }
-
-        if (modelPayload?.mode) {
-          workingState.mode = modelPayload.mode;
-        }
-        mergePitchFields(workingState, modelPayload?.fieldUpdates || {});
-        mergeCapabilityFields(workingState, modelPayload?.capabilityDraftUpdates || {});
-
-        if (modelPayload?.identifiedAgents?.length) {
-          workingState.identifiedAgents = uniqueTrimmed(
-            workingState.identifiedAgents.concat(modelPayload.identifiedAgents),
-            20
-          );
-        }
-
-        if (modelPayload?.pressureTest) {
-          workingState.pressureFlags = uniqueTrimmed(
-            workingState.pressureFlags.concat([modelPayload.pressureTest]),
-            30
-          );
-        }
-
-        let promptPolicyUpdate:
-          | {
-              applied: boolean;
-              persisted: boolean;
-              revision?: number;
-              summary: string;
-              addedDirectives: string[];
-              removedDirectives: string[];
-              error?: string;
-            }
-          | undefined;
-        if (reviewerFeedbackText) {
-          const proposedDelta =
-            modelPayload?.promptPolicyDelta ||
-            fallbackPromptPolicyDeltaFromFeedback(reviewerFeedbackText);
-          const applied = applyPitchPromptPolicyDelta({
-            policy: promptPolicy,
-            feedback: reviewerFeedbackText,
-            delta: proposedDelta,
-            nowIso,
-          });
-          promptPolicy = applied.nextPolicy;
-          if (applied.applied) {
-            try {
-              const saved = await savePitchPromptPolicy(promptPolicy);
-              promptPolicy = saved.policy;
-              promptPolicyPersisted = saved.persisted;
-              promptPolicyUpdate = {
-                applied: true,
-                persisted: saved.persisted,
-                revision: applied.revision?.revision,
-                summary: proposedDelta.summary,
-                addedDirectives: proposedDelta.addedDirectives,
-                removedDirectives: proposedDelta.removedDirectives,
-              };
-            } catch (error) {
-              promptPolicyUpdate = {
-                applied: true,
-                persisted: false,
-                revision: applied.revision?.revision,
-                summary: proposedDelta.summary,
-                addedDirectives: proposedDelta.addedDirectives,
-                removedDirectives: proposedDelta.removedDirectives,
-                error:
-                  error instanceof Error
-                    ? error.message
-                    : "Failed to persist prompt policy update.",
-              };
-            }
-          } else {
-            promptPolicyUpdate = {
-              applied: false,
-              persisted: promptPolicyPersisted,
-              summary: proposedDelta.summary,
-              addedDirectives: proposedDelta.addedDirectives,
-              removedDirectives: proposedDelta.removedDirectives,
-            };
-          }
-        }
-
-        const capabilityCardCompleted = completeCapabilityCardIfReady(workingState);
-        workingState.phase = inferPitchPhase(workingState.fields);
-        workingState.lastUpdatedAt = nowIso;
-
-        const heuristicReadiness = computeReadiness(workingState);
-        const readinessScore =
-          typeof modelPayload?.readinessScore === "number"
-            ? Math.round((heuristicReadiness + modelPayload.readinessScore) / 2)
-            : heuristicReadiness;
-
-        const splitRecommendation = modelPayload?.splitRecommendation;
-        const summaryBack = modelPayload?.summaryBack || buildSummaryBack(workingState);
-        const pressureTest =
-          modelPayload?.pressureTest ||
-          (splitRecommendation?.shouldSplit
-            ? "This may be multiple Agents. Splitting it will improve positioning and pricing clarity."
-            : undefined);
-
-        const finalPitch = shouldFinalizePitch(workingState, normalizedAction)
-          ? buildFinalPitch(workingState)
-          : null;
-
-        let nextQuestion = "";
-        if (!finalPitch) {
-          if (capabilityCardCompleted) {
-            nextQuestion =
-              "Capability card captured. Do you want to define another capability or return to the main pitch?";
-          } else {
-            nextQuestion = toSingleQuestion(
-              modelPayload?.nextQuestion || "",
-              buildFallbackQuestion(workingState)
-            );
-          }
-        }
-
-        const assistantMessage = finalPitch
-          ? "Pitch draft is complete. Review sections and refine any weak commercial claims."
-          : [pressureTest, nextQuestion].filter(Boolean).join(" ");
-        appendConversationTurn(workingState, "assistant", assistantMessage, nowIso);
-
-        const response = {
-          success: true,
-          mode: workingState.mode,
-          phase: workingState.phase,
-          readinessScore,
-          summaryBack,
-          pressureTest: pressureTest || undefined,
-          splitRecommendation:
-            splitRecommendation && splitRecommendation.shouldSplit
-              ? splitRecommendation
-              : undefined,
-          capabilityCardCompleted,
-          capabilityCards: workingState.capabilityCards,
-          nextQuestion: finalPitch ? undefined : nextQuestion,
-          finalPitch,
-          promptPolicy: {
-            currentRevision: promptPolicy.currentRevision,
-            updatedAt: promptPolicy.updatedAt,
-            activeDirectiveCount: promptPolicy.activeDirectives.length,
-            activeDirectives: promptPolicy.activeDirectives,
-            persisted: promptPolicyPersisted,
-            latestRevision: promptPolicy.revisions.at(-1) || undefined,
-          },
-          promptPolicyUpdate,
-          state: workingState,
-        };
 
         return {
           content: [

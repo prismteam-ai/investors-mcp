@@ -1,0 +1,484 @@
+import {
+  type JsonObject,
+  loadAutomationSettingsFromDb,
+  saveAutomationSettingsToDb,
+} from "@/lib/db/monitor-admin";
+import { isPostgresConfigured } from "@/lib/db/postgres";
+import {
+  loadGoogleChatAgentConfig,
+  saveGoogleChatAgentConfig,
+  isValidAgentEmail,
+} from "@/lib/integrations/google-chat-config";
+import {
+  runAgentCapabilityPitchBuilder,
+  type AgentCapabilityPitchBuilderInput,
+  type PitchBuilderState,
+} from "@/lib/mcp/agentCapabilityPitchBuilder";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const SESSION_KEY_PREFIX = "google-chat-pitch-session";
+
+type GoogleChatUser = {
+  email?: string;
+  displayName?: string;
+  type?: string;
+  name?: string;
+};
+
+type GoogleChatEvent = {
+  type?: string;
+  token?: string;
+  user?: GoogleChatUser;
+  message?: {
+    text?: string;
+    argumentText?: string;
+    sender?: GoogleChatUser;
+    thread?: { name?: string };
+    annotations?: Array<{
+      type?: string;
+      userMention?: {
+        type?: string;
+        user?: GoogleChatUser;
+      };
+    }>;
+  };
+  space?: {
+    name?: string;
+    displayName?: string;
+    singleUserBotDm?: boolean;
+  };
+  thread?: { name?: string };
+};
+
+type GoogleChatPitchSession = {
+  version: 1;
+  sessionKey: string;
+  updatedAt: string;
+  createdAt: string;
+  spaceName: string;
+  threadName: string;
+  assignedUserEmail: string;
+  lastActorEmail: string;
+  turnCount: number;
+  state: PitchBuilderState | null;
+  lastQuestion: string;
+  lastSummary: string;
+  lastPromptPolicyRevision: number;
+};
+
+function normalizeWhitespace(value: unknown): string {
+  return String(value ?? "")
+    .replace(/\r/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeEmail(value: unknown): string {
+  return normalizeWhitespace(value).toLowerCase();
+}
+
+function stripGoogleChatMentions(text: string): string {
+  return text
+    .replace(/<users\/[^>]+>/gi, "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function toSessionKey(spaceName: string, threadName: string): string {
+  const normalizeKeyPart = (value: string): string =>
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 90) || "unknown";
+
+  return `${SESSION_KEY_PREFIX}:${normalizeKeyPart(spaceName)}:${normalizeKeyPart(threadName)}`.slice(0, 220);
+}
+
+function responseJson(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body, null, 2), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+function googleChatTextResponse(text: string, threadName?: string): Response {
+  const body: Record<string, unknown> = { text };
+  if (threadName) body.thread = { name: threadName };
+  return responseJson(200, body);
+}
+
+function truncateText(text: string, maxLength = 12000): string {
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength - 3)}...`;
+}
+
+function getWebhookTokenFromRequest(req: Request, payload: GoogleChatEvent): string {
+  const url = new URL(req.url);
+  const queryToken = normalizeWhitespace(url.searchParams.get("token"));
+  const headerToken =
+    normalizeWhitespace(req.headers.get("x-google-chat-webhook-token")) ||
+    normalizeWhitespace(req.headers.get("x-chat-bridge-token"));
+  const authHeader = normalizeWhitespace(req.headers.get("authorization"));
+  const bearerToken = authHeader.toLowerCase().startsWith("bearer ")
+    ? authHeader.slice(7).trim()
+    : "";
+  const payloadToken = normalizeWhitespace(payload.token);
+  return queryToken || headerToken || bearerToken || payloadToken;
+}
+
+function assertWebhookAuthorized(req: Request, payload: GoogleChatEvent): string | null {
+  const expected = normalizeWhitespace(process.env.GOOGLE_CHAT_WEBHOOK_TOKEN);
+  if (!expected) {
+    if (process.env.NODE_ENV === "production") {
+      return "GOOGLE_CHAT_WEBHOOK_TOKEN is not configured.";
+    }
+    return null;
+  }
+  const provided = getWebhookTokenFromRequest(req, payload);
+  if (!provided || provided !== expected) {
+    return "Unauthorized Google Chat webhook request.";
+  }
+  return null;
+}
+
+async function loadSession(sessionKey: string): Promise<GoogleChatPitchSession | null> {
+  if (!isPostgresConfigured()) return null;
+  const raw = await loadAutomationSettingsFromDb(sessionKey);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const source = raw as Record<string, unknown>;
+  const state = (source.state && typeof source.state === "object" && !Array.isArray(source.state)
+    ? source.state
+    : null) as PitchBuilderState | null;
+
+  return {
+    version: 1,
+    sessionKey,
+    updatedAt: normalizeWhitespace(source.updatedAt),
+    createdAt: normalizeWhitespace(source.createdAt),
+    spaceName: normalizeWhitespace(source.spaceName),
+    threadName: normalizeWhitespace(source.threadName),
+    assignedUserEmail: normalizeEmail(source.assignedUserEmail),
+    lastActorEmail: normalizeEmail(source.lastActorEmail),
+    turnCount: Number.parseInt(String(source.turnCount || "0"), 10) || 0,
+    state,
+    lastQuestion: normalizeWhitespace(source.lastQuestion),
+    lastSummary: normalizeWhitespace(source.lastSummary),
+    lastPromptPolicyRevision: Number.parseInt(String(source.lastPromptPolicyRevision || "0"), 10) || 0,
+  };
+}
+
+async function saveSession(session: GoogleChatPitchSession): Promise<void> {
+  if (!isPostgresConfigured()) return;
+  await saveAutomationSettingsToDb(session.sessionKey, session as unknown as JsonObject);
+}
+
+async function clearSession(sessionKey: string): Promise<void> {
+  if (!isPostgresConfigured()) return;
+  await saveAutomationSettingsToDb(sessionKey, {
+    version: 1,
+    sessionKey,
+    updatedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+    spaceName: "",
+    threadName: "",
+    assignedUserEmail: "",
+    lastActorEmail: "",
+    turnCount: 0,
+    state: null,
+    lastQuestion: "",
+    lastSummary: "",
+    lastPromptPolicyRevision: 0,
+    cleared: true,
+  } as unknown as JsonObject);
+}
+
+function parseCommand(input: string):
+  | { kind: "help" }
+  | { kind: "agentEmail"; email: string }
+  | { kind: "reset" }
+  | { kind: "feedback"; feedback: string }
+  | { kind: "finalize"; feedback: string }
+  | { kind: "message"; text: string } {
+  const text = normalizeWhitespace(input);
+  if (!text) return { kind: "help" };
+
+  if (/^\/help\b/i.test(text)) return { kind: "help" };
+
+  const assignMatch = text.match(/^\/agent-email\s+([^\s]+@[^\s]+)$/i);
+  if (assignMatch) return { kind: "agentEmail", email: normalizeEmail(assignMatch[1]) };
+
+  if (/^\/reset\b/i.test(text)) return { kind: "reset" };
+
+  const feedbackMatch = text.match(/^\/feedback\s+([\s\S]+)$/i);
+  if (feedbackMatch) {
+    return { kind: "feedback", feedback: normalizeWhitespace(feedbackMatch[1]) };
+  }
+
+  const finalizeMatch = text.match(/^\/finalize(?:\s+([\s\S]+))?$/i);
+  if (finalizeMatch) {
+    return { kind: "finalize", feedback: normalizeWhitespace(finalizeMatch[1] || "") };
+  }
+
+  return { kind: "message", text };
+}
+
+function buildHelpText(
+  assignedUserEmail: string,
+  persistenceEnabled: boolean,
+  configPersisted: boolean
+): string {
+  return [
+    "Pitch Builder is connected.",
+    assignedUserEmail
+      ? `Assigned user email: ${assignedUserEmail}`
+      : "Assigned user email: (not set)",
+    persistenceEnabled
+      ? "Session persistence: enabled"
+      : "Session persistence: disabled (configure Postgres to keep thread history).",
+    configPersisted
+      ? "Agent-email config persistence: enabled"
+      : "Agent-email config persistence: disabled (set GOOGLE_CHAT_AGENT_USER_EMAIL for default).",
+    "",
+    "Commands:",
+    "- Send plain text to continue the guided pitch conversation.",
+    "- `/agent-email user@company.com` to set the global agent user email.",
+    "- `/feedback <changes>` to apply reviewer feedback and return an updated pitch.",
+    "- `/finalize` to generate the full 3-pager from current state.",
+    "- `/finalize <feedback>` to include reviewer feedback while finalizing.",
+    "- `/reset` to clear this thread's pitch session.",
+  ].join("\n");
+}
+
+function buildChatResponseText(params: {
+  assignedUserEmail: string;
+  senderEmail: string;
+  result: Awaited<ReturnType<typeof runAgentCapabilityPitchBuilder>>;
+  persistenceEnabled: boolean;
+}): string {
+  const { assignedUserEmail, senderEmail, result, persistenceEnabled } = params;
+  const lines: string[] = [];
+  lines.push(`Agent user email: ${assignedUserEmail || "(unset)"}`);
+  lines.push(`Sender: ${senderEmail || "(unknown)"}`);
+  lines.push(`Session persistence: ${persistenceEnabled ? "enabled" : "disabled"}`);
+  lines.push(`Mode: ${result.mode} | Phase: ${result.phase} | Readiness: ${result.readinessScore}%`);
+  lines.push("");
+  lines.push(`Summary: ${result.summaryBack}`);
+
+  if (result.pressureTest) {
+    lines.push("");
+    lines.push(`Pressure Test: ${result.pressureTest}`);
+  }
+
+  if (result.promptPolicyUpdate) {
+    lines.push("");
+    lines.push(
+      `Prompt Policy Update: revision ${result.promptPolicy.currentRevision} (${result.promptPolicyUpdate.applied ? "applied" : "no-change"})`
+    );
+    if (result.promptPolicyUpdate.summary) {
+      lines.push(`Policy Summary: ${result.promptPolicyUpdate.summary}`);
+    }
+  }
+
+  if (result.finalPitch) {
+    lines.push("");
+    lines.push("Updated Pitch:");
+    lines.push(result.finalPitch.threePagerMarkdown);
+  } else if (result.nextQuestion) {
+    lines.push("");
+    lines.push(`Next Question: ${result.nextQuestion}`);
+  }
+
+  return truncateText(lines.join("\n"), 12000);
+}
+
+function selectSenderEmail(payload: GoogleChatEvent): string {
+  return (
+    normalizeEmail(payload.user?.email) ||
+    normalizeEmail(payload.message?.sender?.email) ||
+    ""
+  );
+}
+
+function isSummoned(params: {
+  payload: GoogleChatEvent;
+  messageText: string;
+  assignedAgentEmail: string;
+  commandKind:
+    | "help"
+    | "agentEmail"
+    | "reset"
+    | "feedback"
+    | "finalize"
+    | "message";
+}): boolean {
+  const { payload, messageText, assignedAgentEmail, commandKind } = params;
+
+  if (payload.space?.singleUserBotDm) return true;
+  if (commandKind === "help" || commandKind === "agentEmail" || commandKind === "reset") return true;
+
+  const lowerMessage = normalizeWhitespace(messageText).toLowerCase();
+  const agentEmail = normalizeEmail(assignedAgentEmail);
+  if (agentEmail && lowerMessage.includes(agentEmail)) return true;
+
+  const localPart = agentEmail.split("@")[0] || "";
+  const annotations = Array.isArray(payload.message?.annotations)
+    ? payload.message?.annotations || []
+    : [];
+  for (const annotation of annotations) {
+    const mentionedEmail = normalizeEmail(annotation?.userMention?.user?.email);
+    const mentionedDisplayName = normalizeWhitespace(annotation?.userMention?.user?.displayName).toLowerCase();
+    const mentionedName = normalizeWhitespace(annotation?.userMention?.user?.name).toLowerCase();
+    if (agentEmail && mentionedEmail === agentEmail) return true;
+    if (localPart && mentionedDisplayName.includes(localPart)) return true;
+    if (localPart && mentionedName.includes(localPart)) return true;
+  }
+
+  return false;
+}
+
+export async function POST(req: Request): Promise<Response> {
+  let payload: GoogleChatEvent = {};
+  try {
+    payload = (await req.json().catch(() => ({}))) as GoogleChatEvent;
+  } catch {
+    payload = {};
+  }
+
+  const authError = assertWebhookAuthorized(req, payload);
+  if (authError) {
+    return responseJson(401, { error: "unauthorized", message: authError });
+  }
+
+  const spaceName = normalizeWhitespace(payload.space?.name) || "spaces/unknown";
+  const threadName =
+    normalizeWhitespace(payload.message?.thread?.name) ||
+    normalizeWhitespace(payload.thread?.name) ||
+    spaceName;
+  const sessionKey = toSessionKey(spaceName, threadName);
+  const senderEmail = selectSenderEmail(payload);
+  const eventType = normalizeWhitespace(payload.type).toUpperCase();
+  const persistenceEnabled = isPostgresConfigured();
+  const { config: agentConfig, persisted: agentConfigPersisted } =
+    await loadGoogleChatAgentConfig();
+  const assignedAgentEmail = normalizeEmail(agentConfig.assignedUserEmail);
+
+  if (eventType === "ADDED_TO_SPACE") {
+    return googleChatTextResponse(
+      buildHelpText(
+        assignedAgentEmail,
+        persistenceEnabled,
+        agentConfigPersisted
+      ),
+      threadName
+    );
+  }
+
+  const rawMessage =
+    normalizeWhitespace(payload.message?.argumentText) ||
+    normalizeWhitespace(payload.message?.text);
+  const messageText = stripGoogleChatMentions(rawMessage);
+  const command = parseCommand(messageText);
+  if (
+    !isSummoned({
+      payload,
+      messageText,
+      assignedAgentEmail,
+      commandKind: command.kind,
+    })
+  ) {
+    return responseJson(200, {});
+  }
+
+  const existingSession = (await loadSession(sessionKey)) || null;
+  const assignedUserEmail = assignedAgentEmail;
+
+  if (command.kind === "help") {
+    return googleChatTextResponse(
+      buildHelpText(assignedUserEmail, persistenceEnabled, agentConfigPersisted),
+      threadName
+    );
+  }
+
+  if (command.kind === "agentEmail") {
+    if (!isValidAgentEmail(command.email)) {
+      return googleChatTextResponse(
+        "Invalid email format. Use `/agent-email user@company.com`.",
+        threadName
+      );
+    }
+    const saved = await saveGoogleChatAgentConfig(command.email);
+    return googleChatTextResponse(
+      saved.persisted
+        ? `Global agent user email updated to ${saved.config.assignedUserEmail}.`
+        : `Global agent user email set to ${saved.config.assignedUserEmail} for this runtime only (persistence disabled).`,
+      threadName
+    );
+  }
+
+  if (command.kind === "reset") {
+    await clearSession(sessionKey);
+    return googleChatTextResponse(
+      `Session reset for this thread. Assigned user: ${assignedUserEmail || "(unset)"}.\nSend a new brain dump to start again.`,
+      threadName
+    );
+  }
+
+  const callInput: AgentCapabilityPitchBuilderInput = {
+    state: existingSession?.state || undefined,
+  };
+
+  if (command.kind === "feedback") {
+    callInput.action = "finalize";
+    callInput.reviewerFeedback = command.feedback;
+  } else if (command.kind === "finalize") {
+    callInput.action = "finalize";
+    if (command.feedback) callInput.reviewerFeedback = command.feedback;
+  } else {
+    const hasState = Boolean(existingSession?.state);
+    callInput.action = hasState ? "continue" : "start";
+    if (hasState) {
+      callInput.userResponse = command.text;
+    } else {
+      callInput.brainDump = command.text;
+    }
+  }
+
+  try {
+    const result = await runAgentCapabilityPitchBuilder(callInput);
+
+    const nowIso = new Date().toISOString();
+    const nextSession: GoogleChatPitchSession = {
+      version: 1,
+      sessionKey,
+      updatedAt: nowIso,
+      createdAt: existingSession?.createdAt || nowIso,
+      spaceName,
+      threadName,
+      assignedUserEmail,
+      lastActorEmail: senderEmail,
+      turnCount: (existingSession?.turnCount || 0) + 1,
+      state: result.state,
+      lastQuestion: result.nextQuestion || "",
+      lastSummary: result.summaryBack || "",
+      lastPromptPolicyRevision: result.promptPolicy.currentRevision,
+    };
+    await saveSession(nextSession);
+
+    const text = buildChatResponseText({
+      assignedUserEmail,
+      senderEmail,
+      result,
+      persistenceEnabled,
+    });
+    return googleChatTextResponse(text, threadName);
+  } catch (error) {
+    return googleChatTextResponse(
+      `Pitch builder failed: ${error instanceof Error ? error.message : String(error)}`,
+      threadName
+    );
+  }
+}

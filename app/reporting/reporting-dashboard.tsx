@@ -170,6 +170,42 @@ type ManagedWatchAuthor = {
   createdAt: string;
 };
 
+type PitchPromptPolicyRevision = {
+  revision: number;
+  createdAt: string;
+  summary: string;
+  feedbackExcerpt: string;
+  addedDirectives: string[];
+  removedDirectives: string[];
+  addedCount: number;
+  removedCount: number;
+};
+
+type PitchAgentDashboardData = {
+  googleChat: {
+    assignedUserEmail: string;
+    source: "database" | "runtime" | "environment" | "none";
+    persisted: boolean;
+    dbAssignedUserEmail: string;
+    envAssignedUserEmail: string;
+  };
+  requirements: {
+    endpointPath: string;
+    webhookTokenConfigured: boolean;
+    webhookTokenRequiredInProduction: boolean;
+    postgresConfigured: boolean;
+    summonRules: string[];
+  };
+  promptPolicy: {
+    currentRevision: number;
+    updatedAt: string;
+    activeDirectives: string[];
+    activeDirectiveCount: number;
+    persisted: boolean;
+    revisions: PitchPromptPolicyRevision[];
+  };
+};
+
 type AddAccountMode = "person" | "company";
 type SortKey =
   | "author"
@@ -190,7 +226,7 @@ type PollingSortKey =
   | "asana"
   | "mode"
   | "status";
-type ReportTab = "authors" | "soofiResponses" | "pollingRuns";
+type ReportTab = "authors" | "soofiResponses" | "pollingRuns" | "pitchAgent";
 
 const COMPANY_X_HANDLES: Record<string, string> = {
   a16z: "a16z",
@@ -362,6 +398,7 @@ function formatSkipReason(value?: string): string {
 function tabToPath(tab: ReportTab): string {
   if (tab === "soofiResponses") return "/replies";
   if (tab === "pollingRuns") return "/polling";
+  if (tab === "pitchAgent") return "/pitch";
   return "/authors";
 }
 
@@ -492,7 +529,7 @@ export function ReportingDashboard({
   repliesReport?: AuthorRepliesReport;
   monitorRunsReport?: MonitorRunsReport;
   initialManagedWatchAuthors?: ManagedWatchAuthor[];
-  initialTab?: "authors" | "replies" | "polling";
+  initialTab?: "authors" | "replies" | "polling" | "pitch";
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -554,6 +591,12 @@ export function ReportingDashboard({
   const [pendingTab, setPendingTab] = useState<ReportTab | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [localTimeZoneLabel, setLocalTimeZoneLabel] = useState("Local");
+  const [pitchAgentData, setPitchAgentData] = useState<PitchAgentDashboardData | null>(null);
+  const [pitchAgentLoading, setPitchAgentLoading] = useState(false);
+  const [pitchAgentSaving, setPitchAgentSaving] = useState(false);
+  const [pitchAgentError, setPitchAgentError] = useState("");
+  const [pitchAgentStatus, setPitchAgentStatus] = useState("");
+  const [pitchAgentEmailInput, setPitchAgentEmailInput] = useState("");
 
   useEffect(() => {
     setHydrated(true);
@@ -844,6 +887,93 @@ export function ReportingDashboard({
       setWatchlistLoading(false);
     }
   }, []);
+
+  const loadPitchAgentData = useCallback(async () => {
+    setPitchAgentLoading(true);
+    setPitchAgentError("");
+    setPitchAgentStatus("");
+    try {
+      const response = await fetch("/api/automation/pitch-agent", {
+        method: "GET",
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message =
+          typeof payload?.message === "string"
+            ? payload.message
+            : `Failed to load pitch-agent data (HTTP ${response.status})`;
+        throw new Error(message);
+      }
+
+      const data = payload as PitchAgentDashboardData & {
+        ok?: boolean;
+      };
+      if (!data?.googleChat || !data?.promptPolicy || !data?.requirements) {
+        throw new Error("Pitch-agent payload was incomplete.");
+      }
+
+      setPitchAgentData(data);
+      setPitchAgentEmailInput(data.googleChat.assignedUserEmail || "");
+      setPitchAgentStatus(
+        `Loaded pitch-agent settings at ${formatDateTime(
+          data.promptPolicy.updatedAt || new Date().toISOString()
+        )}.`
+      );
+    } catch (error) {
+      setPitchAgentError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setPitchAgentLoading(false);
+    }
+  }, []);
+
+  const savePitchAgentEmail = useCallback(async () => {
+    const nextEmail = pitchAgentEmailInput.trim().toLowerCase();
+    if (!nextEmail) {
+      setPitchAgentError("Agent email is required.");
+      setPitchAgentStatus("");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) {
+      setPitchAgentError("Agent email must be a valid email address.");
+      setPitchAgentStatus("");
+      return;
+    }
+
+    setPitchAgentSaving(true);
+    setPitchAgentError("");
+    setPitchAgentStatus("");
+    try {
+      const response = await fetch("/api/automation/pitch-agent", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          assignedUserEmail: nextEmail,
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message =
+          typeof payload?.message === "string"
+            ? payload.message
+            : `Failed to save agent email (HTTP ${response.status})`;
+        throw new Error(message);
+      }
+
+      setPitchAgentStatus(
+        typeof payload?.message === "string"
+          ? payload.message
+          : "Saved pitch-agent email."
+      );
+      await loadPitchAgentData();
+    } catch (error) {
+      setPitchAgentError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setPitchAgentSaving(false);
+    }
+  }, [loadPitchAgentData, pitchAgentEmailInput]);
 
   const saveAutomationSettings = useCallback(async () => {
     if (!settingsDraft) {
@@ -1321,6 +1451,7 @@ export function ReportingDashboard({
   const fallbackTab = useMemo<ReportTab>(() => {
     if (initialTab === "replies") return "soofiResponses";
     if (initialTab === "polling") return "pollingRuns";
+    if (initialTab === "pitch") return "pitchAgent";
     return "authors";
   }, [initialTab]);
 
@@ -1409,6 +1540,13 @@ export function ReportingDashboard({
     watchlistLoaded,
     loadManagedWatchlist,
   ]);
+
+  useEffect(() => {
+    if (activeTab !== "pitchAgent") return;
+    if (pitchAgentLoading) return;
+    if (pitchAgentData) return;
+    void loadPitchAgentData();
+  }, [activeTab, loadPitchAgentData, pitchAgentData, pitchAgentLoading]);
 
   function handleSort(nextKey: SortKey) {
     if (sortKey === nextKey) {
@@ -1847,6 +1985,27 @@ export function ReportingDashboard({
       ];
     }
 
+    if (activeTab === "pitchAgent") {
+      return [
+        {
+          label: "Agent Email",
+          value: pitchAgentData?.googleChat?.assignedUserEmail || "-",
+        },
+        {
+          label: "Prompt Policy Revision",
+          value: pitchAgentData?.promptPolicy?.currentRevision ?? 0,
+        },
+        {
+          label: "Active Directives",
+          value: pitchAgentData?.promptPolicy?.activeDirectiveCount ?? 0,
+        },
+        {
+          label: "Policy Versions",
+          value: pitchAgentData?.promptPolicy?.revisions?.length ?? 0,
+        },
+      ];
+    }
+
     return [
       { label: "Authors", value: visibleTotals.authors },
       { label: "Unique Sources", value: visibleTotals.uniqueSources },
@@ -1860,6 +2019,10 @@ export function ReportingDashboard({
     pollingTotals.netNewPosts,
     pollingTotals.runs,
     pollingTotals.runsWithErrors,
+    pitchAgentData?.googleChat?.assignedUserEmail,
+    pitchAgentData?.promptPolicy?.activeDirectiveCount,
+    pitchAgentData?.promptPolicy?.currentRevision,
+    pitchAgentData?.promptPolicy?.revisions?.length,
     repliesReport,
     visibleTotals.authors,
     visibleTotals.uniqueSources,
@@ -1868,6 +2031,8 @@ export function ReportingDashboard({
   const searchLabel =
     activeTab === "pollingRuns"
       ? "Search run logs"
+      : activeTab === "pitchAgent"
+        ? "Search prompt versions/directives"
       : activeTab === "soofiResponses"
         ? "Search handles/authors"
         : "Search author/company";
@@ -1875,9 +2040,43 @@ export function ReportingDashboard({
   const searchPlaceholder =
     activeTab === "pollingRuns"
       ? "e.g. 2026-03-07, dry-run, db://monitor_runs"
+      : activeTab === "pitchAgent"
+        ? "e.g. revision 4, ROI language, approval checkpoints"
       : activeTab === "soofiResponses"
         ? "e.g. vitalikbuterin, Chris Dixon"
         : "e.g. Chris Dixon, @vitalikbuterin, a16z";
+
+  const filteredPitchPolicyRevisions = useMemo(() => {
+    const rows = pitchAgentData?.promptPolicy?.revisions || [];
+    const filteredRows = !normalizedQuery
+      ? rows
+      : rows.filter((row) => {
+      const haystack = [
+        `revision ${row.revision}`,
+        row.createdAt,
+        row.summary,
+        row.feedbackExcerpt,
+        ...(row.addedDirectives || []),
+        ...(row.removedDirectives || []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+    return [...filteredRows].sort((left, right) => right.revision - left.revision);
+  }, [normalizedQuery, pitchAgentData?.promptPolicy?.revisions]);
+
+  const pitchPolicyRevisionChartRows = useMemo(() => {
+    const rows = pitchAgentData?.promptPolicy?.revisions || [];
+    return rows.slice(-12);
+  }, [pitchAgentData?.promptPolicy?.revisions]);
+
+  const pitchPolicyRevisionChartMax = useMemo(() => {
+    return pitchPolicyRevisionChartRows.reduce((max, row) => {
+      const changes = (row.addedCount || 0) + (row.removedCount || 0);
+      return Math.max(max, changes);
+    }, 0);
+  }, [pitchPolicyRevisionChartRows]);
 
   return (
     <div className={styles.content}>
@@ -1950,6 +2149,27 @@ export function ReportingDashboard({
               Polling Runs
             </Link>
           ) : null}
+          <Link
+            href={tabToPath("pitchAgent")}
+            className={`${styles.tabButton} ${
+              visibleActiveTab === "pitchAgent" ? styles.tabButtonActive : ""
+            }`}
+            onClick={(event) => {
+              if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              ) {
+                return;
+              }
+              setPendingTab("pitchAgent");
+            }}
+          >
+            Pitch Agent
+          </Link>
         </div>
         <label>
           {searchLabel}
@@ -2208,6 +2428,211 @@ export function ReportingDashboard({
               </table>
             </div>
           </div>
+        </section>
+      ) : null}
+
+      {activeTab === "pitchAgent" ? (
+        <section className={styles.pitchAgentSection}>
+          <div className={styles.pitchAgentGrid}>
+            <article className={styles.pitchAgentCard}>
+              <div className={styles.pitchAgentCardHeader}>
+                <h3>Google Chat Agent Identity</h3>
+                <button
+                  type="button"
+                  className={styles.settingsToggleButton}
+                  onClick={() => void loadPitchAgentData()}
+                  disabled={pitchAgentLoading || pitchAgentSaving}
+                >
+                  {pitchAgentLoading ? "Loading..." : "Reload"}
+                </button>
+              </div>
+              <p className={styles.settingsHint}>
+                Assign the global agent email identity used for summon/tag routing and dashboard configuration.
+              </p>
+              {pitchAgentError ? <p className={styles.settingsError}>{pitchAgentError}</p> : null}
+              {pitchAgentStatus ? <p className={styles.settingsStatus}>{pitchAgentStatus}</p> : null}
+              <div className={styles.pitchAgentConfigGrid}>
+                <label>
+                  Agent Email
+                  <input
+                    type="email"
+                    value={pitchAgentEmailInput}
+                    onChange={(event) => setPitchAgentEmailInput(event.target.value)}
+                    placeholder="agent@company.com"
+                  />
+                </label>
+                <div className={styles.pitchAgentConfigMeta}>
+                  <p>
+                    Source: <strong>{pitchAgentData?.googleChat.source || "none"}</strong>
+                  </p>
+                  <p>
+                    Persisted:{" "}
+                    <strong>{pitchAgentData?.googleChat.persisted ? "yes" : "no"}</strong>
+                  </p>
+                </div>
+              </div>
+              <div className={styles.settingsActions}>
+                <button
+                  type="button"
+                  onClick={() => void savePitchAgentEmail()}
+                  disabled={pitchAgentSaving || !pitchAgentEmailInput.trim()}
+                >
+                  {pitchAgentSaving ? "Saving..." : "Save Agent Email"}
+                </button>
+              </div>
+            </article>
+
+            <article className={styles.pitchAgentCard}>
+              <h3>Configuration Requirements</h3>
+              <ul className={styles.pitchAgentRequirementList}>
+                <li>
+                  <span>Endpoint</span>
+                  <code>{pitchAgentData?.requirements.endpointPath || "/api/integrations/google-chat"}</code>
+                </li>
+                <li>
+                  <span>Webhook Token Configured</span>
+                  <strong>
+                    {pitchAgentData?.requirements.webhookTokenConfigured ? "yes" : "no"}
+                  </strong>
+                </li>
+                <li>
+                  <span>Webhook Token Required in Production</span>
+                  <strong>
+                    {pitchAgentData?.requirements.webhookTokenRequiredInProduction ? "yes" : "no"}
+                  </strong>
+                </li>
+                <li>
+                  <span>Postgres Configured</span>
+                  <strong>{pitchAgentData?.requirements.postgresConfigured ? "yes" : "no"}</strong>
+                </li>
+              </ul>
+              <h4 className={styles.subsectionTitle}>Summon Rules</h4>
+              <ul className={styles.pitchAgentDirectiveList}>
+                {(pitchAgentData?.requirements.summonRules || []).map((rule, index) => (
+                  <li key={`summon-rule-${index}`}>{rule}</li>
+                ))}
+              </ul>
+            </article>
+          </div>
+
+          <article className={styles.pitchAgentCard}>
+            <div className={styles.pitchAgentCardHeader}>
+              <h3>Pitch Prompt Policy Versions</h3>
+              <p className={styles.settingsHint}>
+                Current revision: <strong>{pitchAgentData?.promptPolicy.currentRevision ?? 0}</strong>
+              </p>
+            </div>
+            <div className={styles.pitchPolicyChart}>
+              <div className={styles.pitchPolicyChartHeader}>
+                <h4>Change Volume (Latest 12 Revisions)</h4>
+                <div className={styles.pitchPolicyLegend} aria-hidden="true">
+                  <span className={styles.pitchPolicyLegendItem}>
+                    <span
+                      className={`${styles.pitchPolicyLegendSwatch} ${styles.pitchPolicyLegendAdded}`}
+                    />
+                    Added
+                  </span>
+                  <span className={styles.pitchPolicyLegendItem}>
+                    <span
+                      className={`${styles.pitchPolicyLegendSwatch} ${styles.pitchPolicyLegendRemoved}`}
+                    />
+                    Removed
+                  </span>
+                </div>
+              </div>
+              {pitchPolicyRevisionChartRows.length ? (
+                <div className={styles.pitchPolicyChartRows}>
+                  {pitchPolicyRevisionChartRows.map((row) => {
+                    const addedWidth = pitchPolicyRevisionChartMax
+                      ? Math.max((row.addedCount / pitchPolicyRevisionChartMax) * 100, row.addedCount ? 4 : 2)
+                      : 2;
+                    const removedWidth = pitchPolicyRevisionChartMax
+                      ? Math.max(
+                          (row.removedCount / pitchPolicyRevisionChartMax) * 100,
+                          row.removedCount ? 4 : 2
+                        )
+                      : 2;
+                    const addedStyle: CSSProperties = { width: `${addedWidth}%` };
+                    const removedStyle: CSSProperties = { width: `${removedWidth}%` };
+                    return (
+                      <div key={`policy-chart-${row.revision}`} className={styles.pitchPolicyChartRow}>
+                        <span className={styles.pitchPolicyChartLabel}>r{row.revision}</span>
+                        <div className={styles.pitchPolicyChartBars}>
+                          <span
+                            className={styles.pitchPolicyChartBarAdded}
+                            style={addedStyle}
+                            title={`Revision ${row.revision}: added ${row.addedCount}`}
+                          />
+                          <span
+                            className={styles.pitchPolicyChartBarRemoved}
+                            style={removedStyle}
+                            title={`Revision ${row.revision}: removed ${row.removedCount}`}
+                          />
+                        </div>
+                        <span className={styles.pitchPolicyChartCounts}>
+                          +{row.addedCount} / -{row.removedCount}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className={styles.settingsHint}>No prompt policy revisions captured yet.</p>
+              )}
+            </div>
+            <h4 className={styles.subsectionTitle}>Active Directives</h4>
+            <ul className={styles.pitchAgentDirectiveList}>
+              {(pitchAgentData?.promptPolicy.activeDirectives || []).map((directive, index) => (
+                <li key={`active-directive-${index}`}>{directive}</li>
+              ))}
+            </ul>
+            <div className={styles.pitchPolicyTableWrap}>
+              <table className={styles.pitchPolicyTable}>
+                <thead>
+                  <tr>
+                    <th>Revision</th>
+                    <th>Created At ({hydrated ? localTimeZoneLabel : "Local"})</th>
+                    <th>Summary</th>
+                    <th>Feedback Excerpt</th>
+                    <th>Directive Delta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredPitchPolicyRevisions.map((row) => (
+                    <tr key={`policy-revision-${row.revision}`}>
+                      <td className={styles.mono}>r{row.revision}</td>
+                      <td className={styles.mono}>
+                        {formatDateTimeToSecond(row.createdAt, { local: hydrated })}
+                      </td>
+                      <td>{row.summary || "-"}</td>
+                      <td>{row.feedbackExcerpt || "-"}</td>
+                      <td>
+                        <div className={styles.pitchPolicyDeltaCell}>
+                          <span>
+                            +{" "}
+                            {row.addedDirectives.length
+                              ? row.addedDirectives.join("; ")
+                              : "none"}
+                          </span>
+                          <span>
+                            -{" "}
+                            {row.removedDirectives.length
+                              ? row.removedDirectives.join("; ")
+                              : "none"}
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {!filteredPitchPolicyRevisions.length ? (
+              <p className={styles.pollingEmpty}>
+                No prompt policy revisions matched the current filter.
+              </p>
+            ) : null}
+          </article>
         </section>
       ) : null}
 
