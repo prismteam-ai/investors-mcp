@@ -265,19 +265,12 @@ export async function GET(req: Request): Promise<Response> {
       setupInstructions: {
         oneTime: [
           {
-            title: "Provision baseline GCP resources via Terraform",
+            title: "Bootstrap platform Terraform foundation (first agent only)",
             details:
-              "Run the Terraform package at infra/terraform/onboarding-google-chat to create APIs, service account, and onboarding secrets.",
+              "Enable required project APIs, establish your Terraform state workflow, and validate Secret Manager/IAM conventions for your first agent.",
           },
           {
-            title: "Grant Workspace domain-wide delegation",
-            details:
-              "In Google Admin Console, add domain-wide delegation for the onboarding service account unique ID with Admin SDK scope https://www.googleapis.com/auth/admin.directory.user.",
-            linkLabel: "Google Admin: Domain-wide Delegation",
-            linkUrl: "https://admin.google.com/ac/owl/domainwidedelegation",
-          },
-          {
-            title: "Review Workspace delegation documentation",
+            title: "Review Workspace delegation guidance",
             details:
               "Use Google's official guidance for service account delegation and scope hygiene.",
             linkLabel: "Google Workspace Admin help",
@@ -285,6 +278,11 @@ export async function GET(req: Request): Promise<Response> {
           },
         ],
         perAgent: [
+          {
+            title: "Provision agent-specific resources via Terraform",
+            details:
+              "For each new agent (Pitch, Onboarding, Recruiting, etc.), provision its dedicated service account, webhook token secret, identity metadata secrets, and integration secrets.",
+          },
           {
             title: "Create a dedicated Google Chat app identity",
             details:
@@ -306,6 +304,13 @@ export async function GET(req: Request): Promise<Response> {
             title: "Configure onboarding credentials and integration webhooks",
             details:
               "Set ONBOARDING_GOOGLE_CHAT_SERVICE_ACCOUNT_JSON, ONBOARDING_GOOGLE_WORKSPACE_SERVICE_ACCOUNT_JSON, ONBOARDING_GOOGLE_WORKSPACE_ADMIN_SUBJECT, ONBOARDING_ASANA_WEBHOOK_URL, and ONBOARDING_DEEL_WEBHOOK_URL.",
+          },
+          {
+            title: "Grant Workspace domain-wide delegation for this agent",
+            details:
+              "If the agent uses a dedicated service account (recommended), add domain-wide delegation for that service account client ID and required Admin SDK scopes.",
+            linkLabel: "Google Admin: Domain-wide Delegation",
+            linkUrl: "https://admin.google.com/ac/owl/domainwidedelegation",
           },
         ],
       },
