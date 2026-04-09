@@ -212,6 +212,12 @@ type PitchAgentDashboardData = {
     revisions: Array<{
       revision: number;
       createdAt: string;
+      reviewer: {
+        id: string;
+        email: string;
+        displayName: string;
+        source: "google_chat" | "mcp" | "api" | "unknown";
+      } | null;
       summary: string;
       feedbackExcerpt: string;
       addedFieldKeys: string[];
@@ -2025,7 +2031,7 @@ export function ReportingDashboard({
     activeTab === "pollingRuns"
       ? "Search run logs"
       : activeTab === "pitchAgent"
-        ? "Search prompt versions/directives"
+        ? "Search policy revisions/directives/fields"
       : activeTab === "soofiResponses"
         ? "Search handles/authors"
         : "Search author/company";
@@ -2034,7 +2040,7 @@ export function ReportingDashboard({
     activeTab === "pollingRuns"
       ? "e.g. 2026-03-07, dry-run, db://monitor_runs"
       : activeTab === "pitchAgent"
-        ? "e.g. revision 4, sean.hogan, ROI language"
+        ? "e.g. revision 4, sean.hogan, ROI language, pricingDrivers"
       : activeTab === "soofiResponses"
         ? "e.g. vitalikbuterin, Chris Dixon"
         : "e.g. Chris Dixon, @vitalikbuterin, a16z";
@@ -2076,6 +2082,45 @@ export function ReportingDashboard({
       return Math.max(max, changes);
     }, 0);
   }, [pitchPolicyRevisionChartRows]);
+
+  const filteredFieldPolicyRevisions = useMemo(() => {
+    const rows = pitchAgentData?.fieldPolicy?.revisions || [];
+    const filteredRows = !normalizedQuery
+      ? rows
+      : rows.filter((row) => {
+      const haystack = [
+        `revision ${row.revision}`,
+        row.createdAt,
+        row.reviewer?.id || "",
+        row.reviewer?.email || "",
+        row.reviewer?.displayName || "",
+        row.reviewer?.source || "",
+        row.summary,
+        row.feedbackExcerpt,
+        ...(row.addedFieldKeys || []),
+        ...(row.updatedFieldKeys || []),
+        ...(row.removedFieldKeys || []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+    return [...filteredRows].sort((left, right) => right.revision - left.revision);
+  }, [normalizedQuery, pitchAgentData?.fieldPolicy?.revisions]);
+
+  const fieldPolicyRevisionChartRows = useMemo(() => {
+    const rows = pitchAgentData?.fieldPolicy?.revisions || [];
+    return [...rows]
+      .sort((left, right) => right.revision - left.revision)
+      .slice(0, 12);
+  }, [pitchAgentData?.fieldPolicy?.revisions]);
+
+  const fieldPolicyRevisionChartMax = useMemo(() => {
+    return fieldPolicyRevisionChartRows.reduce((max, row) => {
+      const changes = (row.addedCount || 0) + (row.updatedCount || 0) + (row.removedCount || 0);
+      return Math.max(max, changes);
+    }, 0);
+  }, [fieldPolicyRevisionChartRows]);
 
   return (
     <div className={styles.content}>
@@ -2490,14 +2535,11 @@ export function ReportingDashboard({
 
           <article className={styles.pitchAgentCard}>
             <div className={styles.pitchAgentCardHeader}>
-              <h3>Pitch Prompt Policy Versions</h3>
+              <h3>Prompt Directive Policy</h3>
               <p className={styles.settingsHint}>
                 Current revision: <strong>{pitchAgentData?.promptPolicy.currentRevision ?? 0}</strong>
               </p>
             </div>
-            <p className={styles.settingsHint}>
-              Field policy revision: <strong>{pitchAgentData?.fieldPolicy?.currentRevision ?? 0}</strong>
-            </p>
             <div className={styles.pitchPolicyChart}>
               <div className={styles.pitchPolicyChartHeader}>
                 <h4>Change Volume (Latest 12 Revisions)</h4>
@@ -2531,7 +2573,7 @@ export function ReportingDashboard({
                     const addedStyle: CSSProperties = { width: `${addedWidth}%` };
                     const removedStyle: CSSProperties = { width: `${removedWidth}%` };
                     return (
-                      <div key={`policy-chart-${row.revision}`} className={styles.pitchPolicyChartRow}>
+                      <div key={`prompt-policy-chart-${row.revision}`} className={styles.pitchPolicyChartRow}>
                         <span className={styles.pitchPolicyChartLabel}>r{row.revision}</span>
                         <div className={styles.pitchPolicyChartBars}>
                           <span
@@ -2570,7 +2612,7 @@ export function ReportingDashboard({
                 </thead>
                 <tbody>
                   {filteredPitchPolicyRevisions.map((row) => (
-                    <tr key={`policy-revision-${row.revision}`}>
+                    <tr key={`prompt-policy-revision-${row.revision}`}>
                       <td className={styles.mono}>r{row.revision}</td>
                       <td className={styles.mono}>
                         {formatDateTimeToSecond(row.createdAt, { local: hydrated })}
@@ -2616,6 +2658,135 @@ export function ReportingDashboard({
                 <li key={`active-directive-${index}`}>{directive}</li>
               ))}
             </ul>
+          </article>
+
+          <article className={styles.pitchAgentCard}>
+            <div className={styles.pitchAgentCardHeader}>
+              <h3>Field Policy</h3>
+              <p className={styles.settingsHint}>
+                Current revision: <strong>{pitchAgentData?.fieldPolicy?.currentRevision ?? 0}</strong>
+              </p>
+            </div>
+            <p className={styles.settingsHint}>
+              Active pitch fields: <strong>{pitchAgentData?.fieldPolicy?.activePitchFieldCount ?? 0}</strong>{" "}
+              | Active capability fields: <strong>{pitchAgentData?.fieldPolicy?.activeCapabilityFieldCount ?? 0}</strong>
+            </p>
+            <div className={styles.pitchPolicyChart}>
+              <div className={styles.pitchPolicyChartHeader}>
+                <h4>Change Volume (Latest 12 Revisions)</h4>
+                <div className={styles.pitchPolicyLegend} aria-hidden="true">
+                  <span className={styles.pitchPolicyLegendItem}>
+                    <span
+                      className={`${styles.pitchPolicyLegendSwatch} ${styles.pitchPolicyLegendAdded}`}
+                    />
+                    Added/Updated
+                  </span>
+                  <span className={styles.pitchPolicyLegendItem}>
+                    <span
+                      className={`${styles.pitchPolicyLegendSwatch} ${styles.pitchPolicyLegendRemoved}`}
+                    />
+                    Removed
+                  </span>
+                </div>
+              </div>
+              {fieldPolicyRevisionChartRows.length ? (
+                <div className={styles.pitchPolicyChartRows}>
+                  {fieldPolicyRevisionChartRows.map((row) => {
+                    const addOrUpdateCount = (row.addedCount || 0) + (row.updatedCount || 0);
+                    const addOrUpdateWidth = fieldPolicyRevisionChartMax
+                      ? Math.max((addOrUpdateCount / fieldPolicyRevisionChartMax) * 100, addOrUpdateCount ? 4 : 2)
+                      : 2;
+                    const removedWidth = fieldPolicyRevisionChartMax
+                      ? Math.max((row.removedCount / fieldPolicyRevisionChartMax) * 100, row.removedCount ? 4 : 2)
+                      : 2;
+                    const addOrUpdateStyle: CSSProperties = { width: `${addOrUpdateWidth}%` };
+                    const removedStyle: CSSProperties = { width: `${removedWidth}%` };
+                    return (
+                      <div key={`field-policy-chart-${row.revision}`} className={styles.pitchPolicyChartRow}>
+                        <span className={styles.pitchPolicyChartLabel}>r{row.revision}</span>
+                        <div className={styles.pitchPolicyChartBars}>
+                          <span
+                            className={styles.pitchPolicyChartBarAdded}
+                            style={addOrUpdateStyle}
+                            title={`Revision ${row.revision}: added ${row.addedCount}, updated ${row.updatedCount}`}
+                          />
+                          <span
+                            className={styles.pitchPolicyChartBarRemoved}
+                            style={removedStyle}
+                            title={`Revision ${row.revision}: removed ${row.removedCount}`}
+                          />
+                        </div>
+                        <span className={styles.pitchPolicyChartCounts}>
+                          +{row.addedCount}/{row.updatedCount} / -{row.removedCount}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className={styles.settingsHint}>No field policy revisions captured yet.</p>
+              )}
+            </div>
+            <div className={styles.pitchPolicyTableWrap}>
+              <table className={styles.pitchPolicyTable}>
+                <thead>
+                  <tr>
+                    <th>Revision</th>
+                    <th>Created At ({hydrated ? localTimeZoneLabel : "Local"})</th>
+                    <th>Reviewer</th>
+                    <th>Summary</th>
+                    <th>Feedback Excerpt</th>
+                    <th>Field Delta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredFieldPolicyRevisions.map((row) => (
+                    <tr key={`field-policy-revision-${row.revision}`}>
+                      <td className={styles.mono}>r{row.revision}</td>
+                      <td className={styles.mono}>
+                        {formatDateTimeToSecond(row.createdAt, { local: hydrated })}
+                      </td>
+                      <td>
+                        {row.reviewer
+                          ? row.reviewer.displayName
+                            || row.reviewer.email
+                            || row.reviewer.id
+                          : "-"}
+                      </td>
+                      <td>{row.summary || "-"}</td>
+                      <td>{row.feedbackExcerpt || "-"}</td>
+                      <td>
+                        <div className={styles.pitchPolicyDeltaCell}>
+                          <span>
+                            +{" "}
+                            {row.addedFieldKeys.length
+                              ? row.addedFieldKeys.join("; ")
+                              : "none"}
+                          </span>
+                          <span>
+                            ~{" "}
+                            {row.updatedFieldKeys.length
+                              ? row.updatedFieldKeys.join("; ")
+                              : "none"}
+                          </span>
+                          <span>
+                            -{" "}
+                            {row.removedFieldKeys.length
+                              ? row.removedFieldKeys.join("; ")
+                              : "none"}
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {!filteredFieldPolicyRevisions.length ? (
+              <p className={styles.pollingEmpty}>
+                No field policy revisions matched the current filter.
+              </p>
+            ) : null}
             <h4 className={styles.subsectionTitle}>Fallback Questions (Deterministic)</h4>
             <p className={styles.settingsHint}>
               Used when model output omits a usable next question.
