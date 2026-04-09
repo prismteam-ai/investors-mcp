@@ -69,6 +69,18 @@ function summarizeEnvironment() {
     normalizeWhitespace(process.env.GOOGLE_CHAT_WEBHOOK_TOKEN)
   );
   const serviceAccount = summarizeServiceAccountMode();
+  const blobWriteConfigured = Boolean(normalizeWhitespace(process.env.BLOB_READ_WRITE_TOKEN));
+  const upstashVectorUrlConfigured = Boolean(
+    normalizeWhitespace(process.env.UPSTASH_VECTOR_REST_URL)
+  );
+  const upstashVectorTokenConfigured = Boolean(
+    normalizeWhitespace(process.env.UPSTASH_VECTOR_REST_TOKEN)
+  );
+  const upstashVectorConfigured = upstashVectorUrlConfigured && upstashVectorTokenConfigured;
+  const brainDumpRagIngestEnabled =
+    !["0", "false", "off", "no"].includes(
+      normalizeWhitespace(process.env.GOOGLE_CHAT_BRAIN_DUMP_RAG_ENABLED || "true").toLowerCase()
+    );
   const aiGatewayApiKeyConfigured = Boolean(normalizeWhitespace(process.env.AI_GATEWAY_API_KEY));
   const aiGatewayOidcConfigured = hasVercelOidcContext();
   const aiGatewayAuthConfigured = aiGatewayApiKeyConfigured || aiGatewayOidcConfigured;
@@ -101,6 +113,26 @@ function summarizeEnvironment() {
       "Google Chat service-account credentials are missing. Attachment text extraction and thinking indicator updates via Chat API are disabled."
     );
   }
+  if (brainDumpRagIngestEnabled && !blobWriteConfigured) {
+    warnings.push(
+      "BLOB_READ_WRITE_TOKEN is missing. Pitch brain dumps cannot be persisted to RAG."
+    );
+  }
+  if (brainDumpRagIngestEnabled && !upstashVectorConfigured) {
+    warnings.push(
+      "UPSTASH_VECTOR_REST_URL and/or UPSTASH_VECTOR_REST_TOKEN are missing. Pitch brain dumps cannot be indexed in vector RAG."
+    );
+  }
+  if (brainDumpRagIngestEnabled && !aiGatewayAuthConfigured) {
+    warnings.push(
+      "AI Gateway authentication is required to embed pitch brain dumps for RAG."
+    );
+  }
+  const brainDumpRagIngestConfigured =
+    brainDumpRagIngestEnabled &&
+    blobWriteConfigured &&
+    upstashVectorConfigured &&
+    aiGatewayAuthConfigured;
 
   return {
     endpointPath: "/api/integrations/google-chat",
@@ -125,6 +157,12 @@ function summarizeEnvironment() {
     docxAttachmentEnabled: serviceAccount.configured,
     thinkingIndicatorEnabled: serviceAccount.configured,
     driveFileAttachmentReadEnabled: false,
+    brainDumpRagIngestEnabled,
+    brainDumpRagIngestConfigured,
+    blobWriteConfigured,
+    upstashVectorConfigured,
+    upstashVectorUrlConfigured,
+    upstashVectorTokenConfigured,
     supportedAttachmentFormats: [
       ".txt",
       ".md",
@@ -190,6 +228,12 @@ export async function GET(req: Request): Promise<Response> {
         docxAttachmentEnabled: environment.docxAttachmentEnabled,
         thinkingIndicatorEnabled: environment.thinkingIndicatorEnabled,
         driveFileAttachmentReadEnabled: environment.driveFileAttachmentReadEnabled,
+        brainDumpRagIngestEnabled: environment.brainDumpRagIngestEnabled,
+        brainDumpRagIngestConfigured: environment.brainDumpRagIngestConfigured,
+        blobWriteConfigured: environment.blobWriteConfigured,
+        upstashVectorConfigured: environment.upstashVectorConfigured,
+        upstashVectorUrlConfigured: environment.upstashVectorUrlConfigured,
+        upstashVectorTokenConfigured: environment.upstashVectorTokenConfigured,
         supportedAttachmentFormats: environment.supportedAttachmentFormats,
         currentRuntimeModelId: runtimeModel.settings.modelId,
         runtimeModelPersisted: runtimeModel.persisted,

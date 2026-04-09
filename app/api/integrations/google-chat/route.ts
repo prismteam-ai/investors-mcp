@@ -14,6 +14,10 @@ import {
   type PitchBuilderState,
 } from "@/lib/mcp/agentCapabilityPitchBuilder";
 import { loadPitchRuntimeSettings } from "@/lib/mcp/pitchRuntimeSettings";
+import {
+  ingestBrainDumpIntoRag,
+  type IngestBrainDumpResult,
+} from "@/lib/rag/ingestBrainDump";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,6 +55,12 @@ const CHAT_MIN_THINKING_MS = Number.parseInt(
   String(process.env.GOOGLE_CHAT_MIN_THINKING_MS || "1200"),
   10
 );
+const CHAT_BRAIN_DUMP_RAG_ENABLED = (() => {
+  const normalized = String(process.env.GOOGLE_CHAT_BRAIN_DUMP_RAG_ENABLED || "true")
+    .trim()
+    .toLowerCase();
+  return !["0", "false", "off", "no"].includes(normalized);
+})();
 const intentGateway = createPreferredGateway();
 
 type GoogleChatUser = {
@@ -1091,6 +1101,25 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function resolveBrainDumpIngestionWarning(
+  promise: Promise<IngestBrainDumpResult> | null
+): Promise<string> {
+  if (!promise) return "";
+  const timed = await withTimeout(
+    promise
+      .then(() => ({ ok: true as const }))
+      .catch((error) => {
+        const message = error instanceof Error ? error.message : String(error);
+        console.warn(`[google-chat] brain dump RAG ingestion failed: ${message}`);
+        return { ok: false as const, message };
+      }),
+    1500
+  );
+  if (timed.timedOut) return "";
+  if (timed.value.ok) return "";
+  return `\n\nRAG ingest note: ${truncateText(timed.value.message, 240)}`;
+}
+
 function resolveSessionIdentity(params: {
   payload: GoogleChatEvent;
   isWorkspaceAddon: boolean;
@@ -1327,6 +1356,7 @@ export async function POST(req: Request): Promise<Response> {
     state: existingSession?.state || undefined,
     modelId: runtimeModelId || undefined,
   };
+  let brainDumpIngestionPromise: Promise<IngestBrainDumpResult> | null = null;
 
   if (command.kind === "feedback") {
     callInput.action = "finalize";
@@ -1364,6 +1394,26 @@ export async function POST(req: Request): Promise<Response> {
       callInput.userResponse = mergedUserInput;
     } else {
       callInput.brainDump = mergedUserInput;
+      if (CHAT_BRAIN_DUMP_RAG_ENABLED) {
+        brainDumpIngestionPromise = ingestBrainDumpIntoRag({
+          content: mergedUserInput,
+          brainDumpType: "pitch",
+          title: "Pitch Brain Dump",
+          submitter: {
+            id: senderIdentity.id || undefined,
+            email: senderIdentity.email || undefined,
+            displayName: senderIdentity.displayName || undefined,
+            source: senderIdentity.source || undefined,
+          },
+          sourceChannel: "google_chat",
+          sourceSpaceName: chatApiSpaceName || spaceName,
+          sourceThreadName: effectiveReplyThreadName || sessionThreadName,
+          sourceMessageName: normalizeWhitespace(payload.message?.name) || undefined,
+          sourceSessionKey: sessionKey,
+          usedAttachments: attachmentExtraction.usedAttachments,
+          submittedAt: new Date().toISOString(),
+        });
+      }
     }
   }
 
@@ -1412,7 +1462,8 @@ export async function POST(req: Request): Promise<Response> {
       : attachmentExtraction.usedAttachments.length
         ? `\n\nUsed attachment(s): ${attachmentExtraction.usedAttachments.join(", ")}`
         : "";
-    return await respondWithFinalText(`${text}${attachmentNote}`);
+    const ragIngestionWarning = await resolveBrainDumpIngestionWarning(brainDumpIngestionPromise);
+    return await respondWithFinalText(`${text}${attachmentNote}${ragIngestionWarning}`);
   } catch (error) {
     return await respondWithFinalText(
       `Pitch builder failed: ${error instanceof Error ? error.message : String(error)}`

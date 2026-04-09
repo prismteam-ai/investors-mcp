@@ -211,6 +211,12 @@ type PitchAgentDashboardData = {
     docxAttachmentEnabled: boolean;
     thinkingIndicatorEnabled: boolean;
     driveFileAttachmentReadEnabled: boolean;
+    brainDumpRagIngestEnabled: boolean;
+    brainDumpRagIngestConfigured: boolean;
+    blobWriteConfigured: boolean;
+    upstashVectorConfigured: boolean;
+    upstashVectorUrlConfigured: boolean;
+    upstashVectorTokenConfigured: boolean;
     supportedAttachmentFormats: string[];
     currentRuntimeModelId: string;
     runtimeModelPersisted: boolean;
@@ -2831,6 +2837,40 @@ export function ReportingDashboard({
                   <span>Drive File Attachment Reads Enabled</span>
                   {renderBooleanRequirementStatus(
                     pitchAgentRequirements?.driveFileAttachmentReadEnabled
+                  )}
+                </li>
+                <li>
+                  <span>Brain Dump RAG Ingest Enabled</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.brainDumpRagIngestEnabled
+                  )}
+                </li>
+                <li>
+                  <span>Brain Dump RAG Ingest Configured</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.brainDumpRagIngestConfigured
+                  )}
+                </li>
+                <li>
+                  <span>Blob Write Token Configured</span>
+                  {renderBooleanRequirementStatus(pitchAgentRequirements?.blobWriteConfigured)}
+                </li>
+                <li>
+                  <span>Upstash Vector Configured</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.upstashVectorConfigured
+                  )}
+                </li>
+                <li>
+                  <span>Upstash Vector URL Configured</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.upstashVectorUrlConfigured
+                  )}
+                </li>
+                <li>
+                  <span>Upstash Vector Token Configured</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.upstashVectorTokenConfigured
                   )}
                 </li>
                 <li>
