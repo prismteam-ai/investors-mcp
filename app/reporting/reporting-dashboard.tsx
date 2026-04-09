@@ -203,14 +203,39 @@ type PitchAgentDashboardData = {
     persisted: boolean;
     revisions: PitchPromptPolicyRevision[];
   };
+  fieldPolicy?: {
+    currentRevision: number;
+    updatedAt: string;
+    activePitchFieldCount: number;
+    activeCapabilityFieldCount: number;
+    persisted: boolean;
+    revisions: Array<{
+      revision: number;
+      createdAt: string;
+      summary: string;
+      feedbackExcerpt: string;
+      addedFieldKeys: string[];
+      updatedFieldKeys: string[];
+      removedFieldKeys: string[];
+      addedCount: number;
+      updatedCount: number;
+      removedCount: number;
+    }>;
+  };
   fallbackQuestions: {
     pitchBuilder: Array<{
       field: string;
+      label?: string;
       question: string;
+      required?: boolean;
+      phase?: string;
     }>;
     capabilityCard: Array<{
       field: string;
+      label?: string;
       question: string;
+      required?: boolean;
+      phase?: string;
     }>;
   };
 };
@@ -1965,6 +1990,10 @@ export function ReportingDashboard({
           label: "Policy Versions",
           value: pitchAgentData?.promptPolicy?.revisions?.length ?? 0,
         },
+        {
+          label: "Field Policy Revision",
+          value: pitchAgentData?.fieldPolicy?.currentRevision ?? 0,
+        },
       ];
     }
 
@@ -1986,6 +2015,7 @@ export function ReportingDashboard({
     pitchAgentData?.promptPolicy?.activeDirectiveCount,
     pitchAgentData?.promptPolicy?.currentRevision,
     pitchAgentData?.promptPolicy?.revisions?.length,
+    pitchAgentData?.fieldPolicy?.currentRevision,
     repliesReport,
     visibleTotals.authors,
     visibleTotals.uniqueSources,
@@ -2465,6 +2495,9 @@ export function ReportingDashboard({
                 Current revision: <strong>{pitchAgentData?.promptPolicy.currentRevision ?? 0}</strong>
               </p>
             </div>
+            <p className={styles.settingsHint}>
+              Field policy revision: <strong>{pitchAgentData?.fieldPolicy?.currentRevision ?? 0}</strong>
+            </p>
             <div className={styles.pitchPolicyChart}>
               <div className={styles.pitchPolicyChartHeader}>
                 <h4>Change Volume (Latest 12 Revisions)</h4>
@@ -2592,6 +2625,8 @@ export function ReportingDashboard({
               {(pitchAgentData?.fallbackQuestions?.pitchBuilder || []).map((row, index) => (
                 <li key={`fallback-pitch-${row.field}-${index}`}>
                   <span className={styles.mono}>{row.field}</span>
+                  {row.required ? " (required)" : " (optional)"}
+                  {row.phase ? ` [${row.phase}]` : ""}
                   {": "}
                   {row.question}
                 </li>
@@ -2602,6 +2637,8 @@ export function ReportingDashboard({
               {(pitchAgentData?.fallbackQuestions?.capabilityCard || []).map((row, index) => (
                 <li key={`fallback-capability-${row.field}-${index}`}>
                   <span className={styles.mono}>{row.field}</span>
+                  {row.required ? " (required)" : " (optional)"}
+                  {row.phase ? ` [${row.phase}]` : ""}
                   {": "}
                   {row.question}
                 </li>

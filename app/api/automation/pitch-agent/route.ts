@@ -1,6 +1,9 @@
 import { isDashboardAdminAuthorized } from "@/lib/dashboard-auth";
 import { isPostgresConfigured } from "@/lib/db/postgres";
-import { getPitchBuilderFallbackQuestionCatalog } from "@/lib/mcp/agentCapabilityPitchBuilder";
+import {
+  getPitchFieldQuestionCatalog,
+  loadPitchFieldPolicy,
+} from "@/lib/mcp/pitchFieldPolicy";
 import { loadPitchPromptPolicy } from "@/lib/mcp/pitchPromptPolicy";
 
 export const runtime = "nodejs";
@@ -52,8 +55,9 @@ export async function GET(req: Request): Promise<Response> {
 
   try {
     const promptPolicyResult = await loadPitchPromptPolicy();
+    const fieldPolicyResult = await loadPitchFieldPolicy();
     const environment = summarizeEnvironment();
-    const fallbackQuestions = getPitchBuilderFallbackQuestionCatalog();
+    const fallbackQuestions = getPitchFieldQuestionCatalog(fieldPolicyResult.policy);
 
     return jsonResponse(200, {
       ok: true,
@@ -87,6 +91,33 @@ export async function GET(req: Request): Promise<Response> {
           removedDirectives: revision.removedDirectives,
           addedCount: revision.addedDirectives.length,
           removedCount: revision.removedDirectives.length,
+        })),
+      },
+      fieldPolicy: {
+        currentRevision: fieldPolicyResult.policy.currentRevision,
+        updatedAt: fieldPolicyResult.policy.updatedAt,
+        activePitchFieldCount: fallbackQuestions.pitchBuilder.length,
+        activeCapabilityFieldCount: fallbackQuestions.capabilityCard.length,
+        persisted: fieldPolicyResult.persisted,
+        revisions: fieldPolicyResult.policy.revisions.map((revision) => ({
+          revision: revision.revision,
+          createdAt: revision.createdAt,
+          reviewer: revision.reviewer
+            ? {
+                id: revision.reviewer.id,
+                email: revision.reviewer.email || "",
+                displayName: revision.reviewer.displayName || "",
+                source: revision.reviewer.source,
+              }
+            : null,
+          summary: revision.summary,
+          feedbackExcerpt: revision.feedback.slice(0, 240),
+          addedFieldKeys: revision.addedFieldKeys,
+          updatedFieldKeys: revision.updatedFieldKeys,
+          removedFieldKeys: revision.removedFieldKeys,
+          addedCount: revision.addedFieldKeys.length,
+          updatedCount: revision.updatedFieldKeys.length,
+          removedCount: revision.removedFieldKeys.length,
         })),
       },
       fallbackQuestions,

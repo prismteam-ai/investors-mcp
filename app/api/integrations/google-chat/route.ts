@@ -877,6 +877,16 @@ function buildChatResponseText(params: {
     }
   }
 
+  if (result.fieldPolicyUpdate) {
+    lines.push("");
+    lines.push(
+      `Field Policy Update: revision ${result.fieldPolicy.currentRevision} (${result.fieldPolicyUpdate.applied ? "applied" : "no-change"})`
+    );
+    if (result.fieldPolicyUpdate.summary) {
+      lines.push(`Field Policy Summary: ${result.fieldPolicyUpdate.summary}`);
+    }
+  }
+
   if (result.finalPitch) {
     lines.push("");
     lines.push("Updated Pitch:");

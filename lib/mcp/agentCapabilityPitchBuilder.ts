@@ -10,6 +10,17 @@ import {
   loadPitchPromptPolicy,
   savePitchPromptPolicy,
 } from "@/lib/mcp/pitchPromptPolicy";
+import {
+  applyPitchFieldPolicyDelta,
+  type PitchFieldPolicy,
+  type PitchFieldPolicyDelta,
+  type PitchFieldDefinition,
+  type PitchFieldPhase,
+  getActivePitchFieldDefinitions,
+  loadPitchFieldPolicy,
+  sanitizePitchFieldPolicyDelta,
+  savePitchFieldPolicy,
+} from "@/lib/mcp/pitchFieldPolicy";
 
 const pitchBuilderGateway = createPreferredGateway();
 const DEFAULT_PITCH_BUILDER_MODEL = "openai/gpt-5.4-mini";
@@ -55,7 +66,6 @@ const capabilityFieldKeys = [
 
 type PitchFieldKey = (typeof pitchFieldKeys)[number];
 type CapabilityFieldKey = (typeof capabilityFieldKeys)[number];
-type RequiredCapabilityFieldKey = Exclude<CapabilityFieldKey, "capabilityName">;
 type PitchBuilderMode = "pitch_builder" | "capability_card";
 type PitchBuilderAction = "start" | "continue" | "finalize" | "reset";
 type PitchBuilderPhase =
@@ -65,8 +75,8 @@ type PitchBuilderPhase =
   | "make_sellable"
   | "finalize_pitch";
 
-type PitchFields = Partial<Record<PitchFieldKey, string>>;
-type CapabilityDraft = Partial<Record<CapabilityFieldKey, string>>;
+type PitchFields = Record<string, string>;
+type CapabilityDraft = Record<string, string>;
 
 type CapabilityCard = {
   name: string;
@@ -78,6 +88,7 @@ type CapabilityCard = {
   output: string;
   humanReview: string;
   businessValue: string;
+  extraFields?: Record<string, string>;
 };
 
 type PitchBuilderConversationTurn = {
@@ -110,6 +121,7 @@ type ModelPayload = {
   nextQuestion?: unknown;
   readinessScore?: unknown;
   promptPolicyDelta?: unknown;
+  fieldPolicyDelta?: unknown;
 };
 
 type SanitizedModelPayload = {
@@ -127,36 +139,10 @@ type SanitizedModelPayload = {
   nextQuestion?: string;
   readinessScore?: number;
   promptPolicyDelta?: PitchPromptPolicyDelta;
+  fieldPolicyDelta?: PitchFieldPolicyDelta;
 };
 
-const requiredPitchFields: PitchFieldKey[] = [
-  "agentName",
-  "oneLiner",
-  "primaryUserOrBuyer",
-  "jobToBeDone",
-  "customerProblem",
-  "whyCurrentSolutionsFail",
-  "whatAgentDoes",
-  "agentBoundaries",
-  "workflowTrigger",
-  "workflowInputs",
-  "workflowReasoning",
-  "workflowActions",
-  "workflowOutputs",
-  "humanOversightModel",
-  "businessValue",
-  "differentiation",
-  "standaloneAgentRationale",
-  "pricingWhatYouChargeFor",
-  "pricingWhySeparable",
-  "pricingValueUnit",
-  "pricingDrivers",
-  "risksAndControls",
-  "proofValidation",
-  "finalAsk",
-];
-
-const requiredCapabilityFields: RequiredCapabilityFieldKey[] = [
+const coreCapabilityRequiredKeys: string[] = [
   "problem",
   "trigger",
   "inputs",
@@ -166,65 +152,6 @@ const requiredCapabilityFields: RequiredCapabilityFieldKey[] = [
   "humanReview",
   "businessValue",
 ];
-
-const fallbackPitchQuestions: Record<PitchFieldKey, string> = {
-  agentName: "What is the clearest commercial name for this Agent capability?",
-  oneLiner:
-    "Can you complete this in one sentence: '[Agent] helps [user] do [job] by [method], resulting in [outcome]'?",
-  primaryUserOrBuyer: "Who is the primary user or buyer for this Agent?",
-  jobToBeDone: "What is the exact job this user is trying to get done?",
-  customerProblem: "What painful, recurring problem are they facing today?",
-  whyCurrentSolutionsFail: "Why do current tools or workflows fail to solve this well enough?",
-  whatAgentDoes: "What does this Agent do end-to-end that changes the outcome?",
-  agentBoundaries:
-    "Where does this Agent stop so it stays a single, standalone Agent rather than a broad platform?",
-  workflowTrigger: "What event or condition triggers this Agent to start working?",
-  workflowInputs: "What concrete inputs does the Agent need to operate reliably?",
-  workflowReasoning: "What decisions or reasoning steps does the Agent perform?",
-  workflowActions: "What actions does the Agent take in systems or workflows?",
-  workflowOutputs: "What outputs does the Agent produce, and for whom?",
-  humanOversightModel: "Where does human review or approval sit in this workflow?",
-  businessValue: "What measurable business value does this Agent create?",
-  differentiation: "Why is this meaningfully different from a basic feature or automation script?",
-  standaloneAgentRationale:
-    "Why should this be sold as a standalone Agent rather than bundled into another product?",
-  pricingWhatYouChargeFor:
-    "What exactly are you charging for per Agent (capacity, decisions, workflows, or outcomes)?",
-  pricingWhySeparable: "Why is that pricing unit separable from your other product features?",
-  pricingValueUnit: "What is the unit of value for pricing (for example: agent seat, workflow lane, or managed queue)?",
-  pricingDrivers: "What variables should drive price changes as customer usage scales?",
-  risksAndControls: "What are the top risks, and what controls reduce each risk?",
-  proofValidation: "What proof points or pilots would validate this quickly?",
-  finalAsk: "What specific decision or commitment are you asking for in the final pitch?",
-};
-
-const fallbackCapabilityQuestions: Record<CapabilityFieldKey, string> = {
-  capabilityName: "What should we call this capability?",
-  problem: "What problem does this capability solve?",
-  trigger: "What triggers this capability to run?",
-  inputs: "What inputs does it use?",
-  reasoning: "What reasoning does it perform?",
-  action: "What action does it take?",
-  output: "What output does it produce?",
-  humanReview: "Does this require human review, and where?",
-  businessValue: "What business value does this capability create?",
-};
-
-export function getPitchBuilderFallbackQuestionCatalog(): {
-  pitchBuilder: Array<{ field: PitchFieldKey; question: string }>;
-  capabilityCard: Array<{ field: CapabilityFieldKey; question: string }>;
-} {
-  return {
-    pitchBuilder: pitchFieldKeys.map((field) => ({
-      field,
-      question: fallbackPitchQuestions[field],
-    })),
-    capabilityCard: capabilityFieldKeys.map((field) => ({
-      field,
-      question: fallbackCapabilityQuestions[field],
-    })),
-  };
-}
 
 function normalizeText(value: unknown): string {
   return String(value || "")
@@ -256,6 +183,26 @@ function coerceAction(value: unknown): PitchBuilderAction | undefined {
   if (text === "finalize") return "finalize";
   if (text === "reset") return "reset";
   return undefined;
+}
+
+function coercePhase(value: unknown): PitchBuilderPhase | undefined {
+  const text = normalizeText(value).toLowerCase();
+  if (text === "understand_idea") return "understand_idea";
+  if (text === "define_agent") return "define_agent";
+  if (text === "build_workflow") return "build_workflow";
+  if (text === "make_sellable") return "make_sellable";
+  if (text === "finalize_pitch") return "finalize_pitch";
+  return undefined;
+}
+
+function normalizeDynamicFieldKey(value: unknown): string {
+  const key = normalizeText(value)
+    .replace(/[^a-zA-Z0-9_]+/g, "_")
+    .replace(/_+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 64);
+  if (!key) return "";
+  return /^[a-zA-Z_]/.test(key) ? key : `f_${key}`.slice(0, 64);
 }
 
 function coerceReviewerSource(value: unknown): PitchPromptPolicyReviewer["source"] {
@@ -307,42 +254,51 @@ function createInitialState(nowIso: string): PitchBuilderState {
   };
 }
 
+function coerceStringRecord(value: unknown): Record<string, string> {
+  const record = asRecord(value) || {};
+  const out: Record<string, string> = {};
+  for (const [rawKey, rawValue] of Object.entries(record)) {
+    const key = normalizeDynamicFieldKey(rawKey);
+    if (!key) continue;
+    const text = normalizeText(rawValue).slice(0, 2400);
+    if (!text) continue;
+    out[key] = text;
+  }
+  return out;
+}
+
 function coerceState(state: unknown, nowIso: string): PitchBuilderState {
   const base = createInitialState(nowIso);
   const record = asRecord(state);
   if (!record) return base;
 
   const mode = coerceMode(record.mode) || base.mode;
-  const fieldsRecord = asRecord(record.fields) || {};
-  const fields: PitchFields = {};
-  for (const key of pitchFieldKeys) {
-    const value = normalizeText(fieldsRecord[key]);
-    if (value) fields[key] = value;
-  }
-
-  const capabilityDraftRecord = asRecord(record.capabilityDraft) || {};
-  const capabilityDraft: CapabilityDraft = {};
-  for (const key of capabilityFieldKeys) {
-    const value = normalizeText(capabilityDraftRecord[key]);
-    if (value) capabilityDraft[key] = value;
-  }
+  const fields: PitchFields = coerceStringRecord(record.fields);
+  const capabilityDraft: CapabilityDraft = coerceStringRecord(record.capabilityDraft);
 
   const cards = toArray(record.capabilityCards)
     .map((value) => asRecord(value))
     .filter((value): value is Record<string, unknown> => Boolean(value))
-    .map((card) => ({
-      name: normalizeText(card.name),
-      problem: normalizeText(card.problem),
-      trigger: normalizeText(card.trigger),
-      inputs: normalizeText(card.inputs),
-      reasoning: normalizeText(card.reasoning),
-      action: normalizeText(card.action),
-      output: normalizeText(card.output),
-      humanReview: normalizeText(card.humanReview),
-      businessValue: normalizeText(card.businessValue),
-    }))
+    .map((card) => {
+      const extraFields = coerceStringRecord(card.extraFields);
+      const next: CapabilityCard = {
+        name: normalizeText(card.name),
+        problem: normalizeText(card.problem),
+        trigger: normalizeText(card.trigger),
+        inputs: normalizeText(card.inputs),
+        reasoning: normalizeText(card.reasoning),
+        action: normalizeText(card.action),
+        output: normalizeText(card.output),
+        humanReview: normalizeText(card.humanReview),
+        businessValue: normalizeText(card.businessValue),
+      };
+      if (Object.keys(extraFields).length > 0) next.extraFields = extraFields;
+      return next;
+    })
     .filter((card) =>
-      requiredCapabilityFields.every((field) => Boolean(card[field]))
+      coreCapabilityRequiredKeys.every((field) =>
+        Boolean(normalizeText((card as Record<string, unknown>)[field]))
+      )
     )
     .slice(0, 40);
 
@@ -369,7 +325,7 @@ function coerceState(state: unknown, nowIso: string): PitchBuilderState {
     .filter((turn) => Boolean(turn.message))
     .slice(-40);
 
-  const phase = inferPitchPhase(fields);
+  const phase = coercePhase(record.phase) || base.phase;
   return {
     version: 1,
     mode,
@@ -399,72 +355,89 @@ function appendConversationTurn(
 }
 
 function mergePitchFields(state: PitchBuilderState, updates: PitchFields): void {
-  for (const key of pitchFieldKeys) {
-    const value = normalizeText(updates[key]);
+  for (const [rawKey, rawValue] of Object.entries(updates || {})) {
+    const key = normalizeDynamicFieldKey(rawKey);
+    if (!key) continue;
+    const value = normalizeText(rawValue);
     if (value) state.fields[key] = value;
   }
 }
 
 function mergeCapabilityFields(state: PitchBuilderState, updates: CapabilityDraft): void {
-  for (const key of capabilityFieldKeys) {
-    const value = normalizeText(updates[key]);
+  for (const [rawKey, rawValue] of Object.entries(updates || {})) {
+    const key = normalizeDynamicFieldKey(rawKey);
+    if (!key) continue;
+    const value = normalizeText(rawValue);
     if (value) state.capabilityDraft[key] = value;
   }
 }
 
-function getMissingPitchFields(fields: PitchFields): PitchFieldKey[] {
-  return requiredPitchFields.filter((key) => !normalizeText(fields[key]));
+function getRequiredFieldsForMode(
+  policy: PitchFieldPolicy,
+  mode: PitchBuilderMode
+): PitchFieldDefinition[] {
+  const normalizedMode = mode === "capability_card" ? "capability_card" : "pitch_builder";
+  return getActivePitchFieldDefinitions(policy, normalizedMode).filter((field) => field.required);
 }
 
-function getMissingCapabilityFields(draft: CapabilityDraft): CapabilityFieldKey[] {
-  return requiredCapabilityFields.filter((key) => !normalizeText(draft[key]));
+function getMissingPitchFields(
+  fields: PitchFields,
+  policy: PitchFieldPolicy
+): string[] {
+  const required = getRequiredFieldsForMode(policy, "pitch_builder");
+  return required
+    .map((field) => field.key)
+    .filter((key) => !normalizeText(fields[key]));
 }
 
-function inferPitchPhase(fields: PitchFields): PitchBuilderPhase {
-  const missing = new Set(getMissingPitchFields(fields));
-  const understandKeys: PitchFieldKey[] = ["customerProblem", "primaryUserOrBuyer", "jobToBeDone"];
-  if (understandKeys.some((key) => missing.has(key))) return "understand_idea";
+function getMissingCapabilityFields(
+  draft: CapabilityDraft,
+  policy: PitchFieldPolicy
+): string[] {
+  const required = getRequiredFieldsForMode(policy, "capability_card");
+  return required
+    .map((field) => field.key)
+    .filter((key) => !normalizeText(draft[key]));
+}
 
-  const defineKeys: PitchFieldKey[] = [
-    "whyCurrentSolutionsFail",
-    "whatAgentDoes",
-    "agentBoundaries",
+function inferPitchPhase(
+  fields: PitchFields,
+  policy: PitchFieldPolicy
+): PitchBuilderPhase {
+  const required = getRequiredFieldsForMode(policy, "pitch_builder");
+  const missing = new Set(
+    required
+      .filter((field) => !normalizeText(fields[field.key]))
+      .map((field) => field.key)
+  );
+  const phaseOrder: PitchFieldPhase[] = [
+    "understand_idea",
+    "define_agent",
+    "build_workflow",
+    "make_sellable",
+    "finalize_pitch",
   ];
-  if (defineKeys.some((key) => missing.has(key))) return "define_agent";
-
-  const workflowKeys: PitchFieldKey[] = [
-    "workflowTrigger",
-    "workflowInputs",
-    "workflowReasoning",
-    "workflowActions",
-    "workflowOutputs",
-    "humanOversightModel",
-  ];
-  if (workflowKeys.some((key) => missing.has(key))) return "build_workflow";
-
-  const sellableKeys: PitchFieldKey[] = [
-    "businessValue",
-    "differentiation",
-    "standaloneAgentRationale",
-    "pricingWhatYouChargeFor",
-    "pricingWhySeparable",
-    "pricingValueUnit",
-    "pricingDrivers",
-  ];
-  if (sellableKeys.some((key) => missing.has(key))) return "make_sellable";
-
+  for (const phase of phaseOrder) {
+    if (required.some((field) => field.phase === phase && missing.has(field.key))) {
+      return phase;
+    }
+  }
   return "finalize_pitch";
 }
 
-function computeReadiness(state: PitchBuilderState): number {
+function computeReadiness(state: PitchBuilderState, policy: PitchFieldPolicy): number {
   if (state.mode === "capability_card") {
-    const missing = getMissingCapabilityFields(state.capabilityDraft);
-    const completed = requiredCapabilityFields.length - missing.length;
-    return Math.round((completed / requiredCapabilityFields.length) * 100);
+    const required = getRequiredFieldsForMode(policy, "capability_card");
+    if (!required.length) return 100;
+    const missing = getMissingCapabilityFields(state.capabilityDraft, policy);
+    const completed = required.length - missing.length;
+    return Math.max(0, Math.min(100, Math.round((completed / required.length) * 100)));
   }
-  const missing = getMissingPitchFields(state.fields);
-  const completed = requiredPitchFields.length - missing.length;
-  return Math.round((completed / requiredPitchFields.length) * 100);
+  const required = getRequiredFieldsForMode(policy, "pitch_builder");
+  if (!required.length) return 100;
+  const missing = getMissingPitchFields(state.fields, policy);
+  const completed = required.length - missing.length;
+  return Math.max(0, Math.min(100, Math.round((completed / required.length) * 100)));
 }
 
 function extractJsonObject(raw: string): string {
@@ -476,22 +449,34 @@ function extractJsonObject(raw: string): string {
   return text.slice(start, end + 1);
 }
 
-function sanitizeFieldUpdates(value: unknown): PitchFields {
+function sanitizeFieldUpdates(
+  value: unknown,
+  allowedKeys: Set<string>
+): PitchFields {
   const record = asRecord(value) || {};
   const updates: PitchFields = {};
-  for (const key of pitchFieldKeys) {
-    const text = normalizeText(record[key]);
+  for (const [rawKey, rawValue] of Object.entries(record)) {
+    const key = normalizeDynamicFieldKey(rawKey);
+    if (!key) continue;
+    if (allowedKeys.size > 0 && !allowedKeys.has(key)) continue;
+    const text = normalizeText(rawValue);
     if (!text) continue;
     updates[key] = text.slice(0, 2400);
   }
   return updates;
 }
 
-function sanitizeCapabilityUpdates(value: unknown): CapabilityDraft {
+function sanitizeCapabilityUpdates(
+  value: unknown,
+  allowedKeys: Set<string>
+): CapabilityDraft {
   const record = asRecord(value) || {};
   const updates: CapabilityDraft = {};
-  for (const key of capabilityFieldKeys) {
-    const text = normalizeText(record[key]);
+  for (const [rawKey, rawValue] of Object.entries(record)) {
+    const key = normalizeDynamicFieldKey(rawKey);
+    if (!key) continue;
+    if (allowedKeys.size > 0 && !allowedKeys.has(key)) continue;
+    const text = normalizeText(rawValue);
     if (!text) continue;
     updates[key] = text.slice(0, 2400);
   }
@@ -544,7 +529,57 @@ function fallbackPromptPolicyDeltaFromFeedback(feedback: string): PitchPromptPol
   };
 }
 
-function sanitizeModelPayload(raw: ModelPayload | null): SanitizedModelPayload {
+function fallbackFieldPolicyDeltaFromFeedback(
+  feedback: string
+): PitchFieldPolicyDelta | undefined {
+  const normalized = normalizeText(feedback).slice(0, 2000);
+  if (!normalized) return undefined;
+
+  const addMatches = Array.from(
+    normalized.matchAll(/\badd\s+(?:a\s+)?field[:\s]+([a-zA-Z0-9 _-]{2,60})/gi)
+  )
+    .map((match) => normalizeText(match[1]))
+    .filter(Boolean)
+    .slice(0, 6);
+  const removeMatches = Array.from(
+    normalized.matchAll(/\bremove\s+(?:the\s+)?field[:\s]+([a-zA-Z0-9 _-]{2,60})/gi)
+  )
+    .map((match) => normalizeDynamicFieldKey(match[1]))
+    .filter(Boolean)
+    .slice(0, 6);
+
+  if (!addMatches.length && !removeMatches.length) {
+    return undefined;
+  }
+
+  const addFields: PitchFieldPolicyDelta["addFields"] = addMatches.map((label) => {
+    const key = normalizeDynamicFieldKey(label.toLowerCase());
+    return {
+      key,
+      mode: "pitch_builder",
+      label,
+      sectionTitle: label,
+      fallbackQuestion: `What is the key point for ${label}?`,
+      phase: "make_sellable",
+      required: false,
+      active: true,
+    };
+  });
+
+  return {
+    summary: `Field policy adjusted from reviewer feedback: ${normalized}`.slice(0, 2000),
+    addFields,
+    updateFields: [],
+    removeFieldKeys: removeMatches,
+  };
+}
+
+function sanitizeModelPayload(params: {
+  raw: ModelPayload | null;
+  allowedPitchKeys: Set<string>;
+  allowedCapabilityKeys: Set<string>;
+}): SanitizedModelPayload {
+  const { raw, allowedPitchKeys, allowedCapabilityKeys } = params;
   const payload = raw || {};
   const splitRecord = asRecord(payload.splitRecommendation);
   const splitRecommendation = splitRecord
@@ -568,8 +603,8 @@ function sanitizeModelPayload(raw: ModelPayload | null): SanitizedModelPayload {
   return {
     mode: coerceMode(payload.mode),
     summaryBack: normalizeText(payload.summaryBack).slice(0, 2000) || undefined,
-    fieldUpdates: sanitizeFieldUpdates(payload.fieldUpdates),
-    capabilityDraftUpdates: sanitizeCapabilityUpdates(payload.capabilityDraftUpdates),
+    fieldUpdates: sanitizeFieldUpdates(payload.fieldUpdates, allowedPitchKeys),
+    capabilityDraftUpdates: sanitizeCapabilityUpdates(payload.capabilityDraftUpdates, allowedCapabilityKeys),
     identifiedAgents: uniqueTrimmed(
       toArray(payload.identifiedAgents).map((value) => normalizeText(value)),
       12
@@ -582,6 +617,7 @@ function sanitizeModelPayload(raw: ModelPayload | null): SanitizedModelPayload {
     nextQuestion: normalizeText(payload.nextQuestion).slice(0, 500) || undefined,
     readinessScore,
     promptPolicyDelta: sanitizePromptPolicyDelta(payload.promptPolicyDelta),
+    fieldPolicyDelta: sanitizePitchFieldPolicyDelta(payload.fieldPolicyDelta),
   };
 }
 
@@ -633,18 +669,29 @@ function shouldIncludePressureTest(params: {
   return true;
 }
 
-function buildFallbackQuestion(state: PitchBuilderState): string {
-  if (state.mode === "capability_card") {
-    const missingCapability = getMissingCapabilityFields(state.capabilityDraft);
-    const firstMissingCapability = missingCapability[0] || "problem";
-    return fallbackCapabilityQuestions[firstMissingCapability];
+function buildFallbackQuestion(
+  state: PitchBuilderState,
+  fieldPolicy: PitchFieldPolicy
+): string {
+  const mode = state.mode === "capability_card" ? "capability_card" : "pitch_builder";
+  const activeFields = getActivePitchFieldDefinitions(fieldPolicy, mode);
+  if (!activeFields.length) {
+    return "What is the most important missing detail to clarify next?";
   }
-  const missingPitch = getMissingPitchFields(state.fields);
-  const firstMissingPitch = missingPitch[0] || "pricingValueUnit";
-  return fallbackPitchQuestions[firstMissingPitch];
+
+  const missingKeys =
+    mode === "capability_card"
+      ? getMissingCapabilityFields(state.capabilityDraft, fieldPolicy)
+      : getMissingPitchFields(state.fields, fieldPolicy);
+  const nextField = activeFields.find((field) => field.key === missingKeys[0])
+    || activeFields.find((field) => field.required)
+    || activeFields[0];
+  return nextField?.fallbackQuestion || "What is the most important missing detail to clarify next?";
 }
 
-function buildSummaryBack(state: PitchBuilderState): string {
+function buildSummaryBack(
+  state: PitchBuilderState
+): string {
   if (state.mode === "capability_card") {
     const name = normalizeText(state.capabilityDraft.capabilityName) || "This capability";
     const problem = normalizeText(state.capabilityDraft.problem);
@@ -665,11 +712,14 @@ function buildSummaryBack(state: PitchBuilderState): string {
   return parts || "We have an initial idea draft but still need sharper commercial definition.";
 }
 
-function buildFinalPitch(state: PitchBuilderState): {
+function buildFinalPitch(
+  state: PitchBuilderState,
+  fieldPolicy: PitchFieldPolicy
+): {
   sections: Array<{ title: string; content: string }>;
   threePagerMarkdown: string;
 } {
-  const get = (key: PitchFieldKey, fallback: string) => normalizeText(state.fields[key]) || fallback;
+  const get = (key: string, fallback: string) => normalizeText(state.fields[key]) || fallback;
   const sections = [
     { title: "1. Agent Name", content: get("agentName", "TBD Agent Name") },
     {
@@ -721,6 +771,16 @@ function buildFinalPitch(state: PitchBuilderState): {
     { title: "14. Final Ask", content: get("finalAsk", "TBD") },
   ];
 
+  const corePitchKeys = new Set(pitchFieldKeys);
+  const additionalFields = getActivePitchFieldDefinitions(fieldPolicy, "pitch_builder")
+    .filter((field) => !corePitchKeys.has(field.key as PitchFieldKey));
+  for (const field of additionalFields) {
+    sections.push({
+      title: `${sections.length + 1}. ${field.sectionTitle || field.label}`,
+      content: get(field.key, "TBD"),
+    });
+  }
+
   const threePagerMarkdown = sections
     .map((section) => `## ${section.title}\n${section.content}`)
     .join("\n\n");
@@ -735,14 +795,35 @@ function buildPrompt(params: {
   action: PitchBuilderAction;
   mode: PitchBuilderMode;
   promptPolicy: PitchPromptPolicy;
+  fieldPolicy: PitchFieldPolicy;
 }): string {
-  const { state, latestUserInput, reviewerFeedback, action, mode, promptPolicy } = params;
+  const { state, latestUserInput, reviewerFeedback, action, mode, promptPolicy, fieldPolicy } = params;
   const recentConversation = state.conversation.slice(-8);
   const recommendationRequested = wantsRecommendationAssistance(latestUserInput);
   const policyBlock =
     promptPolicy.activeDirectives.length > 0
       ? promptPolicy.activeDirectives.map((row, index) => `${index + 1}. ${row}`).join("\n")
       : "(none)";
+  const pitchFieldSchemaRows = getActivePitchFieldDefinitions(fieldPolicy, "pitch_builder").map((field) => ({
+    key: field.key,
+    label: field.label,
+    phase: field.phase,
+    required: field.required,
+    question: field.fallbackQuestion,
+  }));
+  const capabilityFieldSchemaRows = getActivePitchFieldDefinitions(fieldPolicy, "capability_card").map((field) => ({
+    key: field.key,
+    label: field.label,
+    phase: field.phase,
+    required: field.required,
+    question: field.fallbackQuestion,
+  }));
+  const pitchUpdateSchema = pitchFieldSchemaRows.length
+    ? pitchFieldSchemaRows.map((row) => `"${row.key}": "string"`).join(", ")
+    : '"field_key": "string"';
+  const capabilityUpdateSchema = capabilityFieldSchemaRows.length
+    ? capabilityFieldSchemaRows.map((row) => `"${row.key}": "string"`).join(", ")
+    : '"field_key": "string"';
   return [
     "You are Agent Capability Pitch Builder.",
     "You behave like a product strategist + product marketer + solution architect.",
@@ -769,25 +850,33 @@ function buildPrompt(params: {
     '  "mode": "pitch_builder | capability_card",',
     '  "summaryBack": "string",',
     '  "fieldUpdates": {',
-    `    ${pitchFieldKeys.map((key) => `"${key}": "string"`).join(", ")}`,
+    `    ${pitchUpdateSchema}`,
     "  },",
     '  "capabilityDraftUpdates": {',
-    `    ${capabilityFieldKeys.map((key) => `"${key}": "string"`).join(", ")}`,
+    `    ${capabilityUpdateSchema}`,
     "  },",
     '  "identifiedAgents": ["string"],',
     '  "splitRecommendation": {"shouldSplit": true, "rationale": "string", "proposedAgents": ["string"]},',
     '  "pressureTest": "single challenge statement",',
     '  "nextQuestion": "exactly one question",',
     '  "readinessScore": 0,',
-    '  "promptPolicyDelta": {"summary":"string","addedDirectives":["string"],"removedDirectives":["string"]}',
+    '  "promptPolicyDelta": {"summary":"string","addedDirectives":["string"],"removedDirectives":["string"]},',
+    '  "fieldPolicyDelta": {"summary":"string","addFields":[{"key":"string","mode":"pitch_builder|capability_card","label":"string","sectionTitle":"string","fallbackQuestion":"string","phase":"understand_idea|define_agent|build_workflow|make_sellable|finalize_pitch","required":true,"active":true}],"updateFields":[{"key":"string","mode":"pitch_builder|capability_card","label":"string","sectionTitle":"string","fallbackQuestion":"string","phase":"understand_idea|define_agent|build_workflow|make_sellable|finalize_pitch","required":true,"active":true}],"removeFieldKeys":["string"]}',
     "}",
     "",
     "Never output markdown or prose outside JSON.",
-    "Only provide promptPolicyDelta when reviewer feedback exists.",
+    "Only provide promptPolicyDelta and fieldPolicyDelta when reviewer feedback exists.",
     "",
     `Current mode: ${mode}`,
     `Requested action: ${action}`,
     `Current phase: ${state.phase}`,
+    `Field policy revision: ${fieldPolicy.currentRevision}`,
+    "",
+    "Active pitch_builder field schema:",
+    JSON.stringify(pitchFieldSchemaRows, null, 2),
+    "",
+    "Active capability_card field schema:",
+    JSON.stringify(capabilityFieldSchemaRows, null, 2),
     "",
     "Current state JSON:",
     JSON.stringify(
@@ -816,12 +905,20 @@ function buildPrompt(params: {
   ].join("\n");
 }
 
-function parseModelPayload(raw: string): SanitizedModelPayload | null {
+function parseModelPayload(params: {
+  raw: string;
+  allowedPitchKeys: Set<string>;
+  allowedCapabilityKeys: Set<string>;
+}): SanitizedModelPayload | null {
   try {
-    const jsonText = extractJsonObject(raw);
+    const jsonText = extractJsonObject(params.raw);
     if (!jsonText) return null;
     const parsed = JSON.parse(jsonText) as ModelPayload;
-    return sanitizeModelPayload(parsed);
+    return sanitizeModelPayload({
+      raw: parsed,
+      allowedPitchKeys: params.allowedPitchKeys,
+      allowedCapabilityKeys: params.allowedCapabilityKeys,
+    });
   } catch {
     return null;
   }
@@ -832,10 +929,21 @@ function shouldFinalizePitch(state: PitchBuilderState, action: PitchBuilderActio
   return action === "finalize";
 }
 
-function completeCapabilityCardIfReady(state: PitchBuilderState): boolean {
+function completeCapabilityCardIfReady(
+  state: PitchBuilderState,
+  fieldPolicy: PitchFieldPolicy
+): boolean {
   if (state.mode !== "capability_card") return false;
-  const missing = getMissingCapabilityFields(state.capabilityDraft);
+  const missing = getMissingCapabilityFields(state.capabilityDraft, fieldPolicy);
   if (missing.length > 0) return false;
+
+  const extraFields: Record<string, string> = {};
+  for (const [key, value] of Object.entries(state.capabilityDraft)) {
+    if (capabilityFieldKeys.includes(key as CapabilityFieldKey)) continue;
+    const cleaned = normalizeText(value);
+    if (!cleaned) continue;
+    extraFields[key] = cleaned;
+  }
 
   const nextCard: CapabilityCard = {
     name:
@@ -850,6 +958,9 @@ function completeCapabilityCardIfReady(state: PitchBuilderState): boolean {
     humanReview: normalizeText(state.capabilityDraft.humanReview),
     businessValue: normalizeText(state.capabilityDraft.businessValue),
   };
+  if (Object.keys(extraFields).length > 0) {
+    nextCard.extraFields = extraFields;
+  }
 
   const fingerprint = JSON.stringify(nextCard);
   if (!state.capabilityCards.some((card) => JSON.stringify(card) === fingerprint)) {
@@ -913,6 +1024,26 @@ export type AgentCapabilityPitchBuilderResult = {
         error?: string;
       }
     | undefined;
+  fieldPolicy: {
+    currentRevision: number;
+    updatedAt: string;
+    activePitchFieldCount: number;
+    activeCapabilityFieldCount: number;
+    persisted: boolean;
+    latestRevision?: unknown;
+  };
+  fieldPolicyUpdate?:
+    | {
+        applied: boolean;
+        persisted: boolean;
+        revision?: number;
+        summary: string;
+        addedFieldKeys: string[];
+        updatedFieldKeys: string[];
+        removedFieldKeys: string[];
+        error?: string;
+      }
+    | undefined;
   state: PitchBuilderState;
 };
 
@@ -970,6 +1101,11 @@ export async function runAgentCapabilityPitchBuilder(
     policy: promptPolicy,
     persisted: promptPolicyPersisted,
   } = await loadPitchPromptPolicy(nowIso);
+  let {
+    policy: fieldPolicy,
+    persisted: fieldPolicyPersisted,
+  } = await loadPitchFieldPolicy(nowIso);
+  workingState.phase = inferPitchPhase(workingState.fields, fieldPolicy);
 
   const modelId = process.env.AGENT_CAPABILITY_PITCH_MODEL || DEFAULT_PITCH_BUILDER_MODEL;
   const prompt = buildPrompt({
@@ -979,6 +1115,7 @@ export async function runAgentCapabilityPitchBuilder(
     action: normalizedAction,
     mode: workingState.mode,
     promptPolicy,
+    fieldPolicy,
   });
 
   let modelPayload: SanitizedModelPayload | null = null;
@@ -989,7 +1126,11 @@ export async function runAgentCapabilityPitchBuilder(
       maxOutputTokens: 1200,
       prompt,
     });
-    modelPayload = parseModelPayload(result.text);
+    modelPayload = parseModelPayload({
+      raw: result.text,
+      allowedPitchKeys: new Set(),
+      allowedCapabilityKeys: new Set(),
+    });
   } catch {
     modelPayload = null;
   }
@@ -1015,6 +1156,18 @@ export async function runAgentCapabilityPitchBuilder(
         summary: string;
         addedDirectives: string[];
         removedDirectives: string[];
+        error?: string;
+      }
+    | undefined;
+  let fieldPolicyUpdate:
+    | {
+        applied: boolean;
+        persisted: boolean;
+        revision?: number;
+        summary: string;
+        addedFieldKeys: string[];
+        updatedFieldKeys: string[];
+        removedFieldKeys: string[];
         error?: string;
       }
     | undefined;
@@ -1066,13 +1219,66 @@ export async function runAgentCapabilityPitchBuilder(
         removedDirectives: proposedDelta.removedDirectives,
       };
     }
+
+    const proposedFieldDelta =
+      modelPayload?.fieldPolicyDelta ||
+      fallbackFieldPolicyDeltaFromFeedback(reviewerFeedbackText);
+    if (proposedFieldDelta) {
+      const appliedFieldPolicy = applyPitchFieldPolicyDelta({
+        policy: fieldPolicy,
+        feedback: reviewerFeedbackText,
+        delta: proposedFieldDelta,
+        reviewer: reviewerIdentity,
+        nowIso,
+      });
+      fieldPolicy = appliedFieldPolicy.nextPolicy;
+      if (appliedFieldPolicy.applied) {
+        try {
+          const saved = await savePitchFieldPolicy(fieldPolicy);
+          fieldPolicy = saved.policy;
+          fieldPolicyPersisted = saved.persisted;
+          fieldPolicyUpdate = {
+            applied: true,
+            persisted: saved.persisted,
+            revision: appliedFieldPolicy.revision?.revision,
+            summary: proposedFieldDelta.summary,
+            addedFieldKeys: appliedFieldPolicy.revision?.addedFieldKeys || [],
+            updatedFieldKeys: appliedFieldPolicy.revision?.updatedFieldKeys || [],
+            removedFieldKeys: appliedFieldPolicy.revision?.removedFieldKeys || [],
+          };
+        } catch (error) {
+          fieldPolicyUpdate = {
+            applied: true,
+            persisted: false,
+            revision: appliedFieldPolicy.revision?.revision,
+            summary: proposedFieldDelta.summary,
+            addedFieldKeys: appliedFieldPolicy.revision?.addedFieldKeys || [],
+            updatedFieldKeys: appliedFieldPolicy.revision?.updatedFieldKeys || [],
+            removedFieldKeys: appliedFieldPolicy.revision?.removedFieldKeys || [],
+            error:
+              error instanceof Error
+                ? error.message
+                : "Failed to persist field policy update.",
+          };
+        }
+      } else {
+        fieldPolicyUpdate = {
+          applied: false,
+          persisted: fieldPolicyPersisted,
+          summary: proposedFieldDelta.summary,
+          addedFieldKeys: [],
+          updatedFieldKeys: [],
+          removedFieldKeys: [],
+        };
+      }
+    }
   }
 
-  const capabilityCardCompleted = completeCapabilityCardIfReady(workingState);
-  workingState.phase = inferPitchPhase(workingState.fields);
+  const capabilityCardCompleted = completeCapabilityCardIfReady(workingState, fieldPolicy);
+  workingState.phase = inferPitchPhase(workingState.fields, fieldPolicy);
   workingState.lastUpdatedAt = nowIso;
 
-  const heuristicReadiness = computeReadiness(workingState);
+  const heuristicReadiness = computeReadiness(workingState, fieldPolicy);
   const readinessScore =
     typeof modelPayload?.readinessScore === "number"
       ? Math.round((heuristicReadiness + modelPayload.readinessScore) / 2)
@@ -1102,7 +1308,7 @@ export async function runAgentCapabilityPitchBuilder(
   }
 
   const finalPitch = shouldFinalizePitch(workingState, normalizedAction)
-    ? buildFinalPitch(workingState)
+    ? buildFinalPitch(workingState, fieldPolicy)
     : null;
 
   let nextQuestion = "";
@@ -1113,7 +1319,7 @@ export async function runAgentCapabilityPitchBuilder(
     } else {
       nextQuestion = toSingleQuestion(
         modelPayload?.nextQuestion || "",
-        buildFallbackQuestion(workingState)
+        buildFallbackQuestion(workingState, fieldPolicy)
       );
     }
   }
@@ -1147,6 +1353,15 @@ export async function runAgentCapabilityPitchBuilder(
       latestRevision: promptPolicy.revisions.at(-1) || undefined,
     },
     promptPolicyUpdate,
+    fieldPolicy: {
+      currentRevision: fieldPolicy.currentRevision,
+      updatedAt: fieldPolicy.updatedAt,
+      activePitchFieldCount: getActivePitchFieldDefinitions(fieldPolicy, "pitch_builder").length,
+      activeCapabilityFieldCount: getActivePitchFieldDefinitions(fieldPolicy, "capability_card").length,
+      persisted: fieldPolicyPersisted,
+      latestRevision: fieldPolicy.revisions.at(-1) || undefined,
+    },
+    fieldPolicyUpdate,
     state: workingState,
   };
 }
