@@ -14,6 +14,8 @@ The onboarding chat agent is intended to have its own app identity (name/photo/w
 
 ## Quick start
 
+Prerequisite (first agent only): run `infra/terraform/platform-foundation` to create a dedicated Terraform deployer identity for this project.
+
 1. `cd infra/terraform/onboarding-google-chat`
 2. `cp terraform.tfvars.example terraform.tfvars`
 3. Edit `terraform.tfvars`

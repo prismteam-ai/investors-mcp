@@ -1,0 +1,12 @@
+project_id = "my-gcp-project"
+region     = "us-central1"
+
+terraform_deployer_service_account_id = "terraform-deployer"
+
+terraform_deployer_project_roles = [
+  "roles/serviceusage.serviceUsageAdmin",
+  "roles/iam.serviceAccountAdmin"
+]
+
+# Keep false unless your CI/CD cannot use workload identity.
+create_terraform_deployer_key = false

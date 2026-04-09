@@ -267,7 +267,12 @@ export async function GET(req: Request): Promise<Response> {
           {
             title: "Bootstrap platform Terraform foundation (first agent only)",
             details:
-              "Enable required project APIs, establish your Terraform state workflow, and validate IAM conventions for your first agent.",
+              "Run infra/terraform/platform-foundation to create a dedicated Terraform deployer service account, enable required project APIs, and standardize IAM conventions before provisioning agents.",
+          },
+          {
+            title: "Remove temporary elevated runtime SA grants",
+            details:
+              "After Terraform deployer cutover, revoke bootstrap roles such as serviceUsageAdmin/serviceAccountAdmin from runtime service accounts (for example, media-reader bot identities).",
           },
           {
             title: "Review Workspace delegation guidance",
