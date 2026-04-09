@@ -19,6 +19,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const SESSION_KEY_PREFIX = "google-chat-pitch-session";
+const CHAT_RESPONSE_TIMEOUT_MS = Number.parseInt(
+  String(process.env.GOOGLE_CHAT_RESPONSE_TIMEOUT_MS || "8000"),
+  10
+);
 
 type GoogleChatUser = {
   email?: string;
@@ -114,6 +118,25 @@ function googleChatTextResponse(text: string, threadName?: string): Response {
 function truncateText(text: string, maxLength = 12000): string {
   if (text.length <= maxLength) return text;
   return `${text.slice(0, maxLength - 3)}...`;
+}
+
+async function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number
+): Promise<{ timedOut: false; value: T } | { timedOut: true }> {
+  let timer: NodeJS.Timeout | null = null;
+  try {
+    const value = await Promise.race([
+      promise.then((resolved) => ({ type: "resolved" as const, resolved })),
+      new Promise<{ type: "timeout" }>((resolve) => {
+        timer = setTimeout(() => resolve({ type: "timeout" }), timeoutMs);
+      }),
+    ]);
+    if (value.type === "timeout") return { timedOut: true };
+    return { timedOut: false, value: value.resolved };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 function getWebhookTokenFromRequest(req: Request, payload: GoogleChatEvent): string {
@@ -461,7 +484,25 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   try {
-    const result = await runAgentCapabilityPitchBuilder(callInput);
+    const timed = await withTimeout(
+      runAgentCapabilityPitchBuilder(callInput),
+      Number.isFinite(CHAT_RESPONSE_TIMEOUT_MS) && CHAT_RESPONSE_TIMEOUT_MS > 1000
+        ? CHAT_RESPONSE_TIMEOUT_MS
+        : 8000
+    );
+
+    if (timed.timedOut) {
+      return googleChatTextResponse(
+        [
+          "I received your message, but processing exceeded Chat's response window.",
+          "Please retry with a shorter input to continue the guided flow.",
+          "You can also send `/help` to confirm connectivity.",
+        ].join("\n"),
+        threadName
+      );
+    }
+
+    const result = timed.value;
 
     const nowIso = new Date().toISOString();
     const nextSession: GoogleChatPitchSession = {
