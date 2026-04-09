@@ -855,6 +855,8 @@ function buildChatResponseText(params: {
 }): string {
   const { result } = params;
   const lines: string[] = [];
+  lines.push(`Mode: ${result.mode} | Phase: ${result.phase} | Readiness: ${result.readinessScore}%`);
+  lines.push("");
   lines.push(`Summary: ${result.summaryBack}`);
 
   if (result.pressureTest) {
@@ -933,6 +935,12 @@ function isDirectMessageSpace(payload: GoogleChatEvent): boolean {
   return false;
 }
 
+function normalizeThreadResourceName(value: unknown): string {
+  const threadName = normalizeWhitespace(value);
+  if (!threadName) return "";
+  return /^spaces\/[^/]+\/threads\/[^/]+$/i.test(threadName) ? threadName : "";
+}
+
 function resolveSessionIdentity(params: {
   payload: GoogleChatEvent;
   isWorkspaceAddon: boolean;
@@ -946,8 +954,8 @@ function resolveSessionIdentity(params: {
   const { payload, isWorkspaceAddon, eventType, senderEmail } = params;
   const rawSpaceName = normalizeWhitespace(payload.space?.name);
   const rawThreadName =
-    normalizeWhitespace(payload.message?.thread?.name) ||
-    normalizeWhitespace(payload.thread?.name);
+    normalizeThreadResourceName(payload.message?.thread?.name) ||
+    normalizeThreadResourceName(payload.thread?.name);
   const messageName = normalizeWhitespace(payload.message?.name);
 
   const shouldUseDirectSession =
@@ -1066,6 +1074,8 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   const existingSession = (await loadSession(sessionKey)) || null;
+  const effectiveReplyThreadName =
+    replyThreadName || normalizeThreadResourceName(existingSession?.threadName) || undefined;
   const command = await resolveCommandIntent({
     text: messageText,
     hasState: Boolean(existingSession?.state),
@@ -1080,7 +1090,7 @@ export async function POST(req: Request): Promise<Response> {
     return googleChatTextResponse(
       `${buildHelpText()}${attachmentNote}`,
       {
-        replyThreadName,
+        replyThreadName: effectiveReplyThreadName,
         workspaceAddon: isWorkspaceAddon,
       }
     );
@@ -1091,7 +1101,7 @@ export async function POST(req: Request): Promise<Response> {
     return googleChatTextResponse(
       "Session reset for this thread.\nSend a new brain dump to start again.",
       {
-        replyThreadName,
+        replyThreadName: effectiveReplyThreadName,
         workspaceAddon: isWorkspaceAddon,
       }
     );
@@ -1109,7 +1119,7 @@ export async function POST(req: Request): Promise<Response> {
       ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
       : "";
     return googleChatTextResponse(`${base}${attachmentNote}`, {
-      replyThreadName,
+      replyThreadName: effectiveReplyThreadName,
       workspaceAddon: isWorkspaceAddon,
     });
   }
@@ -1149,7 +1159,7 @@ export async function POST(req: Request): Promise<Response> {
       return googleChatTextResponse(
         `I did not receive readable text yet.\nShare your brain dump in chat or attach a supported text file.${attachmentNote}`,
         {
-          replyThreadName,
+          replyThreadName: effectiveReplyThreadName,
           workspaceAddon: isWorkspaceAddon,
         }
       );
@@ -1177,7 +1187,7 @@ export async function POST(req: Request): Promise<Response> {
           "You can also send `/help` to confirm connectivity.",
         ].join("\n"),
         {
-          replyThreadName,
+          replyThreadName: effectiveReplyThreadName,
           workspaceAddon: isWorkspaceAddon,
         }
       );
@@ -1192,7 +1202,7 @@ export async function POST(req: Request): Promise<Response> {
       updatedAt: nowIso,
       createdAt: existingSession?.createdAt || nowIso,
       spaceName,
-      threadName: sessionThreadName,
+      threadName: effectiveReplyThreadName || sessionThreadName,
       lastActorEmail: senderEmail,
       turnCount: (existingSession?.turnCount || 0) + 1,
       state: result.state,
@@ -1211,14 +1221,14 @@ export async function POST(req: Request): Promise<Response> {
         ? `\n\nUsed attachment(s): ${attachmentExtraction.usedAttachments.join(", ")}`
         : "";
     return googleChatTextResponse(`${text}${attachmentNote}`, {
-      replyThreadName,
+      replyThreadName: effectiveReplyThreadName,
       workspaceAddon: isWorkspaceAddon,
     });
   } catch (error) {
     return googleChatTextResponse(
       `Pitch builder failed: ${error instanceof Error ? error.message : String(error)}`,
       {
-        replyThreadName,
+        replyThreadName: effectiveReplyThreadName,
         workspaceAddon: isWorkspaceAddon,
       }
     );
