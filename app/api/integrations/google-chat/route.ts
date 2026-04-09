@@ -1,3 +1,4 @@
+import { createSign } from "node:crypto";
 import { generateText } from "ai";
 import { createPreferredGateway } from "@/lib/ai/gateway";
 import {
@@ -28,6 +29,22 @@ const CHAT_INTENT_MODEL =
   process.env.GOOGLE_CHAT_INTENT_MODEL ||
   process.env.AGENT_CAPABILITY_PITCH_MODEL ||
   "openai/gpt-5.4-nano";
+const CHAT_MEDIA_DOWNLOAD_TIMEOUT_MS = Number.parseInt(
+  String(process.env.GOOGLE_CHAT_MEDIA_DOWNLOAD_TIMEOUT_MS || "6000"),
+  10
+);
+const CHAT_MAX_TEXT_ATTACHMENT_BYTES = Number.parseInt(
+  String(process.env.GOOGLE_CHAT_MAX_TEXT_ATTACHMENT_BYTES || "200000"),
+  10
+);
+const CHAT_MAX_ATTACHMENT_CHARS = Number.parseInt(
+  String(process.env.GOOGLE_CHAT_MAX_ATTACHMENT_CHARS || "12000"),
+  10
+);
+const CHAT_MAX_ATTACHMENTS = Number.parseInt(
+  String(process.env.GOOGLE_CHAT_MAX_ATTACHMENTS || "2"),
+  10
+);
 const intentGateway = createPreferredGateway();
 
 type GoogleChatUser = {
@@ -35,6 +52,21 @@ type GoogleChatUser = {
   displayName?: string;
   type?: string;
   name?: string;
+};
+
+type GoogleChatAttachment = {
+  name?: string;
+  contentName?: string;
+  contentType?: string;
+  source?: string;
+  downloadUri?: string;
+  attachmentDataRef?: {
+    resourceName?: string;
+    attachmentUploadToken?: string;
+  };
+  driveDataRef?: {
+    driveFileId?: string;
+  };
 };
 
 type PitchReviewerIdentity = {
@@ -49,10 +81,13 @@ type GoogleChatEvent = {
   token?: string;
   user?: GoogleChatUser;
   message?: {
+    name?: string;
     text?: string;
     argumentText?: string;
     sender?: GoogleChatUser;
     thread?: { name?: string };
+    attachment?: GoogleChatAttachment[];
+    attachments?: GoogleChatAttachment[];
     annotations?: Array<{
       type?: string;
       userMention?: {
@@ -63,10 +98,13 @@ type GoogleChatEvent = {
   };
   messagePayload?: {
     message?: {
+      name?: string;
       text?: string;
       argumentText?: string;
       sender?: GoogleChatUser;
       thread?: { name?: string };
+      attachment?: GoogleChatAttachment[];
+      attachments?: GoogleChatAttachment[];
       annotations?: Array<{
         type?: string;
         userMention?: {
@@ -78,10 +116,13 @@ type GoogleChatEvent = {
   };
   appCommandPayload?: {
     message?: {
+      name?: string;
       text?: string;
       argumentText?: string;
       sender?: GoogleChatUser;
       thread?: { name?: string };
+      attachment?: GoogleChatAttachment[];
+      attachments?: GoogleChatAttachment[];
       annotations?: Array<{
         type?: string;
         userMention?: {
@@ -117,6 +158,18 @@ type GoogleChatPitchSession = {
   lastSummary: string;
   lastPromptPolicyRevision: number;
 };
+
+type GoogleServiceAccountCredentials = {
+  clientEmail: string;
+  privateKey: string;
+};
+
+let googleChatAccessTokenCache:
+  | {
+      token: string;
+      expiresAtMs: number;
+    }
+  | null = null;
 
 function normalizeWhitespace(value: unknown): string {
   return String(value ?? "")
@@ -158,6 +211,254 @@ function responseJson(status: number, body: unknown): Response {
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   return value as Record<string, unknown>;
+}
+
+function toBase64Url(value: string): string {
+  return Buffer.from(value, "utf8")
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+function normalizePrivateKey(value: string): string {
+  return value.replace(/\\n/g, "\n").trim();
+}
+
+function getGoogleServiceAccountCredentials(): GoogleServiceAccountCredentials | null {
+  const jsonRaw = String(process.env.GOOGLE_CHAT_SERVICE_ACCOUNT_JSON || "").trim();
+  if (jsonRaw) {
+    try {
+      const parsed = JSON.parse(jsonRaw) as {
+        client_email?: unknown;
+        private_key?: unknown;
+      };
+      const clientEmail = normalizeEmail(parsed.client_email);
+      const privateKey = normalizePrivateKey(String(parsed.private_key || ""));
+      if (clientEmail && privateKey) {
+        return { clientEmail, privateKey };
+      }
+    } catch {
+      // fall back to split env vars
+    }
+  }
+
+  const clientEmail = normalizeEmail(
+    process.env.GOOGLE_CHAT_SERVICE_ACCOUNT_EMAIL ||
+      process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL ||
+      ""
+  );
+  const privateKey = normalizePrivateKey(
+    String(
+      process.env.GOOGLE_CHAT_SERVICE_ACCOUNT_PRIVATE_KEY ||
+        process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY ||
+        ""
+    )
+  );
+  if (!clientEmail || !privateKey) return null;
+  return { clientEmail, privateKey };
+}
+
+async function getGoogleChatAppAccessToken(): Promise<string | null> {
+  if (googleChatAccessTokenCache && googleChatAccessTokenCache.expiresAtMs > Date.now() + 30_000) {
+    return googleChatAccessTokenCache.token;
+  }
+
+  const credentials = getGoogleServiceAccountCredentials();
+  if (!credentials) return null;
+
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const exp = issuedAt + 3500;
+  const header = toBase64Url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claimSet = toBase64Url(
+    JSON.stringify({
+      iss: credentials.clientEmail,
+      scope: "https://www.googleapis.com/auth/chat.bot",
+      aud: "https://oauth2.googleapis.com/token",
+      iat: issuedAt,
+      exp,
+    })
+  );
+  const unsignedJwt = `${header}.${claimSet}`;
+  const signer = createSign("RSA-SHA256");
+  signer.update(unsignedJwt);
+  signer.end();
+  const signature = signer
+    .sign(credentials.privateKey, "base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+  const assertion = `${unsignedJwt}.${signature}`;
+
+  const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion,
+    }),
+    cache: "no-store",
+  });
+  if (!tokenResponse.ok) return null;
+
+  const payload = (await tokenResponse.json().catch(() => ({}))) as {
+    access_token?: unknown;
+    expires_in?: unknown;
+  };
+  const token = normalizeWhitespace(payload.access_token);
+  if (!token) return null;
+  const expiresInSec = Number.parseInt(String(payload.expires_in || "3600"), 10);
+  googleChatAccessTokenCache = {
+    token,
+    expiresAtMs: Date.now() + (Number.isFinite(expiresInSec) ? Math.max(300, expiresInSec) : 3600) * 1000,
+  };
+  return token;
+}
+
+function listMessageAttachments(payload: GoogleChatEvent): GoogleChatAttachment[] {
+  const rows = [
+    ...(Array.isArray(payload.message?.attachment) ? payload.message?.attachment || [] : []),
+    ...(Array.isArray(payload.message?.attachments) ? payload.message?.attachments || [] : []),
+  ];
+  const deduped: GoogleChatAttachment[] = [];
+  const seen = new Set<string>();
+  for (const attachment of rows) {
+    const name = normalizeWhitespace(attachment?.contentName || attachment?.name);
+    const resourceName = normalizeWhitespace(attachment?.attachmentDataRef?.resourceName);
+    const dedupeKey = `${name}|${resourceName}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    deduped.push(attachment);
+  }
+  return deduped;
+}
+
+function isSupportedTextAttachment(attachment: GoogleChatAttachment): boolean {
+  const contentType = normalizeWhitespace(attachment.contentType).toLowerCase();
+  const fileName = normalizeWhitespace(attachment.contentName || attachment.name).toLowerCase();
+  if (contentType.startsWith("text/")) return true;
+  if (contentType === "application/json" || contentType === "application/x-ndjson") return true;
+  if (contentType === "application/xml" || contentType === "application/yaml") return true;
+  if (!fileName) return false;
+  return [
+    ".txt",
+    ".md",
+    ".markdown",
+    ".json",
+    ".csv",
+    ".tsv",
+    ".log",
+    ".yaml",
+    ".yml",
+    ".xml",
+  ].some((suffix) => fileName.endsWith(suffix));
+}
+
+async function extractAttachmentText(payload: GoogleChatEvent): Promise<{
+  text: string;
+  warnings: string[];
+  usedAttachments: string[];
+}> {
+  const attachments = listMessageAttachments(payload).slice(0, Math.max(0, CHAT_MAX_ATTACHMENTS));
+  if (!attachments.length) {
+    return { text: "", warnings: [], usedAttachments: [] };
+  }
+
+  const token = await getGoogleChatAppAccessToken();
+  const warnings: string[] = [];
+  const usedAttachments: string[] = [];
+  const chunks: string[] = [];
+  for (const attachment of attachments) {
+    const fileName = normalizeWhitespace(attachment.contentName || attachment.name) || "attachment";
+    const source = normalizeWhitespace(attachment.source).toUpperCase();
+    if (!isSupportedTextAttachment(attachment)) {
+      warnings.push(`${fileName}: unsupported attachment type (${attachment.contentType || "unknown"}).`);
+      continue;
+    }
+    if (source === "DRIVE_FILE") {
+      warnings.push(
+        `${fileName}: Drive file attachments are not readable by default. Upload a text file directly or paste the text.`
+      );
+      continue;
+    }
+    const resourceName = normalizeWhitespace(attachment.attachmentDataRef?.resourceName);
+    if (!resourceName) {
+      warnings.push(`${fileName}: attachment metadata missing resourceName.`);
+      continue;
+    }
+    if (!token) {
+      warnings.push(
+        `${fileName}: missing Google service-account credentials for attachment download.`
+      );
+      continue;
+    }
+
+    const mediaUrl = new URL(
+      `https://chat.googleapis.com/v1/media/${resourceName.replace(/^\/+/, "")}`
+    );
+    mediaUrl.searchParams.set("alt", "media");
+
+    let controller: AbortController | null = null;
+    let timeout: NodeJS.Timeout | null = null;
+    try {
+      controller = new AbortController();
+      timeout = setTimeout(
+        () => controller?.abort(),
+        Number.isFinite(CHAT_MEDIA_DOWNLOAD_TIMEOUT_MS) && CHAT_MEDIA_DOWNLOAD_TIMEOUT_MS >= 1500
+          ? CHAT_MEDIA_DOWNLOAD_TIMEOUT_MS
+          : 6000
+      );
+      const response = await fetch(mediaUrl, {
+        method: "GET",
+        headers: {
+          authorization: `Bearer ${token}`,
+        },
+        signal: controller.signal,
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        warnings.push(`${fileName}: failed to download attachment (HTTP ${response.status}).`);
+        continue;
+      }
+      const raw = Buffer.from(await response.arrayBuffer());
+      const maxBytes = Number.isFinite(CHAT_MAX_TEXT_ATTACHMENT_BYTES) && CHAT_MAX_TEXT_ATTACHMENT_BYTES > 1024
+        ? CHAT_MAX_TEXT_ATTACHMENT_BYTES
+        : 200000;
+      const sliced = raw.byteLength > maxBytes ? raw.subarray(0, maxBytes) : raw;
+      const decoded = new TextDecoder("utf-8", { fatal: false }).decode(sliced);
+      const cleaned = decoded.replace(/\r/g, "").trim();
+      if (!cleaned) {
+        warnings.push(`${fileName}: file is empty or not UTF-8 text.`);
+        continue;
+      }
+      const maxChars = Number.isFinite(CHAT_MAX_ATTACHMENT_CHARS) && CHAT_MAX_ATTACHMENT_CHARS > 200
+        ? CHAT_MAX_ATTACHMENT_CHARS
+        : 12000;
+      const clipped = cleaned.length > maxChars ? `${cleaned.slice(0, maxChars)}\n...[truncated]` : cleaned;
+      chunks.push(`Attachment: ${fileName}\n${clipped}`);
+      usedAttachments.push(fileName);
+    } catch {
+      warnings.push(`${fileName}: failed to read attachment content.`);
+    } finally {
+      if (timeout) clearTimeout(timeout);
+    }
+  }
+
+  return {
+    text: chunks.join("\n\n"),
+    warnings,
+    usedAttachments,
+  };
+}
+
+function mergeMessageAndAttachmentText(messageText: string, attachmentText: string): string {
+  const userText = normalizeWhitespace(messageText);
+  const attachment = attachmentText.trim();
+  if (userText && attachment) {
+    return `${userText}\n\nAttached file content:\n${attachment}`;
+  }
+  if (attachment) return attachment;
+  return userText;
 }
 
 function normalizeIncomingPayload(payload: GoogleChatEvent): GoogleChatEvent {
@@ -205,25 +506,27 @@ function parseGoogleChatRequest(raw: unknown): {
 function googleChatTextResponse(
   text: string,
   options?: {
-    threadName?: string;
+    replyThreadName?: string;
     workspaceAddon?: boolean;
   }
 ): Response {
   if (options?.workspaceAddon) {
+    const message: Record<string, unknown> = { text };
+    if (options.replyThreadName) {
+      message.thread = { name: options.replyThreadName };
+    }
     return responseJson(200, {
       hostAppDataAction: {
         chatDataAction: {
           createMessageAction: {
-            message: {
-              text,
-            },
+            message,
           },
         },
       },
     });
   }
   const body: Record<string, unknown> = { text };
-  if (options?.threadName) body.thread = { name: options.threadName };
+  if (options?.replyThreadName) body.thread = { name: options.replyThreadName };
   return responseJson(200, body);
 }
 
@@ -342,11 +645,13 @@ type ChatCommand =
   | { kind: "reset" }
   | { kind: "feedback"; feedback: string }
   | { kind: "finalize"; feedback: string }
-  | { kind: "message"; text: string };
+  | { kind: "brainDump"; text: string }
+  | { kind: "message"; text: string }
+  | { kind: "smalltalk"; text: string };
 
 function parseSlashCommand(input: string): ChatCommand {
   const text = normalizeWhitespace(input);
-  if (!text) return { kind: "help" };
+  if (!text) return { kind: "message", text: "" };
 
   if (/^\/help\b/i.test(text)) return { kind: "help" };
 
@@ -379,6 +684,7 @@ function normalizeModelJsonText(value: string): string {
 function fallbackIntentHeuristic(params: {
   text: string;
   hasState: boolean;
+  hasAttachmentText: boolean;
 }): ChatCommand {
   const text = normalizeWhitespace(params.text);
   const normalized = text.toLowerCase();
@@ -411,6 +717,19 @@ function fallbackIntentHeuristic(params: {
     return { kind: "feedback", feedback: text };
   }
 
+  if (
+    /\b(hi|hello|hey|yo|good morning|good afternoon|good evening|thanks|thank you|sup|what's up|how are you)\b/i
+      .test(normalized) &&
+    normalized.length <= 80 &&
+    !params.hasAttachmentText
+  ) {
+    return { kind: "smalltalk", text };
+  }
+
+  if (!params.hasState || params.hasAttachmentText) {
+    return { kind: "brainDump", text };
+  }
+
   return { kind: "message", text };
 }
 
@@ -418,16 +737,20 @@ async function classifyIntentWithLlm(params: {
   text: string;
   hasState: boolean;
   hasLastQuestion: boolean;
+  hasAttachmentText: boolean;
 }): Promise<ChatCommand | null> {
   const trimmed = normalizeWhitespace(params.text);
-  if (!trimmed || trimmed.startsWith("/")) return null;
+  if (!trimmed && !params.hasAttachmentText) return null;
+  if (trimmed.startsWith("/")) return null;
 
   const system = [
     "You classify user intent for a Google Chat pitch assistant.",
-    "Return strict JSON only with shape: {\"intent\":\"help|reset|feedback|finalize|message\",\"feedback\":\"optional\"}.",
+    "Return strict JSON only with shape: {\"intent\":\"help|reset|feedback|finalize|brain_dump|message|smalltalk\",\"feedback\":\"optional\"}.",
+    "Use brain_dump when this starts/substantively defines an idea to build.",
     "Choose feedback when the user asks for edits/revisions to the pitch.",
     "Choose finalize when the user asks for full 3-pager generation or completion.",
     "Choose reset when user asks to clear/start over.",
+    "Choose smalltalk for greeting/chit-chat that should not start a pitch session.",
     "Choose help when user asks usage/how-to.",
     "Otherwise choose message.",
     "Never include markdown.",
@@ -436,8 +759,9 @@ async function classifyIntentWithLlm(params: {
   const prompt = [
     `hasState: ${params.hasState ? "yes" : "no"}`,
     `hasLastQuestion: ${params.hasLastQuestion ? "yes" : "no"}`,
+    `hasAttachmentText: ${params.hasAttachmentText ? "yes" : "no"}`,
     "User message:",
-    trimmed,
+    trimmed || "(none)",
   ].join("\n");
 
   try {
@@ -465,6 +789,8 @@ async function classifyIntentWithLlm(params: {
     if (intent === "reset") return { kind: "reset" };
     if (intent === "finalize") return { kind: "finalize", feedback };
     if (intent === "feedback") return { kind: "feedback", feedback: feedback || trimmed };
+    if (intent === "smalltalk") return { kind: "smalltalk", text: trimmed };
+    if (intent === "brain_dump") return { kind: "brainDump", text: trimmed };
     if (intent === "message") return { kind: "message", text: trimmed };
     return null;
   } catch {
@@ -476,16 +802,34 @@ async function resolveCommandIntent(params: {
   text: string;
   hasState: boolean;
   hasLastQuestion: boolean;
+  hasAttachmentText: boolean;
 }): Promise<ChatCommand> {
   const slash = parseSlashCommand(params.text);
   const normalized = normalizeWhitespace(params.text);
-  if (!normalized || normalized.startsWith("/")) return slash;
+  if (!normalized) {
+    if (params.hasAttachmentText) {
+      return params.hasState
+        ? { kind: "message", text: "" }
+        : { kind: "brainDump", text: "" };
+    }
+    return slash;
+  }
+  if (normalized.startsWith("/")) return slash;
 
   const llmIntent = await classifyIntentWithLlm(params);
-  if (llmIntent) return llmIntent;
+  if (llmIntent) {
+    if (llmIntent.kind === "message" && !params.hasState) {
+      return params.hasAttachmentText ? { kind: "brainDump", text: normalized } : llmIntent;
+    }
+    if (llmIntent.kind === "smalltalk" && params.hasAttachmentText) {
+      return { kind: "brainDump", text: normalized };
+    }
+    return llmIntent;
+  }
   return fallbackIntentHeuristic({
     text: params.text,
     hasState: params.hasState,
+    hasAttachmentText: params.hasAttachmentText,
   });
 }
 
@@ -498,6 +842,8 @@ function buildHelpText(persistenceEnabled: boolean): string {
     "",
     "Natural language works (commands are optional):",
     "- Send plain text to continue the guided pitch conversation.",
+    "- Send a greeting like 'hello' and the bot will respond without starting a pitch session.",
+    "- Attach a text file (.txt, .md, .json, .csv, .log, .yaml, .xml) as a brain dump.",
     "- Say things like 'finalize this now' or 'apply this feedback: ...'.",
     "- Say 'reset and start over' to clear this thread's pitch session.",
     "",
@@ -510,9 +856,7 @@ function buildHelpText(persistenceEnabled: boolean): string {
 }
 
 function buildChatResponseText(params: {
-  senderEmail: string;
   result: Awaited<ReturnType<typeof runAgentCapabilityPitchBuilder>>;
-  persistenceEnabled: boolean;
 }): string {
   const { result } = params;
   const lines: string[] = [];
@@ -591,13 +935,15 @@ function resolveSessionIdentity(params: {
   senderEmail: string;
 }): {
   spaceName: string;
-  threadName: string;
+  sessionThreadName: string;
+  replyThreadName?: string;
 } {
   const { payload, isWorkspaceAddon, eventType, senderEmail } = params;
   const rawSpaceName = normalizeWhitespace(payload.space?.name);
   const rawThreadName =
     normalizeWhitespace(payload.message?.thread?.name) ||
     normalizeWhitespace(payload.thread?.name);
+  const messageName = normalizeWhitespace(payload.message?.name);
 
   const shouldUseDirectSession =
     isDirectMessageSpace(payload) || (isWorkspaceAddon && eventType === "MESSAGE" && !rawSpaceName);
@@ -606,13 +952,14 @@ function resolveSessionIdentity(params: {
     const key = `dm:${normalizedSender}`;
     return {
       spaceName: key,
-      threadName: key,
+      sessionThreadName: key,
+      replyThreadName: rawThreadName || undefined,
     };
   }
 
   const spaceName = rawSpaceName || "spaces/unknown";
-  const threadName = rawThreadName || spaceName;
-  return { spaceName, threadName };
+  const sessionThreadName = rawThreadName || messageName || `space:${spaceName}`;
+  return { spaceName, sessionThreadName, replyThreadName: rawThreadName || undefined };
 }
 
 function isSummoned(params: {
@@ -625,7 +972,9 @@ function isSummoned(params: {
     | "reset"
     | "feedback"
     | "finalize"
-    | "message";
+    | "brainDump"
+    | "message"
+    | "smalltalk";
 }): boolean {
   const { payload, eventType, isWorkspaceAddon, commandKind } = params;
 
@@ -675,20 +1024,20 @@ export async function POST(req: Request): Promise<Response> {
   const senderEmail = selectSenderEmail(payload);
   const senderIdentity = selectSenderIdentity(payload);
   const eventType = inferEventType(payload);
-  const { spaceName, threadName } = resolveSessionIdentity({
+  const { spaceName, sessionThreadName, replyThreadName } = resolveSessionIdentity({
     payload,
     isWorkspaceAddon,
     eventType,
     senderEmail,
   });
-  const sessionKey = toSessionKey(spaceName, threadName);
+  const sessionKey = toSessionKey(spaceName, sessionThreadName);
   const persistenceEnabled = isPostgresConfigured();
 
   if (eventType === "ADDED_TO_SPACE") {
     return googleChatTextResponse(
       buildHelpText(persistenceEnabled),
       {
-        threadName,
+        replyThreadName,
         workspaceAddon: isWorkspaceAddon,
       }
     );
@@ -698,6 +1047,7 @@ export async function POST(req: Request): Promise<Response> {
     normalizeWhitespace(payload.message?.argumentText) ||
     normalizeWhitespace(payload.message?.text);
   const messageText = stripGoogleChatMentions(rawMessage);
+  const attachmentExtraction = await extractAttachmentText(payload);
   const initialCommand = parseSlashCommand(messageText);
   if (
     !isSummoned({
@@ -716,13 +1066,17 @@ export async function POST(req: Request): Promise<Response> {
     text: messageText,
     hasState: Boolean(existingSession?.state),
     hasLastQuestion: Boolean(existingSession?.lastQuestion),
+    hasAttachmentText: Boolean(attachmentExtraction.text),
   });
 
   if (command.kind === "help") {
+    const attachmentNote = attachmentExtraction.warnings.length
+      ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
+      : "";
     return googleChatTextResponse(
-      buildHelpText(persistenceEnabled),
+      `${buildHelpText(persistenceEnabled)}${attachmentNote}`,
       {
-        threadName,
+        replyThreadName,
         workspaceAddon: isWorkspaceAddon,
       }
     );
@@ -733,10 +1087,27 @@ export async function POST(req: Request): Promise<Response> {
     return googleChatTextResponse(
       "Session reset for this thread.\nSend a new brain dump to start again.",
       {
-        threadName,
+        replyThreadName,
         workspaceAddon: isWorkspaceAddon,
       }
     );
+  }
+
+  if (command.kind === "smalltalk") {
+    const hasState = Boolean(existingSession?.state);
+    const base = hasState
+      ? `Hi. We can keep going here.\n${existingSession?.lastQuestion ? `Last question: ${existingSession.lastQuestion}` : "Share your next input when ready."}`
+      : [
+          "Hi. I can help turn your idea into a sellable Agent pitch.",
+          "Send a brain dump in text, or attach a text file (.txt, .md, .json, .csv, .log, .yaml, .xml).",
+        ].join("\n");
+    const attachmentNote = attachmentExtraction.warnings.length
+      ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
+      : "";
+    return googleChatTextResponse(`${base}${attachmentNote}`, {
+      replyThreadName,
+      workspaceAddon: isWorkspaceAddon,
+    });
   }
 
   const callInput: AgentCapabilityPitchBuilderInput = {
@@ -745,21 +1116,44 @@ export async function POST(req: Request): Promise<Response> {
 
   if (command.kind === "feedback") {
     callInput.action = "finalize";
-    callInput.reviewerFeedback = command.feedback;
+    callInput.reviewerFeedback = mergeMessageAndAttachmentText(
+      command.feedback,
+      attachmentExtraction.text
+    ) || command.feedback;
     callInput.reviewerIdentity = senderIdentity;
   } else if (command.kind === "finalize") {
     callInput.action = "finalize";
-    if (command.feedback) {
-      callInput.reviewerFeedback = command.feedback;
+    const finalizeFeedback = mergeMessageAndAttachmentText(
+      command.feedback,
+      attachmentExtraction.text
+    );
+    if (finalizeFeedback) {
+      callInput.reviewerFeedback = finalizeFeedback;
       callInput.reviewerIdentity = senderIdentity;
     }
   } else {
     const hasState = Boolean(existingSession?.state);
     callInput.action = hasState ? "continue" : "start";
+    const mergedUserInput = mergeMessageAndAttachmentText(
+      command.text,
+      attachmentExtraction.text
+    );
+    if (!mergedUserInput) {
+      const attachmentNote = attachmentExtraction.warnings.length
+        ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
+        : "";
+      return googleChatTextResponse(
+        `I did not receive readable text yet.\nShare your brain dump in chat or attach a supported text file.${attachmentNote}`,
+        {
+          replyThreadName,
+          workspaceAddon: isWorkspaceAddon,
+        }
+      );
+    }
     if (hasState) {
-      callInput.userResponse = command.text;
+      callInput.userResponse = mergedUserInput;
     } else {
-      callInput.brainDump = command.text;
+      callInput.brainDump = mergedUserInput;
     }
   }
 
@@ -779,7 +1173,7 @@ export async function POST(req: Request): Promise<Response> {
           "You can also send `/help` to confirm connectivity.",
         ].join("\n"),
         {
-          threadName,
+          replyThreadName,
           workspaceAddon: isWorkspaceAddon,
         }
       );
@@ -794,7 +1188,7 @@ export async function POST(req: Request): Promise<Response> {
       updatedAt: nowIso,
       createdAt: existingSession?.createdAt || nowIso,
       spaceName,
-      threadName,
+      threadName: sessionThreadName,
       lastActorEmail: senderEmail,
       turnCount: (existingSession?.turnCount || 0) + 1,
       state: result.state,
@@ -805,19 +1199,22 @@ export async function POST(req: Request): Promise<Response> {
     await saveSession(nextSession);
 
     const text = buildChatResponseText({
-      senderEmail,
       result,
-      persistenceEnabled,
     });
-    return googleChatTextResponse(text, {
-      threadName,
+    const attachmentNote = attachmentExtraction.warnings.length
+      ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
+      : attachmentExtraction.usedAttachments.length
+        ? `\n\nUsed attachment(s): ${attachmentExtraction.usedAttachments.join(", ")}`
+        : "";
+    return googleChatTextResponse(`${text}${attachmentNote}`, {
+      replyThreadName,
       workspaceAddon: isWorkspaceAddon,
     });
   } catch (error) {
     return googleChatTextResponse(
       `Pitch builder failed: ${error instanceof Error ? error.message : String(error)}`,
       {
-        threadName,
+        replyThreadName,
         workspaceAddon: isWorkspaceAddon,
       }
     );

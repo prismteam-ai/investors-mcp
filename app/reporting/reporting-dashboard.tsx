@@ -2035,7 +2035,9 @@ export function ReportingDashboard({
 
   const pitchPolicyRevisionChartRows = useMemo(() => {
     const rows = pitchAgentData?.promptPolicy?.revisions || [];
-    return rows.slice(-12);
+    return [...rows]
+      .sort((left, right) => right.revision - left.revision)
+      .slice(0, 12);
   }, [pitchAgentData?.promptPolicy?.revisions]);
 
   const pitchPolicyRevisionChartMax = useMemo(() => {
@@ -2521,36 +2523,6 @@ export function ReportingDashboard({
                 <p className={styles.settingsHint}>No prompt policy revisions captured yet.</p>
               )}
             </div>
-            <h4 className={styles.subsectionTitle}>Active Directives</h4>
-            <ul className={styles.pitchAgentDirectiveList}>
-              {(pitchAgentData?.promptPolicy.activeDirectives || []).map((directive, index) => (
-                <li key={`active-directive-${index}`}>{directive}</li>
-              ))}
-            </ul>
-            <h4 className={styles.subsectionTitle}>Fallback Questions (Deterministic)</h4>
-            <p className={styles.settingsHint}>
-              Used when model output omits a usable next question.
-            </p>
-            <h4 className={styles.subsectionTitle}>Pitch Builder Fields</h4>
-            <ul className={styles.pitchAgentDirectiveList}>
-              {(pitchAgentData?.fallbackQuestions?.pitchBuilder || []).map((row, index) => (
-                <li key={`fallback-pitch-${row.field}-${index}`}>
-                  <span className={styles.mono}>{row.field}</span>
-                  {": "}
-                  {row.question}
-                </li>
-              ))}
-            </ul>
-            <h4 className={styles.subsectionTitle}>Capability Card Fields</h4>
-            <ul className={styles.pitchAgentDirectiveList}>
-              {(pitchAgentData?.fallbackQuestions?.capabilityCard || []).map((row, index) => (
-                <li key={`fallback-capability-${row.field}-${index}`}>
-                  <span className={styles.mono}>{row.field}</span>
-                  {": "}
-                  {row.question}
-                </li>
-              ))}
-            </ul>
             <div className={styles.pitchPolicyTableWrap}>
               <table className={styles.pitchPolicyTable}>
                 <thead>
@@ -2605,6 +2577,36 @@ export function ReportingDashboard({
                 No prompt policy revisions matched the current filter.
               </p>
             ) : null}
+            <h4 className={styles.subsectionTitle}>Active Directives</h4>
+            <ul className={styles.pitchAgentDirectiveList}>
+              {(pitchAgentData?.promptPolicy.activeDirectives || []).map((directive, index) => (
+                <li key={`active-directive-${index}`}>{directive}</li>
+              ))}
+            </ul>
+            <h4 className={styles.subsectionTitle}>Fallback Questions (Deterministic)</h4>
+            <p className={styles.settingsHint}>
+              Used when model output omits a usable next question.
+            </p>
+            <h4 className={styles.subsectionTitle}>Pitch Builder Fields</h4>
+            <ul className={styles.pitchAgentDirectiveList}>
+              {(pitchAgentData?.fallbackQuestions?.pitchBuilder || []).map((row, index) => (
+                <li key={`fallback-pitch-${row.field}-${index}`}>
+                  <span className={styles.mono}>{row.field}</span>
+                  {": "}
+                  {row.question}
+                </li>
+              ))}
+            </ul>
+            <h4 className={styles.subsectionTitle}>Capability Card Fields</h4>
+            <ul className={styles.pitchAgentDirectiveList}>
+              {(pitchAgentData?.fallbackQuestions?.capabilityCard || []).map((row, index) => (
+                <li key={`fallback-capability-${row.field}-${index}`}>
+                  <span className={styles.mono}>{row.field}</span>
+                  {": "}
+                  {row.question}
+                </li>
+              ))}
+            </ul>
           </article>
         </section>
       ) : null}
