@@ -833,13 +833,8 @@ async function resolveCommandIntent(params: {
   });
 }
 
-function buildHelpText(persistenceEnabled: boolean): string {
+function buildHelpText(): string {
   return [
-    "Pitch Builder is connected.",
-    persistenceEnabled
-      ? "Session persistence: enabled"
-      : "Session persistence: disabled (configure Postgres to keep thread history).",
-    "",
     "Natural language works (commands are optional):",
     "- Send plain text to continue the guided pitch conversation.",
     "- Send a greeting like 'hello' and the bot will respond without starting a pitch session.",
@@ -1041,11 +1036,10 @@ export async function POST(req: Request): Promise<Response> {
     senderEmail,
   });
   const sessionKey = toSessionKey(spaceName, sessionThreadName);
-  const persistenceEnabled = isPostgresConfigured();
 
   if (eventType === "ADDED_TO_SPACE") {
     return googleChatTextResponse(
-      buildHelpText(persistenceEnabled),
+      buildHelpText(),
       {
         replyThreadName,
         workspaceAddon: isWorkspaceAddon,
@@ -1084,7 +1078,7 @@ export async function POST(req: Request): Promise<Response> {
       ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
       : "";
     return googleChatTextResponse(
-      `${buildHelpText(persistenceEnabled)}${attachmentNote}`,
+      `${buildHelpText()}${attachmentNote}`,
       {
         replyThreadName,
         workspaceAddon: isWorkspaceAddon,

@@ -1975,26 +1975,29 @@ export function ReportingDashboard({
     }
 
     if (activeTab === "pitchAgent") {
+      const requirements = pitchAgentData?.requirements;
+      const webhookTokenMetricValue = requirements
+        ? requirements.webhookTokenConfigured
+          ? "Configured"
+          : "Missing"
+        : "Loading...";
+      const sessionPersistenceMetricValue = requirements
+        ? requirements.postgresConfigured
+          ? "Enabled"
+          : "Disabled"
+        : "Loading...";
       return [
         {
           label: "Webhook Token",
-          value: pitchAgentData?.requirements?.webhookTokenConfigured ? "Configured" : "Missing",
+          value: webhookTokenMetricValue,
         },
         {
           label: "Session Persistence",
-          value: pitchAgentData?.requirements?.postgresConfigured ? "Enabled" : "Disabled",
+          value: sessionPersistenceMetricValue,
         },
         {
           label: "Prompt Policy Revision",
           value: pitchAgentData?.promptPolicy?.currentRevision ?? 0,
-        },
-        {
-          label: "Active Directives",
-          value: pitchAgentData?.promptPolicy?.activeDirectiveCount ?? 0,
-        },
-        {
-          label: "Policy Versions",
-          value: pitchAgentData?.promptPolicy?.revisions?.length ?? 0,
         },
         {
           label: "Field Policy Revision",
@@ -2018,9 +2021,7 @@ export function ReportingDashboard({
     pollingTotals.runsWithErrors,
     pitchAgentData?.requirements?.postgresConfigured,
     pitchAgentData?.requirements?.webhookTokenConfigured,
-    pitchAgentData?.promptPolicy?.activeDirectiveCount,
     pitchAgentData?.promptPolicy?.currentRevision,
-    pitchAgentData?.promptPolicy?.revisions?.length,
     pitchAgentData?.fieldPolicy?.currentRevision,
     repliesReport,
     visibleTotals.authors,
@@ -2070,6 +2071,44 @@ export function ReportingDashboard({
     return [...filteredRows].sort((left, right) => right.revision - left.revision);
   }, [normalizedQuery, pitchAgentData?.fieldPolicy?.revisions]);
 
+  const filteredPromptPolicyRevisions = useMemo(() => {
+    const rows = pitchAgentData?.promptPolicy?.revisions || [];
+    const filteredRows = !normalizedQuery
+      ? rows
+      : rows.filter((row) => {
+      const haystack = [
+        `revision ${row.revision}`,
+        row.createdAt,
+        row.reviewer?.id || "",
+        row.reviewer?.email || "",
+        row.reviewer?.displayName || "",
+        row.reviewer?.source || "",
+        row.summary,
+        row.feedbackExcerpt,
+        ...(row.addedDirectives || []),
+        ...(row.removedDirectives || []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+    return [...filteredRows].sort((left, right) => right.revision - left.revision);
+  }, [normalizedQuery, pitchAgentData?.promptPolicy?.revisions]);
+
+  const promptPolicyRevisionChartRows = useMemo(() => {
+    const rows = pitchAgentData?.promptPolicy?.revisions || [];
+    return [...rows]
+      .sort((left, right) => right.revision - left.revision)
+      .slice(0, 12);
+  }, [pitchAgentData?.promptPolicy?.revisions]);
+
+  const promptPolicyRevisionChartMax = useMemo(() => {
+    return promptPolicyRevisionChartRows.reduce((max, row) => {
+      const changes = (row.addedCount || 0) + (row.removedCount || 0);
+      return Math.max(max, changes);
+    }, 0);
+  }, [promptPolicyRevisionChartRows]);
+
   const fieldPolicyRevisionChartRows = useMemo(() => {
     const rows = pitchAgentData?.fieldPolicy?.revisions || [];
     return [...rows]
@@ -2083,6 +2122,26 @@ export function ReportingDashboard({
       return Math.max(max, changes);
     }, 0);
   }, [fieldPolicyRevisionChartRows]);
+
+  const pitchAgentRequirements = pitchAgentData?.requirements;
+  const pitchAgentEndpointPath =
+    pitchAgentRequirements?.endpointPath || "/api/integrations/google-chat";
+  const pitchAgentSummonRules = pitchAgentRequirements?.summonRules || [];
+  const webhookTokenConfiguredText = pitchAgentRequirements
+    ? pitchAgentRequirements.webhookTokenConfigured
+      ? "yes"
+      : "no"
+    : "loading...";
+  const webhookTokenRequiredText = pitchAgentRequirements
+    ? pitchAgentRequirements.webhookTokenRequiredInProduction
+      ? "yes"
+      : "no"
+    : "loading...";
+  const postgresConfiguredText = pitchAgentRequirements
+    ? pitchAgentRequirements.postgresConfigured
+      ? "yes"
+      : "no"
+    : "loading...";
 
   return (
     <div className={styles.content}>
@@ -2457,33 +2516,159 @@ export function ReportingDashboard({
               <ul className={styles.pitchAgentRequirementList}>
                 <li>
                   <span>Endpoint</span>
-                  <code>{pitchAgentData?.requirements.endpointPath || "/api/integrations/google-chat"}</code>
+                  <code>{pitchAgentEndpointPath}</code>
                 </li>
                 <li>
                   <span>Webhook Token Configured</span>
-                  <strong>
-                    {pitchAgentData?.requirements.webhookTokenConfigured ? "yes" : "no"}
-                  </strong>
+                  <strong>{webhookTokenConfiguredText}</strong>
                 </li>
                 <li>
                   <span>Webhook Token Required in Production</span>
-                  <strong>
-                    {pitchAgentData?.requirements.webhookTokenRequiredInProduction ? "yes" : "no"}
-                  </strong>
+                  <strong>{webhookTokenRequiredText}</strong>
                 </li>
                 <li>
                   <span>Postgres Configured</span>
-                  <strong>{pitchAgentData?.requirements.postgresConfigured ? "yes" : "no"}</strong>
+                  <strong>{postgresConfiguredText}</strong>
                 </li>
               </ul>
               <h4 className={styles.subsectionTitle}>Summon Rules</h4>
               <ul className={styles.pitchAgentDirectiveList}>
-                {(pitchAgentData?.requirements.summonRules || []).map((rule, index) => (
+                {pitchAgentSummonRules.map((rule, index) => (
                   <li key={`summon-rule-${index}`}>{rule}</li>
                 ))}
               </ul>
             </article>
           </div>
+
+          <article className={styles.pitchAgentCard}>
+            <div className={styles.pitchAgentCardHeader}>
+              <h3>Active Directives</h3>
+              <p className={styles.settingsHint}>
+                Current revision: <strong>{pitchAgentData?.promptPolicy?.currentRevision ?? 0}</strong>
+              </p>
+            </div>
+            <p className={styles.settingsHint}>
+              Active directives: <strong>{pitchAgentData?.promptPolicy?.activeDirectiveCount ?? 0}</strong>
+            </p>
+            <div className={styles.pitchPolicyChart}>
+              <div className={styles.pitchPolicyChartHeader}>
+                <h4>Change Volume (Latest 12 Revisions)</h4>
+                <div className={styles.pitchPolicyLegend} aria-hidden="true">
+                  <span className={styles.pitchPolicyLegendItem}>
+                    <span
+                      className={`${styles.pitchPolicyLegendSwatch} ${styles.pitchPolicyLegendAdded}`}
+                    />
+                    Added
+                  </span>
+                  <span className={styles.pitchPolicyLegendItem}>
+                    <span
+                      className={`${styles.pitchPolicyLegendSwatch} ${styles.pitchPolicyLegendRemoved}`}
+                    />
+                    Removed
+                  </span>
+                </div>
+              </div>
+              {promptPolicyRevisionChartRows.length ? (
+                <div className={styles.pitchPolicyChartRows}>
+                  {promptPolicyRevisionChartRows.map((row) => {
+                    const addedWidth = promptPolicyRevisionChartMax
+                      ? Math.max((row.addedCount / promptPolicyRevisionChartMax) * 100, row.addedCount ? 4 : 2)
+                      : 2;
+                    const removedWidth = promptPolicyRevisionChartMax
+                      ? Math.max(
+                          (row.removedCount / promptPolicyRevisionChartMax) * 100,
+                          row.removedCount ? 4 : 2
+                        )
+                      : 2;
+                    const addedStyle: CSSProperties = { width: `${addedWidth}%` };
+                    const removedStyle: CSSProperties = { width: `${removedWidth}%` };
+                    return (
+                      <div key={`prompt-policy-chart-${row.revision}`} className={styles.pitchPolicyChartRow}>
+                        <span className={styles.pitchPolicyChartLabel}>r{row.revision}</span>
+                        <div className={styles.pitchPolicyChartBars}>
+                          <span
+                            className={styles.pitchPolicyChartBarAdded}
+                            style={addedStyle}
+                            title={`Revision ${row.revision}: added ${row.addedCount}`}
+                          />
+                          <span
+                            className={styles.pitchPolicyChartBarRemoved}
+                            style={removedStyle}
+                            title={`Revision ${row.revision}: removed ${row.removedCount}`}
+                          />
+                        </div>
+                        <span className={styles.pitchPolicyChartCounts}>
+                          +{row.addedCount} / -{row.removedCount}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className={styles.settingsHint}>No prompt policy revisions captured yet.</p>
+              )}
+            </div>
+            <div className={styles.pitchPolicyTableWrap}>
+              <table className={styles.pitchPolicyTable}>
+                <thead>
+                  <tr>
+                    <th>Revision</th>
+                    <th>Created At ({hydrated ? localTimeZoneLabel : "Local"})</th>
+                    <th>Reviewer</th>
+                    <th>Summary</th>
+                    <th>Feedback Excerpt</th>
+                    <th>Directive Delta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredPromptPolicyRevisions.map((row) => (
+                    <tr key={`prompt-policy-revision-${row.revision}`}>
+                      <td className={styles.mono}>r{row.revision}</td>
+                      <td className={styles.mono}>
+                        {formatDateTimeToSecond(row.createdAt, { local: hydrated })}
+                      </td>
+                      <td>
+                        {row.reviewer
+                          ? row.reviewer.displayName
+                            || row.reviewer.email
+                            || row.reviewer.id
+                          : "-"}
+                      </td>
+                      <td>{row.summary || "-"}</td>
+                      <td>{row.feedbackExcerpt || "-"}</td>
+                      <td>
+                        <div className={styles.pitchPolicyDeltaCell}>
+                          <span>
+                            +{" "}
+                            {row.addedDirectives.length
+                              ? row.addedDirectives.join("; ")
+                              : "none"}
+                          </span>
+                          <span>
+                            -{" "}
+                            {row.removedDirectives.length
+                              ? row.removedDirectives.join("; ")
+                              : "none"}
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {!filteredPromptPolicyRevisions.length ? (
+              <p className={styles.pollingEmpty}>
+                No prompt policy revisions matched the current filter.
+              </p>
+            ) : null}
+            <h4 className={styles.subsectionTitle}>Directive List</h4>
+            <ul className={styles.pitchAgentDirectiveList}>
+              {(pitchAgentData?.promptPolicy?.activeDirectives || []).map((directive, index) => (
+                <li key={`active-directive-${index}`}>{directive}</li>
+              ))}
+            </ul>
+          </article>
 
           <article className={styles.pitchAgentCard}>
             <div className={styles.pitchAgentCardHeader}>
