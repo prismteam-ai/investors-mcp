@@ -280,6 +280,80 @@ type PitchAgentDashboardData = {
   };
 };
 
+type OnboardingAgentDashboardData = {
+  runtimeSettings?: {
+    version: number;
+    key: string;
+    updatedAt: string;
+    dryRunOnly: boolean;
+    adapters: {
+      googleWorkspace: boolean;
+      asana: boolean;
+      deel: boolean;
+    };
+    persisted?: boolean;
+    settingsPath?: string;
+  };
+  requirements: {
+    endpointPath: string;
+    environment: string;
+    agentCoreReady: boolean;
+    blockingIssues: string[];
+    warnings: string[];
+    webhookTokenConfigured: boolean;
+    webhookTokenRequiredInProduction: boolean;
+    webhookRequirementSatisfied: boolean;
+    postgresConfigured: boolean;
+    sessionPersistenceEnabled: boolean;
+    googleChatServiceAccountConfigured: boolean;
+    googleChatServiceAccountMode: "json" | "split" | "none";
+    workspaceServiceAccountConfigured?: boolean;
+    workspaceServiceAccountMode?: "json" | "split" | "none";
+    workspaceAdminSubjectConfigured?: boolean;
+    dryRunOnly: boolean;
+    adapters: {
+      googleWorkspace: boolean;
+      asana: boolean;
+      deel: boolean;
+    };
+    ragIngestEnabled: boolean;
+    ragIngestConfigured: boolean;
+    blobWriteConfigured: boolean;
+    upstashVectorConfigured: boolean;
+    upstashVectorUrlConfigured: boolean;
+    upstashVectorTokenConfigured: boolean;
+    aiGatewayAuthConfigured: boolean;
+    runtimeSettingsPersisted?: boolean;
+    runtimeSettingsPath?: string;
+    onboardingChatAppName?: string;
+    onboardingChatAppAvatarUrl?: string;
+    onboardingChatAppIdentityConfigured?: boolean;
+  };
+  commands: string[];
+  supportedSystems: string[];
+  notes: string[];
+  setupInstructions?: {
+    oneTime: Array<{
+      title: string;
+      details: string;
+      linkLabel?: string;
+      linkUrl?: string;
+    }>;
+    perAgent: Array<{
+      title: string;
+      details: string;
+      linkLabel?: string;
+      linkUrl?: string;
+    }>;
+  };
+};
+
+type AgentRequirementRow = {
+  label: string;
+  value: string;
+  status?: boolean;
+};
+
 type AddAccountMode = "person" | "company";
 type SortKey =
   | "author"
@@ -300,7 +374,7 @@ type PollingSortKey =
   | "asana"
   | "mode"
   | "status";
-type ReportTab = "authors" | "soofiResponses" | "pollingRuns" | "pitchAgent";
+type ReportTab = "authors" | "soofiResponses" | "pollingRuns" | "pitchAgent" | "onboardingAgent";
 
 const COMPANY_X_HANDLES: Record<string, string> = {
   a16z: "a16z",
@@ -473,6 +547,7 @@ function tabToPath(tab: ReportTab): string {
   if (tab === "soofiResponses") return "/replies";
   if (tab === "pollingRuns") return "/polling";
   if (tab === "pitchAgent") return "/pitch";
+  if (tab === "onboardingAgent") return "/onboarding";
   return "/authors";
 }
 
@@ -614,7 +689,7 @@ export function ReportingDashboard({
   repliesReport?: AuthorRepliesReport;
   monitorRunsReport?: MonitorRunsReport;
   initialManagedWatchAuthors?: ManagedWatchAuthor[];
-  initialTab?: "authors" | "replies" | "polling" | "pitch";
+  initialTab?: "authors" | "replies" | "polling" | "pitch" | "onboarding";
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -682,6 +757,17 @@ export function ReportingDashboard({
   const [pitchAgentStatus, setPitchAgentStatus] = useState("");
   const [pitchAgentModelInput, setPitchAgentModelInput] = useState("openai/gpt-5.4-mini");
   const [pitchAgentModelSaving, setPitchAgentModelSaving] = useState(false);
+  const [onboardingAgentData, setOnboardingAgentData] = useState<OnboardingAgentDashboardData | null>(null);
+  const [onboardingAgentLoading, setOnboardingAgentLoading] = useState(false);
+  const [onboardingAgentError, setOnboardingAgentError] = useState("");
+  const [onboardingAgentStatus, setOnboardingAgentStatus] = useState("");
+  const [onboardingRuntimeSaving, setOnboardingRuntimeSaving] = useState(false);
+  const [onboardingRuntimeDraftDryRunOnly, setOnboardingRuntimeDraftDryRunOnly] = useState(true);
+  const [onboardingRuntimeDraftAdapters, setOnboardingRuntimeDraftAdapters] = useState({
+    googleWorkspace: true,
+    asana: true,
+    deel: true,
+  });
 
   useEffect(() => {
     setHydrated(true);
@@ -1016,6 +1102,59 @@ export function ReportingDashboard({
     }
   }, []);
 
+  const loadOnboardingAgentData = useCallback(async () => {
+    setOnboardingAgentLoading(true);
+    setOnboardingAgentError("");
+    setOnboardingAgentStatus("");
+    try {
+      const response = await fetch("/api/automation/onboarding-agent", {
+        method: "GET",
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message =
+          typeof payload?.message === "string"
+            ? payload.message
+            : `Failed to load onboarding-agent data (HTTP ${response.status})`;
+        throw new Error(message);
+      }
+      const data = payload as OnboardingAgentDashboardData & {
+        ok?: boolean;
+      };
+      if (!data?.requirements) {
+        throw new Error("Onboarding-agent payload was incomplete.");
+      }
+      setOnboardingAgentData(data);
+      setOnboardingRuntimeDraftDryRunOnly(
+        typeof data.runtimeSettings?.dryRunOnly === "boolean"
+          ? data.runtimeSettings.dryRunOnly
+          : data.requirements.dryRunOnly
+      );
+      setOnboardingRuntimeDraftAdapters({
+        googleWorkspace:
+          typeof data.runtimeSettings?.adapters?.googleWorkspace === "boolean"
+            ? data.runtimeSettings.adapters.googleWorkspace
+            : data.requirements.adapters.googleWorkspace,
+        asana:
+          typeof data.runtimeSettings?.adapters?.asana === "boolean"
+            ? data.runtimeSettings.adapters.asana
+            : data.requirements.adapters.asana,
+        deel:
+          typeof data.runtimeSettings?.adapters?.deel === "boolean"
+            ? data.runtimeSettings.adapters.deel
+            : data.requirements.adapters.deel,
+      });
+      setOnboardingAgentStatus(
+        `Loaded onboarding-agent settings at ${formatDateTime(new Date().toISOString())}.`
+      );
+    } catch (error) {
+      setOnboardingAgentError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setOnboardingAgentLoading(false);
+    }
+  }, []);
+
   const savePitchAgentRuntimeModel = useCallback(
     async (resetToDefault = false) => {
       const modelId = pitchAgentModelInput.trim();
@@ -1076,6 +1215,50 @@ export function ReportingDashboard({
     if (deduped.includes(trimmed)) return deduped;
     return [trimmed, ...deduped];
   }, [pitchAgentData?.requirements?.runtimeModelOptions, pitchAgentModelInput]);
+
+  const saveOnboardingRuntimeSettings = useCallback(async () => {
+    setOnboardingRuntimeSaving(true);
+    setOnboardingAgentError("");
+    setOnboardingAgentStatus("");
+    try {
+      const response = await fetch("/api/automation/onboarding-agent", {
+        method: "PATCH",
+        headers: {
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          dryRunOnly: onboardingRuntimeDraftDryRunOnly,
+          adapters: {
+            googleWorkspace: onboardingRuntimeDraftAdapters.googleWorkspace,
+            asana: onboardingRuntimeDraftAdapters.asana,
+            deel: onboardingRuntimeDraftAdapters.deel,
+          },
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message =
+          typeof payload?.message === "string"
+            ? payload.message
+            : `Failed to save onboarding runtime settings (HTTP ${response.status})`;
+        throw new Error(message);
+      }
+      await loadOnboardingAgentData();
+      setOnboardingAgentStatus(
+        `Saved onboarding runtime settings at ${formatDateTime(new Date().toISOString())}.`
+      );
+    } catch (error) {
+      setOnboardingAgentError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setOnboardingRuntimeSaving(false);
+    }
+  }, [
+    loadOnboardingAgentData,
+    onboardingRuntimeDraftAdapters.asana,
+    onboardingRuntimeDraftAdapters.deel,
+    onboardingRuntimeDraftAdapters.googleWorkspace,
+    onboardingRuntimeDraftDryRunOnly,
+  ]);
 
   const saveAutomationSettings = useCallback(async () => {
     if (!settingsDraft) {
@@ -1554,6 +1737,7 @@ export function ReportingDashboard({
     if (initialTab === "replies") return "soofiResponses";
     if (initialTab === "polling") return "pollingRuns";
     if (initialTab === "pitch") return "pitchAgent";
+    if (initialTab === "onboarding") return "onboardingAgent";
     return "authors";
   }, [initialTab]);
 
@@ -1649,6 +1833,13 @@ export function ReportingDashboard({
     if (pitchAgentData) return;
     void loadPitchAgentData();
   }, [activeTab, loadPitchAgentData, pitchAgentData, pitchAgentLoading]);
+
+  useEffect(() => {
+    if (activeTab !== "onboardingAgent") return;
+    if (onboardingAgentLoading) return;
+    if (onboardingAgentData) return;
+    void loadOnboardingAgentData();
+  }, [activeTab, loadOnboardingAgentData, onboardingAgentData, onboardingAgentLoading]);
 
   function handleSort(nextKey: SortKey) {
     if (sortKey === nextKey) {
@@ -2114,6 +2305,41 @@ export function ReportingDashboard({
       ];
     }
 
+    if (activeTab === "onboardingAgent") {
+      const requirements = onboardingAgentData?.requirements;
+      const adaptersEnabled = requirements
+        ? [
+            requirements.adapters.googleWorkspace,
+            requirements.adapters.asana,
+            requirements.adapters.deel,
+          ].filter(Boolean).length
+        : 0;
+      return [
+        {
+          label: "Onboarding Core",
+          value: requirements ? (requirements.agentCoreReady ? "Ready" : "Blocked") : "Loading...",
+        },
+        {
+          label: "Dry Run Mode",
+          value: requirements ? (requirements.dryRunOnly ? "Enabled" : "Disabled") : "Loading...",
+        },
+        {
+          label: "Adapters Enabled",
+          value: requirements ? `${adaptersEnabled}/3` : "Loading...",
+        },
+        {
+          label: "RAG Ingest",
+          value: requirements
+            ? requirements.ragIngestEnabled
+              ? requirements.ragIngestConfigured
+                ? "Configured"
+                : "Misconfigured"
+              : "Disabled"
+            : "Loading...",
+        },
+      ];
+    }
+
     return [
       { label: "Authors", value: visibleTotals.authors },
       { label: "Unique Sources", value: visibleTotals.uniqueSources },
@@ -2121,6 +2347,7 @@ export function ReportingDashboard({
   }, [
     activeTab,
     monitorRunsReport,
+    onboardingAgentData?.requirements,
     pollingTotals.asanaCreated,
     pollingTotals.candidateNewPosts,
     pollingTotals.fetchedPosts,
@@ -2138,6 +2365,8 @@ export function ReportingDashboard({
   const searchLabel =
     activeTab === "pollingRuns"
       ? "Search run logs"
+      : activeTab === "onboardingAgent"
+        ? "Search onboarding requirements/commands"
       : activeTab === "pitchAgent"
         ? "Search policy revisions/directives/fields"
       : activeTab === "soofiResponses"
@@ -2147,6 +2376,8 @@ export function ReportingDashboard({
   const searchPlaceholder =
     activeTab === "pollingRuns"
       ? "e.g. 2026-03-07, dry-run, db://monitor_runs"
+      : activeTab === "onboardingAgent"
+        ? "e.g. dry-run, webhook, /approve, deel"
       : activeTab === "pitchAgent"
         ? "e.g. revision 4, sean.hogan, ROI language, pricingDrivers"
       : activeTab === "soofiResponses"
@@ -2248,6 +2479,227 @@ export function ReportingDashboard({
     ? pitchAgentRequirements.supportedAttachmentFormats.join(", ")
     : "loading...";
   const showPitchAgentSkeleton = pitchAgentLoading && !pitchAgentData;
+  const onboardingAgentRequirements = onboardingAgentData?.requirements;
+  const onboardingAgentEndpointPath =
+    onboardingAgentRequirements?.endpointPath || "/api/integrations/google-chat/onboarding";
+  const onboardingRuntimeCurrentDryRunOnly =
+    typeof onboardingAgentData?.runtimeSettings?.dryRunOnly === "boolean"
+      ? onboardingAgentData.runtimeSettings.dryRunOnly
+      : onboardingAgentRequirements?.dryRunOnly ?? true;
+  const onboardingRuntimeCurrentAdapters = useMemo(
+    () => ({
+      googleWorkspace:
+        typeof onboardingAgentData?.runtimeSettings?.adapters?.googleWorkspace === "boolean"
+          ? onboardingAgentData.runtimeSettings.adapters.googleWorkspace
+          : onboardingAgentRequirements?.adapters.googleWorkspace ?? true,
+      asana:
+        typeof onboardingAgentData?.runtimeSettings?.adapters?.asana === "boolean"
+          ? onboardingAgentData.runtimeSettings.adapters.asana
+          : onboardingAgentRequirements?.adapters.asana ?? true,
+      deel:
+        typeof onboardingAgentData?.runtimeSettings?.adapters?.deel === "boolean"
+          ? onboardingAgentData.runtimeSettings.adapters.deel
+          : onboardingAgentRequirements?.adapters.deel ?? true,
+    }),
+    [
+      onboardingAgentData?.runtimeSettings?.adapters?.asana,
+      onboardingAgentData?.runtimeSettings?.adapters?.deel,
+      onboardingAgentData?.runtimeSettings?.adapters?.googleWorkspace,
+      onboardingAgentRequirements?.adapters.asana,
+      onboardingAgentRequirements?.adapters.deel,
+      onboardingAgentRequirements?.adapters.googleWorkspace,
+    ]
+  );
+  const onboardingRuntimeDraftDirty =
+    onboardingRuntimeDraftDryRunOnly !== onboardingRuntimeCurrentDryRunOnly ||
+    onboardingRuntimeDraftAdapters.googleWorkspace !== onboardingRuntimeCurrentAdapters.googleWorkspace ||
+    onboardingRuntimeDraftAdapters.asana !== onboardingRuntimeCurrentAdapters.asana ||
+    onboardingRuntimeDraftAdapters.deel !== onboardingRuntimeCurrentAdapters.deel;
+  const onboardingBlockingIssues = useMemo(
+    () => onboardingAgentRequirements?.blockingIssues || [],
+    [onboardingAgentRequirements?.blockingIssues]
+  );
+  const onboardingWarnings = useMemo(
+    () => onboardingAgentRequirements?.warnings || [],
+    [onboardingAgentRequirements?.warnings]
+  );
+  const onboardingRequirementRows = useMemo<AgentRequirementRow[]>(() => {
+    if (!onboardingAgentRequirements) return [];
+    return [
+      {
+        label: "Endpoint",
+        value: onboardingAgentEndpointPath,
+      },
+      {
+        label: "Webhook Token Configured",
+        value: onboardingAgentRequirements.webhookTokenConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.webhookTokenConfigured,
+      },
+      {
+        label: "Webhook Requirement Satisfied",
+        value: onboardingAgentRequirements.webhookRequirementSatisfied ? "yes" : "no",
+        status: onboardingAgentRequirements.webhookRequirementSatisfied,
+      },
+      {
+        label: "Postgres Configured",
+        value: onboardingAgentRequirements.postgresConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.postgresConfigured,
+      },
+      {
+        label: "Session Persistence Enabled",
+        value: onboardingAgentRequirements.sessionPersistenceEnabled ? "yes" : "no",
+        status: onboardingAgentRequirements.sessionPersistenceEnabled,
+      },
+      {
+        label: "Google Chat Service Account Configured",
+        value: onboardingAgentRequirements.googleChatServiceAccountConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.googleChatServiceAccountConfigured,
+      },
+      {
+        label: "Onboarding Chat Service Account Source",
+        value: onboardingAgentRequirements.googleChatServiceAccountMode,
+      },
+      {
+        label: "Workspace Service Account Configured",
+        value: onboardingAgentRequirements.workspaceServiceAccountConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.workspaceServiceAccountConfigured,
+      },
+      {
+        label: "Workspace Service Account Source",
+        value: onboardingAgentRequirements.workspaceServiceAccountMode || "none",
+      },
+      {
+        label: "Workspace Admin Subject Configured",
+        value: onboardingAgentRequirements.workspaceAdminSubjectConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.workspaceAdminSubjectConfigured,
+      },
+      {
+        label: "Dry Run Mode",
+        value: onboardingAgentRequirements.dryRunOnly ? "enabled" : "disabled",
+        status: onboardingAgentRequirements.dryRunOnly,
+      },
+      {
+        label: "Google Workspace Adapter Enabled",
+        value: onboardingAgentRequirements.adapters.googleWorkspace ? "yes" : "no",
+        status: onboardingAgentRequirements.adapters.googleWorkspace,
+      },
+      {
+        label: "Asana Adapter Enabled",
+        value: onboardingAgentRequirements.adapters.asana ? "yes" : "no",
+        status: onboardingAgentRequirements.adapters.asana,
+      },
+      {
+        label: "Deel Adapter Enabled",
+        value: onboardingAgentRequirements.adapters.deel ? "yes" : "no",
+        status: onboardingAgentRequirements.adapters.deel,
+      },
+      {
+        label: "RAG Ingest Enabled",
+        value: onboardingAgentRequirements.ragIngestEnabled ? "yes" : "no",
+        status: onboardingAgentRequirements.ragIngestEnabled,
+      },
+      {
+        label: "RAG Ingest Configured",
+        value: onboardingAgentRequirements.ragIngestConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.ragIngestConfigured,
+      },
+      {
+        label: "Blob Write Token Configured",
+        value: onboardingAgentRequirements.blobWriteConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.blobWriteConfigured,
+      },
+      {
+        label: "Upstash Vector Configured",
+        value: onboardingAgentRequirements.upstashVectorConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.upstashVectorConfigured,
+      },
+      {
+        label: "Upstash Vector URL Configured",
+        value: onboardingAgentRequirements.upstashVectorUrlConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.upstashVectorUrlConfigured,
+      },
+      {
+        label: "Upstash Vector Token Configured",
+        value: onboardingAgentRequirements.upstashVectorTokenConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.upstashVectorTokenConfigured,
+      },
+      {
+        label: "AI Gateway Auth Configured",
+        value: onboardingAgentRequirements.aiGatewayAuthConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.aiGatewayAuthConfigured,
+      },
+      {
+        label: "Onboarding App Identity Configured",
+        value: onboardingAgentRequirements.onboardingChatAppIdentityConfigured ? "yes" : "no",
+        status: onboardingAgentRequirements.onboardingChatAppIdentityConfigured,
+      },
+      {
+        label: "Onboarding App Name",
+        value: onboardingAgentRequirements.onboardingChatAppName || "(not set)",
+      },
+      {
+        label: "Onboarding App Avatar URL",
+        value: onboardingAgentRequirements.onboardingChatAppAvatarUrl || "(not set)",
+      },
+      {
+        label: "Runtime Settings Persisted",
+        value: onboardingAgentRequirements.runtimeSettingsPersisted ? "yes" : "no",
+        status: onboardingAgentRequirements.runtimeSettingsPersisted,
+      },
+      {
+        label: "Runtime Settings Path",
+        value: onboardingAgentRequirements.runtimeSettingsPath || "env://ONBOARDING_RUNTIME_SETTINGS",
+      },
+    ];
+  }, [onboardingAgentEndpointPath, onboardingAgentRequirements]);
+  const filteredOnboardingRequirementRows = useMemo(() => {
+    if (!normalizedQuery) return onboardingRequirementRows;
+    return onboardingRequirementRows.filter((row) =>
+      `${row.label} ${row.value}`.toLowerCase().includes(normalizedQuery)
+    );
+  }, [normalizedQuery, onboardingRequirementRows]);
+  const filteredOnboardingCommands = useMemo(() => {
+    const rows = onboardingAgentData?.commands || [];
+    if (!normalizedQuery) return rows;
+    return rows.filter((row) => row.toLowerCase().includes(normalizedQuery));
+  }, [normalizedQuery, onboardingAgentData?.commands]);
+  const filteredOnboardingSystems = useMemo(() => {
+    const rows = onboardingAgentData?.supportedSystems || [];
+    if (!normalizedQuery) return rows;
+    return rows.filter((row) => row.toLowerCase().includes(normalizedQuery));
+  }, [normalizedQuery, onboardingAgentData?.supportedSystems]);
+  const filteredOnboardingNotes = useMemo(() => {
+    const rows = onboardingAgentData?.notes || [];
+    if (!normalizedQuery) return rows;
+    return rows.filter((row) => row.toLowerCase().includes(normalizedQuery));
+  }, [normalizedQuery, onboardingAgentData?.notes]);
+  const filteredOnboardingOneTimeSetupSteps = useMemo(() => {
+    const rows = onboardingAgentData?.setupInstructions?.oneTime || [];
+    if (!normalizedQuery) return rows;
+    return rows.filter((row) =>
+      `${row.title} ${row.details} ${row.linkLabel || ""} ${row.linkUrl || ""}`
+        .toLowerCase()
+        .includes(normalizedQuery)
+    );
+  }, [normalizedQuery, onboardingAgentData?.setupInstructions?.oneTime]);
+  const filteredOnboardingPerAgentSetupSteps = useMemo(() => {
+    const rows = onboardingAgentData?.setupInstructions?.perAgent || [];
+    if (!normalizedQuery) return rows;
+    return rows.filter((row) =>
+      `${row.title} ${row.details} ${row.linkLabel || ""} ${row.linkUrl || ""}`
+        .toLowerCase()
+        .includes(normalizedQuery)
+    );
+  }, [normalizedQuery, onboardingAgentData?.setupInstructions?.perAgent]);
+  const filteredOnboardingBlockingIssues = useMemo(() => {
+    if (!normalizedQuery) return onboardingBlockingIssues;
+    return onboardingBlockingIssues.filter((row) => row.toLowerCase().includes(normalizedQuery));
+  }, [normalizedQuery, onboardingBlockingIssues]);
+  const filteredOnboardingWarnings = useMemo(() => {
+    if (!normalizedQuery) return onboardingWarnings;
+    return onboardingWarnings.filter((row) => row.toLowerCase().includes(normalizedQuery));
+  }, [normalizedQuery, onboardingWarnings]);
+  const showOnboardingAgentSkeleton = onboardingAgentLoading && !onboardingAgentData;
   const renderBooleanRequirementStatus = (value?: boolean) => {
     if (value === true) {
       return (
@@ -2361,6 +2813,27 @@ export function ReportingDashboard({
             }}
           >
             Pitch Agent
+          </Link>
+          <Link
+            href={tabToPath("onboardingAgent")}
+            className={`${styles.tabButton} ${
+              visibleActiveTab === "onboardingAgent" ? styles.tabButtonActive : ""
+            }`}
+            onClick={(event) => {
+              if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              ) {
+                return;
+              }
+              setPendingTab("onboardingAgent");
+            }}
+          >
+            Onboarding Agent
           </Link>
         </div>
         <label>
@@ -3194,6 +3667,272 @@ export function ReportingDashboard({
             </ul>
           </article>
         </section>
+        )
+      ) : null}
+
+      {activeTab === "onboardingAgent" ? (
+        showOnboardingAgentSkeleton ? (
+          <section className={styles.pitchAgentSection}>
+            <div className={styles.pitchAgentGrid}>
+              <article className={styles.pitchAgentCard}>
+                <div className={styles.pitchAgentCardHeader}>
+                  <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
+                  <span className={`${styles.skeletonButton} ${styles.skeletonPulse}`} />
+                </div>
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
+                <ul className={styles.pitchAgentRequirementList}>
+                  {Array.from({ length: 10 }).map((_, index) => (
+                    <li key={`onboarding-agent-requirement-skeleton-${index}`}>
+                      <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
+                      <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
+                    </li>
+                  ))}
+                </ul>
+              </article>
+              <article className={styles.pitchAgentCard}>
+                <div className={styles.pitchAgentCardHeader}>
+                  <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
+                </div>
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
+                <ul className={styles.pitchAgentDirectiveList}>
+                  {Array.from({ length: 8 }).map((_, index) => (
+                    <li key={`onboarding-agent-command-skeleton-${index}`}>
+                      <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+          </section>
+        ) : (
+          <section className={styles.pitchAgentSection}>
+            <div className={styles.pitchAgentGrid}>
+              <article className={styles.pitchAgentCard}>
+                <div className={styles.pitchAgentCardHeader}>
+                  <h3>Configuration Requirements</h3>
+                  <button
+                    type="button"
+                    className={styles.settingsToggleButton}
+                    onClick={() => void loadOnboardingAgentData()}
+                    disabled={onboardingAgentLoading}
+                  >
+                    {onboardingAgentLoading ? "Loading..." : "Reload"}
+                  </button>
+                </div>
+                {onboardingAgentError ? (
+                  <p className={styles.settingsError}>{onboardingAgentError}</p>
+                ) : null}
+                {onboardingAgentStatus ? (
+                  <p className={styles.settingsStatus}>{onboardingAgentStatus}</p>
+                ) : null}
+                <p className={styles.settingsHint}>
+                  Environment:{" "}
+                  <strong>{onboardingAgentRequirements?.environment || "loading..."}</strong> | Core
+                  readiness: {renderBooleanRequirementStatus(onboardingAgentRequirements?.agentCoreReady)} |
+                  Blocking issues: <strong>{onboardingBlockingIssues.length}</strong>
+                </p>
+                <h4 className={styles.subsectionTitle}>Runtime Controls</h4>
+                <p className={styles.settingsHint}>
+                  Save these to control dry-run/live execution and adapter availability for the
+                  dedicated onboarding chat app.
+                </p>
+                <div className={styles.settingsGrid}>
+                  <label className={styles.toggle}>
+                    <input
+                      type="checkbox"
+                      checked={onboardingRuntimeDraftDryRunOnly}
+                      onChange={(event) =>
+                        setOnboardingRuntimeDraftDryRunOnly(event.target.checked)
+                      }
+                      disabled={onboardingRuntimeSaving || onboardingAgentLoading}
+                    />
+                    Dry Run Only
+                  </label>
+                  <label className={styles.toggle}>
+                    <input
+                      type="checkbox"
+                      checked={onboardingRuntimeDraftAdapters.googleWorkspace}
+                      onChange={(event) =>
+                        setOnboardingRuntimeDraftAdapters((previous) => ({
+                          ...previous,
+                          googleWorkspace: event.target.checked,
+                        }))
+                      }
+                      disabled={onboardingRuntimeSaving || onboardingAgentLoading}
+                    />
+                    Google Workspace Adapter
+                  </label>
+                  <label className={styles.toggle}>
+                    <input
+                      type="checkbox"
+                      checked={onboardingRuntimeDraftAdapters.asana}
+                      onChange={(event) =>
+                        setOnboardingRuntimeDraftAdapters((previous) => ({
+                          ...previous,
+                          asana: event.target.checked,
+                        }))
+                      }
+                      disabled={onboardingRuntimeSaving || onboardingAgentLoading}
+                    />
+                    Asana Adapter
+                  </label>
+                  <label className={styles.toggle}>
+                    <input
+                      type="checkbox"
+                      checked={onboardingRuntimeDraftAdapters.deel}
+                      onChange={(event) =>
+                        setOnboardingRuntimeDraftAdapters((previous) => ({
+                          ...previous,
+                          deel: event.target.checked,
+                        }))
+                      }
+                      disabled={onboardingRuntimeSaving || onboardingAgentLoading}
+                    />
+                    Deel Adapter
+                  </label>
+                </div>
+                <div className={styles.settingsActions}>
+                  <button
+                    type="button"
+                    onClick={() => void saveOnboardingRuntimeSettings()}
+                    disabled={
+                      onboardingRuntimeSaving ||
+                      onboardingAgentLoading ||
+                      !onboardingRuntimeDraftDirty
+                    }
+                  >
+                    {onboardingRuntimeSaving ? "Saving..." : "Save Runtime Settings"}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.secondaryActionButton}
+                    onClick={() => {
+                      setOnboardingRuntimeDraftDryRunOnly(onboardingRuntimeCurrentDryRunOnly);
+                      setOnboardingRuntimeDraftAdapters({ ...onboardingRuntimeCurrentAdapters });
+                    }}
+                    disabled={onboardingRuntimeSaving || onboardingAgentLoading}
+                  >
+                    Reset Draft
+                  </button>
+                </div>
+                <ul className={styles.pitchAgentRequirementList}>
+                  {filteredOnboardingRequirementRows.map((row, index) => (
+                    <li key={`onboarding-requirement-${row.label}-${index}`}>
+                      <span>{row.label}</span>
+                      {typeof row.status === "boolean" ? (
+                        renderBooleanRequirementStatus(row.status)
+                      ) : row.label === "Endpoint" ? (
+                        <code>{row.value || onboardingAgentEndpointPath}</code>
+                      ) : (
+                        <strong>{row.value || "-"}</strong>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                {!filteredOnboardingRequirementRows.length ? (
+                  <p className={styles.pollingEmpty}>
+                    No onboarding requirements matched the current filter.
+                  </p>
+                ) : null}
+                {filteredOnboardingBlockingIssues.length ? (
+                  <>
+                    <h4 className={styles.subsectionTitle}>Blocking Issues</h4>
+                    <ul className={styles.pitchAgentDirectiveList}>
+                      {filteredOnboardingBlockingIssues.map((row, index) => (
+                        <li key={`onboarding-agent-blocker-${index}`}>{row}</li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+                {filteredOnboardingWarnings.length ? (
+                  <>
+                    <h4 className={styles.subsectionTitle}>Warnings</h4>
+                    <ul className={styles.pitchAgentDirectiveList}>
+                      {filteredOnboardingWarnings.map((row, index) => (
+                        <li key={`onboarding-agent-warning-${index}`}>{row}</li>
+                      ))}
+                    </ul>
+                  </>
+                ) : null}
+              </article>
+              <article className={styles.pitchAgentCard}>
+                <div className={styles.pitchAgentCardHeader}>
+                  <h3>Operations</h3>
+                </div>
+                <h4 className={styles.subsectionTitle}>Supported Commands</h4>
+                <ul className={styles.pitchAgentDirectiveList}>
+                  {filteredOnboardingCommands.map((row, index) => (
+                    <li key={`onboarding-command-${index}`}>
+                      <code>{row}</code>
+                    </li>
+                  ))}
+                </ul>
+                {!filteredOnboardingCommands.length ? (
+                  <p className={styles.pollingEmpty}>No commands matched the current filter.</p>
+                ) : null}
+                <h4 className={styles.subsectionTitle}>Supported Systems</h4>
+                <ul className={styles.pitchAgentDirectiveList}>
+                  {filteredOnboardingSystems.map((row, index) => (
+                    <li key={`onboarding-system-${index}`}>
+                      <span className={styles.mono}>{row}</span>
+                    </li>
+                  ))}
+                </ul>
+                {!filteredOnboardingSystems.length ? (
+                  <p className={styles.pollingEmpty}>No systems matched the current filter.</p>
+                ) : null}
+                <h4 className={styles.subsectionTitle}>Notes</h4>
+                <ul className={styles.pitchAgentDirectiveList}>
+                  {filteredOnboardingNotes.map((row, index) => (
+                    <li key={`onboarding-note-${index}`}>{row}</li>
+                  ))}
+                </ul>
+                {!filteredOnboardingNotes.length ? (
+                  <p className={styles.pollingEmpty}>No notes matched the current filter.</p>
+                ) : null}
+                <h4 className={styles.subsectionTitle}>Manual Setup Instructions</h4>
+                <p className={styles.settingsHint}>
+                  Steps are split between one-time platform setup and per-agent setup.
+                </p>
+                <h4 className={styles.subsectionTitle}>One-Time Platform Setup</h4>
+                <ul className={styles.pitchAgentDirectiveList}>
+                  {filteredOnboardingOneTimeSetupSteps.map((step, index) => (
+                    <li key={`onboarding-onetime-step-${index}`}>
+                      <strong>{step.title}</strong>: {step.details}{" "}
+                      {step.linkUrl ? (
+                        <>
+                          (<a href={step.linkUrl} target="_blank" rel="noreferrer">
+                            {step.linkLabel || step.linkUrl}
+                          </a>)
+                        </>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+                <h4 className={styles.subsectionTitle}>
+                  Per-Agent Setup (Repeat For Each New Chat Agent)
+                </h4>
+                <ul className={styles.pitchAgentDirectiveList}>
+                  {filteredOnboardingPerAgentSetupSteps.map((step, index) => (
+                    <li key={`onboarding-peragent-step-${index}`}>
+                      <strong>{step.title}</strong>: {step.details}{" "}
+                      {step.linkUrl ? (
+                        <>
+                          (<a href={step.linkUrl} target="_blank" rel="noreferrer">
+                            {step.linkLabel || step.linkUrl}
+                          </a>)
+                        </>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+                {!filteredOnboardingOneTimeSetupSteps.length &&
+                !filteredOnboardingPerAgentSetupSteps.length ? (
+                  <p className={styles.pollingEmpty}>No setup instructions matched the current filter.</p>
+                ) : null}
+              </article>
+            </div>
+          </section>
         )
       ) : null}
 

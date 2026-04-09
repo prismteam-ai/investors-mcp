@@ -43,7 +43,7 @@ type MonitorRunsLoadResult = {
 type ParsedMonitorRun = MonitorRunsReport["runs"][number] & {
   ingestedByAuthor: AuthorIngestionDelta[];
 };
-export type ReportRouteTab = "authors" | "replies" | "polling" | "pitch";
+export type ReportRouteTab = "authors" | "replies" | "polling" | "pitch" | "onboarding";
 
 const TWITTER_EPOCH_MS = BigInt("1288834974657");
 const MONITOR_RUNS_PREFIX = "db://monitor_runs";

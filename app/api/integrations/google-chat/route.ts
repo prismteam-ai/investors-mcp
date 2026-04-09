@@ -726,10 +726,12 @@ function assertWebhookAuthorized(
   payload: GoogleChatEvent,
   rootToken = ""
 ): string | null {
-  const expected = normalizeWhitespace(process.env.GOOGLE_CHAT_WEBHOOK_TOKEN);
+  const expected = normalizeWhitespace(
+    process.env.PITCH_GOOGLE_CHAT_WEBHOOK_TOKEN || process.env.GOOGLE_CHAT_WEBHOOK_TOKEN
+  );
   if (!expected) {
     if (process.env.NODE_ENV === "production") {
-      return "GOOGLE_CHAT_WEBHOOK_TOKEN is not configured.";
+      return "PITCH_GOOGLE_CHAT_WEBHOOK_TOKEN (or GOOGLE_CHAT_WEBHOOK_TOKEN) is not configured.";
     }
     return null;
   }

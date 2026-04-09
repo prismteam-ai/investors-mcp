@@ -5,6 +5,7 @@ function searchLabel(tab: ReportRouteTab): string {
   if (tab === "replies") return "Search handles/authors";
   if (tab === "polling") return "Search run logs";
   if (tab === "pitch") return "Search prompt versions/directives";
+  if (tab === "onboarding") return "Search onboarding requirements";
   return "Search author/company";
 }
 
@@ -24,6 +25,9 @@ function metricLabels(tab: ReportRouteTab): string[] {
   }
   if (tab === "pitch") {
     return ["Webhook Token", "Session Persistence", "Prompt Policy Revision", "Field Policy Revision"];
+  }
+  if (tab === "onboarding") {
+    return ["Core Readiness", "Dry Run Mode", "Adapter Coverage", "RAG Ingest"];
   }
   return ["Authors", "Unique Sources"];
 }
@@ -58,6 +62,9 @@ function tableHeaders(tab: ReportRouteTab): string[] {
   }
   if (tab === "pitch") {
     return ["Revision", "Created At", "Summary", "Feedback Excerpt", "Directive Delta"];
+  }
+  if (tab === "onboarding") {
+    return ["Requirement", "Status"];
   }
   return [
     "Author",
@@ -129,6 +136,13 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
             }`}
           >
             Pitch Agent
+          </span>
+          <span
+            className={`${styles.tabButton} ${
+              initialTab === "onboarding" ? styles.tabButtonActive : ""
+            }`}
+          >
+            Onboarding Agent
           </span>
         </div>
         <label>

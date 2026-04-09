@@ -66,7 +66,9 @@ function summarizeServiceAccountMode(): {
 
 function summarizeEnvironment() {
   const webhookTokenConfigured = Boolean(
-    normalizeWhitespace(process.env.GOOGLE_CHAT_WEBHOOK_TOKEN)
+    normalizeWhitespace(
+      process.env.PITCH_GOOGLE_CHAT_WEBHOOK_TOKEN || process.env.GOOGLE_CHAT_WEBHOOK_TOKEN
+    )
   );
   const serviceAccount = summarizeServiceAccountMode();
   const blobWriteConfigured = Boolean(normalizeWhitespace(process.env.BLOB_READ_WRITE_TOKEN));
@@ -94,7 +96,7 @@ function summarizeEnvironment() {
   const blockingIssues: string[] = [];
   if (!webhookRequirementSatisfied) {
     blockingIssues.push(
-      "GOOGLE_CHAT_WEBHOOK_TOKEN is required in production."
+      "PITCH_GOOGLE_CHAT_WEBHOOK_TOKEN (or GOOGLE_CHAT_WEBHOOK_TOKEN) is required in production."
     );
   }
   if (!aiGatewayAuthConfigured) {

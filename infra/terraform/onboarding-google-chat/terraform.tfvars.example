@@ -1,0 +1,8 @@
+project_id = "my-gcp-project"
+region     = "us-central1"
+
+# Example runtime principal for secret access (Cloud Run / GKE / VM service account)
+runtime_secret_accessor_principal = "serviceAccount:my-runtime@my-gcp-project.iam.gserviceaccount.com"
+
+# Keep false unless you must use static key JSON in your runtime.
+create_service_account_key = false
