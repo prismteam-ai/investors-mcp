@@ -444,6 +444,37 @@ function isDirectMessageSpace(payload: GoogleChatEvent): boolean {
   return false;
 }
 
+function resolveSessionIdentity(params: {
+  payload: GoogleChatEvent;
+  isWorkspaceAddon: boolean;
+  eventType: string;
+  senderEmail: string;
+}): {
+  spaceName: string;
+  threadName: string;
+} {
+  const { payload, isWorkspaceAddon, eventType, senderEmail } = params;
+  const rawSpaceName = normalizeWhitespace(payload.space?.name);
+  const rawThreadName =
+    normalizeWhitespace(payload.message?.thread?.name) ||
+    normalizeWhitespace(payload.thread?.name);
+
+  const shouldUseDirectSession =
+    isDirectMessageSpace(payload) || (isWorkspaceAddon && eventType === "MESSAGE" && !rawSpaceName);
+  if (shouldUseDirectSession) {
+    const normalizedSender = normalizeEmail(senderEmail) || "unknown";
+    const key = `dm:${normalizedSender}`;
+    return {
+      spaceName: key,
+      threadName: key,
+    };
+  }
+
+  const spaceName = rawSpaceName || "spaces/unknown";
+  const threadName = rawThreadName || spaceName;
+  return { spaceName, threadName };
+}
+
 function isSummoned(params: {
   payload: GoogleChatEvent;
   messageText: string;
@@ -510,14 +541,15 @@ export async function POST(req: Request): Promise<Response> {
     return responseJson(401, { error: "unauthorized", message: authError });
   }
 
-  const spaceName = normalizeWhitespace(payload.space?.name) || "spaces/unknown";
-  const threadName =
-    normalizeWhitespace(payload.message?.thread?.name) ||
-    normalizeWhitespace(payload.thread?.name) ||
-    spaceName;
-  const sessionKey = toSessionKey(spaceName, threadName);
   const senderEmail = selectSenderEmail(payload);
   const eventType = inferEventType(payload);
+  const { spaceName, threadName } = resolveSessionIdentity({
+    payload,
+    isWorkspaceAddon,
+    eventType,
+    senderEmail,
+  });
+  const sessionKey = toSessionKey(spaceName, threadName);
   const persistenceEnabled = isPostgresConfigured();
   const { config: agentConfig, persisted: agentConfigPersisted } =
     await loadGoogleChatAgentConfig();

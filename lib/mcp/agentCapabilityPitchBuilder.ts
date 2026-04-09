@@ -561,6 +561,12 @@ function wantsPitchMode(message: string): boolean {
   return /\b(back|return|switch|go)\s+(to\s+)?pitch\b/i.test(message);
 }
 
+function wantsRecommendationAssistance(message: string): boolean {
+  return /\b(recommend|recommendation|suggest|suggestion|what do you think|what should i choose|which is better)\b/i.test(
+    message
+  );
+}
+
 function buildFallbackQuestion(state: PitchBuilderState): string {
   if (state.mode === "capability_card") {
     const missingCapability = getMissingCapabilityFields(state.capabilityDraft);
@@ -666,6 +672,7 @@ function buildPrompt(params: {
 }): string {
   const { state, latestUserInput, reviewerFeedback, action, mode, promptPolicy } = params;
   const recentConversation = state.conversation.slice(-8);
+  const recommendationRequested = wantsRecommendationAssistance(latestUserInput);
   const policyBlock =
     promptPolicy.activeDirectives.length > 0
       ? promptPolicy.activeDirectives.map((row, index) => `${index + 1}. ${row}`).join("\n")
@@ -684,6 +691,7 @@ function buildPrompt(params: {
     "6) Do not infer or invent missing facts. Only update fields explicitly grounded in user-provided content.",
     "7) Keep fieldUpdates sparse. Leave unknown fields unset.",
     "8) Unless action is 'finalize', always return one nextQuestion.",
+    "9) If the user asks for a recommendation, provide 2-3 concrete options with brief tradeoffs in summaryBack, then ask one decisive follow-up question. Do not restart the discovery flow.",
     "",
     "Living prompt policy directives (learned from prior reviewer feedback):",
     policyBlock,
@@ -734,6 +742,7 @@ function buildPrompt(params: {
     "",
     "Latest user input:",
     latestUserInput || "(none)",
+    `Recommendation requested by user: ${recommendationRequested ? "yes" : "no"}`,
     "",
     "Reviewer feedback (if any):",
     reviewerFeedback || "(none)",
