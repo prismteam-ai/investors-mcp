@@ -42,3 +42,11 @@ next-env.d.ts
 
 scripts/test-bulk-upload.mjs
 .env*.local
+service-account.json
+
+# terraform local artifacts
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!.tfvars.example

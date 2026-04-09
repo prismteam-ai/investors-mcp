@@ -40,9 +40,11 @@ resource "google_secret_manager_secret" "onboarding" {
 }
 
 resource "google_secret_manager_secret_iam_member" "runtime_accessor" {
-  for_each = var.use_secret_manager && var.grant_runtime_secret_accessor && trimspace(var.runtime_secret_accessor_principal) != ""
+  for_each = (
+    var.use_secret_manager && var.grant_runtime_secret_accessor && trimspace(var.runtime_secret_accessor_principal) != ""
     ? google_secret_manager_secret.onboarding
     : {}
+  )
 
   project   = each.value.project
   secret_id = each.value.secret_id
