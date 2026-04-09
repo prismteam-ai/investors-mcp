@@ -1,3 +1,5 @@
+import { generateText } from "ai";
+import { createPreferredGateway } from "@/lib/ai/gateway";
 import {
   type JsonObject,
   loadAutomationSettingsFromDb,
@@ -18,6 +20,15 @@ const CHAT_RESPONSE_TIMEOUT_MS = Number.parseInt(
   String(process.env.GOOGLE_CHAT_RESPONSE_TIMEOUT_MS || "8000"),
   10
 );
+const CHAT_INTENT_TIMEOUT_MS = Number.parseInt(
+  String(process.env.GOOGLE_CHAT_INTENT_TIMEOUT_MS || "1800"),
+  10
+);
+const CHAT_INTENT_MODEL =
+  process.env.GOOGLE_CHAT_INTENT_MODEL ||
+  process.env.AGENT_CAPABILITY_PITCH_MODEL ||
+  "openai/gpt-5.4-nano";
+const intentGateway = createPreferredGateway();
 
 type GoogleChatUser = {
   email?: string;
@@ -326,12 +337,14 @@ async function clearSession(sessionKey: string): Promise<void> {
   } as unknown as JsonObject);
 }
 
-function parseCommand(input: string):
+type ChatCommand =
   | { kind: "help" }
   | { kind: "reset" }
   | { kind: "feedback"; feedback: string }
   | { kind: "finalize"; feedback: string }
-  | { kind: "message"; text: string } {
+  | { kind: "message"; text: string };
+
+function parseSlashCommand(input: string): ChatCommand {
   const text = normalizeWhitespace(input);
   if (!text) return { kind: "help" };
 
@@ -352,6 +365,130 @@ function parseCommand(input: string):
   return { kind: "message", text };
 }
 
+function normalizeModelJsonText(value: string): string {
+  const text = normalizeWhitespace(value);
+  if (!text) return "";
+  const firstBrace = text.indexOf("{");
+  const lastBrace = text.lastIndexOf("}");
+  if (firstBrace >= 0 && lastBrace > firstBrace) {
+    return text.slice(firstBrace, lastBrace + 1);
+  }
+  return text;
+}
+
+function fallbackIntentHeuristic(params: {
+  text: string;
+  hasState: boolean;
+}): ChatCommand {
+  const text = normalizeWhitespace(params.text);
+  const normalized = text.toLowerCase();
+  if (!normalized) return { kind: "help" };
+
+  if (
+    /\b(help|what can you do|how do i use|usage|commands?)\b/i.test(normalized)
+  ) {
+    return { kind: "help" };
+  }
+
+  if (
+    /\b(reset|start over|clear (this )?(session|thread)|new session|wipe (the )?state|forget (this|it))\b/i
+      .test(normalized)
+  ) {
+    return { kind: "reset" };
+  }
+
+  if (
+    /\b(finalize|finalise|generate (the )?(full )?(pitch|3[- ]?pager|three[- ]?pager)|produce (the )?(full )?(pitch|3[- ]?pager|three[- ]?pager)|create (the )?(full )?(pitch|3[- ]?pager|three[- ]?pager))\b/i
+      .test(normalized)
+  ) {
+    return { kind: "finalize", feedback: "" };
+  }
+
+  if (
+    params.hasState &&
+    /\b(feedback|revise|revision|edit|update|change|improve|rewrite|adjust)\b/i.test(normalized)
+  ) {
+    return { kind: "feedback", feedback: text };
+  }
+
+  return { kind: "message", text };
+}
+
+async function classifyIntentWithLlm(params: {
+  text: string;
+  hasState: boolean;
+  hasLastQuestion: boolean;
+}): Promise<ChatCommand | null> {
+  const trimmed = normalizeWhitespace(params.text);
+  if (!trimmed || trimmed.startsWith("/")) return null;
+
+  const system = [
+    "You classify user intent for a Google Chat pitch assistant.",
+    "Return strict JSON only with shape: {\"intent\":\"help|reset|feedback|finalize|message\",\"feedback\":\"optional\"}.",
+    "Choose feedback when the user asks for edits/revisions to the pitch.",
+    "Choose finalize when the user asks for full 3-pager generation or completion.",
+    "Choose reset when user asks to clear/start over.",
+    "Choose help when user asks usage/how-to.",
+    "Otherwise choose message.",
+    "Never include markdown.",
+  ].join("\n");
+
+  const prompt = [
+    `hasState: ${params.hasState ? "yes" : "no"}`,
+    `hasLastQuestion: ${params.hasLastQuestion ? "yes" : "no"}`,
+    "User message:",
+    trimmed,
+  ].join("\n");
+
+  try {
+    const timed = await withTimeout(
+      generateText({
+        model: intentGateway.languageModel(CHAT_INTENT_MODEL),
+        temperature: 0,
+        maxOutputTokens: 120,
+        system,
+        prompt,
+      }),
+      Number.isFinite(CHAT_INTENT_TIMEOUT_MS) && CHAT_INTENT_TIMEOUT_MS >= 300
+        ? CHAT_INTENT_TIMEOUT_MS
+        : 1800
+    );
+    if (timed.timedOut) return null;
+
+    const payload = JSON.parse(normalizeModelJsonText(timed.value.text || "")) as {
+      intent?: unknown;
+      feedback?: unknown;
+    };
+    const intent = normalizeWhitespace(payload.intent).toLowerCase();
+    const feedback = normalizeWhitespace(payload.feedback);
+    if (intent === "help") return { kind: "help" };
+    if (intent === "reset") return { kind: "reset" };
+    if (intent === "finalize") return { kind: "finalize", feedback };
+    if (intent === "feedback") return { kind: "feedback", feedback: feedback || trimmed };
+    if (intent === "message") return { kind: "message", text: trimmed };
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveCommandIntent(params: {
+  text: string;
+  hasState: boolean;
+  hasLastQuestion: boolean;
+}): Promise<ChatCommand> {
+  const slash = parseSlashCommand(params.text);
+  const normalized = normalizeWhitespace(params.text);
+  if (!normalized || normalized.startsWith("/")) return slash;
+
+  const llmIntent = await classifyIntentWithLlm(params);
+  if (llmIntent) return llmIntent;
+  return fallbackIntentHeuristic({
+    text: params.text,
+    hasState: params.hasState,
+  });
+}
+
 function buildHelpText(persistenceEnabled: boolean): string {
   return [
     "Pitch Builder is connected.",
@@ -359,8 +496,12 @@ function buildHelpText(persistenceEnabled: boolean): string {
       ? "Session persistence: enabled"
       : "Session persistence: disabled (configure Postgres to keep thread history).",
     "",
-    "Commands:",
+    "Natural language works (commands are optional):",
     "- Send plain text to continue the guided pitch conversation.",
+    "- Say things like 'finalize this now' or 'apply this feedback: ...'.",
+    "- Say 'reset and start over' to clear this thread's pitch session.",
+    "",
+    "Slash commands (optional shortcuts):",
     "- `/feedback <changes>` to apply reviewer feedback and return an updated pitch.",
     "- `/finalize` to generate the full 3-pager from current state.",
     "- `/finalize <feedback>` to include reviewer feedback while finalizing.",
@@ -561,20 +702,25 @@ export async function POST(req: Request): Promise<Response> {
     normalizeWhitespace(payload.message?.argumentText) ||
     normalizeWhitespace(payload.message?.text);
   const messageText = stripGoogleChatMentions(rawMessage);
-  const command = parseCommand(messageText);
+  const initialCommand = parseSlashCommand(messageText);
   if (
     !isSummoned({
       payload,
       messageText,
       eventType,
       isWorkspaceAddon,
-      commandKind: command.kind,
+      commandKind: initialCommand.kind,
     })
   ) {
     return responseJson(200, {});
   }
 
   const existingSession = (await loadSession(sessionKey)) || null;
+  const command = await resolveCommandIntent({
+    text: messageText,
+    hasState: Boolean(existingSession?.state),
+    hasLastQuestion: Boolean(existingSession?.lastQuestion),
+  });
 
   if (command.kind === "help") {
     return googleChatTextResponse(

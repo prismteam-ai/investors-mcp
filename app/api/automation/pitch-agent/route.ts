@@ -32,7 +32,8 @@ function summarizeEnvironment() {
     summonRules: [
       "In Google Chat rooms, the bot responds when the Chat app is directly mentioned.",
       "In 1:1 DM with the bot, messages are handled without mention.",
-      "Commands `/help` and `/reset` are always handled.",
+      "Natural language intent routing is enabled (commands are optional).",
+      "Slash commands like `/help`, `/feedback`, `/finalize`, and `/reset` are still supported.",
     ],
   };
 }
