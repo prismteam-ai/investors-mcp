@@ -2,6 +2,13 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { generateText } from "ai";
 import { z } from "zod";
 import { createPreferredGateway } from "@/lib/ai/gateway";
+import {
+  applyPitchPromptPolicyDelta,
+  type PitchPromptPolicy,
+  type PitchPromptPolicyDelta,
+  loadPitchPromptPolicy,
+  savePitchPromptPolicy,
+} from "@/lib/mcp/pitchPromptPolicy";
 
 const pitchBuilderGateway = createPreferredGateway();
 const DEFAULT_PITCH_BUILDER_MODEL = "openai/gpt-5.4-mini";
@@ -101,6 +108,7 @@ type ModelPayload = {
   pressureTest?: unknown;
   nextQuestion?: unknown;
   readinessScore?: unknown;
+  promptPolicyDelta?: unknown;
 };
 
 type SanitizedModelPayload = {
@@ -117,6 +125,7 @@ type SanitizedModelPayload = {
   pressureTest?: string;
   nextQuestion?: string;
   readinessScore?: number;
+  promptPolicyDelta?: PitchPromptPolicyDelta;
 };
 
 const requiredPitchFields: PitchFieldKey[] = [
@@ -449,6 +458,52 @@ function sanitizeCapabilityUpdates(value: unknown): CapabilityDraft {
   return updates;
 }
 
+function sanitizePromptPolicyDelta(value: unknown): PitchPromptPolicyDelta | undefined {
+  const record = asRecord(value);
+  if (!record) return undefined;
+  const summary = normalizeText(record.summary).slice(0, 2000);
+  const addedDirectives = uniqueTrimmed(
+    toArray(record.addedDirectives).map((row) => normalizeText(row).slice(0, 240)),
+    8
+  );
+  const removedDirectives = uniqueTrimmed(
+    toArray(record.removedDirectives).map((row) => normalizeText(row).slice(0, 240)),
+    8
+  );
+  if (!summary && !addedDirectives.length && !removedDirectives.length) return undefined;
+  return {
+    summary,
+    addedDirectives,
+    removedDirectives,
+  };
+}
+
+function fallbackPromptPolicyDeltaFromFeedback(feedback: string): PitchPromptPolicyDelta {
+  const normalized = normalizeText(feedback).slice(0, 2000);
+  if (!normalized) {
+    return {
+      summary: "",
+      addedDirectives: [],
+      removedDirectives: [],
+    };
+  }
+
+  const sentenceCandidates = normalized
+    .split(/(?<=[.!?])\s+/)
+    .map((row) => normalizeText(row).replace(/[.!?]+$/, ""))
+    .filter(Boolean)
+    .slice(0, 3);
+  const addedDirectives = sentenceCandidates.map(
+    (sentence) => `Incorporate reviewer preference: ${sentence}`.slice(0, 240)
+  );
+
+  return {
+    summary: `Reviewer feedback captured: ${normalized}`.slice(0, 2000),
+    addedDirectives,
+    removedDirectives: [],
+  };
+}
+
 function sanitizeModelPayload(raw: ModelPayload | null): SanitizedModelPayload {
   const payload = raw || {};
   const splitRecord = asRecord(payload.splitRecommendation);
@@ -486,6 +541,7 @@ function sanitizeModelPayload(raw: ModelPayload | null): SanitizedModelPayload {
     pressureTest: normalizeText(payload.pressureTest).slice(0, 900) || undefined,
     nextQuestion: normalizeText(payload.nextQuestion).slice(0, 500) || undefined,
     readinessScore,
+    promptPolicyDelta: sanitizePromptPolicyDelta(payload.promptPolicyDelta),
   };
 }
 
@@ -603,11 +659,17 @@ function buildFinalPitch(state: PitchBuilderState): {
 function buildPrompt(params: {
   state: PitchBuilderState;
   latestUserInput: string;
+  reviewerFeedback: string;
   action: PitchBuilderAction;
   mode: PitchBuilderMode;
+  promptPolicy: PitchPromptPolicy;
 }): string {
-  const { state, latestUserInput, action, mode } = params;
+  const { state, latestUserInput, reviewerFeedback, action, mode, promptPolicy } = params;
   const recentConversation = state.conversation.slice(-8);
+  const policyBlock =
+    promptPolicy.activeDirectives.length > 0
+      ? promptPolicy.activeDirectives.map((row, index) => `${index + 1}. ${row}`).join("\n")
+      : "(none)";
   return [
     "You are Agent Capability Pitch Builder.",
     "You behave like a product strategist + product marketer + solution architect.",
@@ -623,6 +685,10 @@ function buildPrompt(params: {
     "7) Keep fieldUpdates sparse. Leave unknown fields unset.",
     "8) Unless action is 'finalize', always return one nextQuestion.",
     "",
+    "Living prompt policy directives (learned from prior reviewer feedback):",
+    policyBlock,
+    `Policy revision: ${promptPolicy.currentRevision}`,
+    "",
     "Output strict JSON only with this exact shape:",
     '{',
     '  "mode": "pitch_builder | capability_card",',
@@ -637,10 +703,12 @@ function buildPrompt(params: {
     '  "splitRecommendation": {"shouldSplit": true, "rationale": "string", "proposedAgents": ["string"]},',
     '  "pressureTest": "single challenge statement",',
     '  "nextQuestion": "exactly one question",',
-    '  "readinessScore": 0',
+    '  "readinessScore": 0,',
+    '  "promptPolicyDelta": {"summary":"string","addedDirectives":["string"],"removedDirectives":["string"]}',
     "}",
     "",
     "Never output markdown or prose outside JSON.",
+    "Only provide promptPolicyDelta when reviewer feedback exists.",
     "",
     `Current mode: ${mode}`,
     `Requested action: ${action}`,
@@ -666,6 +734,9 @@ function buildPrompt(params: {
     "",
     "Latest user input:",
     latestUserInput || "(none)",
+    "",
+    "Reviewer feedback (if any):",
+    reviewerFeedback || "(none)",
   ].join("\n");
 }
 
@@ -727,6 +798,12 @@ export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void
           .string()
           .optional()
           .describe("Latest user response in the guided conversation"),
+        reviewerFeedback: z
+          .string()
+          .optional()
+          .describe(
+            "Optional reviewer feedback on the generated pitch. This is used to refine content and update the versioned prompt policy."
+          ),
         context: z
           .string()
           .optional()
@@ -742,10 +819,11 @@ export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void
         state: z.any().optional().describe("Opaque state object returned by this tool"),
       },
     },
-    async ({ brainDump, userResponse, context, mode, action, state }) => {
+    async ({ brainDump, userResponse, reviewerFeedback, context, mode, action, state }) => {
       try {
         const nowIso = new Date().toISOString();
         const normalizedAction = coerceAction(action) || "continue";
+        const reviewerFeedbackText = normalizeText(reviewerFeedback);
         const userText = [normalizeText(brainDump), normalizeText(userResponse), normalizeText(context)]
           .filter(Boolean)
           .join("\n\n");
@@ -789,13 +867,28 @@ export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void
         if (userText) {
           appendConversationTurn(workingState, "user", userText, nowIso);
         }
+        if (reviewerFeedbackText) {
+          appendConversationTurn(
+            workingState,
+            "user",
+            `Reviewer feedback: ${reviewerFeedbackText}`,
+            nowIso
+          );
+        }
+
+        let {
+          policy: promptPolicy,
+          persisted: promptPolicyPersisted,
+        } = await loadPitchPromptPolicy(nowIso);
 
         const modelId = process.env.AGENT_CAPABILITY_PITCH_MODEL || DEFAULT_PITCH_BUILDER_MODEL;
         const prompt = buildPrompt({
           state: workingState,
           latestUserInput: userText,
+          reviewerFeedback: reviewerFeedbackText,
           action: normalizedAction,
           mode: workingState.mode,
+          promptPolicy,
         });
 
         let modelPayload: SanitizedModelPayload | null = null;
@@ -829,6 +922,66 @@ export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void
             workingState.pressureFlags.concat([modelPayload.pressureTest]),
             30
           );
+        }
+
+        let promptPolicyUpdate:
+          | {
+              applied: boolean;
+              persisted: boolean;
+              revision?: number;
+              summary: string;
+              addedDirectives: string[];
+              removedDirectives: string[];
+              error?: string;
+            }
+          | undefined;
+        if (reviewerFeedbackText) {
+          const proposedDelta =
+            modelPayload?.promptPolicyDelta ||
+            fallbackPromptPolicyDeltaFromFeedback(reviewerFeedbackText);
+          const applied = applyPitchPromptPolicyDelta({
+            policy: promptPolicy,
+            feedback: reviewerFeedbackText,
+            delta: proposedDelta,
+            nowIso,
+          });
+          promptPolicy = applied.nextPolicy;
+          if (applied.applied) {
+            try {
+              const saved = await savePitchPromptPolicy(promptPolicy);
+              promptPolicy = saved.policy;
+              promptPolicyPersisted = saved.persisted;
+              promptPolicyUpdate = {
+                applied: true,
+                persisted: saved.persisted,
+                revision: applied.revision?.revision,
+                summary: proposedDelta.summary,
+                addedDirectives: proposedDelta.addedDirectives,
+                removedDirectives: proposedDelta.removedDirectives,
+              };
+            } catch (error) {
+              promptPolicyUpdate = {
+                applied: true,
+                persisted: false,
+                revision: applied.revision?.revision,
+                summary: proposedDelta.summary,
+                addedDirectives: proposedDelta.addedDirectives,
+                removedDirectives: proposedDelta.removedDirectives,
+                error:
+                  error instanceof Error
+                    ? error.message
+                    : "Failed to persist prompt policy update.",
+              };
+            }
+          } else {
+            promptPolicyUpdate = {
+              applied: false,
+              persisted: promptPolicyPersisted,
+              summary: proposedDelta.summary,
+              addedDirectives: proposedDelta.addedDirectives,
+              removedDirectives: proposedDelta.removedDirectives,
+            };
+          }
         }
 
         const capabilityCardCompleted = completeCapabilityCardIfReady(workingState);
@@ -886,6 +1039,15 @@ export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void
           capabilityCards: workingState.capabilityCards,
           nextQuestion: finalPitch ? undefined : nextQuestion,
           finalPitch,
+          promptPolicy: {
+            currentRevision: promptPolicy.currentRevision,
+            updatedAt: promptPolicy.updatedAt,
+            activeDirectiveCount: promptPolicy.activeDirectives.length,
+            activeDirectives: promptPolicy.activeDirectives,
+            persisted: promptPolicyPersisted,
+            latestRevision: promptPolicy.revisions.at(-1) || undefined,
+          },
+          promptPolicyUpdate,
           state: workingState,
         };
 
