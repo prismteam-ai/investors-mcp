@@ -449,6 +449,7 @@ function isSummoned(params: {
   messageText: string;
   assignedAgentEmail: string;
   eventType: string;
+  isWorkspaceAddon: boolean;
   commandKind:
     | "help"
     | "agentEmail"
@@ -457,9 +458,11 @@ function isSummoned(params: {
     | "finalize"
     | "message";
 }): boolean {
-  const { payload, messageText, assignedAgentEmail, eventType, commandKind } = params;
+  const { payload, messageText, assignedAgentEmail, eventType, isWorkspaceAddon, commandKind } =
+    params;
 
   if (isDirectMessageSpace(payload)) return true;
+  if (isWorkspaceAddon && eventType === "MESSAGE" && !payload.space) return true;
   if (commandKind === "help" || commandKind === "agentEmail" || commandKind === "reset") return true;
   if (eventType === "APP_COMMAND" || eventType === "CARD_CLICKED") return true;
 
@@ -545,6 +548,7 @@ export async function POST(req: Request): Promise<Response> {
       messageText,
       assignedAgentEmail,
       eventType,
+      isWorkspaceAddon,
       commandKind: command.kind,
     })
   ) {
