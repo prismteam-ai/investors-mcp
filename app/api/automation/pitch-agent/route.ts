@@ -5,6 +5,12 @@ import {
   loadPitchFieldPolicy,
 } from "@/lib/mcp/pitchFieldPolicy";
 import { loadPitchPromptPolicy } from "@/lib/mcp/pitchPromptPolicy";
+import {
+  getDefaultPitchRuntimeSettings,
+  loadPitchRuntimeSettings,
+  PITCH_RUNTIME_MODEL_OPTIONS,
+  savePitchRuntimeSettings,
+} from "@/lib/mcp/pitchRuntimeSettings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,16 +29,115 @@ function normalizeWhitespace(value: unknown): string {
     .trim();
 }
 
+function asString(value: unknown): string | undefined {
+  const text = normalizeWhitespace(value);
+  return text || undefined;
+}
+
+function hasVercelOidcContext(): boolean {
+  return Boolean(
+    normalizeWhitespace(process.env.VERCEL_OIDC_TOKEN) ||
+      normalizeWhitespace(process.env.VERCEL) ||
+      normalizeWhitespace(process.env.VERCEL_ENV) ||
+      normalizeWhitespace(process.env.VERCEL_URL)
+  );
+}
+
+function summarizeServiceAccountMode(): {
+  configured: boolean;
+  mode: "json" | "split" | "none";
+} {
+  const jsonRaw = normalizeWhitespace(process.env.GOOGLE_CHAT_SERVICE_ACCOUNT_JSON);
+  if (jsonRaw) return { configured: true, mode: "json" };
+
+  const email = normalizeWhitespace(
+    process.env.GOOGLE_CHAT_SERVICE_ACCOUNT_EMAIL ||
+      process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL ||
+      ""
+  );
+  const privateKey = normalizeWhitespace(
+    process.env.GOOGLE_CHAT_SERVICE_ACCOUNT_PRIVATE_KEY ||
+      process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY ||
+      ""
+  );
+  if (email && privateKey) return { configured: true, mode: "split" };
+  return { configured: false, mode: "none" };
+}
+
 function summarizeEnvironment() {
   const webhookTokenConfigured = Boolean(
     normalizeWhitespace(process.env.GOOGLE_CHAT_WEBHOOK_TOKEN)
   );
+  const serviceAccount = summarizeServiceAccountMode();
+  const aiGatewayApiKeyConfigured = Boolean(normalizeWhitespace(process.env.AI_GATEWAY_API_KEY));
+  const aiGatewayOidcConfigured = hasVercelOidcContext();
+  const aiGatewayAuthConfigured = aiGatewayApiKeyConfigured || aiGatewayOidcConfigured;
+  const aiGatewayAuthMode = aiGatewayOidcConfigured
+    ? "oidc"
+    : aiGatewayApiKeyConfigured
+      ? "api_key"
+      : "none";
+  const production = process.env.NODE_ENV === "production";
+  const webhookRequirementSatisfied = production ? webhookTokenConfigured : true;
+  const blockingIssues: string[] = [];
+  if (!webhookRequirementSatisfied) {
+    blockingIssues.push(
+      "GOOGLE_CHAT_WEBHOOK_TOKEN is required in production."
+    );
+  }
+  if (!aiGatewayAuthConfigured) {
+    blockingIssues.push(
+      "No AI Gateway authentication detected. Configure AI_GATEWAY_API_KEY or run in Vercel OIDC context."
+    );
+  }
+  const warnings: string[] = [];
+  if (!isPostgresConfigured()) {
+    warnings.push(
+      "Postgres is not configured. Sessions and policy revisions will not persist."
+    );
+  }
+  if (!serviceAccount.configured) {
+    warnings.push(
+      "Google Chat service-account credentials are missing. Attachment text extraction and thinking indicator updates via Chat API are disabled."
+    );
+  }
 
   return {
     endpointPath: "/api/integrations/google-chat",
+    environment: process.env.NODE_ENV || "unknown",
+    agentCoreReady: blockingIssues.length === 0,
+    blockingIssues,
+    warnings,
     webhookTokenConfigured,
     webhookTokenRequiredInProduction: true,
+    webhookRequirementSatisfied,
+    aiGatewayAuthConfigured,
+    aiGatewayAuthMode,
+    aiGatewayApiKeyConfigured,
+    aiGatewayOidcConfigured,
     postgresConfigured: isPostgresConfigured(),
+    sessionPersistenceEnabled: isPostgresConfigured(),
+    promptPolicyPersistenceEnabled: isPostgresConfigured(),
+    fieldPolicyPersistenceEnabled: isPostgresConfigured(),
+    googleChatServiceAccountConfigured: serviceAccount.configured,
+    googleChatServiceAccountMode: serviceAccount.mode,
+    attachmentBrainDumpEnabled: serviceAccount.configured,
+    docxAttachmentEnabled: serviceAccount.configured,
+    thinkingIndicatorEnabled: serviceAccount.configured,
+    driveFileAttachmentReadEnabled: false,
+    supportedAttachmentFormats: [
+      ".txt",
+      ".md",
+      ".markdown",
+      ".docx",
+      ".json",
+      ".csv",
+      ".tsv",
+      ".log",
+      ".yaml",
+      ".yml",
+      ".xml",
+    ],
     summonRules: [
       "In Google Chat rooms, the bot responds when the Chat app is directly mentioned.",
       "In 1:1 DM with the bot, messages are handled without mention.",
@@ -56,6 +161,7 @@ export async function GET(req: Request): Promise<Response> {
   try {
     const promptPolicyResult = await loadPitchPromptPolicy();
     const fieldPolicyResult = await loadPitchFieldPolicy();
+    const runtimeModel = await loadPitchRuntimeSettings();
     const environment = summarizeEnvironment();
     const fallbackQuestions = getPitchFieldQuestionCatalog(fieldPolicyResult.policy);
 
@@ -63,10 +169,38 @@ export async function GET(req: Request): Promise<Response> {
       ok: true,
       requirements: {
         endpointPath: environment.endpointPath,
+        environment: environment.environment,
+        agentCoreReady: environment.agentCoreReady,
+        blockingIssues: environment.blockingIssues,
+        warnings: environment.warnings,
         webhookTokenConfigured: environment.webhookTokenConfigured,
         webhookTokenRequiredInProduction: environment.webhookTokenRequiredInProduction,
+        webhookRequirementSatisfied: environment.webhookRequirementSatisfied,
+        aiGatewayAuthConfigured: environment.aiGatewayAuthConfigured,
+        aiGatewayAuthMode: environment.aiGatewayAuthMode,
+        aiGatewayApiKeyConfigured: environment.aiGatewayApiKeyConfigured,
+        aiGatewayOidcConfigured: environment.aiGatewayOidcConfigured,
         postgresConfigured: environment.postgresConfigured,
+        sessionPersistenceEnabled: environment.sessionPersistenceEnabled,
+        promptPolicyPersistenceEnabled: environment.promptPolicyPersistenceEnabled,
+        fieldPolicyPersistenceEnabled: environment.fieldPolicyPersistenceEnabled,
+        googleChatServiceAccountConfigured: environment.googleChatServiceAccountConfigured,
+        googleChatServiceAccountMode: environment.googleChatServiceAccountMode,
+        attachmentBrainDumpEnabled: environment.attachmentBrainDumpEnabled,
+        docxAttachmentEnabled: environment.docxAttachmentEnabled,
+        thinkingIndicatorEnabled: environment.thinkingIndicatorEnabled,
+        driveFileAttachmentReadEnabled: environment.driveFileAttachmentReadEnabled,
+        supportedAttachmentFormats: environment.supportedAttachmentFormats,
+        currentRuntimeModelId: runtimeModel.settings.modelId,
+        runtimeModelPersisted: runtimeModel.persisted,
+        runtimeModelOptions: [...PITCH_RUNTIME_MODEL_OPTIONS],
         summonRules: environment.summonRules,
+      },
+      runtimeModel: {
+        modelId: runtimeModel.settings.modelId,
+        persisted: runtimeModel.persisted,
+        settingsPath: runtimeModel.pathname,
+        options: [...PITCH_RUNTIME_MODEL_OPTIONS],
       },
       promptPolicy: {
         currentRevision: promptPolicyResult.policy.currentRevision,
@@ -131,9 +265,44 @@ export async function GET(req: Request): Promise<Response> {
 }
 
 export async function POST(req: Request): Promise<Response> {
-  void req;
-  return jsonResponse(405, {
-    error: "method-not-allowed",
-    message: "Agent email configuration has been removed. Google Chat app identity is used directly.",
-  });
+  if (!(await isDashboardAdminAuthorized(req))) {
+    return jsonResponse(401, {
+      error: "unauthorized",
+      message: "Missing valid dashboard session or automation token.",
+    });
+  }
+
+  try {
+    const body = (await req.json().catch(() => ({}))) as {
+      modelId?: unknown;
+      resetToDefault?: unknown;
+    };
+    const resetToDefault = Boolean(body.resetToDefault);
+    const requestedModelId = asString(body.modelId);
+    const modelId = resetToDefault
+      ? getDefaultPitchRuntimeSettings().modelId
+      : (requestedModelId || "");
+    if (!modelId) {
+      return jsonResponse(400, {
+        error: "invalid-model-id",
+        message: "Provide a non-empty modelId or resetToDefault=true.",
+      });
+    }
+
+    const saved = await savePitchRuntimeSettings({ modelId });
+    return jsonResponse(200, {
+      ok: true,
+      runtimeModel: {
+        modelId: saved.settings.modelId,
+        persisted: saved.persisted,
+        settingsPath: saved.pathname,
+        options: [...PITCH_RUNTIME_MODEL_OPTIONS],
+      },
+    });
+  } catch (error) {
+    return jsonResponse(500, {
+      error: "pitch-agent-write-failed",
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
 }

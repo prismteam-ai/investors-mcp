@@ -983,6 +983,7 @@ export type AgentCapabilityPitchBuilderInput = {
   context?: string;
   mode?: "auto" | "pitch_builder" | "capability_card";
   action?: "start" | "continue" | "finalize" | "reset";
+  modelId?: string;
   state?: unknown;
 };
 
@@ -1107,7 +1108,11 @@ export async function runAgentCapabilityPitchBuilder(
   } = await loadPitchFieldPolicy(nowIso);
   workingState.phase = inferPitchPhase(workingState.fields, fieldPolicy);
 
-  const modelId = process.env.AGENT_CAPABILITY_PITCH_MODEL || DEFAULT_PITCH_BUILDER_MODEL;
+  const requestedModelId = normalizeText(input.modelId).slice(0, 120);
+  const modelId =
+    requestedModelId ||
+    process.env.AGENT_CAPABILITY_PITCH_MODEL ||
+    DEFAULT_PITCH_BUILDER_MODEL;
   const prompt = buildPrompt({
     state: workingState,
     latestUserInput: userText,
@@ -1410,6 +1415,10 @@ export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void
           .enum(["start", "continue", "finalize", "reset"])
           .optional()
           .describe("Conversation control action"),
+        modelId: z
+          .string()
+          .optional()
+          .describe("Optional model override for this run."),
         state: z.any().optional().describe("Opaque state object returned by this tool"),
       },
     },
@@ -1421,6 +1430,7 @@ export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void
       context,
       mode,
       action,
+      modelId,
       state,
     }) => {
       try {
@@ -1432,6 +1442,7 @@ export function registerAgentCapabilityPitchBuilderTool(server: McpServer): void
           context,
           mode,
           action,
+          modelId,
           state,
         });
 

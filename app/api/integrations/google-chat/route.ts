@@ -1,5 +1,6 @@
 import { createSign } from "node:crypto";
 import { generateText } from "ai";
+import mammoth from "mammoth";
 import { createPreferredGateway } from "@/lib/ai/gateway";
 import {
   type JsonObject,
@@ -12,6 +13,7 @@ import {
   type AgentCapabilityPitchBuilderInput,
   type PitchBuilderState,
 } from "@/lib/mcp/agentCapabilityPitchBuilder";
+import { loadPitchRuntimeSettings } from "@/lib/mcp/pitchRuntimeSettings";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,6 +45,10 @@ const CHAT_MAX_ATTACHMENT_CHARS = Number.parseInt(
 );
 const CHAT_MAX_ATTACHMENTS = Number.parseInt(
   String(process.env.GOOGLE_CHAT_MAX_ATTACHMENTS || "2"),
+  10
+);
+const CHAT_MIN_THINKING_MS = Number.parseInt(
+  String(process.env.GOOGLE_CHAT_MIN_THINKING_MS || "1200"),
   10
 );
 const intentGateway = createPreferredGateway();
@@ -170,6 +176,7 @@ let googleChatAccessTokenCache:
       expiresAtMs: number;
     }
   | null = null;
+let googleChatAccessTokenInFlight: Promise<string | null> | null = null;
 
 function normalizeWhitespace(value: unknown): string {
   return String(value ?? "")
@@ -264,6 +271,11 @@ async function getGoogleChatAppAccessToken(): Promise<string | null> {
     return googleChatAccessTokenCache.token;
   }
 
+  if (googleChatAccessTokenInFlight) {
+    return googleChatAccessTokenInFlight;
+  }
+
+  googleChatAccessTokenInFlight = (async () => {
   const credentials = getGoogleServiceAccountCredentials();
   if (!credentials) return null;
 
@@ -313,6 +325,90 @@ async function getGoogleChatAppAccessToken(): Promise<string | null> {
     expiresAtMs: Date.now() + (Number.isFinite(expiresInSec) ? Math.max(300, expiresInSec) : 3600) * 1000,
   };
   return token;
+  })();
+
+  try {
+    return await googleChatAccessTokenInFlight;
+  } finally {
+    googleChatAccessTokenInFlight = null;
+  }
+}
+
+function normalizeSpaceResourceName(value: unknown): string {
+  const spaceName = normalizeWhitespace(value);
+  if (!spaceName) return "";
+  return /^spaces\/[^/]+$/i.test(spaceName) ? spaceName : "";
+}
+
+function normalizeMessageResourceName(value: unknown): string {
+  const messageName = normalizeWhitespace(value);
+  if (!messageName) return "";
+  return /^spaces\/[^/]+\/messages\/[^/]+$/i.test(messageName) ? messageName : "";
+}
+
+async function createGoogleChatApiMessage(params: {
+  spaceName: string;
+  threadName?: string;
+  text: string;
+}): Promise<string | null> {
+  const token = await getGoogleChatAppAccessToken();
+  if (!token) return null;
+  const spaceName = normalizeSpaceResourceName(params.spaceName);
+  if (!spaceName) return null;
+
+  const body: Record<string, unknown> = {
+    text: truncateText(params.text, 12000),
+  };
+  const threadName = normalizeThreadResourceName(params.threadName);
+  if (threadName) body.thread = { name: threadName };
+
+  try {
+    const response = await fetch(`https://chat.googleapis.com/v1/${spaceName}/messages`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+    const payload = (await response.json().catch(() => ({}))) as { name?: unknown };
+    const name = normalizeMessageResourceName(payload.name);
+    return name || null;
+  } catch {
+    return null;
+  }
+}
+
+async function updateGoogleChatApiMessageText(params: {
+  messageName: string;
+  text: string;
+}): Promise<boolean> {
+  const token = await getGoogleChatAppAccessToken();
+  if (!token) return false;
+  const messageName = normalizeMessageResourceName(params.messageName);
+  if (!messageName) return false;
+
+  try {
+    const response = await fetch(
+      `https://chat.googleapis.com/v1/${messageName}?updateMask=text`,
+      {
+        method: "PATCH",
+        headers: {
+          authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          text: truncateText(params.text, 12000),
+        }),
+        cache: "no-store",
+      }
+    );
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 function listMessageAttachments(payload: GoogleChatEvent): GoogleChatAttachment[] {
@@ -339,11 +435,15 @@ function isSupportedTextAttachment(attachment: GoogleChatAttachment): boolean {
   if (contentType.startsWith("text/")) return true;
   if (contentType === "application/json" || contentType === "application/x-ndjson") return true;
   if (contentType === "application/xml" || contentType === "application/yaml") return true;
+  if (contentType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+    return true;
+  }
   if (!fileName) return false;
   return [
     ".txt",
     ".md",
     ".markdown",
+    ".docx",
     ".json",
     ".csv",
     ".tsv",
@@ -352,6 +452,39 @@ function isSupportedTextAttachment(attachment: GoogleChatAttachment): boolean {
     ".yml",
     ".xml",
   ].some((suffix) => fileName.endsWith(suffix));
+}
+
+async function decodeAttachmentText(params: {
+  attachment: GoogleChatAttachment;
+  fileName: string;
+  raw: Buffer;
+}): Promise<{ text: string; warning?: string }> {
+  const { attachment, fileName, raw } = params;
+  const contentType = normalizeWhitespace(attachment.contentType).toLowerCase();
+  const normalizedName = fileName.toLowerCase();
+  const isDocx =
+    contentType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+    normalizedName.endsWith(".docx");
+
+  if (isDocx) {
+    try {
+      const extracted = await mammoth.extractRawText({ buffer: raw });
+      const cleaned = extracted.value.replace(/\r/g, "").trim();
+      if (!cleaned) {
+        return { text: "", warning: `${fileName}: DOCX had no readable text.` };
+      }
+      return { text: cleaned };
+    } catch {
+      return { text: "", warning: `${fileName}: failed to parse DOCX.` };
+    }
+  }
+
+  const decoded = new TextDecoder("utf-8", { fatal: false }).decode(raw);
+  const cleaned = decoded.replace(/\r/g, "").trim();
+  if (!cleaned) {
+    return { text: "", warning: `${fileName}: file is empty or not UTF-8 text.` };
+  }
+  return { text: cleaned };
 }
 
 async function extractAttachmentText(payload: GoogleChatEvent): Promise<{
@@ -425,16 +558,22 @@ async function extractAttachmentText(payload: GoogleChatEvent): Promise<{
         ? CHAT_MAX_TEXT_ATTACHMENT_BYTES
         : 200000;
       const sliced = raw.byteLength > maxBytes ? raw.subarray(0, maxBytes) : raw;
-      const decoded = new TextDecoder("utf-8", { fatal: false }).decode(sliced);
-      const cleaned = decoded.replace(/\r/g, "").trim();
-      if (!cleaned) {
-        warnings.push(`${fileName}: file is empty or not UTF-8 text.`);
+      const decoded = await decodeAttachmentText({
+        attachment,
+        fileName,
+        raw: sliced,
+      });
+      if (!decoded.text) {
+        warnings.push(decoded.warning || `${fileName}: file is empty or not UTF-8 text.`);
         continue;
       }
       const maxChars = Number.isFinite(CHAT_MAX_ATTACHMENT_CHARS) && CHAT_MAX_ATTACHMENT_CHARS > 200
         ? CHAT_MAX_ATTACHMENT_CHARS
         : 12000;
-      const clipped = cleaned.length > maxChars ? `${cleaned.slice(0, maxChars)}\n...[truncated]` : cleaned;
+      const clipped =
+        decoded.text.length > maxChars
+          ? `${decoded.text.slice(0, maxChars)}\n...[truncated]`
+          : decoded.text;
       chunks.push(`Attachment: ${fileName}\n${clipped}`);
       usedAttachments.push(fileName);
     } catch {
@@ -835,14 +974,14 @@ async function resolveCommandIntent(params: {
 
 function buildHelpText(): string {
   return [
-    "Natural language works (commands are optional):",
+    "🧭 Natural language works (commands are optional):",
     "- Send plain text to continue the guided pitch conversation.",
     "- Send a greeting like 'hello' and the bot will respond without starting a pitch session.",
-    "- Attach a text file (.txt, .md, .json, .csv, .log, .yaml, .xml) as a brain dump.",
+    "- Attach a brain-dump file (.txt, .md, .docx, .json, .csv, .log, .yaml, .xml).",
     "- Say things like 'finalize this now' or 'apply this feedback: ...'.",
     "- Say 'reset and start over' to clear this thread's pitch session.",
     "",
-    "Slash commands (optional shortcuts):",
+    "⌨️ Slash commands (optional shortcuts):",
     "- `/feedback <changes>` to apply reviewer feedback and return an updated pitch.",
     "- `/finalize` to generate the full 3-pager from current state.",
     "- `/finalize <feedback>` to include reviewer feedback while finalizing.",
@@ -855,42 +994,42 @@ function buildChatResponseText(params: {
 }): string {
   const { result } = params;
   const lines: string[] = [];
-  lines.push(`Mode: ${result.mode} | Phase: ${result.phase} | Readiness: ${result.readinessScore}%`);
+  lines.push(`🧭 Mode: ${result.mode} | Phase: ${result.phase} | Readiness: ${result.readinessScore}%`);
   lines.push("");
-  lines.push(`Summary: ${result.summaryBack}`);
+  lines.push(`📝 Summary: ${result.summaryBack}`);
 
   if (result.pressureTest) {
     lines.push("");
-    lines.push(`Pressure Test: ${result.pressureTest}`);
+    lines.push(`🧪 Pressure Test: ${result.pressureTest}`);
   }
 
   if (result.promptPolicyUpdate) {
     lines.push("");
     lines.push(
-      `Prompt Policy Update: revision ${result.promptPolicy.currentRevision} (${result.promptPolicyUpdate.applied ? "applied" : "no-change"})`
+      `🛠️ Prompt Policy Update: revision ${result.promptPolicy.currentRevision} (${result.promptPolicyUpdate.applied ? "applied" : "no-change"})`
     );
     if (result.promptPolicyUpdate.summary) {
-      lines.push(`Policy Summary: ${result.promptPolicyUpdate.summary}`);
+      lines.push(`📌 Policy Summary: ${result.promptPolicyUpdate.summary}`);
     }
   }
 
   if (result.fieldPolicyUpdate) {
     lines.push("");
     lines.push(
-      `Field Policy Update: revision ${result.fieldPolicy.currentRevision} (${result.fieldPolicyUpdate.applied ? "applied" : "no-change"})`
+      `🗂️ Field Policy Update: revision ${result.fieldPolicy.currentRevision} (${result.fieldPolicyUpdate.applied ? "applied" : "no-change"})`
     );
     if (result.fieldPolicyUpdate.summary) {
-      lines.push(`Field Policy Summary: ${result.fieldPolicyUpdate.summary}`);
+      lines.push(`📌 Field Policy Summary: ${result.fieldPolicyUpdate.summary}`);
     }
   }
 
   if (result.finalPitch) {
     lines.push("");
-    lines.push("Updated Pitch:");
+    lines.push("📄 Updated Pitch:");
     lines.push(result.finalPitch.threePagerMarkdown);
   } else if (result.nextQuestion) {
     lines.push("");
-    lines.push(`Next Question: ${result.nextQuestion}`);
+    lines.push(`➡️ Next Question: ${result.nextQuestion}`);
   }
 
   return truncateText(lines.join("\n"), 12000);
@@ -939,6 +1078,18 @@ function normalizeThreadResourceName(value: unknown): string {
   const threadName = normalizeWhitespace(value);
   if (!threadName) return "";
   return /^spaces\/[^/]+\/threads\/[^/]+$/i.test(threadName) ? threadName : "";
+}
+
+function spaceNameFromThreadResourceName(value: unknown): string {
+  const threadName = normalizeThreadResourceName(value);
+  if (!threadName) return "";
+  const match = threadName.match(/^(spaces\/[^/]+)\/threads\/[^/]+$/i);
+  return match ? match[1] : "";
+}
+
+function sleep(ms: number): Promise<void> {
+  if (!Number.isFinite(ms) || ms <= 0) return Promise.resolve();
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function resolveSessionIdentity(params: {
@@ -1059,7 +1210,6 @@ export async function POST(req: Request): Promise<Response> {
     normalizeWhitespace(payload.message?.argumentText) ||
     normalizeWhitespace(payload.message?.text);
   const messageText = stripGoogleChatMentions(rawMessage);
-  const attachmentExtraction = await extractAttachmentText(payload);
   const initialCommand = parseSlashCommand(messageText);
   if (
     !isSummoned({
@@ -1073,8 +1223,63 @@ export async function POST(req: Request): Promise<Response> {
     return responseJson(200, {});
   }
 
+  let effectiveReplyThreadName = replyThreadName || undefined;
+  const chatApiSpaceName =
+    normalizeSpaceResourceName(payload.space?.name) ||
+    spaceNameFromThreadResourceName(effectiveReplyThreadName) ||
+    spaceNameFromThreadResourceName(payload.message?.thread?.name) ||
+    spaceNameFromThreadResourceName(payload.thread?.name);
+  const shouldShowThinking = initialCommand.kind !== "help" && initialCommand.kind !== "reset";
+  const shouldWarmGoogleChatToken = shouldShowThinking || listMessageAttachments(payload).length > 0;
+  if (shouldWarmGoogleChatToken) {
+    // Fire and forget to reduce the time-to-first "Thinking..." post.
+    void getGoogleChatAppAccessToken();
+  }
+  const thinkingStartedAt = Date.now();
+  const thinkingMessageNamePromise =
+    shouldShowThinking && chatApiSpaceName
+      ? createGoogleChatApiMessage({
+          spaceName: chatApiSpaceName,
+          threadName: effectiveReplyThreadName,
+          text: "Thinking...",
+        })
+      : Promise.resolve<string | null>(null);
+
+  const respondWithFinalText = async (text: string): Promise<Response> => {
+    const finalText = truncateText(text, 12000);
+    const thinkingMessageName = await thinkingMessageNamePromise;
+    if (thinkingMessageName) {
+      const minThinkingMs =
+        Number.isFinite(CHAT_MIN_THINKING_MS) && CHAT_MIN_THINKING_MS > 0
+          ? CHAT_MIN_THINKING_MS
+          : 0;
+      const elapsedMs = Date.now() - thinkingStartedAt;
+      if (elapsedMs < minThinkingMs) {
+        await sleep(minThinkingMs - elapsedMs);
+      }
+      const updated = await updateGoogleChatApiMessageText({
+        messageName: thinkingMessageName,
+        text: finalText,
+      });
+      if (!updated) {
+        await createGoogleChatApiMessage({
+          spaceName: chatApiSpaceName,
+          threadName: effectiveReplyThreadName,
+          text: finalText,
+        });
+      }
+      // We already posted via Chat REST API, so keep webhook response empty to avoid duplicates.
+      return responseJson(200, {});
+    }
+    return googleChatTextResponse(finalText, {
+      replyThreadName: effectiveReplyThreadName,
+      workspaceAddon: isWorkspaceAddon,
+    });
+  };
+
+  const attachmentExtraction = await extractAttachmentText(payload);
   const existingSession = (await loadSession(sessionKey)) || null;
-  const effectiveReplyThreadName =
+  effectiveReplyThreadName =
     replyThreadName || normalizeThreadResourceName(existingSession?.threadName) || undefined;
   const command = await resolveCommandIntent({
     text: messageText,
@@ -1087,23 +1292,13 @@ export async function POST(req: Request): Promise<Response> {
     const attachmentNote = attachmentExtraction.warnings.length
       ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
       : "";
-    return googleChatTextResponse(
-      `${buildHelpText()}${attachmentNote}`,
-      {
-        replyThreadName: effectiveReplyThreadName,
-        workspaceAddon: isWorkspaceAddon,
-      }
-    );
+    return await respondWithFinalText(`${buildHelpText()}${attachmentNote}`);
   }
 
   if (command.kind === "reset") {
     await clearSession(sessionKey);
-    return googleChatTextResponse(
-      "Session reset for this thread.\nSend a new brain dump to start again.",
-      {
-        replyThreadName: effectiveReplyThreadName,
-        workspaceAddon: isWorkspaceAddon,
-      }
+    return await respondWithFinalText(
+      "Session reset for this thread.\nSend a new brain dump to start again."
     );
   }
 
@@ -1113,19 +1308,25 @@ export async function POST(req: Request): Promise<Response> {
       ? `Hi. We can keep going here.\n${existingSession?.lastQuestion ? `Last question: ${existingSession.lastQuestion}` : "Share your next input when ready."}`
       : [
           "Hi. I can help turn your idea into a sellable Agent pitch.",
-          "Send a brain dump in text, or attach a text file (.txt, .md, .json, .csv, .log, .yaml, .xml).",
+          "Send a brain dump in text, or attach a file (.txt, .md, .docx, .json, .csv, .log, .yaml, .xml).",
         ].join("\n");
     const attachmentNote = attachmentExtraction.warnings.length
       ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
       : "";
-    return googleChatTextResponse(`${base}${attachmentNote}`, {
-      replyThreadName: effectiveReplyThreadName,
-      workspaceAddon: isWorkspaceAddon,
-    });
+    return await respondWithFinalText(`${base}${attachmentNote}`);
+  }
+
+  let runtimeModelId = "";
+  try {
+    const runtimeModel = await loadPitchRuntimeSettings();
+    runtimeModelId = normalizeWhitespace(runtimeModel.settings.modelId);
+  } catch {
+    runtimeModelId = "";
   }
 
   const callInput: AgentCapabilityPitchBuilderInput = {
     state: existingSession?.state || undefined,
+    modelId: runtimeModelId || undefined,
   };
 
   if (command.kind === "feedback") {
@@ -1156,12 +1357,8 @@ export async function POST(req: Request): Promise<Response> {
       const attachmentNote = attachmentExtraction.warnings.length
         ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
         : "";
-      return googleChatTextResponse(
-        `I did not receive readable text yet.\nShare your brain dump in chat or attach a supported text file.${attachmentNote}`,
-        {
-          replyThreadName: effectiveReplyThreadName,
-          workspaceAddon: isWorkspaceAddon,
-        }
+      return await respondWithFinalText(
+        `I did not receive readable text yet.\nShare your brain dump in chat or attach a supported text file.${attachmentNote}`
       );
     }
     if (hasState) {
@@ -1180,16 +1377,12 @@ export async function POST(req: Request): Promise<Response> {
     );
 
     if (timed.timedOut) {
-      return googleChatTextResponse(
+      return await respondWithFinalText(
         [
           "I received your message, but processing exceeded Chat's response window.",
           "Please retry with a shorter input to continue the guided flow.",
           "You can also send `/help` to confirm connectivity.",
-        ].join("\n"),
-        {
-          replyThreadName: effectiveReplyThreadName,
-          workspaceAddon: isWorkspaceAddon,
-        }
+        ].join("\n")
       );
     }
 
@@ -1220,17 +1413,10 @@ export async function POST(req: Request): Promise<Response> {
       : attachmentExtraction.usedAttachments.length
         ? `\n\nUsed attachment(s): ${attachmentExtraction.usedAttachments.join(", ")}`
         : "";
-    return googleChatTextResponse(`${text}${attachmentNote}`, {
-      replyThreadName: effectiveReplyThreadName,
-      workspaceAddon: isWorkspaceAddon,
-    });
+    return await respondWithFinalText(`${text}${attachmentNote}`);
   } catch (error) {
-    return googleChatTextResponse(
-      `Pitch builder failed: ${error instanceof Error ? error.message : String(error)}`,
-      {
-        replyThreadName: effectiveReplyThreadName,
-        workspaceAddon: isWorkspaceAddon,
-      }
+    return await respondWithFinalText(
+      `Pitch builder failed: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 }

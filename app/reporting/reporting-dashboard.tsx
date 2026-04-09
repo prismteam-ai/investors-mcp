@@ -190,10 +190,38 @@ type PitchPromptPolicyRevision = {
 type PitchAgentDashboardData = {
   requirements: {
     endpointPath: string;
+    environment: string;
+    agentCoreReady: boolean;
+    blockingIssues: string[];
+    warnings: string[];
     webhookTokenConfigured: boolean;
     webhookTokenRequiredInProduction: boolean;
+    webhookRequirementSatisfied: boolean;
+    aiGatewayAuthConfigured: boolean;
+    aiGatewayAuthMode: "oidc" | "api_key" | "none";
+    aiGatewayApiKeyConfigured: boolean;
+    aiGatewayOidcConfigured: boolean;
     postgresConfigured: boolean;
+    sessionPersistenceEnabled: boolean;
+    promptPolicyPersistenceEnabled: boolean;
+    fieldPolicyPersistenceEnabled: boolean;
+    googleChatServiceAccountConfigured: boolean;
+    googleChatServiceAccountMode: "json" | "split" | "none";
+    attachmentBrainDumpEnabled: boolean;
+    docxAttachmentEnabled: boolean;
+    thinkingIndicatorEnabled: boolean;
+    driveFileAttachmentReadEnabled: boolean;
+    supportedAttachmentFormats: string[];
+    currentRuntimeModelId: string;
+    runtimeModelPersisted: boolean;
+    runtimeModelOptions: string[];
     summonRules: string[];
+  };
+  runtimeModel?: {
+    modelId: string;
+    persisted: boolean;
+    settingsPath: string;
+    options: string[];
   };
   promptPolicy: {
     currentRevision: number;
@@ -558,6 +586,17 @@ function formatSimilarityScore(score?: number): string {
   return (score as number).toFixed(2);
 }
 
+function formatRuntimeModelOptionLabel(modelId: string): string {
+  const trimmed = modelId.trim();
+  if (!trimmed) return modelId;
+  const slashIndex = trimmed.indexOf("/");
+  if (slashIndex < 0) return trimmed;
+  const provider = trimmed.slice(0, slashIndex).toUpperCase();
+  const model = trimmed.slice(slashIndex + 1);
+  if (!provider || !model) return trimmed;
+  return `${model} (${provider})`;
+}
+
 export function ReportingDashboard({
   report,
   repliesReport,
@@ -635,6 +674,8 @@ export function ReportingDashboard({
   const [pitchAgentLoading, setPitchAgentLoading] = useState(false);
   const [pitchAgentError, setPitchAgentError] = useState("");
   const [pitchAgentStatus, setPitchAgentStatus] = useState("");
+  const [pitchAgentModelInput, setPitchAgentModelInput] = useState("openai/gpt-5.4-mini");
+  const [pitchAgentModelSaving, setPitchAgentModelSaving] = useState(false);
 
   useEffect(() => {
     setHydrated(true);
@@ -952,6 +993,11 @@ export function ReportingDashboard({
       }
 
       setPitchAgentData(data);
+      setPitchAgentModelInput(
+        data.requirements.currentRuntimeModelId ||
+          data.runtimeModel?.modelId ||
+          "openai/gpt-5.4-mini"
+      );
       setPitchAgentStatus(
         `Loaded pitch-agent settings at ${formatDateTime(
           data.promptPolicy.updatedAt || new Date().toISOString()
@@ -963,6 +1009,67 @@ export function ReportingDashboard({
       setPitchAgentLoading(false);
     }
   }, []);
+
+  const savePitchAgentRuntimeModel = useCallback(
+    async (resetToDefault = false) => {
+      const modelId = pitchAgentModelInput.trim();
+      if (!resetToDefault && !modelId) {
+        setPitchAgentError("Select a runtime model before saving.");
+        setPitchAgentStatus("");
+        return;
+      }
+
+      setPitchAgentModelSaving(true);
+      setPitchAgentError("");
+      setPitchAgentStatus("");
+      try {
+        const response = await fetch("/api/automation/pitch-agent", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            modelId,
+            resetToDefault,
+          }),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const message =
+            typeof payload?.message === "string"
+              ? payload.message
+              : `Failed to save runtime model (HTTP ${response.status})`;
+          throw new Error(message);
+        }
+
+        const runtimeModel = (payload as { runtimeModel?: { modelId?: string } }).runtimeModel;
+        if (runtimeModel?.modelId) {
+          setPitchAgentModelInput(runtimeModel.modelId);
+        }
+        await loadPitchAgentData();
+        setPitchAgentStatus(
+          `Saved runtime model at ${formatDateTime(new Date().toISOString())}.`
+        );
+      } catch (error) {
+        setPitchAgentError(error instanceof Error ? error.message : String(error));
+      } finally {
+        setPitchAgentModelSaving(false);
+      }
+    },
+    [loadPitchAgentData, pitchAgentModelInput]
+  );
+
+  const pitchAgentModelOptions = useMemo(() => {
+    const sourceOptions =
+      pitchAgentData?.requirements?.runtimeModelOptions?.length
+        ? pitchAgentData.requirements.runtimeModelOptions
+        : DRAFT_MODEL_OPTIONS;
+    const deduped = Array.from(new Set(sourceOptions.map((row) => row.trim()).filter(Boolean)));
+    const trimmed = pitchAgentModelInput.trim();
+    if (!trimmed) return deduped;
+    if (deduped.includes(trimmed)) return deduped;
+    return [trimmed, ...deduped];
+  }, [pitchAgentData?.requirements?.runtimeModelOptions, pitchAgentModelInput]);
 
   const saveAutomationSettings = useCallback(async () => {
     if (!settingsDraft) {
@@ -1976,11 +2083,6 @@ export function ReportingDashboard({
 
     if (activeTab === "pitchAgent") {
       const requirements = pitchAgentData?.requirements;
-      const webhookTokenMetricValue = requirements
-        ? requirements.webhookTokenConfigured
-          ? "Configured"
-          : "Missing"
-        : "Loading...";
       const sessionPersistenceMetricValue = requirements
         ? requirements.postgresConfigured
           ? "Enabled"
@@ -1988,8 +2090,8 @@ export function ReportingDashboard({
         : "Loading...";
       return [
         {
-          label: "Webhook Token",
-          value: webhookTokenMetricValue,
+          label: "Runtime Model",
+          value: requirements?.currentRuntimeModelId || "Loading...",
         },
         {
           label: "Session Persistence",
@@ -2019,8 +2121,7 @@ export function ReportingDashboard({
     pollingTotals.netNewPosts,
     pollingTotals.runs,
     pollingTotals.runsWithErrors,
-    pitchAgentData?.requirements?.postgresConfigured,
-    pitchAgentData?.requirements?.webhookTokenConfigured,
+    pitchAgentData?.requirements,
     pitchAgentData?.promptPolicy?.currentRevision,
     pitchAgentData?.fieldPolicy?.currentRevision,
     repliesReport,
@@ -2126,22 +2227,42 @@ export function ReportingDashboard({
   const pitchAgentRequirements = pitchAgentData?.requirements;
   const pitchAgentEndpointPath =
     pitchAgentRequirements?.endpointPath || "/api/integrations/google-chat";
+  const pitchAgentEnvironment = pitchAgentRequirements?.environment || "loading...";
   const pitchAgentSummonRules = pitchAgentRequirements?.summonRules || [];
-  const webhookTokenConfiguredText = pitchAgentRequirements
-    ? pitchAgentRequirements.webhookTokenConfigured
-      ? "yes"
-      : "no"
+  const aiGatewayAuthModeText = pitchAgentRequirements
+    ? pitchAgentRequirements.aiGatewayAuthMode
     : "loading...";
-  const webhookTokenRequiredText = pitchAgentRequirements
-    ? pitchAgentRequirements.webhookTokenRequiredInProduction
-      ? "yes"
-      : "no"
+  const serviceAccountModeText = pitchAgentRequirements
+    ? pitchAgentRequirements.googleChatServiceAccountMode
     : "loading...";
-  const postgresConfiguredText = pitchAgentRequirements
-    ? pitchAgentRequirements.postgresConfigured
-      ? "yes"
-      : "no"
+  const blockingIssueCount = pitchAgentRequirements?.blockingIssues?.length || 0;
+  const readinessWarnings = pitchAgentRequirements?.warnings || [];
+  const readinessBlockingIssues = pitchAgentRequirements?.blockingIssues || [];
+  const supportedAttachmentFormatsText = pitchAgentRequirements
+    ? pitchAgentRequirements.supportedAttachmentFormats.join(", ")
     : "loading...";
+  const showPitchAgentSkeleton = pitchAgentLoading && !pitchAgentData;
+  const renderBooleanRequirementStatus = (value?: boolean) => {
+    if (value === true) {
+      return (
+        <span className={`${styles.requirementStatusBadge} ${styles.requirementStatusYes}`}>
+          Yes
+        </span>
+      );
+    }
+    if (value === false) {
+      return (
+        <span className={`${styles.requirementStatusBadge} ${styles.requirementStatusNo}`}>
+          No
+        </span>
+      );
+    }
+    return (
+      <span className={`${styles.requirementStatusBadge} ${styles.requirementStatusLoading}`}>
+        Loading
+      </span>
+    );
+  };
 
   return (
     <div className={styles.content}>
@@ -2497,6 +2618,73 @@ export function ReportingDashboard({
       ) : null}
 
       {activeTab === "pitchAgent" ? (
+        showPitchAgentSkeleton ? (
+          <section className={styles.pitchAgentSection}>
+            <div className={styles.pitchAgentGrid}>
+              <article className={styles.pitchAgentCard}>
+                <div className={styles.pitchAgentCardHeader}>
+                  <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
+                  <span className={`${styles.skeletonButton} ${styles.skeletonPulse}`} />
+                </div>
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
+                <div className={styles.runtimeModelControl}>
+                  <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
+                  <span className={`${styles.skeletonField} ${styles.skeletonPulse}`} />
+                  <div className={styles.settingsActions}>
+                    <span className={`${styles.skeletonButton} ${styles.skeletonPulse}`} />
+                    <span className={`${styles.skeletonButton} ${styles.skeletonPulse}`} />
+                  </div>
+                </div>
+                <ul className={styles.pitchAgentRequirementList}>
+                  {Array.from({ length: 10 }).map((_, index) => (
+                    <li key={`pitch-agent-requirement-skeleton-${index}`}>
+                      <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
+                      <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+            <article className={styles.pitchAgentCard}>
+              <div className={styles.pitchAgentCardHeader}>
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
+              </div>
+              <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
+              <div className={`${styles.pitchPolicyChart} ${styles.skeletonPulse}`}>
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
+              </div>
+              <div className={styles.pitchPolicyTableWrap}>
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <div key={`pitch-policy-skeleton-row-${index}`} className={styles.skeletonRow}>
+                    <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
+                  </div>
+                ))}
+              </div>
+            </article>
+            <article className={styles.pitchAgentCard}>
+              <div className={styles.pitchAgentCardHeader}>
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
+              </div>
+              <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
+              <div className={`${styles.pitchPolicyChart} ${styles.skeletonPulse}`}>
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
+                <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
+              </div>
+              <div className={styles.pitchPolicyTableWrap}>
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <div key={`field-policy-skeleton-row-${index}`} className={styles.skeletonRow}>
+                    <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
+                  </div>
+                ))}
+              </div>
+            </article>
+          </section>
+        ) : (
         <section className={styles.pitchAgentSection}>
           <div className={styles.pitchAgentGrid}>
             <article className={styles.pitchAgentCard}>
@@ -2513,24 +2701,163 @@ export function ReportingDashboard({
               </div>
               {pitchAgentError ? <p className={styles.settingsError}>{pitchAgentError}</p> : null}
               {pitchAgentStatus ? <p className={styles.settingsStatus}>{pitchAgentStatus}</p> : null}
+              <p className={styles.settingsHint}>
+                Environment: <strong>{pitchAgentEnvironment}</strong> | Core readiness:{" "}
+                {renderBooleanRequirementStatus(pitchAgentRequirements?.agentCoreReady)} | Blocking issues:{" "}
+                <strong>{blockingIssueCount}</strong>
+              </p>
+              <div className={styles.runtimeModelControl}>
+                <div className={styles.runtimeModelHeader}>
+                  <label htmlFor="pitch-runtime-model">Runtime Model</label>
+                  <span className={styles.runtimeModelMeta}>
+                    Current: {pitchAgentRequirements?.currentRuntimeModelId || "loading..."}
+                  </span>
+                </div>
+                <select
+                  id="pitch-runtime-model"
+                  className={styles.runtimeModelSelect}
+                  value={pitchAgentModelInput}
+                  onChange={(event) => setPitchAgentModelInput(event.target.value)}
+                  disabled={pitchAgentLoading || pitchAgentModelSaving}
+                >
+                  {pitchAgentModelOptions.map((modelId) => (
+                    <option key={`pitch-runtime-model-${modelId}`} value={modelId}>
+                      {formatRuntimeModelOptionLabel(modelId)}
+                    </option>
+                  ))}
+                </select>
+                <p className={styles.runtimeModelHint}>
+                  Saves an override for new pitch-agent runs across threads.
+                </p>
+              </div>
+              <div className={styles.settingsActions}>
+                <button
+                  type="button"
+                  className={styles.settingsToggleButton}
+                  onClick={() => void savePitchAgentRuntimeModel(false)}
+                  disabled={pitchAgentLoading || pitchAgentModelSaving || !pitchAgentModelInput.trim()}
+                >
+                  {pitchAgentModelSaving ? "Saving..." : "Save Runtime Model"}
+                </button>
+                <button
+                  type="button"
+                  className={styles.settingsToggleButton}
+                  onClick={() => void savePitchAgentRuntimeModel(true)}
+                  disabled={pitchAgentLoading || pitchAgentModelSaving}
+                >
+                  Reset To Default
+                </button>
+              </div>
               <ul className={styles.pitchAgentRequirementList}>
                 <li>
                   <span>Endpoint</span>
                   <code>{pitchAgentEndpointPath}</code>
                 </li>
                 <li>
+                  <span>Runtime Model (Current)</span>
+                  <code>{pitchAgentRequirements?.currentRuntimeModelId || "loading..."}</code>
+                </li>
+                <li>
+                  <span>Runtime Model Persisted</span>
+                  {renderBooleanRequirementStatus(pitchAgentRequirements?.runtimeModelPersisted)}
+                </li>
+                <li>
+                  <span>AI Gateway Auth Configured</span>
+                  {renderBooleanRequirementStatus(pitchAgentRequirements?.aiGatewayAuthConfigured)}
+                </li>
+                <li>
+                  <span>AI Gateway Auth Mode</span>
+                  <strong>{aiGatewayAuthModeText}</strong>
+                </li>
+                <li>
                   <span>Webhook Token Configured</span>
-                  <strong>{webhookTokenConfiguredText}</strong>
+                  {renderBooleanRequirementStatus(pitchAgentRequirements?.webhookTokenConfigured)}
                 </li>
                 <li>
                   <span>Webhook Token Required in Production</span>
-                  <strong>{webhookTokenRequiredText}</strong>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.webhookTokenRequiredInProduction
+                  )}
+                </li>
+                <li>
+                  <span>Webhook Requirement Satisfied</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.webhookRequirementSatisfied
+                  )}
                 </li>
                 <li>
                   <span>Postgres Configured</span>
-                  <strong>{postgresConfiguredText}</strong>
+                  {renderBooleanRequirementStatus(pitchAgentRequirements?.postgresConfigured)}
+                </li>
+                <li>
+                  <span>Prompt Policy Persistence Enabled</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.promptPolicyPersistenceEnabled
+                  )}
+                </li>
+                <li>
+                  <span>Field Policy Persistence Enabled</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.fieldPolicyPersistenceEnabled
+                  )}
+                </li>
+                <li>
+                  <span>Google Chat Service Account Configured</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.googleChatServiceAccountConfigured
+                  )}
+                </li>
+                <li>
+                  <span>Service Account Source</span>
+                  <strong>{serviceAccountModeText}</strong>
+                </li>
+                <li>
+                  <span>Attachment Brain Dumps Enabled</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.attachmentBrainDumpEnabled
+                  )}
+                </li>
+                <li>
+                  <span>DOCX Brain Dumps Enabled</span>
+                  {renderBooleanRequirementStatus(pitchAgentRequirements?.docxAttachmentEnabled)}
+                </li>
+                <li>
+                  <span>Thinking Indicator Enabled</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.thinkingIndicatorEnabled
+                  )}
+                </li>
+                <li>
+                  <span>Drive File Attachment Reads Enabled</span>
+                  {renderBooleanRequirementStatus(
+                    pitchAgentRequirements?.driveFileAttachmentReadEnabled
+                  )}
+                </li>
+                <li>
+                  <span>Supported Attachment Formats</span>
+                  <code>{supportedAttachmentFormatsText}</code>
                 </li>
               </ul>
+              {readinessBlockingIssues.length ? (
+                <>
+                  <h4 className={styles.subsectionTitle}>Blocking Issues</h4>
+                  <ul className={styles.pitchAgentDirectiveList}>
+                    {readinessBlockingIssues.map((row, index) => (
+                      <li key={`pitch-agent-blocker-${index}`}>{row}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+              {readinessWarnings.length ? (
+                <>
+                  <h4 className={styles.subsectionTitle}>Warnings</h4>
+                  <ul className={styles.pitchAgentDirectiveList}>
+                    {readinessWarnings.map((row, index) => (
+                      <li key={`pitch-agent-warning-${index}`}>{row}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
               <h4 className={styles.subsectionTitle}>Summon Rules</h4>
               <ul className={styles.pitchAgentDirectiveList}>
                 {pitchAgentSummonRules.map((rule, index) => (
@@ -2827,6 +3154,7 @@ export function ReportingDashboard({
             </ul>
           </article>
         </section>
+        )
       ) : null}
 
       {showAutomationSettings && activeTab === "pollingRuns" ? (
