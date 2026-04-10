@@ -305,16 +305,8 @@ function getGoogleServiceAccountCredentials(): GoogleServiceAccountCredentials |
 }
 
 function getGoogleDocsImpersonationCredentials(): GoogleServiceAccountCredentials | null {
-  const jsonCandidates = [
-    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_SERVICE_ACCOUNT_JSON,
-    process.env.ONBOARDING_GOOGLE_WORKSPACE_SERVICE_ACCOUNT_JSON,
-    process.env.ONBOARDING_GOOGLE_CHAT_SERVICE_ACCOUNT_JSON,
-  ];
-  for (const jsonRaw of jsonCandidates) {
-    const parsed = parseServiceAccountCredentialsFromJsonRaw(String(jsonRaw || "").trim());
-    if (parsed) return parsed;
-  }
-  return getGoogleServiceAccountCredentials();
+  const jsonRaw = String(process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_SERVICE_ACCOUNT_JSON || "").trim();
+  return parseServiceAccountCredentialsFromJsonRaw(jsonRaw);
 }
 
 function envFlagEnabled(value: unknown, defaultValue = false): boolean {
@@ -664,6 +656,12 @@ async function createGoogleDocForPitch(params: {
     return {
       error:
         "Folder-based pitch doc mode is enabled, but GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT is missing. Set it to the owner account (for example eevee@elephant.xyz).",
+    };
+  }
+  if (createInMyDrive && impersonationSubject && !impersonationCredentials && !allowSharedDriveFallback) {
+    return {
+      error:
+        "Folder-based pitch doc mode is enabled, but GOOGLE_CHAT_DOCS_IMPERSONATION_SERVICE_ACCOUNT_JSON is missing or invalid. Set it to the pitch-agent service account JSON.",
     };
   }
   try {
