@@ -1274,48 +1274,14 @@ export async function POST(req: Request): Promise<Response> {
     spaceNameFromThreadResourceName(effectiveReplyThreadName) ||
     spaceNameFromThreadResourceName(payload.message?.thread?.name) ||
     spaceNameFromThreadResourceName(payload.thread?.name);
-  const shouldShowThinking = initialCommand.kind !== "help" && initialCommand.kind !== "reset";
-  const shouldWarmGoogleChatToken = shouldShowThinking || listMessageAttachments(payload).length > 0;
+  const shouldWarmGoogleChatToken = listMessageAttachments(payload).length > 0;
   if (shouldWarmGoogleChatToken) {
-    // Fire and forget to reduce the time-to-first "Thinking..." post.
+    // Fire and forget to reduce attachment processing latency.
     void getGoogleChatAppAccessToken();
   }
-  const thinkingStartedAt = Date.now();
-  const thinkingMessageNamePromise =
-    shouldShowThinking && chatApiSpaceName
-      ? createGoogleChatApiMessage({
-          spaceName: chatApiSpaceName,
-          threadName: effectiveReplyThreadName,
-          text: "Thinking...",
-        })
-      : Promise.resolve<string | null>(null);
 
   const respondWithFinalText = async (text: string): Promise<Response> => {
     const finalText = truncateText(text, 12000);
-    const thinkingMessageName = await thinkingMessageNamePromise;
-    if (thinkingMessageName) {
-      const minThinkingMs =
-        Number.isFinite(CHAT_MIN_THINKING_MS) && CHAT_MIN_THINKING_MS > 0
-          ? CHAT_MIN_THINKING_MS
-          : 0;
-      const elapsedMs = Date.now() - thinkingStartedAt;
-      if (elapsedMs < minThinkingMs) {
-        await sleep(minThinkingMs - elapsedMs);
-      }
-      const updated = await updateGoogleChatApiMessageText({
-        messageName: thinkingMessageName,
-        text: finalText,
-      });
-      if (!updated) {
-        await createGoogleChatApiMessage({
-          spaceName: chatApiSpaceName,
-          threadName: effectiveReplyThreadName,
-          text: finalText,
-        });
-      }
-      // We already posted via Chat REST API, so keep webhook response empty to avoid duplicates.
-      return responseJson(200, {});
-    }
     return googleChatTextResponse(finalText, {
       replyThreadName: effectiveReplyThreadName,
       workspaceAddon: isWorkspaceAddon,

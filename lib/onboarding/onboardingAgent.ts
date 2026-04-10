@@ -840,6 +840,26 @@ function summarizeState(state: OnboardingState): string {
   return `Candidate: ${candidate} (${email}) | Requested: ${requestedSystems} | Pending approvals: ${pending} | Completed: ${completed} | Failed: ${failed}`;
 }
 
+function hasOngoingOnboardingWorkflow(state: OnboardingState): boolean {
+  const hasCandidateData = Boolean(
+    normalizeWhitespace(state.profile.fullName) ||
+      normalizeEmail(state.profile.personalEmail) ||
+      normalizeEmail(state.profile.workEmail) ||
+      normalizeWhitespace(state.profile.role) ||
+      normalizeDate(state.profile.startDate) ||
+      normalizeEmail(state.profile.managerEmail) ||
+      normalizeWhitespace(state.profile.location)
+  );
+  const hasNonTerminalActions = state.actions.some(
+    (row) => row.status === "pending_approval" || row.status === "approved"
+  );
+  const hasAnyActions = state.actions.length > 0;
+  const hasRequestedSystems = state.requestedSystems.length > 0;
+  const hasDraftWithoutActions = hasCandidateData && !hasAnyActions;
+  const hasRequestedWithoutActions = hasRequestedSystems && !hasAnyActions;
+  return hasNonTerminalActions || hasDraftWithoutActions || hasRequestedWithoutActions;
+}
+
 function hasMeaningfulOnboardingState(state: OnboardingState): boolean {
   const profile = state.profile;
   const hasProfileData = Boolean(
@@ -994,8 +1014,30 @@ export async function runOnboardingAgent(
       : parsedCommand;
 
   if (command.kind === "reset") {
+    const hadOngoingWorkflow = hasOngoingOnboardingWorkflow(state);
+    const hadPriorContext = hasMeaningfulOnboardingState(state);
+    const userTurnMessage = message || "/reset";
     state = emptyState(dryRunOnly, nowIso);
-    state.conversation.push({ role: "user", message, at: nowIso });
+    state.conversation.push({ role: "user", message: userTurnMessage, at: nowIso });
+    const summary = hadOngoingWorkflow
+      ? "Cancelled the onboarding workflow in progress."
+      : hadPriorContext
+        ? "No onboarding workflow was in progress, but I cleared the previous onboarding context."
+        : "No onboarding workflow was in progress.";
+    const nextQuestion =
+      "Reach out anytime when you want to start onboarding someone new.";
+    state.lastSummary = summary;
+    state.lastQuestion = nextQuestion;
+    state.lastUpdatedAt = nowIso;
+    state.conversation.push({ role: "assistant", message: `${summary}\n${nextQuestion}`, at: nowIso });
+    return {
+      state,
+      summary,
+      nextQuestion,
+      pendingApprovalCount: 0,
+      completedCount: 0,
+      failedCount: 0,
+    };
   } else if (command.kind === "help") {
     state.conversation.push({ role: "user", message, at: nowIso });
     state.lastSummary = "Displayed onboarding help.";
