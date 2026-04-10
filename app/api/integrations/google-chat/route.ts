@@ -1568,8 +1568,7 @@ function buildChatResponseText(params: {
 
   if (result.finalPitch) {
     lines.push("");
-    lines.push(`${emoji.updatedPitch} Updated Pitch:`);
-    lines.push(result.finalPitch.threePagerMarkdown);
+    lines.push(`${emoji.updatedPitch} Pitch finalized. Sharing Google Doc link below.`);
   } else if (result.nextQuestion) {
     lines.push("");
     lines.push(`${emoji.next} Next Question: ${result.nextQuestion}`);
