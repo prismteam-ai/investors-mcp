@@ -10,6 +10,12 @@ org_id = "534531233340"
 link_billing_account = false
 # billing_account_id = "000000-000000-000000"
 
+# Strongly recommended so humans can see/configure the new project in Console.
+project_admin_role = "roles/owner"
+project_admin_members = [
+  "user:sean.hogan@elephant-labs.xyz"
+]
+
 # Optional API overrides
 # enable_apis = [
 #   "admin.googleapis.com",

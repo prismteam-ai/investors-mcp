@@ -53,3 +53,15 @@ variable "enable_apis" {
     "serviceusage.googleapis.com"
   ]
 }
+
+variable "project_admin_role" {
+  description = "Project IAM role granted to project_admin_members."
+  type        = string
+  default     = "roles/owner"
+}
+
+variable "project_admin_members" {
+  description = "IAM members granted project_admin_role on the new project (for example user:alice@example.com, group:platform@example.com)."
+  type        = list(string)
+  default     = []
+}

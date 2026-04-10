@@ -33,3 +33,15 @@ resource "google_project_service" "required" {
     google_project.agent,
   ]
 }
+
+resource "google_project_iam_member" "project_admins" {
+  for_each = toset(var.project_admin_members)
+
+  project = google_project.agent.project_id
+  role    = var.project_admin_role
+  member  = each.value
+
+  depends_on = [
+    google_project.agent,
+  ]
+}

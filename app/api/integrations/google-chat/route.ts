@@ -255,28 +255,37 @@ function normalizePrivateKey(value: string): string {
   return stripWrappingQuotes(value).replace(/\\n/g, "\n").trim();
 }
 
+function parseServiceAccountCredentialsFromJsonRaw(
+  jsonRaw: string
+): GoogleServiceAccountCredentials | null {
+  if (!jsonRaw) return null;
+  const parseCandidates = Array.from(new Set([jsonRaw, stripWrappingQuotes(jsonRaw)])).filter(
+    Boolean
+  );
+  for (const candidate of parseCandidates) {
+    try {
+      const parsedRaw = JSON.parse(candidate) as unknown;
+      const parsed =
+        typeof parsedRaw === "string"
+          ? (JSON.parse(parsedRaw) as { client_email?: unknown; private_key?: unknown })
+          : (parsedRaw as { client_email?: unknown; private_key?: unknown });
+      const clientEmail = normalizeEmail(parsed.client_email);
+      const privateKey = normalizePrivateKey(String(parsed.private_key || ""));
+      if (clientEmail && privateKey) {
+        return { clientEmail, privateKey };
+      }
+    } catch {
+      // try next parse candidate
+    }
+  }
+  return null;
+}
+
 function getGoogleServiceAccountCredentials(): GoogleServiceAccountCredentials | null {
   const jsonRaw = String(process.env.GOOGLE_CHAT_SERVICE_ACCOUNT_JSON || "").trim();
   if (jsonRaw) {
-    const parseCandidates = Array.from(
-      new Set([jsonRaw, stripWrappingQuotes(jsonRaw)])
-    ).filter(Boolean);
-    for (const candidate of parseCandidates) {
-      try {
-        const parsedRaw = JSON.parse(candidate) as unknown;
-        const parsed =
-          typeof parsedRaw === "string"
-            ? (JSON.parse(parsedRaw) as { client_email?: unknown; private_key?: unknown })
-            : (parsedRaw as { client_email?: unknown; private_key?: unknown });
-        const clientEmail = normalizeEmail(parsed.client_email);
-        const privateKey = normalizePrivateKey(String(parsed.private_key || ""));
-        if (clientEmail && privateKey) {
-          return { clientEmail, privateKey };
-        }
-      } catch {
-        // try next parse candidate
-      }
-    }
+    const fromJson = parseServiceAccountCredentialsFromJsonRaw(jsonRaw);
+    if (fromJson) return fromJson;
   }
 
   const clientEmail = normalizeEmail(
@@ -295,7 +304,32 @@ function getGoogleServiceAccountCredentials(): GoogleServiceAccountCredentials |
   return { clientEmail, privateKey };
 }
 
-async function getGoogleAccessToken(scopes: string[]): Promise<string | null> {
+function getGoogleDocsImpersonationCredentials(): GoogleServiceAccountCredentials | null {
+  const jsonCandidates = [
+    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_SERVICE_ACCOUNT_JSON,
+    process.env.ONBOARDING_GOOGLE_WORKSPACE_SERVICE_ACCOUNT_JSON,
+    process.env.ONBOARDING_GOOGLE_CHAT_SERVICE_ACCOUNT_JSON,
+  ];
+  for (const jsonRaw of jsonCandidates) {
+    const parsed = parseServiceAccountCredentialsFromJsonRaw(String(jsonRaw || "").trim());
+    if (parsed) return parsed;
+  }
+  return getGoogleServiceAccountCredentials();
+}
+
+function envFlagEnabled(value: unknown, defaultValue = false): boolean {
+  const normalized = normalizeWhitespace(value).toLowerCase();
+  if (!normalized) return defaultValue;
+  return !["0", "false", "off", "no"].includes(normalized);
+}
+
+async function getGoogleAccessToken(
+  scopes: string[],
+  options?: {
+    credentials?: GoogleServiceAccountCredentials | null;
+    subject?: string;
+  }
+): Promise<string | null> {
   const normalizedScopes = Array.from(
     new Set(
       scopes
@@ -305,33 +339,34 @@ async function getGoogleAccessToken(scopes: string[]): Promise<string | null> {
   ).sort();
   if (!normalizedScopes.length) return null;
   const scopeKey = normalizedScopes.join(" ");
+  const credentials = options?.credentials ?? getGoogleServiceAccountCredentials();
+  if (!credentials) return null;
+  const subject = normalizeEmail(options?.subject || "");
+  const cacheKey = `${credentials.clientEmail}|${subject || "-"}|${scopeKey}`;
 
-  const cached = googleAccessTokenCache.get(scopeKey);
+  const cached = googleAccessTokenCache.get(cacheKey);
   if (cached && cached.expiresAtMs > Date.now() + 30_000) {
     return cached.token;
   }
 
-  const inFlight = googleAccessTokenInFlight.get(scopeKey);
+  const inFlight = googleAccessTokenInFlight.get(cacheKey);
   if (inFlight) {
     return inFlight;
   }
 
   const nextInFlight = (async () => {
-  const credentials = getGoogleServiceAccountCredentials();
-  if (!credentials) return null;
-
   const issuedAt = Math.floor(Date.now() / 1000);
   const exp = issuedAt + 3500;
   const header = toBase64Url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claimSet = toBase64Url(
-    JSON.stringify({
-      iss: credentials.clientEmail,
-      scope: scopeKey,
-      aud: "https://oauth2.googleapis.com/token",
-      iat: issuedAt,
-      exp,
-    })
-  );
+  const claims: Record<string, unknown> = {
+    iss: credentials.clientEmail,
+    scope: scopeKey,
+    aud: "https://oauth2.googleapis.com/token",
+    iat: issuedAt,
+    exp,
+  };
+  if (subject) claims.sub = subject;
+  const claimSet = toBase64Url(JSON.stringify(claims));
   const unsignedJwt = `${header}.${claimSet}`;
   const signer = createSign("RSA-SHA256");
   signer.update(unsignedJwt);
@@ -361,18 +396,18 @@ async function getGoogleAccessToken(scopes: string[]): Promise<string | null> {
   const token = normalizeWhitespace(payload.access_token);
   if (!token) return null;
   const expiresInSec = Number.parseInt(String(payload.expires_in || "3600"), 10);
-  googleAccessTokenCache.set(scopeKey, {
+  googleAccessTokenCache.set(cacheKey, {
     token,
     expiresAtMs: Date.now() + (Number.isFinite(expiresInSec) ? Math.max(300, expiresInSec) : 3600) * 1000,
   });
   return token;
   })();
 
-  googleAccessTokenInFlight.set(scopeKey, nextInFlight);
+  googleAccessTokenInFlight.set(cacheKey, nextInFlight);
   try {
     return await nextInFlight;
   } finally {
-    googleAccessTokenInFlight.delete(scopeKey);
+    googleAccessTokenInFlight.delete(cacheKey);
   }
 }
 
@@ -461,77 +496,305 @@ function looksLikeEmailAddress(value: string): boolean {
   return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(normalizeWhitespace(value));
 }
 
+async function findOrCreateMyDriveFolder(params: {
+  token: string;
+  folderName: string;
+}): Promise<string | null> {
+  const folderName = normalizeWhitespace(params.folderName) || "Eevee Pitch Docs";
+  const escapedFolderName = folderName.replace(/'/g, "\\'");
+  const query = `mimeType='application/vnd.google-apps.folder' and trashed=false and name='${escapedFolderName}'`;
+  try {
+    const listResponse = await fetch(
+      `https://www.googleapis.com/drive/v3/files?${new URLSearchParams({
+        q: query,
+        fields: "files(id,name)",
+        pageSize: "1",
+        orderBy: "createdTime desc",
+      }).toString()}`,
+      {
+        headers: {
+          authorization: `Bearer ${params.token}`,
+        },
+        cache: "no-store",
+      }
+    );
+    if (listResponse.ok) {
+      const listPayload = (await listResponse.json().catch(() => ({}))) as {
+        files?: Array<{ id?: unknown }>;
+      };
+      const existingFolderId = normalizeWhitespace(listPayload.files?.[0]?.id);
+      if (existingFolderId) return existingFolderId;
+    }
+  } catch {
+    // fall through and attempt create
+  }
+
+  try {
+    const createResponse = await fetch(
+      "https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id",
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${params.token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          name: folderName,
+          mimeType: "application/vnd.google-apps.folder",
+        }),
+        cache: "no-store",
+      }
+    );
+    if (!createResponse.ok) return null;
+    const createPayload = (await createResponse.json().catch(() => ({}))) as {
+      id?: unknown;
+    };
+    return normalizeWhitespace(createPayload.id) || null;
+  } catch {
+    return null;
+  }
+}
+
+async function ensureDriveFolderSharedWithEmail(params: {
+  token: string;
+  folderId: string;
+  email: string;
+  role?: "reader" | "writer" | "commenter";
+}): Promise<boolean> {
+  const folderId = normalizeWhitespace(params.folderId);
+  const email = normalizeEmail(params.email);
+  if (!folderId || !looksLikeEmailAddress(email)) return false;
+
+  try {
+    const permissionResponse = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}/permissions?supportsAllDrives=true&sendNotificationEmail=false&fields=id`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${params.token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          type: "user",
+          role: params.role || "writer",
+          emailAddress: email,
+        }),
+        cache: "no-store",
+      }
+    );
+    if (permissionResponse.ok) return true;
+
+    const payload = (await permissionResponse.json().catch(() => ({}))) as {
+      error?: {
+        message?: unknown;
+        errors?: Array<{ reason?: unknown }>;
+      };
+    };
+    const reason = normalizeWhitespace(payload.error?.errors?.[0]?.reason).toLowerCase();
+    const message = normalizeWhitespace(payload.error?.message);
+    if (reason === "alreadyexists" || /already has access|already exists/i.test(message)) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 async function createGoogleDocForPitch(params: {
   title: string;
   markdown: string;
   shareWithEmail?: string;
 }): Promise<{ url: string; warning?: string } | { error: string } | null> {
-  const token = await getGoogleAccessToken([
+  const docsScopes = [
     "https://www.googleapis.com/auth/documents",
     "https://www.googleapis.com/auth/drive",
-  ]);
-  if (!token) return null;
+  ];
+  const impersonationSubject = normalizeEmail(
+    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT || ""
+  );
+  const shouldPreferImpersonatedMyDrive =
+    Boolean(impersonationSubject) &&
+    envFlagEnabled(process.env.GOOGLE_CHAT_DOCS_CREATE_IN_MYDRIVE, true);
+  const impersonationCredentials = impersonationSubject
+    ? getGoogleDocsImpersonationCredentials()
+    : null;
+  const fallbackToken = await getGoogleAccessToken(docsScopes);
+  const impersonatedToken =
+    impersonationSubject && impersonationCredentials
+      ? await getGoogleAccessToken(docsScopes, {
+          credentials: impersonationCredentials,
+          subject: impersonationSubject,
+        })
+      : null;
 
   const title = truncateText(normalizeWhitespace(params.title) || "Eevee Agent Pitch", 180);
   const docsParentFolderId = normalizeWhitespace(
     process.env.GOOGLE_CHAT_PITCH_DOCS_PARENT_FOLDER_ID || ""
   );
+  const impersonatedFolderName = normalizeWhitespace(
+    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_NAME || "Eevee Pitch Docs"
+  );
+  const impersonatedFolderShareEmail = normalizeEmail(
+    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_SHARE_EMAIL || "sean@elephant.xyz"
+  );
   let documentId = "";
   let documentUrl = "";
+  let activeToken = "";
+  let folderWarning = "";
   try {
-    const requestBody: Record<string, unknown> = {
-      name: title,
-      mimeType: "application/vnd.google-apps.document",
-    };
-    if (docsParentFolderId) {
-      requestBody.parents = [docsParentFolderId];
-    }
-    const createResponse = await fetch(
-      "https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id,webViewLink",
-      {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${token}`,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify(requestBody),
-      cache: "no-store",
-      }
-    );
-    if (!createResponse.ok) {
-      const errorPayload = (await createResponse.json().catch(() => ({}))) as {
-        error?: {
-          message?: unknown;
-          errors?: Array<{ reason?: unknown }>;
-        };
+    const attemptCreateWithToken = async (params: {
+      token: string;
+      parentFolderId?: string;
+    }): Promise<
+      | {
+          ok: true;
+          id: string;
+          url: string;
+        }
+      | {
+          ok: false;
+          reason: string;
+          message: string;
+        }
+    > => {
+      const requestBody: Record<string, unknown> = {
+        name: title,
+        mimeType: "application/vnd.google-apps.document",
       };
-      const reason = normalizeWhitespace(errorPayload.error?.errors?.[0]?.reason).toLowerCase();
+      if (params.parentFolderId) {
+        requestBody.parents = [params.parentFolderId];
+      }
+      const createResponse = await fetch(
+        "https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id,webViewLink",
+        {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${params.token}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(requestBody),
+          cache: "no-store",
+        }
+      );
+      if (!createResponse.ok) {
+        const errorPayload = (await createResponse.json().catch(() => ({}))) as {
+          error?: {
+            message?: unknown;
+            errors?: Array<{ reason?: unknown }>;
+          };
+        };
+        return {
+          ok: false,
+          reason: normalizeWhitespace(errorPayload.error?.errors?.[0]?.reason).toLowerCase(),
+          message: normalizeWhitespace(errorPayload.error?.message),
+        };
+      }
+      const createPayload = (await createResponse.json().catch(() => ({}))) as {
+        id?: unknown;
+        webViewLink?: unknown;
+      };
+      const id = normalizeWhitespace(createPayload.id);
+      if (!id) {
+        return {
+          ok: false,
+          reason: "missing_document_id",
+          message: "Created a file response without an id.",
+        };
+      }
+      return {
+        ok: true,
+        id,
+        url: normalizeWhitespace(createPayload.webViewLink),
+      };
+    };
+
+    let createResult:
+      | {
+          ok: true;
+          id: string;
+          url: string;
+        }
+      | {
+          ok: false;
+          reason: string;
+          message: string;
+        }
+      | null = null;
+
+    if (shouldPreferImpersonatedMyDrive && impersonatedToken) {
+      const impersonatedParentFolderId =
+        normalizeWhitespace(process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_PARENT_FOLDER_ID || "") ||
+        (await findOrCreateMyDriveFolder({
+          token: impersonatedToken,
+          folderName: impersonatedFolderName,
+        }));
+      if (impersonatedParentFolderId) {
+        if (looksLikeEmailAddress(impersonatedFolderShareEmail)) {
+          const shared = await ensureDriveFolderSharedWithEmail({
+            token: impersonatedToken,
+            folderId: impersonatedParentFolderId,
+            email: impersonatedFolderShareEmail,
+            role: "writer",
+          });
+          if (!shared) {
+            folderWarning =
+              "Created/used the Eevee pitch folder, but couldn't automatically share that folder with the configured collaborator.";
+          }
+        }
+        createResult = await attemptCreateWithToken({
+          token: impersonatedToken,
+          parentFolderId: impersonatedParentFolderId,
+        });
+        if (createResult.ok) {
+          activeToken = impersonatedToken;
+        }
+      }
+    }
+
+    if ((!createResult || !createResult.ok) && fallbackToken) {
+      createResult = await attemptCreateWithToken({
+        token: fallbackToken,
+        parentFolderId: docsParentFolderId || undefined,
+      });
+      if (createResult.ok) {
+        activeToken = fallbackToken;
+      }
+    }
+
+    if (!createResult || !createResult.ok) {
+      const reason = createResult?.reason || "";
+      const message = createResult?.message || "";
       if (reason === "storagequotaexceeded") {
+        if (impersonationSubject && !impersonatedToken) {
+          return {
+            error:
+              "I couldn't create a Google Doc in the impersonated user Drive because delegated auth failed. Please verify GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT and DWD scopes for Drive/Docs.",
+          };
+        }
         return {
           error: docsParentFolderId
             ? "I couldn't create a Google Doc in the configured shared folder. Please confirm the service account has writer access to that folder."
             : "I couldn't create a Google Doc because this service account has no personal Drive quota. Set GOOGLE_CHAT_PITCH_DOCS_PARENT_FOLDER_ID to a shared Drive folder ID and grant this service account writer access.",
         };
       }
-      const message = normalizeWhitespace(errorPayload.error?.message);
       return {
         error: message
           ? `I couldn't create a Google Doc automatically (${message}).`
           : "I couldn't create a Google Doc automatically with current Google credentials/scopes.",
       };
     }
-    const createPayload = (await createResponse.json().catch(() => ({}))) as {
-      id?: unknown;
-      webViewLink?: unknown;
-    };
-    documentId = normalizeWhitespace(createPayload.id);
-    documentUrl = normalizeWhitespace(createPayload.webViewLink);
+
+    documentId = createResult.id;
+    documentUrl = createResult.url;
     if (!documentId) return null;
   } catch {
     return null;
   }
 
-  let warning = "";
+  if (!activeToken) return null;
+
+  let warning = folderWarning;
   const markdown = String(params.markdown || "").replace(/\r/g, "").trim();
   const cappedMarkdown =
     markdown.length > 90_000
@@ -544,7 +807,7 @@ async function createGoogleDocForPitch(params: {
         {
           method: "POST",
           headers: {
-            authorization: `Bearer ${token}`,
+            authorization: `Bearer ${activeToken}`,
             "content-type": "application/json",
           },
           body: JSON.stringify({
@@ -576,7 +839,7 @@ async function createGoogleDocForPitch(params: {
         {
           method: "POST",
           headers: {
-            authorization: `Bearer ${token}`,
+            authorization: `Bearer ${activeToken}`,
             "content-type": "application/json",
           },
           body: JSON.stringify({
@@ -1192,6 +1455,17 @@ async function resolveCommandIntent(params: {
 
 function buildHelpText(): string {
   return [
+    "🤖 Who I Am:",
+    "- I am Eevee, your Pitch assistant.",
+    "- I help turn rough ideas into a clear, sellable Agent pitch.",
+    "",
+    "✅ What I Can Do:",
+    "- Collect an initial brain dump and guide you one question at a time.",
+    "- Build a complete 3-pager pitch with positioning, capabilities, and commercial framing.",
+    "- Capture capability cards and reuse them in the final pitch output.",
+    "- Apply feedback and revisions, then regenerate the pitch.",
+    "- Create a Google Doc for the finalized pitch and share the link in chat (when Google access is configured).",
+    "",
     "🧭 Natural language works (commands are optional):",
     buildSharedAgentHelpCharacteristicsBlock(),
     "- Send plain text to continue the guided pitch conversation.",
