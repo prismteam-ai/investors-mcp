@@ -20,6 +20,7 @@ import {
   isLikelySmallTalkMessage,
 } from "@/lib/google-chat/smalltalk";
 import { CHAT_RESPONSE_EMOJIS } from "@/lib/google-chat/responseStyle";
+import { resolveSharedAgentIntent } from "@/lib/google-chat/agentRouteTemplate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -340,6 +341,55 @@ function buildChatResponseText(params: {
   return lines.join("\n");
 }
 
+async function resolveOnboardingMessageIntent(params: {
+  messageText: string;
+  hasState: boolean;
+  hasLastQuestion: boolean;
+  lastQuestion: string;
+}): Promise<{ kind: "smalltalk" } | { kind: "message"; message: string }> {
+  const messageText = normalizeWhitespace(params.messageText);
+  if (!messageText) return { kind: "message", message: "" };
+  if (messageText.startsWith("/")) {
+    return { kind: "message", message: messageText };
+  }
+
+  const inferred = await resolveSharedAgentIntent({
+    agentName: "Onboarding Agent",
+    modeHint: "onboarding",
+    message: messageText,
+    allowedIntents: ["help", "reset", "status", "smalltalk", "message"],
+    defaultIntent: "message",
+    context: {
+      hasState: params.hasState,
+      hasLastQuestion: params.hasLastQuestion,
+      lastQuestion: params.lastQuestion,
+      hasAttachmentText: false,
+    },
+    choicesHint: "google_workspace, asana, deel",
+    intentGuidance: [
+      "Choose help when user asks what the onboarding agent can do.",
+      "Choose reset when user asks to restart/clear onboarding session state.",
+      "Choose status when user asks for progress or current onboarding status.",
+      "Choose smalltalk for greetings/chit-chat with no onboarding task intent.",
+      "Choose message for onboarding requests, candidate details, approvals, or general onboarding updates.",
+    ],
+  });
+
+  if (inferred.intent === "smalltalk") {
+    return { kind: "smalltalk" };
+  }
+  if (inferred.intent === "help") {
+    return { kind: "message", message: "/help" };
+  }
+  if (inferred.intent === "reset") {
+    return { kind: "message", message: "/reset" };
+  }
+  if (inferred.intent === "status") {
+    return { kind: "message", message: "/status" };
+  }
+  return { kind: "message", message: inferred.transformedMessage || messageText };
+}
+
 export async function POST(req: Request): Promise<Response> {
   let rawPayload: unknown = {};
   try {
@@ -380,7 +430,17 @@ export async function POST(req: Request): Promise<Response> {
   const threadName = replyThreadName || normalizeWhitespace(payload.message?.name) || `space:${spaceName}`;
   const sessionKey = toSessionKey(spaceName, threadName);
   const existingSession = (await loadSession(sessionKey)) || null;
-  if (isLikelySmallTalkMessage(messageText)) {
+  const resolvedIntent = await resolveOnboardingMessageIntent({
+    messageText,
+    hasState: Boolean(existingSession?.state),
+    hasLastQuestion: Boolean(existingSession?.lastQuestion),
+    lastQuestion: existingSession?.lastQuestion || "",
+  });
+
+  const effectiveMessageText =
+    resolvedIntent.kind === "message" ? resolvedIntent.message : messageText;
+
+  if (resolvedIntent.kind === "smalltalk" || isLikelySmallTalkMessage(effectiveMessageText)) {
     return googleChatTextResponse(
       buildAgentSmallTalkResponse({
         hasState: Boolean(existingSession?.state),
@@ -403,7 +463,7 @@ export async function POST(req: Request): Promise<Response> {
 
   const result = await runOnboardingAgent({
     state: existingSession?.state || undefined,
-    message: messageText,
+    message: effectiveMessageText,
     actor: {
       id: normalizeWhitespace(payload.user?.name) || undefined,
       email: senderEmail || undefined,
@@ -438,10 +498,10 @@ export async function POST(req: Request): Promise<Response> {
   await saveSession(nextSession);
 
   let ragIngestNote = "";
-  if (ONBOARDING_BRAIN_DUMP_RAG_ENABLED && !existingSession?.state && messageText) {
+  if (ONBOARDING_BRAIN_DUMP_RAG_ENABLED && !existingSession?.state && effectiveMessageText) {
     try {
       await ingestBrainDumpIntoRag({
-        content: messageText,
+        content: effectiveMessageText,
         brainDumpType: "onboarding_request",
         title: "Onboarding Request",
         submitter: {

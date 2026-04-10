@@ -1,7 +1,5 @@
 import { createSign } from "node:crypto";
-import { generateText } from "ai";
 import mammoth from "mammoth";
-import { createPreferredGateway } from "@/lib/ai/gateway";
 import {
   type JsonObject,
   loadAutomationSettingsFromDb,
@@ -23,8 +21,8 @@ import {
   buildSharedAgentHelpCharacteristicsBlock,
   isLikelySmallTalkMessage,
 } from "@/lib/google-chat/smalltalk";
-import { inferAmbiguousReplyContext } from "@/lib/google-chat/ambiguity";
 import { CHAT_RESPONSE_EMOJIS } from "@/lib/google-chat/responseStyle";
+import { resolveSharedAgentIntent } from "@/lib/google-chat/agentRouteTemplate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,14 +32,6 @@ const CHAT_RESPONSE_TIMEOUT_MS = Number.parseInt(
   String(process.env.GOOGLE_CHAT_RESPONSE_TIMEOUT_MS || "8000"),
   10
 );
-const CHAT_INTENT_TIMEOUT_MS = Number.parseInt(
-  String(process.env.GOOGLE_CHAT_INTENT_TIMEOUT_MS || "1800"),
-  10
-);
-const CHAT_INTENT_MODEL =
-  process.env.GOOGLE_CHAT_INTENT_MODEL ||
-  process.env.AGENT_CAPABILITY_PITCH_MODEL ||
-  "openai/gpt-5.4-nano";
 const CHAT_MEDIA_DOWNLOAD_TIMEOUT_MS = Number.parseInt(
   String(process.env.GOOGLE_CHAT_MEDIA_DOWNLOAD_TIMEOUT_MS || "6000"),
   10
@@ -68,7 +58,6 @@ const CHAT_BRAIN_DUMP_RAG_ENABLED = (() => {
     .toLowerCase();
   return !["0", "false", "off", "no"].includes(normalized);
 })();
-const intentGateway = createPreferredGateway();
 
 type GoogleChatUser = {
   email?: string;
@@ -837,17 +826,6 @@ function parseSlashCommand(input: string): ChatCommand {
   return { kind: "message", text };
 }
 
-function normalizeModelJsonText(value: string): string {
-  const text = normalizeWhitespace(value);
-  if (!text) return "";
-  const firstBrace = text.indexOf("{");
-  const lastBrace = text.lastIndexOf("}");
-  if (firstBrace >= 0 && lastBrace > firstBrace) {
-    return text.slice(firstBrace, lastBrace + 1);
-  }
-  return text;
-}
-
 function fallbackIntentHeuristic(params: {
   text: string;
   hasState: boolean;
@@ -898,73 +876,6 @@ function fallbackIntentHeuristic(params: {
   return { kind: "message", text };
 }
 
-async function classifyIntentWithLlm(params: {
-  text: string;
-  hasState: boolean;
-  hasLastQuestion: boolean;
-  lastQuestion: string;
-  hasAttachmentText: boolean;
-}): Promise<ChatCommand | null> {
-  const trimmed = normalizeWhitespace(params.text);
-  if (!trimmed && !params.hasAttachmentText) return null;
-  if (trimmed.startsWith("/")) return null;
-
-  const system = [
-    "You classify user intent for a Google Chat pitch assistant.",
-    "Return strict JSON only with shape: {\"intent\":\"help|reset|feedback|finalize|brain_dump|message|smalltalk\",\"feedback\":\"optional\"}.",
-    "Use brain_dump when this starts/substantively defines an idea to build.",
-    "Choose feedback when the user asks for edits/revisions to the pitch.",
-    "Choose finalize when the user asks for full 3-pager generation or completion.",
-    "Choose reset when user asks to clear/start over.",
-    "Choose smalltalk for greeting/chit-chat that should not start a pitch session.",
-    "Choose help when user asks usage/how-to.",
-    "Otherwise choose message.",
-    "Never include markdown.",
-  ].join("\n");
-
-  const prompt = [
-    `hasState: ${params.hasState ? "yes" : "no"}`,
-    `hasLastQuestion: ${params.hasLastQuestion ? "yes" : "no"}`,
-    `lastQuestion: ${normalizeWhitespace(params.lastQuestion) || "(none)"}`,
-    `hasAttachmentText: ${params.hasAttachmentText ? "yes" : "no"}`,
-    "User message:",
-    trimmed || "(none)",
-  ].join("\n");
-
-  try {
-    const timed = await withTimeout(
-      generateText({
-        model: intentGateway.languageModel(CHAT_INTENT_MODEL),
-        temperature: 0,
-        maxOutputTokens: 120,
-        system,
-        prompt,
-      }),
-      Number.isFinite(CHAT_INTENT_TIMEOUT_MS) && CHAT_INTENT_TIMEOUT_MS >= 300
-        ? CHAT_INTENT_TIMEOUT_MS
-        : 1800
-    );
-    if (timed.timedOut) return null;
-
-    const payload = JSON.parse(normalizeModelJsonText(timed.value.text || "")) as {
-      intent?: unknown;
-      feedback?: unknown;
-    };
-    const intent = normalizeWhitespace(payload.intent).toLowerCase();
-    const feedback = normalizeWhitespace(payload.feedback);
-    if (intent === "help") return { kind: "help" };
-    if (intent === "reset") return { kind: "reset" };
-    if (intent === "finalize") return { kind: "finalize", feedback };
-    if (intent === "feedback") return { kind: "feedback", feedback: feedback || trimmed };
-    if (intent === "smalltalk") return { kind: "smalltalk", text: trimmed };
-    if (intent === "brain_dump") return { kind: "brainDump", text: trimmed };
-    if (intent === "message") return { kind: "message", text: trimmed };
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 async function resolveCommandIntent(params: {
   text: string;
   hasState: boolean;
@@ -984,29 +895,51 @@ async function resolveCommandIntent(params: {
   }
   if (normalized.startsWith("/")) return slash;
 
-  const ambiguity = await inferAmbiguousReplyContext({
-    message: normalized,
-    lastQuestion: params.lastQuestion,
+  const inferred = await resolveSharedAgentIntent({
+    agentName: "Pitch Agent",
     modeHint: "pitch_builder",
+    message: normalized,
+    allowedIntents: ["help", "reset", "feedback", "finalize", "brain_dump", "message", "smalltalk"],
+    defaultIntent: "message",
+    context: {
+      hasState: params.hasState,
+      hasLastQuestion: params.hasLastQuestion,
+      lastQuestion: params.lastQuestion,
+      hasAttachmentText: params.hasAttachmentText,
+    },
+    intentGuidance: [
+      "Choose brain_dump when this starts/substantively defines an idea to build.",
+      "Choose feedback when user asks for edits or revisions to an existing pitch.",
+      "Choose finalize when user asks for full 3-pager generation/completion.",
+      "Choose reset when user asks to clear or start over.",
+      "Choose smalltalk for greetings/chit-chat that should not start pitch work.",
+      "Choose help when user asks usage/how-to/commands.",
+      "Otherwise choose message.",
+    ],
   });
-  if (
-    params.hasState &&
-    params.hasLastQuestion &&
-    !params.hasAttachmentText &&
-    ambiguity.contextApplied
-  ) {
-    return { kind: "message", text: ambiguity.interpretedMessage };
+  if (inferred.ambiguityApplied) {
+    return { kind: "message", text: inferred.transformedMessage };
   }
 
-  const intentText =
-    params.hasState && params.hasLastQuestion && ambiguity.isAmbiguousShortReply
-      ? ambiguity.interpretedMessage
-      : normalized;
+  const intent = inferred.intent;
+  const intentText = inferred.transformedMessage || normalized;
+  const llmIntent: ChatCommand | null =
+    intent === "help"
+      ? { kind: "help" }
+      : intent === "reset"
+        ? { kind: "reset" }
+        : intent === "feedback"
+          ? { kind: "feedback", feedback: intentText }
+          : intent === "finalize"
+            ? { kind: "finalize", feedback: "" }
+            : intent === "smalltalk"
+              ? { kind: "smalltalk", text: intentText }
+              : intent === "brain_dump"
+                ? { kind: "brainDump", text: intentText }
+                : intent === "message"
+                  ? { kind: "message", text: intentText }
+                  : null;
 
-  const llmIntent = await classifyIntentWithLlm({
-    ...params,
-    text: intentText,
-  });
   if (llmIntent) {
     if (llmIntent.kind === "message" && !params.hasState) {
       return params.hasAttachmentText ? { kind: "brainDump", text: normalized } : llmIntent;

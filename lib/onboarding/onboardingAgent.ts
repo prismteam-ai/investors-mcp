@@ -91,6 +91,7 @@ type ProbabilisticOnboardingInterpretation = {
   profileUpdates: Partial<OnboardingCandidateProfile>;
   requestedSystems: OnboardingSystem[];
   useAllEnabledSystems: boolean;
+  startOnboarding: boolean;
 };
 
 const onboardingGateway = createPreferredGateway();
@@ -263,6 +264,9 @@ function sanitizeProbabilisticInterpretation(params: {
   const useAllEnabledSystems =
     source.useAllEnabledSystems === true ||
     normalizeWhitespace(source.useAllEnabledSystems).toLowerCase() === "true";
+  const startOnboarding =
+    source.startOnboarding === true ||
+    normalizeWhitespace(source.startOnboarding).toLowerCase() === "true";
   const profileUpdates: Partial<OnboardingCandidateProfile> = {
     fullName: normalizeWhitespace(profileRecord.fullName),
     personalEmail: normalizeEmail(profileRecord.personalEmail),
@@ -286,6 +290,7 @@ function sanitizeProbabilisticInterpretation(params: {
       params.enabledSystems.includes(system)
     ),
     useAllEnabledSystems,
+    startOnboarding,
   };
 }
 
@@ -296,7 +301,12 @@ async function inferProbabilisticInterpretation(params: {
 }): Promise<ProbabilisticOnboardingInterpretation> {
   const message = normalizeWhitespace(params.message);
   if (!message) {
-    return { profileUpdates: {}, requestedSystems: [], useAllEnabledSystems: false };
+    return {
+      profileUpdates: {},
+      requestedSystems: [],
+      useAllEnabledSystems: false,
+      startOnboarding: false,
+    };
   }
   try {
     const prompt = [
@@ -314,13 +324,15 @@ async function inferProbabilisticInterpretation(params: {
       '    "location": "string"',
       "  },",
       '  "requestedSystems": ["google_workspace|asana|deel"],',
-      '  "useAllEnabledSystems": false',
+      '  "useAllEnabledSystems": false,',
+      '  "startOnboarding": false',
       "}",
       "",
       "Rules:",
       "1) Do not invent details not present in the message or immediate context.",
       "2) If message means all systems in context, set useAllEnabledSystems=true.",
       "3) requestedSystems should only include systems explicitly requested or clearly implied.",
+      "4) Set startOnboarding=true when user intent is to onboard a new candidate/hire, even if details are missing.",
       "",
       `Enabled systems: ${params.enabledSystems.join(", ") || "(none)"}`,
       "Current state:",
@@ -353,11 +365,21 @@ async function inferProbabilisticInterpretation(params: {
     });
     const result = await Promise.race([modelPromise, timeoutPromise]);
     if (!result || typeof result !== "object" || !("text" in result)) {
-      return { profileUpdates: {}, requestedSystems: [], useAllEnabledSystems: false };
+      return {
+        profileUpdates: {},
+        requestedSystems: [],
+        useAllEnabledSystems: false,
+        startOnboarding: false,
+      };
     }
     const jsonText = extractJsonObject(String(result.text || ""));
     if (!jsonText) {
-      return { profileUpdates: {}, requestedSystems: [], useAllEnabledSystems: false };
+      return {
+        profileUpdates: {},
+        requestedSystems: [],
+        useAllEnabledSystems: false,
+        startOnboarding: false,
+      };
     }
     const parsed = JSON.parse(jsonText);
     return sanitizeProbabilisticInterpretation({
@@ -365,7 +387,12 @@ async function inferProbabilisticInterpretation(params: {
       enabledSystems: params.enabledSystems,
     });
   } catch {
-    return { profileUpdates: {}, requestedSystems: [], useAllEnabledSystems: false };
+    return {
+      profileUpdates: {},
+      requestedSystems: [],
+      useAllEnabledSystems: false,
+      startOnboarding: false,
+    };
   }
 }
 
@@ -708,6 +735,13 @@ export async function runOnboardingAgent(
       if (
         ambiguousInterpretation.useAllFromLastQuestion ||
         probabilisticInterpretation.useAllEnabledSystems
+      ) {
+        inferredSystems = [...enabledSystems];
+      }
+      if (
+        probabilisticInterpretation.startOnboarding &&
+        state.requestedSystems.length === 0 &&
+        inferredSystems.length === 0
       ) {
         inferredSystems = [...enabledSystems];
       }

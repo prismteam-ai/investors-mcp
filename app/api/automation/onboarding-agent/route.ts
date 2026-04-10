@@ -284,9 +284,14 @@ export async function GET(req: Request): Promise<Response> {
         ],
         perAgent: [
           {
+            title: "Use shared LLM intent template in the agent route",
+            details:
+              "For every new chat agent route, resolve user intent with lib/google-chat/agentRouteTemplate.ts (resolveSharedAgentIntent) so free-form prompts are interpreted probabilistically and consistently across agents.",
+          },
+          {
             title: "Create a dedicated GCP project via IaC",
             details:
-              "Run infra/terraform/agent-project-bootstrap to create a new project for each additional agent (Pitch, Onboarding, Recruiting, etc.) before provisioning that agent's resources.",
+              "Run infra/terraform/agent-project-bootstrap to create a new project for each additional agent (Pitch, Onboarding, Recruiting, etc.) before provisioning that agent's resources. Set project_admin_members so human operators can immediately access the new project in Cloud Console.",
           },
           {
             title: "Provision agent-specific resources via Terraform",
