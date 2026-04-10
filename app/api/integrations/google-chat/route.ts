@@ -648,6 +648,13 @@ async function createGoogleDocForPitch(params: {
       process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_SHARE_EMAIL ||
       "sean@elephant.xyz"
   );
+  const requesterEmail = normalizeEmail(params.shareWithEmail || "");
+  const folderShareTargets = Array.from(
+    new Set([
+      ...impersonatedFolderShareEmails,
+      ...(looksLikeEmailAddress(requesterEmail) ? [requesterEmail] : []),
+    ])
+  );
   let documentId = "";
   let documentUrl = "";
   let activeToken = "";
@@ -753,7 +760,7 @@ async function createGoogleDocForPitch(params: {
         }));
       if (impersonatedParentFolderId) {
         const failedShares: string[] = [];
-        for (const folderShareEmail of impersonatedFolderShareEmails) {
+        for (const folderShareEmail of folderShareTargets) {
           const shared = await ensureDriveFolderSharedWithEmail({
             token: impersonatedToken,
             folderId: impersonatedParentFolderId,
