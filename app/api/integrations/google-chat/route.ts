@@ -1,5 +1,6 @@
 import { createSign } from "node:crypto";
 import mammoth from "mammoth";
+import { generateText } from "ai";
 import {
   type JsonObject,
   loadAutomationSettingsFromDb,
@@ -23,6 +24,7 @@ import {
 } from "@/lib/google-chat/smalltalk";
 import { CHAT_RESPONSE_EMOJIS } from "@/lib/google-chat/responseStyle";
 import { resolveSharedAgentIntent } from "@/lib/google-chat/agentRouteTemplate";
+import { createPreferredGateway } from "@/lib/ai/gateway";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -58,6 +60,13 @@ const CHAT_BRAIN_DUMP_RAG_ENABLED = (() => {
     .toLowerCase();
   return !["0", "false", "off", "no"].includes(normalized);
 })();
+const commentApplyGateway = createPreferredGateway();
+const GOOGLE_CHAT_COMMENT_APPLY_MODEL =
+  process.env.GOOGLE_CHAT_COMMENT_APPLY_MODEL || "openai/gpt-5.4-nano";
+const GOOGLE_CHAT_COMMENT_APPLY_TIMEOUT_MS = Number.parseInt(
+  String(process.env.GOOGLE_CHAT_COMMENT_APPLY_TIMEOUT_MS || "3500"),
+  10
+);
 
 type GoogleChatUser = {
   email?: string;
@@ -2233,7 +2242,7 @@ function buildReviewApprovalCards(summary: {
   comments: ReviewedDocComment[];
 }): unknown[] {
   if (!summary.comments.length || !summary.docUrl) return [];
-  const topComments = summary.comments.slice(0, 5);
+  const topComments = summary.comments.slice(0, 4);
   const buttons: Array<Record<string, unknown>> = topComments.map((comment, index) => ({
     text: `Approve #${index + 1}`,
     onClick: {
@@ -2309,16 +2318,58 @@ function inferReplacementFromComment(comment: ReviewedDocComment): { oldText: st
     const oldText = normalizeWhitespace(insteadOfMatch[2]);
     if (oldText && newText && oldText !== newText) return { oldText, newText };
   }
-  if (quoted && focus && quoted !== focus && focus.length <= 200) {
-    return { oldText: quoted, newText: focus };
-  }
   return null;
+}
+
+async function rewriteQuotedTextFromComment(params: {
+  docTitle: string;
+  quotedText: string;
+  commentInstruction: string;
+}): Promise<string> {
+  const quotedText = normalizeWhitespace(params.quotedText);
+  const commentInstruction = normalizeWhitespace(params.commentInstruction);
+  if (!quotedText || !commentInstruction) return "";
+
+  const prompt = [
+    "You are editing a document passage based on reviewer feedback.",
+    "Return ONLY the revised passage text, with no quotes and no explanation.",
+    "Do not copy the instruction as-is into the passage.",
+    "Keep the same language and style as the original passage.",
+    "If the instruction asks for more detail, expand with concrete specifics while preserving intent.",
+    "",
+    `Document title: ${normalizeWhitespace(params.docTitle) || "Untitled"}`,
+    `Original passage: ${quotedText}`,
+    `Reviewer comment: ${commentInstruction}`,
+  ].join("\n");
+
+  try {
+    const rewritePromise = generateText({
+      model: commentApplyGateway.languageModel(GOOGLE_CHAT_COMMENT_APPLY_MODEL),
+      prompt,
+      temperature: 0.2,
+      maxOutputTokens: 400,
+    });
+    const timeoutMs =
+      Number.isFinite(GOOGLE_CHAT_COMMENT_APPLY_TIMEOUT_MS) &&
+      GOOGLE_CHAT_COMMENT_APPLY_TIMEOUT_MS >= 1200
+        ? GOOGLE_CHAT_COMMENT_APPLY_TIMEOUT_MS
+        : 3500;
+    const timed = await withTimeout(rewritePromise, timeoutMs);
+    if (timed.timedOut) return "";
+    const rewritten = normalizeWhitespace(timed.value.text);
+    if (!rewritten || rewritten.toLowerCase() === quotedText.toLowerCase()) return "";
+    if (rewritten.length < Math.min(12, Math.max(4, quotedText.length / 3))) return "";
+    return rewritten;
+  } catch {
+    return "";
+  }
 }
 
 async function applyApprovedCommentsToDoc(params: {
   docUrl: string;
   selectionText: string;
   availableComments: ReviewedDocComment[];
+  docTitle: string;
 }): Promise<{ text: string; resolvedIds: string[] }> {
   const docId = extractGoogleDocId(params.docUrl);
   if (!docId) {
@@ -2385,7 +2436,20 @@ async function applyApprovedCommentsToDoc(params: {
   const resolvedIds: string[] = [];
   for (let index = 0; index < chosen.length; index += 1) {
     const comment = chosen[index];
-    const replacement = inferReplacementFromComment(comment);
+    let replacement = inferReplacementFromComment(comment);
+    if (!replacement && comment.quoted && comment.focus) {
+      const rewritten = await rewriteQuotedTextFromComment({
+        docTitle: params.docTitle,
+        quotedText: comment.quoted,
+        commentInstruction: comment.focus,
+      });
+      if (rewritten) {
+        replacement = {
+          oldText: normalizeWhitespace(comment.quoted),
+          newText: rewritten,
+        };
+      }
+    }
     let applied = false;
     if (replacement) {
       try {
@@ -3018,6 +3082,7 @@ export async function POST(req: Request): Promise<Response> {
       docUrl: reviewUrl,
       selectionText: approvalText,
       availableComments,
+      docTitle: reviewedDocTitle || "Google Doc",
     });
     const remainingComments = availableComments.filter(
       (row) => !approvalResult.resolvedIds.includes(row.commentId)
