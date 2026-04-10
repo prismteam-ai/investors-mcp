@@ -172,6 +172,10 @@ type GoogleChatPitchSession = {
   lastGeneratedDocUrl?: string;
   lastGeneratedDocId?: string;
   lastGeneratedDocTitle?: string;
+  pendingPitchBrainDump?: string;
+  pendingPitchRequestedAt?: string;
+  pendingDocReviewChoices?: RecentPitchDoc[];
+  pendingDocReviewAskedAt?: string;
 };
 
 type GoogleServiceAccountCredentials = {
@@ -507,7 +511,7 @@ async function findMyDriveFolderId(params: {
   token: string;
   folderName: string;
 }): Promise<string | null> {
-  const folderName = normalizeWhitespace(params.folderName) || "Eevee Pitch Docs";
+  const folderName = normalizeWhitespace(params.folderName) || "Pitch Docs";
   const escapedFolderName = folderName.replace(/'/g, "\\'");
   const query = `mimeType='application/vnd.google-apps.folder' and trashed=false and name='${escapedFolderName}'`;
   try {
@@ -543,7 +547,7 @@ async function findOrCreateMyDriveFolder(params: {
   token: string;
   folderName: string;
 }): Promise<string | null> {
-  const folderName = normalizeWhitespace(params.folderName) || "Eevee Pitch Docs";
+  const folderName = normalizeWhitespace(params.folderName) || "Pitch Docs";
   const existingFolderId = await findMyDriveFolderId({
     token: params.token,
     folderName,
@@ -690,7 +694,7 @@ async function createGoogleDocForPitch(params: {
   title: string;
   markdown: string;
   shareWithEmail?: string;
-}): Promise<{ url: string; warning?: string } | { error: string } | null> {
+}): Promise<{ url: string; folderUrl?: string; warning?: string } | { error: string } | null> {
   const docsScopes = [
     "https://www.googleapis.com/auth/documents",
     "https://www.googleapis.com/auth/drive",
@@ -722,7 +726,7 @@ async function createGoogleDocForPitch(params: {
     process.env.GOOGLE_CHAT_PITCH_DOCS_PARENT_FOLDER_ID || ""
   );
   const impersonatedFolderName = normalizeWhitespace(
-    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_NAME || "Eevee Pitch Docs"
+    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_NAME || "Pitch Docs"
   );
   const impersonatedFolderShareEmails = parseEmailList(
     process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_SHARE_EMAILS ||
@@ -739,6 +743,7 @@ async function createGoogleDocForPitch(params: {
   let documentId = "";
   let documentUrl = "";
   let activeToken = "";
+  let activeFolderId = "";
   let folderWarning = "";
   if (createInMyDrive && !impersonationSubject && !allowSharedDriveFallback) {
     return {
@@ -854,7 +859,7 @@ async function createGoogleDocForPitch(params: {
         }
         if (failedShares.length) {
           folderWarning =
-            "Created/used the Eevee pitch folder, but couldn't automatically share that folder with: " +
+            "Created/used the Pitch Docs folder, but couldn't automatically share that folder with: " +
             failedShares.join(", ");
         }
         createResult = await attemptCreateWithToken({
@@ -863,6 +868,7 @@ async function createGoogleDocForPitch(params: {
         });
         if (createResult.ok) {
           activeToken = impersonatedToken;
+          activeFolderId = impersonatedParentFolderId;
         }
       }
     }
@@ -874,6 +880,7 @@ async function createGoogleDocForPitch(params: {
       });
       if (createResult.ok) {
         activeToken = fallbackToken;
+        activeFolderId = docsParentFolderId || "";
       }
     }
 
@@ -895,7 +902,7 @@ async function createGoogleDocForPitch(params: {
       if (!allowSharedDriveFallback && createInMyDrive) {
         return {
           error:
-            "I couldn't create a Google Doc in the configured Eevee pitch folder. Shared-drive fallback is disabled; fix impersonated Drive folder access and try again.",
+            "I couldn't create a Google Doc in the configured Pitch Docs folder. Shared-drive fallback is disabled; fix impersonated Drive folder access and try again.",
         };
       }
       return {
@@ -980,8 +987,13 @@ async function createGoogleDocForPitch(params: {
     }
   }
 
+  const folderUrl = activeFolderId
+    ? `https://drive.google.com/drive/folders/${encodeURIComponent(activeFolderId)}`
+    : "";
+
   return {
     url: documentUrl || `https://docs.google.com/document/d/${documentId}/edit`,
+    folderUrl: folderUrl || undefined,
     warning: warning || undefined,
   };
 }
@@ -1332,6 +1344,12 @@ async function loadSession(sessionKey: string): Promise<GoogleChatPitchSession |
     lastGeneratedDocUrl: normalizeWhitespace(source.lastGeneratedDocUrl),
     lastGeneratedDocId: normalizeWhitespace(source.lastGeneratedDocId),
     lastGeneratedDocTitle: normalizeWhitespace(source.lastGeneratedDocTitle),
+    pendingPitchBrainDump: normalizeWhitespace(source.pendingPitchBrainDump),
+    pendingPitchRequestedAt: normalizeWhitespace(source.pendingPitchRequestedAt),
+    pendingDocReviewChoices: Array.isArray(source.pendingDocReviewChoices)
+      ? (source.pendingDocReviewChoices as RecentPitchDoc[])
+      : [],
+    pendingDocReviewAskedAt: normalizeWhitespace(source.pendingDocReviewAskedAt),
   };
 }
 
@@ -1358,6 +1376,10 @@ async function clearSession(sessionKey: string): Promise<void> {
     lastGeneratedDocUrl: "",
     lastGeneratedDocId: "",
     lastGeneratedDocTitle: "",
+    pendingPitchBrainDump: "",
+    pendingPitchRequestedAt: "",
+    pendingDocReviewChoices: [],
+    pendingDocReviewAskedAt: "",
     cleared: true,
   } as unknown as JsonObject);
 }
@@ -1365,6 +1387,7 @@ async function clearSession(sessionKey: string): Promise<void> {
 type ChatCommand =
   | { kind: "help" }
   | { kind: "reset" }
+  | { kind: "startPitch"; text: string }
   | { kind: "reviewDoc"; url: string }
   | { kind: "switchMode"; mode: "pitch_builder" | "capability_card" }
   | { kind: "feedback"; feedback: string }
@@ -1385,16 +1408,139 @@ function extractGoogleDocId(value: string): string {
   return normalizeWhitespace(match?.[1]);
 }
 
-function shouldReviewDocChanges(value: string): boolean {
+function shouldReviewDocumentComments(value: string): boolean {
   const normalized = normalizeWhitespace(value).toLowerCase();
   if (!normalized) return false;
-  const hasReviewSignal =
-    /\b(review|summari[sz]e|summary|recommended changes?|suggested changes?|comments?|feedback)\b/i.test(
+  const hasDocScope =
+    /docs\.google\.com\/document\/d\//i.test(normalized) ||
+    /\b(google\s*doc|document|doc|pitch)\b/i.test(normalized);
+  if (!hasDocScope) return false;
+  const hasCommentScope =
+    /\b(comment|comments|comment thread|comment threads|feedback|recommended changes?|suggested changes?|suggestions?)\b/i.test(
       normalized
     );
-  if (!hasReviewSignal) return false;
-  if (/docs\.google\.com\/document\/d\//i.test(normalized)) return true;
-  return /\b(document|doc|pitch)\b/i.test(normalized);
+  if (hasCommentScope) return true;
+  return /\breview\s+(?:this|that|the|my)?\s*(?:google\s*)?(?:doc|document|pitch)\b/i.test(normalized);
+}
+
+function shouldStartPitch(value: string): boolean {
+  const normalized = normalizeWhitespace(value).toLowerCase();
+  if (!normalized) return false;
+  if (
+    /\b(start over|reset|clear (this )?(session|thread)|new session|wipe (the )?state|forget (this|it))\b/i.test(
+      normalized
+    )
+  ) {
+    return false;
+  }
+  return /\b(start|begin|kick off|create|build|draft|generate)\b/i.test(normalized) &&
+    /\b(pitch|three[- ]?pager|3[- ]?pager)\b/i.test(normalized);
+}
+
+function shouldStartPitchInContext(params: {
+  text: string;
+  hasPendingPitchContext: boolean;
+  hasState: boolean;
+}): boolean {
+  const normalized = normalizeWhitespace(params.text).toLowerCase();
+  if (!normalized) return false;
+  if (shouldStartPitch(normalized)) return true;
+  if (params.hasState || !params.hasPendingPitchContext) return false;
+  if (
+    /\b(start over|reset|clear (this )?(session|thread)|new session|wipe (the )?state|forget (this|it))\b/i.test(
+      normalized
+    )
+  ) {
+    return false;
+  }
+  return (
+    /\b(go ahead|proceed|do it|kick off|get started|start now|begin now)\b/i.test(normalized) ||
+    /^(yes|yep|yeah|sure|ok|okay)[.!?,\s]*(let'?s\s+)?(start|begin|go ahead|proceed|do it)\b/i.test(
+      normalized
+    ) ||
+    /^(let'?s\s+)?(start|begin)\b/i.test(normalized)
+  );
+}
+
+function isLikelyDirectiveOnlyStartRequest(value: string): boolean {
+  const normalized = normalizeWhitespace(value).toLowerCase();
+  if (!normalized) return true;
+  const directivePatterns = [
+    /^(please\s+)?(can|could|would)\s+you\s+(start|begin|kick off|get started|proceed|go ahead)\b/i,
+    /^(please\s+)?(start|begin|kick off|get started|proceed|go ahead)\b/i,
+    /^(yes|yep|yeah|sure|ok|okay)[.!?,\s]*(let'?s\s+)?(start|begin|proceed|go ahead|do it)\b/i,
+  ];
+  if (!directivePatterns.some((pattern) => pattern.test(normalized))) return false;
+  return !/\b(for|about|on|with|using|focus|here|context|idea|market|customer|problem)\b/i.test(normalized);
+}
+
+function normalizeTitleKey(value: string): string {
+  return normalizeWhitespace(value).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function scoreDocTitleMatch(input: string, candidateTitle: string): number {
+  const inputKey = normalizeTitleKey(input);
+  const titleKey = normalizeTitleKey(candidateTitle);
+  if (!inputKey || !titleKey) return 0;
+  if (inputKey === titleKey) return 1;
+  if (titleKey.includes(inputKey) || inputKey.includes(titleKey)) return 0.92;
+
+  const inputTokens = new Set(inputKey.split(" ").filter((t) => t.length >= 3));
+  const titleTokens = new Set(titleKey.split(" ").filter((t) => t.length >= 3));
+  if (!inputTokens.size || !titleTokens.size) return 0;
+  let overlap = 0;
+  for (const token of inputTokens) {
+    if (titleTokens.has(token)) overlap += 1;
+  }
+  if (!overlap) return 0;
+  const jaccard = overlap / (inputTokens.size + titleTokens.size - overlap);
+  const coverage = overlap / Math.max(1, Math.min(inputTokens.size, titleTokens.size));
+  return Math.max(jaccard, coverage * 0.9);
+}
+
+function resolveDocChoiceFromUserReply(params: {
+  userReply: string;
+  choices: RecentPitchDoc[];
+}): RecentPitchDoc | null {
+  const text = normalizeWhitespace(params.userReply);
+  const choices = Array.isArray(params.choices) ? params.choices : [];
+  if (!text || !choices.length) return null;
+
+  const byUrlId = extractGoogleDocId(text);
+  if (byUrlId) {
+    const match = choices.find((doc) => doc.id === byUrlId);
+    if (match) return match;
+  }
+
+  const numberMatch = text.match(/(?:^|[^\d])(?:option|doc|document|#)?\s*(\d{1,2})(?:[^\d]|$)/i);
+  if (numberMatch) {
+    const index = Number.parseInt(numberMatch[1], 10) - 1;
+    if (index >= 0 && index < choices.length) return choices[index];
+  }
+  const ordinalMap: Array<[RegExp, number]> = [
+    [/\bfirst\b/i, 0],
+    [/\bsecond\b/i, 1],
+    [/\bthird\b/i, 2],
+    [/\bfourth\b/i, 3],
+    [/\bfifth\b/i, 4],
+  ];
+  for (const [pattern, index] of ordinalMap) {
+    if (pattern.test(text) && index < choices.length) return choices[index];
+  }
+
+  const scored = choices
+    .map((choice) => ({
+      choice,
+      score: scoreDocTitleMatch(text, choice.name),
+    }))
+    .sort((a, b) => b.score - a.score);
+  if (!scored.length) return null;
+  const best = scored[0];
+  const second = scored[1];
+  if (best.score >= 0.72 && (!second || best.score - second.score >= 0.08)) {
+    return best.choice;
+  }
+  return null;
 }
 
 function parseSlashCommand(input: string): ChatCommand {
@@ -1405,7 +1551,14 @@ function parseSlashCommand(input: string): ChatCommand {
 
   if (/^\/reset\b/i.test(text)) return { kind: "reset" };
 
-  const reviewMatch = text.match(/^\/review(?:[_ -]?doc|[_ -]?changes)?(?:\s+([\s\S]+))?$/i);
+  const startMatch = text.match(/^\/start(?:[_ -]?pitch)?(?:\s+([\s\S]+))?$/i);
+  if (startMatch) {
+    return { kind: "startPitch", text: normalizeWhitespace(startMatch[1] || "") };
+  }
+
+  const reviewMatch = text.match(
+    /^\/review(?:[_ -]?(?:doc|document|comments?|changes?))?(?:\s+([\s\S]+))?$/i
+  );
   if (reviewMatch) {
     const explicitUrl = extractGoogleDocUrl(normalizeWhitespace(reviewMatch[1] || ""));
     return { kind: "reviewDoc", url: explicitUrl || "" };
@@ -1436,8 +1589,12 @@ function parseNaturalLanguageCommand(input: string): ChatCommand | null {
   const text = normalizeWhitespace(input);
   if (!text) return null;
 
-  if (shouldReviewDocChanges(text)) {
+  if (shouldReviewDocumentComments(text)) {
     return { kind: "reviewDoc", url: extractGoogleDocUrl(text) };
+  }
+
+  if (shouldStartPitch(text)) {
+    return { kind: "startPitch", text };
   }
 
   if (/^(help|commands?|what can you do|how do i use(?: this| you)?|usage)$/i.test(text)) {
@@ -1485,6 +1642,7 @@ function fallbackIntentHeuristic(params: {
   text: string;
   hasState: boolean;
   hasAttachmentText: boolean;
+  hasPendingPitchContext: boolean;
 }): ChatCommand {
   const text = normalizeWhitespace(params.text);
   const normalized = text.toLowerCase();
@@ -1501,6 +1659,16 @@ function fallbackIntentHeuristic(params: {
       .test(normalized)
   ) {
     return { kind: "reset" };
+  }
+
+  if (
+    shouldStartPitchInContext({
+      text,
+      hasPendingPitchContext: params.hasPendingPitchContext,
+      hasState: params.hasState,
+    })
+  ) {
+    return { kind: "startPitch", text };
   }
 
   if (
@@ -1524,8 +1692,12 @@ function fallbackIntentHeuristic(params: {
     return { kind: "smalltalk", text };
   }
 
-  if (!params.hasState || params.hasAttachmentText) {
-    return { kind: "brainDump", text };
+  if (!params.hasState) {
+    return { kind: "message", text };
+  }
+
+  if (params.hasAttachmentText) {
+    return { kind: "message", text };
   }
 
   return { kind: "message", text };
@@ -1537,6 +1709,7 @@ async function resolveCommandIntent(params: {
   hasLastQuestion: boolean;
   lastQuestion: string;
   hasAttachmentText: boolean;
+  hasPendingPitchContext: boolean;
 }): Promise<ChatCommand> {
   const slash = parseSlashCommand(params.text);
   const normalized = normalizeWhitespace(params.text);
@@ -1544,14 +1717,23 @@ async function resolveCommandIntent(params: {
     if (params.hasAttachmentText) {
       return params.hasState
         ? { kind: "message", text: "" }
-        : { kind: "brainDump", text: "" };
+        : { kind: "message", text: "" };
     }
     return slash;
   }
   if (normalized.startsWith("/")) return slash;
 
-  if (shouldReviewDocChanges(normalized)) {
+  if (shouldReviewDocumentComments(normalized)) {
     return { kind: "reviewDoc", url: extractGoogleDocUrl(normalized) };
+  }
+  if (
+    shouldStartPitchInContext({
+      text: normalized,
+      hasPendingPitchContext: params.hasPendingPitchContext,
+      hasState: params.hasState,
+    })
+  ) {
+    return { kind: "startPitch", text: normalized };
   }
 
   const naturalLanguageCommand = parseNaturalLanguageCommand(normalized);
@@ -1564,6 +1746,7 @@ async function resolveCommandIntent(params: {
     allowedIntents: [
       "help",
       "reset",
+      "start_pitch",
       "review_doc",
       "feedback",
       "finalize",
@@ -1577,11 +1760,14 @@ async function resolveCommandIntent(params: {
       hasLastQuestion: params.hasLastQuestion,
       lastQuestion: params.lastQuestion,
       hasAttachmentText: params.hasAttachmentText,
+      hasPendingPitchContext: params.hasPendingPitchContext,
     },
     intentGuidance: [
       "Choose brain_dump when this starts/substantively defines an idea to build.",
       "Choose feedback when user asks for edits or revisions to an existing pitch.",
-      "Choose review_doc when user asks to review/summarize recommended changes or comments from a Google Doc link.",
+      "Choose review_doc when user asks to review or summarize Google Doc document comments/comment threads (not revision history).",
+      "Choose start_pitch when user explicitly asks to start/begin creating a pitch.",
+      "When a pending pitch context already exists, choose start_pitch if the user says go ahead/proceed/start now.",
       "Choose finalize when user asks for full 3-pager generation/completion.",
       "Choose reset when user asks to clear or start over.",
       "Choose smalltalk for greetings/chit-chat that should not start pitch work.",
@@ -1598,8 +1784,10 @@ async function resolveCommandIntent(params: {
   const llmIntent: ChatCommand | null =
     intent === "help"
       ? { kind: "help" }
-      : intent === "reset"
-        ? { kind: "reset" }
+        : intent === "reset"
+          ? { kind: "reset" }
+          : intent === "start_pitch"
+            ? { kind: "startPitch", text: intentText }
         : intent === "feedback"
           ? { kind: "feedback", feedback: intentText }
           : intent === "review_doc"
@@ -1616,10 +1804,13 @@ async function resolveCommandIntent(params: {
 
   if (llmIntent) {
     if (llmIntent.kind === "message" && !params.hasState) {
-      return params.hasAttachmentText ? { kind: "brainDump", text: normalized } : llmIntent;
+      return llmIntent;
     }
     if (llmIntent.kind === "smalltalk" && params.hasAttachmentText) {
-      return { kind: "brainDump", text: normalized };
+      return { kind: "message", text: normalized };
+    }
+    if (llmIntent.kind === "brainDump" && !params.hasState) {
+      return { kind: "message", text: intentText };
     }
     return llmIntent;
   }
@@ -1627,6 +1818,7 @@ async function resolveCommandIntent(params: {
     text: intentText,
     hasState: params.hasState,
     hasAttachmentText: params.hasAttachmentText,
+    hasPendingPitchContext: params.hasPendingPitchContext,
   });
 }
 
@@ -1641,21 +1833,23 @@ function buildHelpText(): string {
     "- Build a complete 3-pager pitch with positioning, capabilities, and commercial framing.",
     "- Apply feedback and revisions, then regenerate the pitch.",
     "- Create a Google Doc for the finalized pitch and share the link in chat.",
-    "- Review recommended changes from Google Doc comments and summarize them back in chat.",
+    "- Review Google Doc document comments/comment threads (not revision history) and summarize them back in chat.",
     "",
     "🧭 Natural language works (commands are optional):",
     buildSharedAgentHelpCharacteristicsBlock(),
-    "- Send plain text to continue the guided pitch conversation.",
+    "- Start whenever you're ready by saying things like 'start the pitch', 'begin drafting', or 'go ahead'.",
+    "- Send plain text to continue the guided pitch conversation once started.",
     "- Attach a brain-dump file (.txt, .md, .docx, .json, .csv, .log, .yaml, .xml).",
     "- Say things like 'finalize this now' or 'apply this feedback: ...'.",
-    "- Paste a Google Doc link and ask me to review/summarize recommended changes from comments.",
+    "- Paste a Google Doc link and ask me to review document comments or comment threads.",
+    "- Document review means comment threads only (not revision history).",
     "- Say 'reset and start over' to clear this thread's pitch session.",
     "",
     "⌨️ Slash commands (optional shortcuts):",
     "- `/feedback <changes>` to apply reviewer feedback and return an updated pitch.",
     "- `/finalize` to generate the full 3-pager from current state.",
     "- `/finalize <feedback>` to include reviewer feedback while finalizing.",
-    "- `/review-doc <google-doc-url>` to summarize recommended changes from doc comments.",
+    "- `/review-doc <google-doc-url>` (or `/review-comments <google-doc-url>`) to summarize document comments.",
     "- `/reset` to clear this thread's pitch session.",
   ].join("\n");
 }
@@ -1688,7 +1882,8 @@ async function summarizeRecommendedChangesForDoc(params: {
   const docId = extractGoogleDocId(params.url);
   if (!docId) {
     return {
-      text: "Please share a valid Google Doc link (format: https://docs.google.com/document/d/<DOC_ID>/...).",
+      text:
+        "Please share a valid Google Doc link so I can review document comments (format: https://docs.google.com/document/d/<DOC_ID>/...).",
     };
   }
 
@@ -1697,7 +1892,7 @@ async function summarizeRecommendedChangesForDoc(params: {
   if (!impersonationSubject || !impersonationCredentials) {
     return {
       text:
-        "I couldn't review doc comments because docs impersonation is not configured. Set GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT and GOOGLE_CHAT_DOCS_IMPERSONATION_SERVICE_ACCOUNT_JSON.",
+        "I couldn't review document comments because docs impersonation is not configured. Set GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT and GOOGLE_CHAT_DOCS_IMPERSONATION_SERVICE_ACCOUNT_JSON.",
     };
   }
 
@@ -1729,7 +1924,7 @@ async function summarizeRecommendedChangesForDoc(params: {
   if (!fileMetaResponse.ok) {
     const reason = normalizeWhitespace(fileMetaPayload.error?.message) || `HTTP ${fileMetaResponse.status}`;
     return {
-      text: `I couldn't open that Google Doc for review (${reason}).`,
+      text: `I couldn't open that Google Doc for document-comment review (${reason}).`,
     };
   }
 
@@ -1781,12 +1976,12 @@ async function summarizeRecommendedChangesForDoc(params: {
     normalizeWhitespace(fileMetaPayload.webViewLink) || `https://docs.google.com/document/d/${docId}/edit`;
   if (!comments.length) {
     return {
-      text: `I reviewed "${docName}". I don't see comment threads yet, so there are no recommended changes to summarize.\n\nDoc: ${docUrl}`,
+      text: `I reviewed document comments in "${docName}". I don't see comment threads yet, so there are no document comments to summarize.\n\nDoc: ${docUrl}`,
     };
   }
   if (!normalizedThreads.length) {
     return {
-      text: `I reviewed "${docName}". There are comment threads, but none contained readable text to summarize.\n\nDoc: ${docUrl}`,
+      text: `I reviewed document comments in "${docName}". There are comment threads, but none contained readable text to summarize.\n\nDoc: ${docUrl}`,
     };
   }
 
@@ -1796,21 +1991,22 @@ async function summarizeRecommendedChangesForDoc(params: {
   });
 
   const header = unresolved.length
-    ? `I reviewed "${docName}" and found ${unresolved.length} unresolved recommended-change thread(s) (out of ${comments.length} total).`
-    : `I reviewed "${docName}" and summarized ${comments.length} comment thread(s).`;
+    ? `I reviewed document comments in "${docName}" and found ${unresolved.length} unresolved comment thread(s) (out of ${comments.length} total).`
+    : `I reviewed document comments in "${docName}" and summarized ${comments.length} comment thread(s).`;
 
   return {
     text: truncateText(`${header}\n\n${summaryLines.join("\n")}\n\nDoc: ${docUrl}`, 12000),
   };
 }
 
-async function buildDocReviewSelectionPrompt(): Promise<{ text: string }> {
+async function buildDocReviewSelectionPrompt(): Promise<{ text: string; choices: RecentPitchDoc[] }> {
   const impersonationSubject = normalizeEmail(process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT || "");
   const impersonationCredentials = getGoogleDocsImpersonationCredentials();
   if (!impersonationSubject || !impersonationCredentials) {
     return {
       text:
-        "Tell me which Google Doc to review by sharing its link. I couldn't load recent-doc suggestions because docs impersonation is not configured.",
+        "Tell me which Google Doc comments to review by sharing its link. I couldn't load recent-doc suggestions because docs impersonation is not configured.",
+      choices: [],
     };
   }
 
@@ -1824,12 +2020,13 @@ async function buildDocReviewSelectionPrompt(): Promise<{ text: string }> {
   if (!token) {
     return {
       text:
-        "Tell me which Google Doc to review by sharing its link. I couldn't acquire a Google access token to fetch recent docs.",
+        "Tell me which Google Doc comments to review by sharing its link. I couldn't acquire a Google access token to fetch recent docs.",
+      choices: [],
     };
   }
 
   const folderName = normalizeWhitespace(
-    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_NAME || "Eevee Pitch Docs"
+    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_NAME || "Pitch Docs"
   );
   const folderId =
     normalizeWhitespace(process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_PARENT_FOLDER_ID || "") ||
@@ -1840,7 +2037,8 @@ async function buildDocReviewSelectionPrompt(): Promise<{ text: string }> {
   if (!folderId) {
     return {
       text:
-        "I couldn't find the Eevee pitch folder yet. Share the Google Doc link you want reviewed, and I will summarize the comment changes.",
+        "I couldn't find the Pitch Docs folder yet. Share the Google Doc link whose comments you want reviewed, and I will summarize the document comments.",
+      choices: [],
     };
   }
 
@@ -1852,7 +2050,8 @@ async function buildDocReviewSelectionPrompt(): Promise<{ text: string }> {
   if (!recentDocs.length) {
     return {
       text:
-        "I couldn't find recent docs in the Eevee pitch folder yet. Share the Google Doc link you want reviewed.",
+        "I couldn't find recent docs in the Pitch Docs folder yet. Share the Google Doc link whose comments you want reviewed.",
+      choices: [],
     };
   }
 
@@ -1863,9 +2062,10 @@ async function buildDocReviewSelectionPrompt(): Promise<{ text: string }> {
   });
   return {
     text:
-      "Which Google Doc should I review? Here are the most recent docs in the Eevee pitch folder:\n\n" +
+      "Which Google Doc comments should I review? Here are the most recent docs in the Pitch Docs folder:\n\n" +
       suggestions.join("\n\n") +
-      "\n\nReply with the link of the doc you want reviewed.",
+      "\n\nReply with the number, title, or link of the doc whose comments you want reviewed.",
+    choices: recentDocs,
   };
 }
 
@@ -2065,6 +2265,7 @@ function isSummoned(params: {
   commandKind:
     | "help"
     | "reset"
+    | "startPitch"
     | "reviewDoc"
     | "switchMode"
     | "feedback"
@@ -2078,6 +2279,7 @@ function isSummoned(params: {
   if (isDirectMessageSpace(payload)) return true;
   if (isWorkspaceAddon && eventType === "MESSAGE" && !payload.space) return true;
   if (commandKind === "help" || commandKind === "reset" || commandKind === "switchMode") return true;
+  if (commandKind === "startPitch") return true;
   if (commandKind === "reviewDoc") return true;
   if (eventType === "APP_COMMAND" || eventType === "CARD_CLICKED") return true;
   const annotations = Array.isArray(payload.message?.annotations)
@@ -2187,13 +2389,30 @@ export async function POST(req: Request): Promise<Response> {
   const existingSession = (await loadSession(sessionKey)) || null;
   effectiveReplyThreadName =
     replyThreadName || normalizeThreadResourceName(existingSession?.threadName) || undefined;
-  const command = await resolveCommandIntent({
+  let command = await resolveCommandIntent({
     text: messageText,
     hasState: Boolean(existingSession?.state),
     hasLastQuestion: Boolean(existingSession?.lastQuestion),
     lastQuestion: existingSession?.lastQuestion || "",
     hasAttachmentText: Boolean(attachmentExtraction.text),
+    hasPendingPitchContext: Boolean(normalizeWhitespace(existingSession?.pendingPitchBrainDump)),
   });
+
+  if (
+    existingSession?.pendingDocReviewChoices?.length &&
+    (command.kind === "message" || command.kind === "reviewDoc")
+  ) {
+    const selectedDoc = resolveDocChoiceFromUserReply({
+      userReply: messageText,
+      choices: existingSession.pendingDocReviewChoices,
+    });
+    if (selectedDoc) {
+      command = {
+        kind: "reviewDoc",
+        url: selectedDoc.url,
+      };
+    }
+  }
 
   if (command.kind === "help") {
     const attachmentNote = attachmentExtraction.warnings.length
@@ -2221,15 +2440,76 @@ export async function POST(req: Request): Promise<Response> {
     }
     if (!reviewUrl) {
       const selectionPrompt = await buildDocReviewSelectionPrompt();
+      const nowIso = new Date().toISOString();
+      const nextSession: GoogleChatPitchSession = {
+        version: 1,
+        sessionKey,
+        updatedAt: nowIso,
+        createdAt: existingSession?.createdAt || nowIso,
+        spaceName,
+        threadName: effectiveReplyThreadName || sessionThreadName,
+        lastActorEmail: senderEmail,
+        turnCount: (existingSession?.turnCount || 0) + 1,
+        state: existingSession?.state || null,
+        lastQuestion: existingSession?.lastQuestion || "",
+        lastSummary: existingSession?.lastSummary || "",
+        lastPromptPolicyRevision: existingSession?.lastPromptPolicyRevision || 0,
+        lastGeneratedDocUrl: normalizeWhitespace(existingSession?.lastGeneratedDocUrl),
+        lastGeneratedDocId: normalizeWhitespace(existingSession?.lastGeneratedDocId),
+        lastGeneratedDocTitle: normalizeWhitespace(existingSession?.lastGeneratedDocTitle),
+        pendingPitchBrainDump: normalizeWhitespace(existingSession?.pendingPitchBrainDump),
+        pendingPitchRequestedAt: normalizeWhitespace(existingSession?.pendingPitchRequestedAt),
+        pendingDocReviewChoices: selectionPrompt.choices,
+        pendingDocReviewAskedAt: selectionPrompt.choices.length ? nowIso : "",
+      };
+      await saveSession(nextSession);
       return await respondWithFinalText(selectionPrompt.text);
     }
     const summary = await summarizeRecommendedChangesForDoc({
       url: reviewUrl,
     });
+    if (existingSession?.pendingDocReviewChoices?.length) {
+      const nowIso = new Date().toISOString();
+      const nextSession: GoogleChatPitchSession = {
+        version: 1,
+        sessionKey,
+        updatedAt: nowIso,
+        createdAt: existingSession?.createdAt || nowIso,
+        spaceName,
+        threadName: effectiveReplyThreadName || sessionThreadName,
+        lastActorEmail: senderEmail,
+        turnCount: (existingSession?.turnCount || 0) + 1,
+        state: existingSession?.state || null,
+        lastQuestion: existingSession?.lastQuestion || "",
+        lastSummary: existingSession?.lastSummary || "",
+        lastPromptPolicyRevision: existingSession?.lastPromptPolicyRevision || 0,
+        lastGeneratedDocUrl: normalizeWhitespace(existingSession?.lastGeneratedDocUrl),
+        lastGeneratedDocId: normalizeWhitespace(existingSession?.lastGeneratedDocId),
+        lastGeneratedDocTitle: normalizeWhitespace(existingSession?.lastGeneratedDocTitle),
+        pendingPitchBrainDump: normalizeWhitespace(existingSession?.pendingPitchBrainDump),
+        pendingPitchRequestedAt: normalizeWhitespace(existingSession?.pendingPitchRequestedAt),
+        pendingDocReviewChoices: [],
+        pendingDocReviewAskedAt: "",
+      };
+      await saveSession(nextSession);
+    }
     const preface = usedActiveThreadDoc
-      ? "No document link was provided, so I reviewed the latest doc created in this active thread.\n\n"
+      ? "No document link was provided, so I reviewed comments in the latest doc created in this active thread.\n\n"
       : "";
     return await respondWithFinalText(`${preface}${summary.text}`);
+  }
+
+  if (existingSession?.pendingDocReviewChoices?.length && command.kind === "message") {
+    const options = existingSession.pendingDocReviewChoices.map((doc, index) => {
+      const modified = normalizeWhitespace(doc.modifiedTime);
+      const modifiedLabel = modified ? ` (updated ${modified.slice(0, 10)})` : "";
+      return `${index + 1}. ${doc.name}${modifiedLabel}\n${doc.url}`;
+    });
+    const suggestionsText = options.length ? `\n\n${options.join("\n\n")}` : "";
+    return await respondWithFinalText(
+      "I couldn't confidently match that to one of the suggested docs yet. Reply with the number, title, or full link of the doc whose comments you want reviewed." +
+        suggestionsText
+    );
   }
 
   if (command.kind === "smalltalk") {
@@ -2245,6 +2525,44 @@ export async function POST(req: Request): Promise<Response> {
       ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
       : "";
     return await respondWithFinalText(`${base}${attachmentNote}`);
+  }
+
+  if (!existingSession?.state && (command.kind === "message" || command.kind === "brainDump")) {
+    const pendingText = mergeMessageAndAttachmentText(command.text, attachmentExtraction.text);
+    const nowIso = new Date().toISOString();
+    const nextSession: GoogleChatPitchSession = {
+      version: 1,
+      sessionKey,
+      updatedAt: nowIso,
+      createdAt: existingSession?.createdAt || nowIso,
+      spaceName,
+      threadName: effectiveReplyThreadName || sessionThreadName,
+      lastActorEmail: senderEmail,
+      turnCount: (existingSession?.turnCount || 0) + 1,
+      state: existingSession?.state || null,
+      lastQuestion: existingSession?.lastQuestion || "",
+      lastSummary: existingSession?.lastSummary || "",
+      lastPromptPolicyRevision: existingSession?.lastPromptPolicyRevision || 0,
+      lastGeneratedDocUrl: normalizeWhitespace(existingSession?.lastGeneratedDocUrl),
+      lastGeneratedDocId: normalizeWhitespace(existingSession?.lastGeneratedDocId),
+      lastGeneratedDocTitle: normalizeWhitespace(existingSession?.lastGeneratedDocTitle),
+      pendingPitchBrainDump: pendingText,
+      pendingPitchRequestedAt: pendingText ? nowIso : normalizeWhitespace(existingSession?.pendingPitchRequestedAt),
+      pendingDocReviewChoices: Array.isArray(existingSession?.pendingDocReviewChoices)
+        ? existingSession?.pendingDocReviewChoices || []
+        : [],
+      pendingDocReviewAskedAt: normalizeWhitespace(existingSession?.pendingDocReviewAskedAt),
+    };
+    await saveSession(nextSession);
+    return await respondWithFinalText(
+      "I captured your draft context. I won't start building the pitch until you ask.\n\nWhen you're ready, say something like \"start the pitch\", \"begin drafting\", or `/start`."
+    );
+  }
+
+  if (command.kind === "startPitch" && existingSession?.state) {
+    return await respondWithFinalText(
+      "A pitch session is already active in this thread. Share feedback or ask me to finalize."
+    );
   }
 
   let runtimeModelId = "";
@@ -2292,6 +2610,24 @@ export async function POST(req: Request): Promise<Response> {
       callInput.reviewerFeedback = finalizeFeedback;
       callInput.reviewerIdentity = senderIdentity;
     }
+  } else if (command.kind === "startPitch") {
+    callInput.action = "start";
+    const combinedStartText = mergeMessageAndAttachmentText(command.text, attachmentExtraction.text);
+    const pendingText = normalizeWhitespace(existingSession?.pendingPitchBrainDump);
+    const directiveOnly = isLikelyDirectiveOnlyStartRequest(combinedStartText);
+    const startText = pendingText
+      ? directiveOnly
+        ? pendingText
+        : mergeMessageAndAttachmentText(pendingText, combinedStartText)
+      : directiveOnly
+        ? ""
+        : combinedStartText;
+    if (!startText) {
+      return await respondWithFinalText(
+        "I can start as soon as you provide the pitch context. Share your idea first, then ask me to start."
+      );
+    }
+    callInput.brainDump = startText;
   } else {
     const hasState = Boolean(existingSession?.state);
     callInput.action = hasState ? "continue" : "start";
@@ -2393,6 +2729,10 @@ export async function POST(req: Request): Promise<Response> {
       lastGeneratedDocUrl: normalizeWhitespace(existingSession?.lastGeneratedDocUrl),
       lastGeneratedDocId: normalizeWhitespace(existingSession?.lastGeneratedDocId),
       lastGeneratedDocTitle: normalizeWhitespace(existingSession?.lastGeneratedDocTitle),
+      pendingPitchBrainDump: "",
+      pendingPitchRequestedAt: "",
+      pendingDocReviewChoices: [],
+      pendingDocReviewAskedAt: "",
     };
 
     let pitchDocNote = "";
@@ -2408,6 +2748,9 @@ export async function POST(req: Request): Promise<Response> {
       });
       if (doc && "url" in doc) {
         pitchDocNote = `\n\nGoogle Doc: ${doc.url}`;
+        if (doc.folderUrl) {
+          pitchDocNote += `\nPitch Docs Folder: ${doc.folderUrl}`;
+        }
         nextSession.lastGeneratedDocUrl = doc.url;
         nextSession.lastGeneratedDocId = extractGoogleDocId(doc.url);
         nextSession.lastGeneratedDocTitle = `${agentName} - Eevee Pitch - ${nowIso.slice(0, 10)}`;
