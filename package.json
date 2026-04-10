@@ -14,7 +14,8 @@
     "report:x-monitor-runs": "node scripts/report-x-monitor-runs.mjs",
     "migrate:monitor-admin-db": "tsx scripts/migrate-monitor-admin-to-postgres.ts",
     "sync:soofi-replies-db": "tsx scripts/sync-soofi-replies-to-postgres.ts",
-    "backfill:watched-authors-db": "tsx scripts/backfill-watched-authors-to-postgres.ts"
+    "backfill:watched-authors-db": "tsx scripts/backfill-watched-authors-to-postgres.ts",
+    "vercel:sync-onboarding-env": "node scripts/vercel/sync-onboarding-env.mjs"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^3.0.0",

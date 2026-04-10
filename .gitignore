@@ -51,3 +51,5 @@ terraform-deployer.json
 *.tfstate.*
 *.tfvars
 !.tfvars.example
+
+docs/onboarding/vercel-env.local

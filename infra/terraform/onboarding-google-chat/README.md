@@ -61,6 +61,17 @@ Use onboarding-specific env vars in your app deployment:
 - `ONBOARDING_DEEL_WEBHOOK_URL`
 - `ONBOARDING_DEEL_WEBHOOK_TOKEN`
 
+### Programmatic Vercel upload
+
+You can bulk-sync these vars to Vercel with:
+
+1. Copy `docs/onboarding/vercel-env.example` to `docs/onboarding/vercel-env.local` and fill values.
+2. Run:
+   - `node scripts/vercel/sync-onboarding-env.mjs --file docs/onboarding/vercel-env.local --env production`
+3. Optional:
+   - add `--env preview` and/or `--env development`
+   - add `--dry-run` to preview changes
+
 ## Manual steps still required
 
 Terraform cannot complete everything end-to-end for Google Workspace onboarding.
