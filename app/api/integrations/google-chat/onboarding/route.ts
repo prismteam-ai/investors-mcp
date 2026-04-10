@@ -260,6 +260,43 @@ function isDirectMessageSpace(payload: GoogleChatEvent): boolean {
   return false;
 }
 
+function resolveSessionIdentity(params: {
+  payload: GoogleChatEvent;
+  isWorkspaceAddon: boolean;
+  eventType: string;
+  senderEmail: string;
+}): {
+  spaceName: string;
+  sessionThreadName: string;
+  replyThreadName?: string;
+} {
+  const { payload, isWorkspaceAddon, eventType, senderEmail } = params;
+  const rawSpaceName = normalizeWhitespace(payload.space?.name);
+  const rawThreadName =
+    normalizeThreadResourceName(payload.message?.thread?.name) ||
+    normalizeThreadResourceName(payload.thread?.name);
+  const shouldUseDirectSession =
+    isDirectMessageSpace(payload) || (isWorkspaceAddon && eventType === "MESSAGE" && !rawSpaceName);
+
+  if (shouldUseDirectSession) {
+    const normalizedSender = normalizeEmail(senderEmail) || "unknown";
+    const key = `dm:${normalizedSender}`;
+    return {
+      spaceName: key,
+      sessionThreadName: key,
+      replyThreadName: rawThreadName || undefined,
+    };
+  }
+
+  const spaceName = rawSpaceName || "spaces/unknown";
+  const sessionThreadName = rawThreadName || `space:${spaceName}`;
+  return {
+    spaceName,
+    sessionThreadName,
+    replyThreadName: rawThreadName || undefined,
+  };
+}
+
 function isSummoned(payload: GoogleChatEvent): boolean {
   if (isDirectMessageSpace(payload)) return true;
   const annotations = Array.isArray(payload.message?.annotations)
@@ -435,14 +472,16 @@ export async function POST(req: Request): Promise<Response> {
 
   const eventType = inferEventType(payload);
   const senderEmail = selectSenderEmail(payload);
+  const { spaceName, sessionThreadName, replyThreadName } = resolveSessionIdentity({
+    payload,
+    isWorkspaceAddon,
+    eventType,
+    senderEmail,
+  });
   const rawMessage =
     normalizeWhitespace(payload.message?.argumentText) ||
     normalizeWhitespace(payload.message?.text);
   const messageText = stripGoogleChatMentions(rawMessage);
-  const replyThreadName =
-    normalizeThreadResourceName(payload.message?.thread?.name) ||
-    normalizeThreadResourceName(payload.thread?.name) ||
-    undefined;
 
   if (eventType === "ADDED_TO_SPACE") {
     return googleChatTextResponse(buildOnboardingHelpText(), {
@@ -455,9 +494,7 @@ export async function POST(req: Request): Promise<Response> {
     return responseJson(200, {});
   }
 
-  const spaceName = normalizeWhitespace(payload.space?.name) || "spaces/unknown";
-  const threadName = replyThreadName || normalizeWhitespace(payload.message?.name) || `space:${spaceName}`;
-  const sessionKey = toSessionKey(spaceName, threadName);
+  const sessionKey = toSessionKey(spaceName, sessionThreadName);
   const existingSession = (await loadSession(sessionKey)) || null;
   const resolvedIntent = await resolveOnboardingMessageIntent({
     messageText,
@@ -517,7 +554,7 @@ export async function POST(req: Request): Promise<Response> {
     updatedAt: nowIso,
     createdAt: existingSession?.createdAt || nowIso,
     spaceName,
-    threadName,
+    threadName: sessionThreadName,
     lastActorEmail: senderEmail,
     turnCount: (existingSession?.turnCount || 0) + 1,
     state: result.state,
@@ -541,7 +578,7 @@ export async function POST(req: Request): Promise<Response> {
         },
         sourceChannel: "google_chat_onboarding",
         sourceSpaceName: spaceName,
-        sourceThreadName: threadName,
+        sourceThreadName: sessionThreadName,
         sourceMessageName: normalizeWhitespace(payload.message?.name) || undefined,
         sourceSessionKey: sessionKey,
         submittedAt: nowIso,

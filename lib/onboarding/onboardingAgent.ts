@@ -137,12 +137,37 @@ function looksLikePersonName(value: string): boolean {
   const tokens = text.split(/\s+/).filter(Boolean);
   if (tokens.length < 2 || tokens.length > 4) return false;
   const blocked = new Set([
+    "a",
+    "an",
+    "and",
+    "asana",
+    "at",
+    "date",
+    "deel",
+    "email",
+    "for",
+    "from",
+    "google",
     "new",
     "employee",
     "candidate",
     "hire",
+    "in",
+    "location",
+    "manager",
+    "of",
+    "on",
+    "or",
+    "role",
     "person",
+    "start",
+    "systems",
+    "the",
+    "to",
     "user",
+    "via",
+    "with",
+    "workspace",
     "onboard",
     "onboarding",
     "unknown",
@@ -262,6 +287,59 @@ function parseExplicitField(message: string, labels: string[]): string {
     const value = normalizeWhitespace(match[1]);
     if (value) return value;
   }
+  return "";
+}
+
+function inferFullNameFromFreeformMessage(message: string): string {
+  const text = normalizeWhitespace(message);
+  if (!text) return "";
+
+  const normalizeCandidate = (value: string): string =>
+    normalizeWhitespace(
+      value
+        .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, " ")
+        .replace(
+          /\b(?:name|candidate|full name|candidate email|work email|personal email|email)\s*[:=-]?\s*/gi,
+          " "
+        )
+        .replace(/[|,;]+/g, " ")
+    );
+
+  const pickNameFromSegment = (segment: string): string => {
+    const normalized = normalizeCandidate(segment);
+    if (!normalized) return "";
+    if (looksLikePersonName(normalized)) return normalized;
+
+    const tokens = normalized
+      .split(/\s+/)
+      .map((token) => token.replace(/^[^A-Z'’-]+|[^A-Z'’-]+$/gi, ""))
+      .filter(Boolean);
+
+    for (let length = 4; length >= 2; length -= 1) {
+      for (let index = 0; index + length <= tokens.length; index += 1) {
+        const candidate = tokens.slice(index, index + length).join(" ");
+        if (looksLikePersonName(candidate)) {
+          return candidate;
+        }
+      }
+    }
+    return "";
+  };
+
+  const directName = pickNameFromSegment(text);
+  if (directName) return directName;
+
+  const emailMatch = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+  if (emailMatch && typeof emailMatch.index === "number") {
+    const beforeEmail = pickNameFromSegment(text.slice(0, emailMatch.index));
+    if (beforeEmail) return beforeEmail;
+
+    const afterEmail = pickNameFromSegment(
+      text.slice(emailMatch.index + emailMatch[0].length)
+    );
+    if (afterEmail) return afterEmail;
+  }
+
   return "";
 }
 
@@ -482,6 +560,10 @@ function profileUpdatesFromMessage(message: string): Partial<OnboardingCandidate
   const updates: Partial<OnboardingCandidateProfile> = {};
   const fullName = parseExplicitField(message, ["name", "candidate", "full name"]);
   if (fullName) updates.fullName = fullName;
+  if (!updates.fullName) {
+    const inferredFullName = inferFullNameFromFreeformMessage(message);
+    if (inferredFullName) updates.fullName = inferredFullName;
+  }
 
   const role = parseExplicitField(message, ["role", "title", "position"]);
   if (role) updates.role = role;
