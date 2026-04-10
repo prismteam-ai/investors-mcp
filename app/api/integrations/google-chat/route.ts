@@ -1278,12 +1278,34 @@ async function clearSession(sessionKey: string): Promise<void> {
 type ChatCommand =
   | { kind: "help" }
   | { kind: "reset" }
+  | { kind: "reviewDoc"; url: string }
   | { kind: "switchMode"; mode: "pitch_builder" | "capability_card" }
   | { kind: "feedback"; feedback: string }
   | { kind: "finalize"; feedback: string }
   | { kind: "brainDump"; text: string }
   | { kind: "message"; text: string }
   | { kind: "smalltalk"; text: string };
+
+function extractGoogleDocUrl(value: string): string {
+  const text = String(value || "");
+  const match = text.match(/https?:\/\/docs\.google\.com\/document\/d\/[A-Za-z0-9_-]+[^\s)>"']*/i);
+  return normalizeWhitespace(match?.[0]);
+}
+
+function extractGoogleDocId(value: string): string {
+  const text = normalizeWhitespace(value);
+  const match = text.match(/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]+)/i);
+  return normalizeWhitespace(match?.[1]);
+}
+
+function shouldReviewDocChanges(value: string): boolean {
+  const normalized = normalizeWhitespace(value).toLowerCase();
+  if (!normalized) return false;
+  if (!/docs\.google\.com\/document\/d\//i.test(normalized)) return false;
+  return /\b(review|summari[sz]e|summary|recommended changes?|suggested changes?|comments?|feedback)\b/i.test(
+    normalized
+  );
+}
 
 function parseSlashCommand(input: string): ChatCommand {
   const text = normalizeWhitespace(input);
@@ -1292,6 +1314,12 @@ function parseSlashCommand(input: string): ChatCommand {
   if (/^\/help\b/i.test(text)) return { kind: "help" };
 
   if (/^\/reset\b/i.test(text)) return { kind: "reset" };
+
+  const reviewMatch = text.match(/^\/review(?:[_ -]?doc|[_ -]?changes)?(?:\s+([\s\S]+))?$/i);
+  if (reviewMatch) {
+    const explicitUrl = extractGoogleDocUrl(normalizeWhitespace(reviewMatch[1] || ""));
+    return { kind: "reviewDoc", url: explicitUrl || "" };
+  }
 
   if (/^\/capability(?:[_ -]?definition|[_ -]?card)?\b/i.test(text)) {
     return { kind: "switchMode", mode: "capability_card" };
@@ -1317,6 +1345,10 @@ function parseSlashCommand(input: string): ChatCommand {
 function parseNaturalLanguageCommand(input: string): ChatCommand | null {
   const text = normalizeWhitespace(input);
   if (!text) return null;
+
+  if (shouldReviewDocChanges(text)) {
+    return { kind: "reviewDoc", url: extractGoogleDocUrl(text) };
+  }
 
   if (/^(help|commands?|what can you do|how do i use(?: this| you)?|usage)$/i.test(text)) {
     return { kind: "help" };
@@ -1428,6 +1460,10 @@ async function resolveCommandIntent(params: {
   }
   if (normalized.startsWith("/")) return slash;
 
+  if (shouldReviewDocChanges(normalized)) {
+    return { kind: "reviewDoc", url: extractGoogleDocUrl(normalized) };
+  }
+
   const naturalLanguageCommand = parseNaturalLanguageCommand(normalized);
   if (naturalLanguageCommand) return naturalLanguageCommand;
 
@@ -1515,8 +1551,153 @@ function buildHelpText(): string {
     "- `/feedback <changes>` to apply reviewer feedback and return an updated pitch.",
     "- `/finalize` to generate the full 3-pager from current state.",
     "- `/finalize <feedback>` to include reviewer feedback while finalizing.",
+    "- `/review-doc <google-doc-url>` to summarize recommended changes from doc comments.",
     "- `/reset` to clear this thread's pitch session.",
   ].join("\n");
+}
+
+type DriveCommentReply = {
+  content?: unknown;
+  action?: unknown;
+  author?: {
+    displayName?: unknown;
+  };
+  createdTime?: unknown;
+};
+
+type DriveCommentThread = {
+  content?: unknown;
+  resolved?: unknown;
+  author?: {
+    displayName?: unknown;
+  };
+  createdTime?: unknown;
+  quotedFileContent?: {
+    value?: unknown;
+  };
+  replies?: DriveCommentReply[];
+};
+
+async function summarizeRecommendedChangesForDoc(params: {
+  url: string;
+}): Promise<{ text: string }> {
+  const docId = extractGoogleDocId(params.url);
+  if (!docId) {
+    return {
+      text: "Please share a valid Google Doc link (format: https://docs.google.com/document/d/<DOC_ID>/...).",
+    };
+  }
+
+  const impersonationSubject = normalizeEmail(process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT || "");
+  const impersonationCredentials = getGoogleDocsImpersonationCredentials();
+  if (!impersonationSubject || !impersonationCredentials) {
+    return {
+      text:
+        "I couldn't review doc comments because docs impersonation is not configured. Set GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT and GOOGLE_CHAT_DOCS_IMPERSONATION_SERVICE_ACCOUNT_JSON.",
+    };
+  }
+
+  const token = await getGoogleAccessToken(
+    ["https://www.googleapis.com/auth/drive.readonly", "https://www.googleapis.com/auth/documents.readonly"],
+    {
+      credentials: impersonationCredentials,
+      subject: impersonationSubject,
+    }
+  );
+  if (!token) {
+    return {
+      text: "I couldn't acquire a Google access token to review document comments.",
+    };
+  }
+
+  const fileMetaResponse = await fetch(
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docId)}?fields=id,name,webViewLink`,
+    {
+      headers: { authorization: `Bearer ${token}` },
+      cache: "no-store",
+    }
+  );
+  const fileMetaPayload = (await fileMetaResponse.json().catch(() => ({}))) as {
+    name?: unknown;
+    webViewLink?: unknown;
+    error?: { message?: unknown };
+  };
+  if (!fileMetaResponse.ok) {
+    const reason = normalizeWhitespace(fileMetaPayload.error?.message) || `HTTP ${fileMetaResponse.status}`;
+    return {
+      text: `I couldn't open that Google Doc for review (${reason}).`,
+    };
+  }
+
+  const commentsResponse = await fetch(
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docId)}/comments?includeDeleted=false&pageSize=100&fields=comments(content,resolved,author(displayName),createdTime,quotedFileContent(value),replies(content,action,author(displayName),createdTime))`,
+    {
+      headers: { authorization: `Bearer ${token}` },
+      cache: "no-store",
+    }
+  );
+  const commentsPayload = (await commentsResponse.json().catch(() => ({}))) as {
+    comments?: DriveCommentThread[];
+    error?: { message?: unknown };
+  };
+  if (!commentsResponse.ok) {
+    const reason = normalizeWhitespace(commentsPayload.error?.message) || `HTTP ${commentsResponse.status}`;
+    return {
+      text: `I couldn't read comment threads for that doc (${reason}).`,
+    };
+  }
+
+  const comments = Array.isArray(commentsPayload.comments) ? commentsPayload.comments : [];
+  const unresolved = comments.filter((thread) => thread.resolved !== true);
+  const threadsToSummarize = unresolved.length ? unresolved : comments;
+  const normalizedThreads = threadsToSummarize
+    .map((thread) => {
+      const author = normalizeWhitespace(thread.author?.displayName) || "Unknown reviewer";
+      const quoted = normalizeWhitespace(thread.quotedFileContent?.value);
+      const topComment = normalizeWhitespace(thread.content);
+      const textualReplies = Array.isArray(thread.replies)
+        ? thread.replies
+            .map((reply) => normalizeWhitespace(reply.content))
+            .filter(Boolean)
+        : [];
+      const latestReply = textualReplies.length ? textualReplies[textualReplies.length - 1] : "";
+      const focus = latestReply || topComment;
+      if (!focus && !quoted) return null;
+      return {
+        author,
+        quoted,
+        focus,
+      };
+    })
+    .filter((row): row is { author: string; quoted: string; focus: string } => Boolean(row))
+    .slice(0, 8);
+
+  const docName = normalizeWhitespace(fileMetaPayload.name) || "Google Doc";
+  const docUrl =
+    normalizeWhitespace(fileMetaPayload.webViewLink) || `https://docs.google.com/document/d/${docId}/edit`;
+  if (!comments.length) {
+    return {
+      text: `I reviewed "${docName}". I don't see comment threads yet, so there are no recommended changes to summarize.\n\nDoc: ${docUrl}`,
+    };
+  }
+  if (!normalizedThreads.length) {
+    return {
+      text: `I reviewed "${docName}". There are comment threads, but none contained readable text to summarize.\n\nDoc: ${docUrl}`,
+    };
+  }
+
+  const summaryLines = normalizedThreads.map((row, index) => {
+    const quotedPrefix = row.quoted ? `On "${truncateText(row.quoted, 120)}": ` : "";
+    return `${index + 1}. ${row.author}: ${quotedPrefix}${truncateText(row.focus, 220)}`;
+  });
+
+  const header = unresolved.length
+    ? `I reviewed "${docName}" and found ${unresolved.length} unresolved recommended-change thread(s) (out of ${comments.length} total).`
+    : `I reviewed "${docName}" and summarized ${comments.length} comment thread(s).`;
+
+  return {
+    text: truncateText(`${header}\n\n${summaryLines.join("\n")}\n\nDoc: ${docUrl}`, 12000),
+  };
 }
 
 function buildChatResponseText(params: {
@@ -1715,6 +1896,7 @@ function isSummoned(params: {
   commandKind:
     | "help"
     | "reset"
+    | "reviewDoc"
     | "switchMode"
     | "feedback"
     | "finalize"
@@ -1727,6 +1909,7 @@ function isSummoned(params: {
   if (isDirectMessageSpace(payload)) return true;
   if (isWorkspaceAddon && eventType === "MESSAGE" && !payload.space) return true;
   if (commandKind === "help" || commandKind === "reset" || commandKind === "switchMode") return true;
+  if (commandKind === "reviewDoc") return true;
   if (eventType === "APP_COMMAND" || eventType === "CARD_CLICKED") return true;
   const annotations = Array.isArray(payload.message?.annotations)
     ? payload.message?.annotations || []
@@ -1849,6 +2032,17 @@ export async function POST(req: Request): Promise<Response> {
     return await respondWithFinalText(
       "Session reset for this thread.\nI will not start a new pitch until you are ready.\nWhen you want to begin, send a brain dump."
     );
+  }
+
+  if (command.kind === "reviewDoc") {
+    const directUrl = normalizeWhitespace(command.url) || extractGoogleDocUrl(messageText);
+    const summary = await summarizeRecommendedChangesForDoc({
+      url: directUrl,
+    });
+    const attachmentNote = attachmentExtraction.warnings.length
+      ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
+      : "";
+    return await respondWithFinalText(`${summary.text}${attachmentNote}`);
   }
 
   if (command.kind === "smalltalk") {
