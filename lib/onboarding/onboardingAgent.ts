@@ -122,7 +122,73 @@ function normalizeEmail(value: unknown): string {
 function normalizeDate(value: unknown): string {
   const text = normalizeWhitespace(value);
   if (!text) return "";
-  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const toIso = (year: number, month: number, day: number): string => {
+    if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return "";
+    if (year < 1900 || year > 2100) return "";
+    if (month < 1 || month > 12) return "";
+    if (day < 1 || day > 31) return "";
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+    if (
+      parsed.getUTCFullYear() !== year ||
+      parsed.getUTCMonth() !== month - 1 ||
+      parsed.getUTCDate() !== day
+    ) {
+      return "";
+    }
+    return parsed.toISOString().slice(0, 10);
+  };
+
+  const isoLike = text.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (isoLike) {
+    const normalized = toIso(Number.parseInt(isoLike[1], 10), Number.parseInt(isoLike[2], 10), Number.parseInt(isoLike[3], 10));
+    if (normalized) return normalized;
+  }
+
+  const compactIso = text.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (compactIso) {
+    const normalized = toIso(
+      Number.parseInt(compactIso[1], 10),
+      Number.parseInt(compactIso[2], 10),
+      Number.parseInt(compactIso[3], 10)
+    );
+    if (normalized) return normalized;
+  }
+
+  const slashed = text.match(/^(\d{1,2})[/. -](\d{1,2})(?:[/. -](\d{2,4}))?$/);
+  if (slashed) {
+    const a = Number.parseInt(slashed[1], 10);
+    const b = Number.parseInt(slashed[2], 10);
+    const yearRaw = slashed[3];
+    const currentYear = new Date().getUTCFullYear();
+    let year = yearRaw ? Number.parseInt(yearRaw, 10) : currentYear;
+    if (yearRaw && yearRaw.length === 2) {
+      year += year >= 70 ? 1900 : 2000;
+    }
+
+    let month = a;
+    let day = b;
+    if (a > 12 && b <= 12) {
+      day = a;
+      month = b;
+    } else if (b > 12 && a <= 12) {
+      month = a;
+      day = b;
+    }
+
+    const normalized = toIso(year, month, day);
+    if (normalized) return normalized;
+  }
+
+  const relative = text.toLowerCase();
+  if (relative === "today") {
+    return new Date().toISOString().slice(0, 10);
+  }
+  if (relative === "tomorrow") {
+    const next = new Date();
+    next.setUTCDate(next.getUTCDate() + 1);
+    return next.toISOString().slice(0, 10);
+  }
+
   const parsed = new Date(text);
   if (Number.isNaN(parsed.getTime())) return "";
   return parsed.toISOString().slice(0, 10);
@@ -301,6 +367,34 @@ function parseExplicitField(message: string, labels: string[]): string {
     if (!match) continue;
     const value = normalizeWhitespace(match[1]);
     if (value) return value;
+  }
+  return "";
+}
+
+function inferStartDateFromFreeformMessage(message: string): string {
+  const text = normalizeWhitespace(message);
+  if (!text) return "";
+
+  const labeled = text.match(/\bstart(?:\s+date)?\b(?:\s*(?:is|=|:|-)\s*|\s+)([^\n]+)/i);
+  if (labeled && labeled[1]) {
+    const normalized = normalizeDate(labeled[1]);
+    if (normalized) return normalized;
+  }
+
+  const candidatePatterns = [
+    /\b\d{4}[/-]\d{1,2}[/-]\d{1,2}\b/gi,
+    /\b\d{8}\b/gi,
+    /\b\d{1,2}[/. -]\d{1,2}(?:[/. -]\d{2,4})?\b/gi,
+    /\b(?:today|tomorrow)\b/gi,
+    /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:,\s*\d{4})?\b/gi,
+    /\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(?:\s+\d{4})?\b/gi,
+  ];
+  for (const pattern of candidatePatterns) {
+    const matches = text.match(pattern) || [];
+    for (const raw of matches) {
+      const normalized = normalizeDate(raw);
+      if (normalized) return normalized;
+    }
   }
   return "";
 }
@@ -599,6 +693,10 @@ function profileUpdatesFromMessage(message: string): Partial<OnboardingCandidate
   const startDateRaw = parseExplicitField(message, ["start date", "start"]);
   const startDate = normalizeDate(startDateRaw);
   if (startDate) updates.startDate = startDate;
+  if (!updates.startDate) {
+    const inferredStartDate = inferStartDateFromFreeformMessage(message);
+    if (inferredStartDate) updates.startDate = inferredStartDate;
+  }
 
   const managerEmailRaw = parseExplicitField(message, ["manager", "manager email"]);
   const managerEmail = normalizeEmail(managerEmailRaw);
@@ -630,12 +728,6 @@ function profileUpdatesFromMessage(message: string): Partial<OnboardingCandidate
     if (!updates.managerEmail && discoveredEmails.length > 1) {
       updates.managerEmail = discoveredEmails[1];
     }
-  }
-
-  const dateMatches = message.match(/\b\d{4}-\d{2}-\d{2}\b/g) || [];
-  if (!updates.startDate && dateMatches.length) {
-    const inferred = normalizeDate(dateMatches[0]);
-    if (inferred) updates.startDate = inferred;
   }
 
   return updates;
@@ -675,7 +767,7 @@ const ONBOARDING_REQUIRED_PROFILE_FIELDS: Array<
   {
     key: "start_date",
     label: "start date",
-    question: "What is the candidate's start date? (YYYY-MM-DD is best)",
+    question: "What is the candidate's start date?",
     isMissing: (profile) => !normalizeDate(profile.startDate),
   },
 ];
