@@ -97,6 +97,7 @@ type ProbabilisticOnboardingInterpretation = {
   requestedSystems: OnboardingSystem[];
   useAllEnabledSystems: boolean;
   startOnboarding: boolean;
+  startNewCandidate: boolean;
 };
 
 const onboardingGateway = createPreferredGateway();
@@ -148,6 +149,7 @@ function looksLikePersonName(value: string): boolean {
     "for",
     "from",
     "google",
+    "i",
     "new",
     "employee",
     "candidate",
@@ -165,6 +167,11 @@ function looksLikePersonName(value: string): boolean {
     "the",
     "to",
     "user",
+    "like",
+    "member",
+    "team",
+    "want",
+    "would",
     "via",
     "with",
     "workspace",
@@ -191,26 +198,34 @@ function sanitizeInferredProfileUpdates(params: {
   updates: Partial<OnboardingCandidateProfile>;
 }): Partial<OnboardingCandidateProfile> {
   const message = normalizeWhitespace(params.message);
+  const messageLower = message.toLowerCase();
   const source = params.updates || {};
   const out: Partial<OnboardingCandidateProfile> = {};
+  const emailsInMessage = new Set(
+    (message.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || []).map((row) =>
+      normalizeEmail(row)
+    )
+  );
+  const appearsInMessage = (value: string): boolean =>
+    Boolean(value) && messageLower.includes(normalizeWhitespace(value).toLowerCase());
 
   const fullName = normalizeWhitespace(source.fullName);
-  if (fullName && looksLikePersonName(fullName)) {
+  if (fullName && looksLikePersonName(fullName) && appearsInMessage(fullName)) {
     out.fullName = fullName;
   }
 
   const personalEmail = normalizeEmail(source.personalEmail);
-  if (personalEmail && looksLikeEmail(personalEmail)) {
+  if (personalEmail && looksLikeEmail(personalEmail) && emailsInMessage.has(personalEmail)) {
     out.personalEmail = personalEmail;
   }
 
   const workEmail = normalizeEmail(source.workEmail);
-  if (workEmail && looksLikeEmail(workEmail)) {
+  if (workEmail && looksLikeEmail(workEmail) && emailsInMessage.has(workEmail)) {
     out.workEmail = workEmail;
   }
 
   const managerEmail = normalizeEmail(source.managerEmail);
-  if (managerEmail && looksLikeEmail(managerEmail)) {
+  if (managerEmail && looksLikeEmail(managerEmail) && emailsInMessage.has(managerEmail)) {
     out.managerEmail = managerEmail;
   }
 
@@ -220,10 +235,10 @@ function sanitizeInferredProfileUpdates(params: {
   }
 
   const role = normalizeWhitespace(source.role);
-  if (role) out.role = role;
+  if (role && appearsInMessage(role)) out.role = role;
 
   const location = normalizeWhitespace(source.location);
-  if (location) out.location = location;
+  if (location && appearsInMessage(location)) out.location = location;
 
   return out;
 }
@@ -427,6 +442,9 @@ function sanitizeProbabilisticInterpretation(params: {
   const startOnboarding =
     source.startOnboarding === true ||
     normalizeWhitespace(source.startOnboarding).toLowerCase() === "true";
+  const startNewCandidate =
+    source.startNewCandidate === true ||
+    normalizeWhitespace(source.startNewCandidate).toLowerCase() === "true";
   const profileUpdates: Partial<OnboardingCandidateProfile> = {
     fullName: normalizeWhitespace(profileRecord.fullName),
     personalEmail: normalizeEmail(profileRecord.personalEmail),
@@ -451,6 +469,7 @@ function sanitizeProbabilisticInterpretation(params: {
     ),
     useAllEnabledSystems,
     startOnboarding,
+    startNewCandidate,
   };
 }
 
@@ -466,6 +485,7 @@ async function inferProbabilisticInterpretation(params: {
       requestedSystems: [],
       useAllEnabledSystems: false,
       startOnboarding: false,
+      startNewCandidate: false,
     };
   }
   try {
@@ -485,7 +505,8 @@ async function inferProbabilisticInterpretation(params: {
       "  },",
       '  "requestedSystems": ["google_workspace|asana|deel"],',
       '  "useAllEnabledSystems": false,',
-      '  "startOnboarding": false',
+      '  "startOnboarding": false,',
+      '  "startNewCandidate": false',
       "}",
       "",
       "Rules:",
@@ -493,6 +514,7 @@ async function inferProbabilisticInterpretation(params: {
       "2) If message means all systems in context, set useAllEnabledSystems=true.",
       "3) requestedSystems should only include systems explicitly requested or clearly implied.",
       "4) Set startOnboarding=true when user intent is to onboard a new candidate/hire, even if details are missing.",
+      "5) Set startNewCandidate=true when the user intends to start onboarding for a different/new person than the current active candidate context.",
       "",
       `Enabled systems: ${params.enabledSystems.join(", ") || "(none)"}`,
       "Current state:",
@@ -530,6 +552,7 @@ async function inferProbabilisticInterpretation(params: {
         requestedSystems: [],
         useAllEnabledSystems: false,
         startOnboarding: false,
+        startNewCandidate: false,
       };
     }
     const jsonText = extractJsonObject(String(result.text || ""));
@@ -539,6 +562,7 @@ async function inferProbabilisticInterpretation(params: {
         requestedSystems: [],
         useAllEnabledSystems: false,
         startOnboarding: false,
+        startNewCandidate: false,
       };
     }
     const parsed = JSON.parse(jsonText);
@@ -552,6 +576,7 @@ async function inferProbabilisticInterpretation(params: {
       requestedSystems: [],
       useAllEnabledSystems: false,
       startOnboarding: false,
+      startNewCandidate: false,
     };
   }
 }
@@ -815,6 +840,41 @@ function summarizeState(state: OnboardingState): string {
   return `Candidate: ${candidate} (${email}) | Requested: ${requestedSystems} | Pending approvals: ${pending} | Completed: ${completed} | Failed: ${failed}`;
 }
 
+function hasMeaningfulOnboardingState(state: OnboardingState): boolean {
+  const profile = state.profile;
+  const hasProfileData = Boolean(
+    normalizeWhitespace(profile.fullName) ||
+      normalizeEmail(profile.personalEmail) ||
+      normalizeEmail(profile.workEmail) ||
+      normalizeWhitespace(profile.role) ||
+      normalizeDate(profile.startDate) ||
+      normalizeEmail(profile.managerEmail) ||
+      normalizeWhitespace(profile.location)
+  );
+  return hasProfileData || state.requestedSystems.length > 0 || state.actions.length > 0;
+}
+
+function shouldStartNewOnboardingFlow(params: {
+  message: string;
+  interpretedMessage: string;
+  state: OnboardingState;
+  startOnboarding: boolean;
+  startNewCandidate: boolean;
+}): boolean {
+  if (!hasMeaningfulOnboardingState(params.state)) return false;
+  if (params.startNewCandidate) return true;
+
+  const combined = normalizeWhitespace(`${params.message}\n${params.interpretedMessage}`).toLowerCase();
+  if (!combined) return false;
+
+  if (!params.startOnboarding) return false;
+  const hasNewnessSignal = /\b(new|another|next|different)\b/.test(combined);
+  const hasOnboardingSignal = /\b(onboard|onboarding|hire|employee|candidate|team member)\b/.test(
+    combined
+  );
+  return hasNewnessSignal && hasOnboardingSignal;
+}
+
 function nextQuestion(state: OnboardingState): string {
   const pending = state.actions.filter((row) => row.status === "pending_approval");
   if (pending.length) {
@@ -950,7 +1010,8 @@ export async function runOnboardingAgent(
       failedCount: state.actions.filter((row) => row.status === "failed").length,
     };
   } else {
-    state.conversation.push({ role: "user", message: message || "(empty)", at: nowIso });
+    const userTurnMessage = message || "(empty)";
+    state.conversation.push({ role: "user", message: userTurnMessage, at: nowIso });
 
     if (command.kind === "approve") {
       state = await applyApprove(
@@ -979,6 +1040,18 @@ export async function runOnboardingAgent(
         state,
         enabledSystems,
       });
+      if (
+        shouldStartNewOnboardingFlow({
+          message,
+          interpretedMessage,
+          state,
+          startOnboarding: probabilisticInterpretation.startOnboarding,
+          startNewCandidate: probabilisticInterpretation.startNewCandidate,
+        })
+      ) {
+        state = emptyState(dryRunOnly, nowIso);
+        state.conversation.push({ role: "user", message: userTurnMessage, at: nowIso });
+      }
       const inferredProfileUpdates = sanitizeInferredProfileUpdates({
         message: `${message}\n${interpretedMessage}`,
         updates: probabilisticInterpretation.profileUpdates,
