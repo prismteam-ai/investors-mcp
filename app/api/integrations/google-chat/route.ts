@@ -1317,6 +1317,7 @@ function googleChatTextResponse(
     replyThreadName?: string;
     workspaceAddon?: boolean;
     cardsV2?: unknown[];
+    actionResponseType?: "NEW_MESSAGE" | "UPDATE_MESSAGE";
   }
 ): Response {
   if (options?.workspaceAddon) {
@@ -1339,6 +1340,11 @@ function googleChatTextResponse(
   }
   const body: Record<string, unknown> = { text };
   if (Array.isArray(options?.cardsV2) && options.cardsV2.length) body.cardsV2 = options.cardsV2;
+  if (options?.actionResponseType) {
+    body.actionResponse = {
+      type: options.actionResponseType,
+    };
+  }
   if (options?.replyThreadName) body.thread = { name: options.replyThreadName };
   return responseJson(200, body);
 }
@@ -2414,9 +2420,10 @@ async function applyApprovedCommentsToDoc(params: {
     }
 
     let resolved = false;
+    let resolveReason = "";
     try {
-      await fetch(
-        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docId)}/comments/${encodeURIComponent(comment.commentId)}/replies?fields=id`,
+      const resolveResponse = await fetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docId)}/comments/${encodeURIComponent(comment.commentId)}/replies?supportsAllDrives=true&fields=id,action`,
         {
           method: "POST",
           headers: {
@@ -2427,29 +2434,21 @@ async function applyApprovedCommentsToDoc(params: {
             content: applied
               ? "Approved via Eevee in Google Chat. Applied a best-effort doc text update."
               : "Approved via Eevee in Google Chat.",
+            action: "resolve",
           }),
           cache: "no-store",
         }
       );
-    } catch {
-      // ignore reply errors; we still attempt to resolve
-    }
-    try {
-      const resolveResponse = await fetch(
-        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docId)}/comments/${encodeURIComponent(comment.commentId)}?fields=id,resolved`,
-        {
-          method: "PATCH",
-          headers: {
-            authorization: `Bearer ${token}`,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({ resolved: true }),
-          cache: "no-store",
-        }
-      );
       resolved = resolveResponse.ok;
+      if (!resolved) {
+        const errorPayload = (await resolveResponse.json().catch(() => ({}))) as {
+          error?: { message?: unknown };
+        };
+        resolveReason = normalizeWhitespace(errorPayload.error?.message) || `HTTP ${resolveResponse.status}`;
+      }
     } catch {
       resolved = false;
+      resolveReason = "request failed";
     }
     if (resolved) resolvedIds.push(comment.commentId);
 
@@ -2459,7 +2458,9 @@ async function applyApprovedCommentsToDoc(params: {
     } else if (resolved) {
       outcomes.push(`${label}: approved and resolved (no direct text edit inferred).`);
     } else {
-      outcomes.push(`${label}: couldn't resolve automatically.`);
+      outcomes.push(
+        `${label}: couldn't resolve automatically${resolveReason ? ` (${truncateText(resolveReason, 160)})` : ""}.`
+      );
     }
   }
 
@@ -2860,6 +2861,7 @@ export async function POST(req: Request): Promise<Response> {
       replyThreadName: effectiveReplyThreadName,
       workspaceAddon: isWorkspaceAddon,
       cardsV2,
+      actionResponseType: !isWorkspaceAddon && eventType === "CARD_CLICKED" ? "NEW_MESSAGE" : undefined,
     });
   };
   const respondWithFinalText = async (text: string): Promise<Response> => respondWithFinal(text);
