@@ -2,7 +2,11 @@ import { generateText } from "ai";
 import { createPreferredGateway } from "@/lib/ai/gateway";
 import { inferAmbiguousReplyContext } from "@/lib/google-chat/ambiguity";
 import { buildSharedAgentHelpCharacteristicsBlock } from "@/lib/google-chat/smalltalk";
-import { buildRequiredDataQuestion } from "@/lib/google-chat/requiredData";
+import {
+  listMissingRequiredFields,
+  nextRequiredFieldQuestion,
+  type RequiredFieldDefinition,
+} from "@/lib/google-chat/requiredData";
 
 export type OnboardingSystem = "google_workspace" | "asana" | "deel";
 
@@ -121,6 +125,82 @@ function normalizeDate(value: unknown): string {
   const parsed = new Date(text);
   if (Number.isNaN(parsed.getTime())) return "";
   return parsed.toISOString().slice(0, 10);
+}
+
+function looksLikeEmail(value: string): boolean {
+  return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(normalizeWhitespace(value));
+}
+
+function looksLikePersonName(value: string): boolean {
+  const text = normalizeWhitespace(value);
+  if (!text) return false;
+  const tokens = text.split(/\s+/).filter(Boolean);
+  if (tokens.length < 2 || tokens.length > 4) return false;
+  const blocked = new Set([
+    "new",
+    "employee",
+    "candidate",
+    "hire",
+    "person",
+    "user",
+    "onboard",
+    "onboarding",
+    "unknown",
+  ]);
+  for (const token of tokens) {
+    const lower = token.toLowerCase();
+    if (!/^[a-z][a-z'’-]*$/i.test(token)) return false;
+    if (blocked.has(lower)) return false;
+  }
+  return true;
+}
+
+function hasDateSignalInMessage(message: string): boolean {
+  return /\b(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week)\b/i.test(
+    message
+  );
+}
+
+function sanitizeInferredProfileUpdates(params: {
+  message: string;
+  updates: Partial<OnboardingCandidateProfile>;
+}): Partial<OnboardingCandidateProfile> {
+  const message = normalizeWhitespace(params.message);
+  const source = params.updates || {};
+  const out: Partial<OnboardingCandidateProfile> = {};
+
+  const fullName = normalizeWhitespace(source.fullName);
+  if (fullName && looksLikePersonName(fullName)) {
+    out.fullName = fullName;
+  }
+
+  const personalEmail = normalizeEmail(source.personalEmail);
+  if (personalEmail && looksLikeEmail(personalEmail)) {
+    out.personalEmail = personalEmail;
+  }
+
+  const workEmail = normalizeEmail(source.workEmail);
+  if (workEmail && looksLikeEmail(workEmail)) {
+    out.workEmail = workEmail;
+  }
+
+  const managerEmail = normalizeEmail(source.managerEmail);
+  if (managerEmail && looksLikeEmail(managerEmail)) {
+    out.managerEmail = managerEmail;
+  }
+
+  const normalizedStartDate = normalizeDate(source.startDate);
+  if (normalizedStartDate && hasDateSignalInMessage(message)) {
+    out.startDate = normalizedStartDate;
+  }
+
+  const role = normalizeWhitespace(source.role);
+  if (role) out.role = role;
+
+  const location = normalizeWhitespace(source.location);
+  if (location) out.location = location;
+
+  return out;
 }
 
 function isOnboardingSystem(value: unknown): value is OnboardingSystem {
@@ -469,12 +549,35 @@ function mergeProfile(
   };
 }
 
+const ONBOARDING_REQUIRED_PROFILE_FIELDS: Array<
+  RequiredFieldDefinition<OnboardingCandidateProfile>
+> = [
+  {
+    key: "full_name",
+    label: "full name",
+    question: "What is the candidate's full name?",
+    isMissing: (profile) => !normalizeWhitespace(profile.fullName),
+  },
+  {
+    key: "candidate_email",
+    label: "candidate email",
+    question: "What is the candidate's email address?",
+    isMissing: (profile) =>
+      !normalizeEmail(profile.personalEmail) && !normalizeEmail(profile.workEmail),
+  },
+  {
+    key: "start_date",
+    label: "start date",
+    question: "What is the candidate's start date? (YYYY-MM-DD is best)",
+    isMissing: (profile) => !normalizeDate(profile.startDate),
+  },
+];
+
 function missingProfileFields(profile: OnboardingCandidateProfile): string[] {
-  const missing: string[] = [];
-  if (!profile.fullName) missing.push("full name");
-  if (!profile.personalEmail && !profile.workEmail) missing.push("candidate email");
-  if (!profile.startDate) missing.push("start date");
-  return missing;
+  return listMissingRequiredFields({
+    state: profile,
+    requiredFields: ONBOARDING_REQUIRED_PROFILE_FIELDS,
+  }).map((field) => field.label);
 }
 
 function actionId(system: OnboardingSystem, nowIso: string, index: number): string {
@@ -551,6 +654,7 @@ function helpText(): string {
     "Onboarding agent can draft and execute onboarding actions with approvals.",
     "Shared characteristics:",
     buildSharedAgentHelpCharacteristicsBlock(),
+    "Required candidate attributes: full name, candidate email, start date.",
     "Provide candidate details and requested systems (Google Workspace, Asana, Deel).",
     "Commands:",
     "- /status",
@@ -578,12 +682,19 @@ function nextQuestion(state: OnboardingState): string {
     const ids = pending.map((row) => row.id).join(", ");
     return `Approve pending actions with /approve <id> or /approve all. Pending IDs: ${ids}`;
   }
-  const missing = missingProfileFields(state.profile);
+  const missing = listMissingRequiredFields({
+    state: state.profile,
+    requiredFields: ONBOARDING_REQUIRED_PROFILE_FIELDS,
+  });
   if (missing.length) {
-    return buildRequiredDataQuestion({
-      missingFields: missing,
-      subjectLabel: "candidate",
-      onboardingIntro: "Great, I can help with onboarding.",
+    const intro =
+      missing.length === ONBOARDING_REQUIRED_PROFILE_FIELDS.length
+        ? "Great, I can help with onboarding."
+        : "";
+    return nextRequiredFieldQuestion({
+      state: state.profile,
+      requiredFields: ONBOARDING_REQUIRED_PROFILE_FIELDS,
+      intro,
     });
   }
   if (!state.requestedSystems.length) {
@@ -725,8 +836,12 @@ export async function runOnboardingAgent(
         state,
         enabledSystems,
       });
+      const inferredProfileUpdates = sanitizeInferredProfileUpdates({
+        message: `${message}\n${interpretedMessage}`,
+        updates: probabilisticInterpretation.profileUpdates,
+      });
       const updates = {
-        ...probabilisticInterpretation.profileUpdates,
+        ...inferredProfileUpdates,
         ...profileUpdatesFromMessage(interpretedMessage),
         ...profileUpdatesFromMessage(message),
       };

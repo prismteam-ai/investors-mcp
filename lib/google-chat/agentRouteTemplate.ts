@@ -4,6 +4,7 @@ import { inferAgentIntent } from "@/lib/google-chat/intent";
 export type SharedRouteIntentResolution = {
   intent: string;
   transformedMessage: string;
+  confidence: "high" | "medium" | "low";
   ambiguityApplied: boolean;
   useAllFromLastQuestion: boolean;
 };
@@ -36,6 +37,7 @@ export async function resolveSharedAgentIntent(params: {
     return {
       intent: normalizeWhitespace(params.defaultIntent).toLowerCase() || "message",
       transformedMessage: "",
+      confidence: "low",
       ambiguityApplied: false,
       useAllFromLastQuestion: false,
     };
@@ -78,6 +80,7 @@ export async function resolveSharedAgentIntent(params: {
   return {
     intent: normalizeWhitespace(inferred.intent).toLowerCase(),
     transformedMessage: normalizeWhitespace(inferred.transformedMessage) || messageForIntent,
+    confidence: inferred.confidence,
     ambiguityApplied: ambiguous.contextApplied,
     useAllFromLastQuestion: ambiguous.useAllFromLastQuestion,
   };

@@ -7,6 +7,7 @@ All Google Chat agents should use the shared route template to interpret free-fo
 - `lib/google-chat/agentRouteTemplate.ts`
 - `lib/google-chat/intent.ts`
 - `lib/google-chat/ambiguity.ts`
+- `lib/google-chat/requiredData.ts`
 
 ## How to apply in a new agent route
 
@@ -15,9 +16,10 @@ All Google Chat agents should use the shared route template to interpret free-fo
 3. Route by resolved intent (`help`, `reset`, `smalltalk`, `message`, and any agent-specific intents).
 4. Use `transformedMessage` as the effective user input for downstream agent logic.
 5. If `ambiguityApplied` is true, continue the active flow with the interpreted message.
-6. Define required data fields for the agent task and evaluate missing fields on every turn.
-7. Ask targeted questions for missing required fields (do not return robotic status phrasing).
-8. Use `lib/google-chat/requiredData.ts` to standardize missing-data follow-up question style.
+6. Define required data fields for the agent task with `RequiredFieldDefinition<State>`.
+7. Evaluate missing fields every turn with `listMissingRequiredFields(...)`.
+8. Ask targeted next questions with `nextRequiredFieldQuestion(...)` (do not return robotic status phrasing).
+9. Ask one missing required field at a time, in a human conversational style.
 
 ## Example
 

@@ -5,6 +5,41 @@ function normalizeWhitespace(value: unknown): string {
     .trim();
 }
 
+export type RequiredFieldDefinition<State> = {
+  key: string;
+  label: string;
+  question: string;
+  isMissing: (state: State) => boolean;
+};
+
+export function listMissingRequiredFields<State>(params: {
+  state: State;
+  requiredFields: Array<RequiredFieldDefinition<State>>;
+}): RequiredFieldDefinition<State>[] {
+  const state = params.state;
+  const requiredFields = Array.isArray(params.requiredFields) ? params.requiredFields : [];
+  return requiredFields.filter((field) => {
+    try {
+      return field.isMissing(state);
+    } catch {
+      return true;
+    }
+  });
+}
+
+export function nextRequiredFieldQuestion<State>(params: {
+  state: State;
+  requiredFields: Array<RequiredFieldDefinition<State>>;
+  intro?: string;
+}): string {
+  const missing = listMissingRequiredFields(params);
+  if (!missing.length) return "";
+  const first = missing[0];
+  const intro = normalizeWhitespace(params.intro);
+  if (!intro) return first.question;
+  return `${intro} ${first.question}`;
+}
+
 export function buildRequiredDataQuestion(params: {
   missingFields: string[];
   subjectLabel?: string;

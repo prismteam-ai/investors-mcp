@@ -319,7 +319,6 @@ function buildChatResponseText(params: {
   const emoji = CHAT_RESPONSE_EMOJIS;
   const { summary, nextQuestion, actions, dryRunOnly, state } = params;
   const lines: string[] = [];
-  lines.push(`${emoji.mode} Mode: ${dryRunOnly ? "dry-run" : "live"}`);
   const hasCapturedProfileData = Boolean(
     state.profile.fullName ||
       state.profile.personalEmail ||
@@ -330,6 +329,13 @@ function buildChatResponseText(params: {
       state.profile.location
   );
   const hasOperationalState = actions.length > 0 || state.requestedSystems.length > 0;
+  const isCollectingRequiredDetails = !hasOperationalState;
+
+  if (isCollectingRequiredDetails) {
+    return `${emoji.next} ${nextQuestion}`;
+  }
+
+  lines.push(`${emoji.mode} Mode: ${dryRunOnly ? "dry-run" : "live"}`);
   if (hasCapturedProfileData || hasOperationalState) {
     lines.push(`${emoji.summary} Summary: ${summary}`);
   }
@@ -387,6 +393,16 @@ async function resolveOnboardingMessageIntent(params: {
       "Choose message for onboarding requests, candidate details, approvals, or general onboarding updates.",
     ],
   });
+
+  const isLowConfidenceMetaIntent =
+    inferred.confidence === "low" &&
+    (inferred.intent === "help" ||
+      inferred.intent === "reset" ||
+      inferred.intent === "status" ||
+      inferred.intent === "smalltalk");
+  if (isLowConfidenceMetaIntent) {
+    return { kind: "message", message: inferred.transformedMessage || messageText };
+  }
 
   if (inferred.intent === "smalltalk") {
     return { kind: "smalltalk" };
