@@ -169,6 +169,9 @@ type GoogleChatPitchSession = {
   lastQuestion: string;
   lastSummary: string;
   lastPromptPolicyRevision: number;
+  lastGeneratedDocUrl?: string;
+  lastGeneratedDocId?: string;
+  lastGeneratedDocTitle?: string;
 };
 
 type GoogleServiceAccountCredentials = {
@@ -500,7 +503,7 @@ function parseEmailList(value: unknown): string[] {
   return Array.from(dedupe);
 }
 
-async function findOrCreateMyDriveFolder(params: {
+async function findMyDriveFolderId(params: {
   token: string;
   folderName: string;
 }): Promise<string | null> {
@@ -530,8 +533,22 @@ async function findOrCreateMyDriveFolder(params: {
       if (existingFolderId) return existingFolderId;
     }
   } catch {
-    // fall through and attempt create
+    return null;
   }
+
+  return null;
+}
+
+async function findOrCreateMyDriveFolder(params: {
+  token: string;
+  folderName: string;
+}): Promise<string | null> {
+  const folderName = normalizeWhitespace(params.folderName) || "Eevee Pitch Docs";
+  const existingFolderId = await findMyDriveFolderId({
+    token: params.token,
+    folderName,
+  });
+  if (existingFolderId) return existingFolderId;
 
   try {
     const createResponse = await fetch(
@@ -556,6 +573,70 @@ async function findOrCreateMyDriveFolder(params: {
     return normalizeWhitespace(createPayload.id) || null;
   } catch {
     return null;
+  }
+}
+
+type RecentPitchDoc = {
+  id: string;
+  name: string;
+  url: string;
+  modifiedTime: string;
+};
+
+async function listRecentPitchDocsFromFolder(params: {
+  token: string;
+  folderId: string;
+  limit?: number;
+}): Promise<RecentPitchDoc[]> {
+  const folderId = normalizeWhitespace(params.folderId);
+  if (!folderId) return [];
+  const pageSize = Math.min(Math.max(params.limit || 5, 1), 10);
+  const query = `'${folderId.replace(/'/g, "\\'")}' in parents and mimeType='application/vnd.google-apps.document' and trashed=false`;
+
+  try {
+    const response = await fetch(
+      `https://www.googleapis.com/drive/v3/files?${new URLSearchParams({
+        q: query,
+        fields: "files(id,name,webViewLink,modifiedTime)",
+        pageSize: String(pageSize),
+        orderBy: "modifiedTime desc",
+        supportsAllDrives: "true",
+      }).toString()}`,
+      {
+        headers: {
+          authorization: `Bearer ${params.token}`,
+        },
+        cache: "no-store",
+      }
+    );
+    if (!response.ok) return [];
+    const payload = (await response.json().catch(() => ({}))) as {
+      files?: Array<{
+        id?: unknown;
+        name?: unknown;
+        webViewLink?: unknown;
+        modifiedTime?: unknown;
+      }>;
+    };
+    const rows = Array.isArray(payload.files) ? payload.files : [];
+    return rows
+      .map((row) => {
+        const id = normalizeWhitespace(row.id);
+        const name = normalizeWhitespace(row.name);
+        const modifiedTime = normalizeWhitespace(row.modifiedTime);
+        const url =
+          normalizeWhitespace(row.webViewLink) || (id ? `https://docs.google.com/document/d/${id}/edit` : "");
+        if (!id || !name || !url) return null;
+        return {
+          id,
+          name,
+          url,
+          modifiedTime,
+        };
+      })
+      .filter((row): row is RecentPitchDoc => Boolean(row));
+  } catch {
+    return [];
   }
 }
 
@@ -1248,6 +1329,9 @@ async function loadSession(sessionKey: string): Promise<GoogleChatPitchSession |
     lastQuestion: normalizeWhitespace(source.lastQuestion),
     lastSummary: normalizeWhitespace(source.lastSummary),
     lastPromptPolicyRevision: Number.parseInt(String(source.lastPromptPolicyRevision || "0"), 10) || 0,
+    lastGeneratedDocUrl: normalizeWhitespace(source.lastGeneratedDocUrl),
+    lastGeneratedDocId: normalizeWhitespace(source.lastGeneratedDocId),
+    lastGeneratedDocTitle: normalizeWhitespace(source.lastGeneratedDocTitle),
   };
 }
 
@@ -1271,6 +1355,9 @@ async function clearSession(sessionKey: string): Promise<void> {
     lastQuestion: "",
     lastSummary: "",
     lastPromptPolicyRevision: 0,
+    lastGeneratedDocUrl: "",
+    lastGeneratedDocId: "",
+    lastGeneratedDocTitle: "",
     cleared: true,
   } as unknown as JsonObject);
 }
@@ -1301,10 +1388,13 @@ function extractGoogleDocId(value: string): string {
 function shouldReviewDocChanges(value: string): boolean {
   const normalized = normalizeWhitespace(value).toLowerCase();
   if (!normalized) return false;
-  if (!/docs\.google\.com\/document\/d\//i.test(normalized)) return false;
-  return /\b(review|summari[sz]e|summary|recommended changes?|suggested changes?|comments?|feedback)\b/i.test(
-    normalized
-  );
+  const hasReviewSignal =
+    /\b(review|summari[sz]e|summary|recommended changes?|suggested changes?|comments?|feedback)\b/i.test(
+      normalized
+    );
+  if (!hasReviewSignal) return false;
+  if (/docs\.google\.com\/document\/d\//i.test(normalized)) return true;
+  return /\b(document|doc|pitch)\b/i.test(normalized);
 }
 
 function parseSlashCommand(input: string): ChatCommand {
@@ -1471,7 +1561,16 @@ async function resolveCommandIntent(params: {
     agentName: "Pitch Agent",
     modeHint: "pitch_builder",
     message: normalized,
-    allowedIntents: ["help", "reset", "feedback", "finalize", "brain_dump", "message", "smalltalk"],
+    allowedIntents: [
+      "help",
+      "reset",
+      "review_doc",
+      "feedback",
+      "finalize",
+      "brain_dump",
+      "message",
+      "smalltalk",
+    ],
     defaultIntent: "message",
     context: {
       hasState: params.hasState,
@@ -1482,6 +1581,7 @@ async function resolveCommandIntent(params: {
     intentGuidance: [
       "Choose brain_dump when this starts/substantively defines an idea to build.",
       "Choose feedback when user asks for edits or revisions to an existing pitch.",
+      "Choose review_doc when user asks to review/summarize recommended changes or comments from a Google Doc link.",
       "Choose finalize when user asks for full 3-pager generation/completion.",
       "Choose reset when user asks to clear or start over.",
       "Choose smalltalk for greetings/chit-chat that should not start pitch work.",
@@ -1502,6 +1602,8 @@ async function resolveCommandIntent(params: {
         ? { kind: "reset" }
         : intent === "feedback"
           ? { kind: "feedback", feedback: intentText }
+          : intent === "review_doc"
+            ? { kind: "reviewDoc", url: extractGoogleDocUrl(intentText) }
           : intent === "finalize"
             ? { kind: "finalize", feedback: "" }
             : intent === "smalltalk"
@@ -1539,12 +1641,14 @@ function buildHelpText(): string {
     "- Build a complete 3-pager pitch with positioning, capabilities, and commercial framing.",
     "- Apply feedback and revisions, then regenerate the pitch.",
     "- Create a Google Doc for the finalized pitch and share the link in chat.",
+    "- Review recommended changes from Google Doc comments and summarize them back in chat.",
     "",
     "🧭 Natural language works (commands are optional):",
     buildSharedAgentHelpCharacteristicsBlock(),
     "- Send plain text to continue the guided pitch conversation.",
     "- Attach a brain-dump file (.txt, .md, .docx, .json, .csv, .log, .yaml, .xml).",
     "- Say things like 'finalize this now' or 'apply this feedback: ...'.",
+    "- Paste a Google Doc link and ask me to review/summarize recommended changes from comments.",
     "- Say 'reset and start over' to clear this thread's pitch session.",
     "",
     "⌨️ Slash commands (optional shortcuts):",
@@ -1598,7 +1702,7 @@ async function summarizeRecommendedChangesForDoc(params: {
   }
 
   const token = await getGoogleAccessToken(
-    ["https://www.googleapis.com/auth/drive.readonly", "https://www.googleapis.com/auth/documents.readonly"],
+    ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/documents"],
     {
       credentials: impersonationCredentials,
       subject: impersonationSubject,
@@ -1697,6 +1801,71 @@ async function summarizeRecommendedChangesForDoc(params: {
 
   return {
     text: truncateText(`${header}\n\n${summaryLines.join("\n")}\n\nDoc: ${docUrl}`, 12000),
+  };
+}
+
+async function buildDocReviewSelectionPrompt(): Promise<{ text: string }> {
+  const impersonationSubject = normalizeEmail(process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT || "");
+  const impersonationCredentials = getGoogleDocsImpersonationCredentials();
+  if (!impersonationSubject || !impersonationCredentials) {
+    return {
+      text:
+        "Tell me which Google Doc to review by sharing its link. I couldn't load recent-doc suggestions because docs impersonation is not configured.",
+    };
+  }
+
+  const token = await getGoogleAccessToken(
+    ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/documents"],
+    {
+      credentials: impersonationCredentials,
+      subject: impersonationSubject,
+    }
+  );
+  if (!token) {
+    return {
+      text:
+        "Tell me which Google Doc to review by sharing its link. I couldn't acquire a Google access token to fetch recent docs.",
+    };
+  }
+
+  const folderName = normalizeWhitespace(
+    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_NAME || "Eevee Pitch Docs"
+  );
+  const folderId =
+    normalizeWhitespace(process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_PARENT_FOLDER_ID || "") ||
+    (await findMyDriveFolderId({
+      token,
+      folderName,
+    }));
+  if (!folderId) {
+    return {
+      text:
+        "I couldn't find the Eevee pitch folder yet. Share the Google Doc link you want reviewed, and I will summarize the comment changes.",
+    };
+  }
+
+  const recentDocs = await listRecentPitchDocsFromFolder({
+    token,
+    folderId,
+    limit: 5,
+  });
+  if (!recentDocs.length) {
+    return {
+      text:
+        "I couldn't find recent docs in the Eevee pitch folder yet. Share the Google Doc link you want reviewed.",
+    };
+  }
+
+  const suggestions = recentDocs.map((doc, index) => {
+    const modified = normalizeWhitespace(doc.modifiedTime);
+    const modifiedLabel = modified ? ` (updated ${modified.slice(0, 10)})` : "";
+    return `${index + 1}. ${doc.name}${modifiedLabel}\n${doc.url}`;
+  });
+  return {
+    text:
+      "Which Google Doc should I review? Here are the most recent docs in the Eevee pitch folder:\n\n" +
+      suggestions.join("\n\n") +
+      "\n\nReply with the link of the doc you want reviewed.",
   };
 }
 
@@ -1976,13 +2145,19 @@ export async function POST(req: Request): Promise<Response> {
     normalizeWhitespace(payload.message?.text);
   const messageText = stripGoogleChatMentions(rawMessage);
   const initialCommand = parseSlashCommand(messageText);
+  const initialNaturalLanguageCommand =
+    initialCommand.kind === "message" ? parseNaturalLanguageCommand(messageText) : null;
+  const effectiveInitialCommand =
+    initialNaturalLanguageCommand?.kind === "reviewDoc"
+      ? initialNaturalLanguageCommand
+      : initialCommand;
   if (
     !isSummoned({
       payload,
       messageText,
       eventType,
       isWorkspaceAddon,
-      commandKind: initialCommand.kind,
+      commandKind: effectiveInitialCommand.kind,
     })
   ) {
     return responseJson(200, {});
@@ -2035,14 +2210,26 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   if (command.kind === "reviewDoc") {
-    const directUrl = normalizeWhitespace(command.url) || extractGoogleDocUrl(messageText);
+    let reviewUrl = normalizeWhitespace(command.url) || extractGoogleDocUrl(messageText);
+    let usedActiveThreadDoc = false;
+    if (!reviewUrl) {
+      const latestThreadDocUrl = normalizeWhitespace(existingSession?.lastGeneratedDocUrl);
+      if (latestThreadDocUrl) {
+        reviewUrl = latestThreadDocUrl;
+        usedActiveThreadDoc = true;
+      }
+    }
+    if (!reviewUrl) {
+      const selectionPrompt = await buildDocReviewSelectionPrompt();
+      return await respondWithFinalText(selectionPrompt.text);
+    }
     const summary = await summarizeRecommendedChangesForDoc({
-      url: directUrl,
+      url: reviewUrl,
     });
-    const attachmentNote = attachmentExtraction.warnings.length
-      ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
+    const preface = usedActiveThreadDoc
+      ? "No document link was provided, so I reviewed the latest doc created in this active thread.\n\n"
       : "";
-    return await respondWithFinalText(`${summary.text}${attachmentNote}`);
+    return await respondWithFinalText(`${preface}${summary.text}`);
   }
 
   if (command.kind === "smalltalk") {
@@ -2203,8 +2390,10 @@ export async function POST(req: Request): Promise<Response> {
       lastQuestion: result.nextQuestion || "",
       lastSummary: result.summaryBack || "",
       lastPromptPolicyRevision: result.promptPolicy.currentRevision,
+      lastGeneratedDocUrl: normalizeWhitespace(existingSession?.lastGeneratedDocUrl),
+      lastGeneratedDocId: normalizeWhitespace(existingSession?.lastGeneratedDocId),
+      lastGeneratedDocTitle: normalizeWhitespace(existingSession?.lastGeneratedDocTitle),
     };
-    await saveSession(nextSession);
 
     let pitchDocNote = "";
     if (result.finalPitch) {
@@ -2219,6 +2408,9 @@ export async function POST(req: Request): Promise<Response> {
       });
       if (doc && "url" in doc) {
         pitchDocNote = `\n\nGoogle Doc: ${doc.url}`;
+        nextSession.lastGeneratedDocUrl = doc.url;
+        nextSession.lastGeneratedDocId = extractGoogleDocId(doc.url);
+        nextSession.lastGeneratedDocTitle = `${agentName} - Eevee Pitch - ${nowIso.slice(0, 10)}`;
         if (doc.warning) {
           pitchDocNote += `\nDoc note: ${doc.warning}`;
         }
@@ -2229,6 +2421,8 @@ export async function POST(req: Request): Promise<Response> {
           "\n\nGoogle Doc note: I couldn't create a Google Doc automatically with current Google credentials/scopes.";
       }
     }
+
+    await saveSession(nextSession);
 
     const text = buildChatResponseText({
       result,
