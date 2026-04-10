@@ -15,6 +15,11 @@ import {
   loadOnboardingRuntimeSettings,
 } from "@/lib/onboarding/runtimeSettings";
 import { ingestBrainDumpIntoRag } from "@/lib/rag/ingestBrainDump";
+import {
+  buildAgentSmallTalkResponse,
+  isLikelySmallTalkMessage,
+} from "@/lib/google-chat/smalltalk";
+import { CHAT_RESPONSE_EMOJIS } from "@/lib/google-chat/responseStyle";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -309,28 +314,29 @@ function buildChatResponseText(params: {
   dryRunOnly: boolean;
   actions: OnboardingState["actions"];
 }): string {
+  const emoji = CHAT_RESPONSE_EMOJIS;
   const { summary, nextQuestion, actions, dryRunOnly } = params;
   const lines: string[] = [];
-  lines.push(`Mode: ${dryRunOnly ? "dry-run" : "live"}`);
-  lines.push(`Summary: ${summary}`);
+  lines.push(`${emoji.mode} Mode: ${dryRunOnly ? "dry-run" : "live"}`);
+  lines.push(`${emoji.summary} Summary: ${summary}`);
   const pending = actions.filter((row) => row.status === "pending_approval");
   const completed = actions.filter((row) => row.status === "completed").slice(-3);
   if (pending.length) {
     lines.push("");
-    lines.push("Pending approvals:");
+    lines.push(`${emoji.pending} Pending approvals:`);
     for (const row of pending) {
       lines.push(`- ${row.id} | ${row.system} | requested by ${row.requestedBy}`);
     }
   }
   if (completed.length) {
     lines.push("");
-    lines.push("Recently completed:");
+    lines.push(`${emoji.completed} Recently completed:`);
     for (const row of completed) {
       lines.push(`- ${row.system}: ${row.resultMessage || "completed"} (${row.resultRef || "n/a"})`);
     }
   }
   lines.push("");
-  lines.push(`Next: ${nextQuestion}`);
+  lines.push(`${emoji.next} Next: ${nextQuestion}`);
   return lines.join("\n");
 }
 
@@ -374,6 +380,22 @@ export async function POST(req: Request): Promise<Response> {
   const threadName = replyThreadName || normalizeWhitespace(payload.message?.name) || `space:${spaceName}`;
   const sessionKey = toSessionKey(spaceName, threadName);
   const existingSession = (await loadSession(sessionKey)) || null;
+  if (isLikelySmallTalkMessage(messageText)) {
+    return googleChatTextResponse(
+      buildAgentSmallTalkResponse({
+        hasState: Boolean(existingSession?.state),
+        lastQuestion: existingSession?.lastQuestion,
+        introWithoutState: [
+          "Hi. I can help draft and execute onboarding actions with approvals.",
+          "Share candidate details and requested systems (Google Workspace, Asana, Deel), or run /help.",
+        ],
+      }),
+      {
+        replyThreadName,
+        workspaceAddon: isWorkspaceAddon,
+      }
+    );
+  }
 
   const nowIso = new Date().toISOString();
   const runtimeSettings = await loadOnboardingRuntimeSettings(nowIso);

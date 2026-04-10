@@ -18,6 +18,13 @@ import {
   ingestBrainDumpIntoRag,
   type IngestBrainDumpResult,
 } from "@/lib/rag/ingestBrainDump";
+import {
+  buildAgentSmallTalkResponse,
+  buildSharedAgentHelpCharacteristicsBlock,
+  isLikelySmallTalkMessage,
+} from "@/lib/google-chat/smalltalk";
+import { inferAmbiguousReplyContext } from "@/lib/google-chat/ambiguity";
+import { CHAT_RESPONSE_EMOJIS } from "@/lib/google-chat/responseStyle";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -878,9 +885,7 @@ function fallbackIntentHeuristic(params: {
   }
 
   if (
-    /\b(hi|hello|hey|yo|good morning|good afternoon|good evening|thanks|thank you|sup|what's up|how are you)\b/i
-      .test(normalized) &&
-    normalized.length <= 80 &&
+    isLikelySmallTalkMessage(text) &&
     !params.hasAttachmentText
   ) {
     return { kind: "smalltalk", text };
@@ -897,6 +902,7 @@ async function classifyIntentWithLlm(params: {
   text: string;
   hasState: boolean;
   hasLastQuestion: boolean;
+  lastQuestion: string;
   hasAttachmentText: boolean;
 }): Promise<ChatCommand | null> {
   const trimmed = normalizeWhitespace(params.text);
@@ -919,6 +925,7 @@ async function classifyIntentWithLlm(params: {
   const prompt = [
     `hasState: ${params.hasState ? "yes" : "no"}`,
     `hasLastQuestion: ${params.hasLastQuestion ? "yes" : "no"}`,
+    `lastQuestion: ${normalizeWhitespace(params.lastQuestion) || "(none)"}`,
     `hasAttachmentText: ${params.hasAttachmentText ? "yes" : "no"}`,
     "User message:",
     trimmed || "(none)",
@@ -962,6 +969,7 @@ async function resolveCommandIntent(params: {
   text: string;
   hasState: boolean;
   hasLastQuestion: boolean;
+  lastQuestion: string;
   hasAttachmentText: boolean;
 }): Promise<ChatCommand> {
   const slash = parseSlashCommand(params.text);
@@ -976,7 +984,29 @@ async function resolveCommandIntent(params: {
   }
   if (normalized.startsWith("/")) return slash;
 
-  const llmIntent = await classifyIntentWithLlm(params);
+  const ambiguity = await inferAmbiguousReplyContext({
+    message: normalized,
+    lastQuestion: params.lastQuestion,
+    modeHint: "pitch_builder",
+  });
+  if (
+    params.hasState &&
+    params.hasLastQuestion &&
+    !params.hasAttachmentText &&
+    ambiguity.contextApplied
+  ) {
+    return { kind: "message", text: ambiguity.interpretedMessage };
+  }
+
+  const intentText =
+    params.hasState && params.hasLastQuestion && ambiguity.isAmbiguousShortReply
+      ? ambiguity.interpretedMessage
+      : normalized;
+
+  const llmIntent = await classifyIntentWithLlm({
+    ...params,
+    text: intentText,
+  });
   if (llmIntent) {
     if (llmIntent.kind === "message" && !params.hasState) {
       return params.hasAttachmentText ? { kind: "brainDump", text: normalized } : llmIntent;
@@ -987,7 +1017,7 @@ async function resolveCommandIntent(params: {
     return llmIntent;
   }
   return fallbackIntentHeuristic({
-    text: params.text,
+    text: intentText,
     hasState: params.hasState,
     hasAttachmentText: params.hasAttachmentText,
   });
@@ -996,6 +1026,7 @@ async function resolveCommandIntent(params: {
 function buildHelpText(): string {
   return [
     "🧭 Natural language works (commands are optional):",
+    buildSharedAgentHelpCharacteristicsBlock(),
     "- Send plain text to continue the guided pitch conversation.",
     "- Attach a brain-dump file (.txt, .md, .docx, .json, .csv, .log, .yaml, .xml).",
     "- Capability definitions can be sent in chat or attachments using fields like Problem, Trigger, Inputs, Reasoning, Action, Output, Human Review, Business Value.",
@@ -1020,48 +1051,53 @@ function buildHelpText(): string {
 function buildChatResponseText(params: {
   result: Awaited<ReturnType<typeof runAgentCapabilityPitchBuilder>>;
 }): string {
+  const emoji = CHAT_RESPONSE_EMOJIS;
   const { result } = params;
   const lines: string[] = [];
-  lines.push(`🧭 Mode: ${result.mode} | Phase: ${result.phase} | Readiness: ${result.readinessScore}%`);
+  lines.push(
+    `${emoji.mode} Mode: ${result.mode} | Phase: ${result.phase} | Readiness: ${result.readinessScore}%`
+  );
   lines.push("");
-  lines.push(`📝 Summary: ${result.summaryBack}`);
+  lines.push(`${emoji.summary} Summary: ${result.summaryBack}`);
   if (result.mode === "capability_card") {
     lines.push("");
-    lines.push("🧩 Capability cards are tracked separately and flow into the final pitch.");
+    lines.push(
+      `${emoji.capability} Capability cards are tracked separately and flow into the final pitch.`
+    );
   }
 
   if (result.pressureTest) {
     lines.push("");
-    lines.push(`🧪 Pressure Test: ${result.pressureTest}`);
+    lines.push(`${emoji.pressureTest} Pressure Test: ${result.pressureTest}`);
   }
 
   if (result.promptPolicyUpdate) {
     lines.push("");
     lines.push(
-      `🛠️ Prompt Policy Update: revision ${result.promptPolicy.currentRevision} (${result.promptPolicyUpdate.applied ? "applied" : "no-change"})`
+      `${emoji.promptPolicy} Prompt Policy Update: revision ${result.promptPolicy.currentRevision} (${result.promptPolicyUpdate.applied ? "applied" : "no-change"})`
     );
     if (result.promptPolicyUpdate.summary) {
-      lines.push(`📌 Policy Summary: ${result.promptPolicyUpdate.summary}`);
+      lines.push(`${emoji.note} Policy Summary: ${result.promptPolicyUpdate.summary}`);
     }
   }
 
   if (result.fieldPolicyUpdate) {
     lines.push("");
     lines.push(
-      `🗂️ Field Policy Update: revision ${result.fieldPolicy.currentRevision} (${result.fieldPolicyUpdate.applied ? "applied" : "no-change"})`
+      `${emoji.fieldPolicy} Field Policy Update: revision ${result.fieldPolicy.currentRevision} (${result.fieldPolicyUpdate.applied ? "applied" : "no-change"})`
     );
     if (result.fieldPolicyUpdate.summary) {
-      lines.push(`📌 Field Policy Summary: ${result.fieldPolicyUpdate.summary}`);
+      lines.push(`${emoji.note} Field Policy Summary: ${result.fieldPolicyUpdate.summary}`);
     }
   }
 
   if (result.finalPitch) {
     lines.push("");
-    lines.push("📄 Updated Pitch:");
+    lines.push(`${emoji.updatedPitch} Updated Pitch:`);
     lines.push(result.finalPitch.threePagerMarkdown);
   } else if (result.nextQuestion) {
     lines.push("");
-    lines.push(`➡️ Next Question: ${result.nextQuestion}`);
+    lines.push(`${emoji.next} Next Question: ${result.nextQuestion}`);
   }
 
   return truncateText(lines.join("\n"), 12000);
@@ -1361,6 +1397,7 @@ export async function POST(req: Request): Promise<Response> {
     text: messageText,
     hasState: Boolean(existingSession?.state),
     hasLastQuestion: Boolean(existingSession?.lastQuestion),
+    lastQuestion: existingSession?.lastQuestion || "",
     hasAttachmentText: Boolean(attachmentExtraction.text),
   });
 
@@ -1379,13 +1416,14 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   if (command.kind === "smalltalk") {
-    const hasState = Boolean(existingSession?.state);
-    const base = hasState
-      ? `Hi. We can keep going here.\n${existingSession?.lastQuestion ? `Last question: ${existingSession.lastQuestion}` : "Share your next input when ready."}`
-      : [
-          "Hi. I can help turn your idea into a sellable Agent pitch.",
-          "Send a brain dump in text, or attach a file (.txt, .md, .docx, .json, .csv, .log, .yaml, .xml).",
-        ].join("\n");
+    const base = buildAgentSmallTalkResponse({
+      hasState: Boolean(existingSession?.state),
+      lastQuestion: existingSession?.lastQuestion,
+      introWithoutState: [
+        "Hi. I can help turn your idea into a sellable Agent pitch.",
+        "Send a brain dump in text, or attach a file (.txt, .md, .docx, .json, .csv, .log, .yaml, .xml).",
+      ],
+    });
     const attachmentNote = attachmentExtraction.warnings.length
       ? `\n\nAttachment notes:\n- ${attachmentExtraction.warnings.join("\n- ")}`
       : "";

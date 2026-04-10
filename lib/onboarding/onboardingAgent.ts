@@ -1,3 +1,8 @@
+import { generateText } from "ai";
+import { createPreferredGateway } from "@/lib/ai/gateway";
+import { inferAmbiguousReplyContext } from "@/lib/google-chat/ambiguity";
+import { buildSharedAgentHelpCharacteristicsBlock } from "@/lib/google-chat/smalltalk";
+
 export type OnboardingSystem = "google_workspace" | "asana" | "deel";
 
 export type OnboardingActor = {
@@ -81,6 +86,20 @@ export type RunOnboardingAgentResult = {
   completedCount: number;
   failedCount: number;
 };
+
+type ProbabilisticOnboardingInterpretation = {
+  profileUpdates: Partial<OnboardingCandidateProfile>;
+  requestedSystems: OnboardingSystem[];
+  useAllEnabledSystems: boolean;
+};
+
+const onboardingGateway = createPreferredGateway();
+const ONBOARDING_INTERPRETER_MODEL =
+  process.env.ONBOARDING_INTERPRETER_MODEL || "openai/gpt-5.4-nano";
+const ONBOARDING_INTERPRETER_TIMEOUT_MS = Number.parseInt(
+  String(process.env.ONBOARDING_INTERPRETER_TIMEOUT_MS || "1800"),
+  10
+);
 
 function normalizeWhitespace(value: unknown): string {
   return String(value ?? "")
@@ -192,6 +211,162 @@ function inferRequestedSystems(
     }
   }
   return Array.from(systems);
+}
+
+function extractJsonObject(raw: string): string {
+  const text = String(raw || "").trim();
+  if (!text) return "";
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) return "";
+  return text.slice(start, end + 1);
+}
+
+function sanitizeProbabilisticInterpretation(params: {
+  raw: unknown;
+  enabledSystems: OnboardingSystem[];
+}): ProbabilisticOnboardingInterpretation {
+  const source =
+    params.raw && typeof params.raw === "object" && !Array.isArray(params.raw)
+      ? (params.raw as Record<string, unknown>)
+      : {};
+  const profileRecord =
+    source.profileUpdates &&
+    typeof source.profileUpdates === "object" &&
+    !Array.isArray(source.profileUpdates)
+      ? (source.profileUpdates as Record<string, unknown>)
+      : {};
+  const normalizeSystemValue = (value: unknown): OnboardingSystem | null => {
+    const text = normalizeWhitespace(value).toLowerCase();
+    if (!text) return null;
+    if (
+      text === "google_workspace" ||
+      text === "google workspace" ||
+      text === "workspace" ||
+      text === "google"
+    ) {
+      return "google_workspace";
+    }
+    if (text === "asana") return "asana";
+    if (text === "deel") return "deel";
+    return null;
+  };
+  const requestedSystemsRaw = Array.isArray(source.requestedSystems)
+    ? source.requestedSystems
+    : [];
+  const requestedSystems = sanitizeSystems(
+    requestedSystemsRaw
+      .map((value) => normalizeSystemValue(value))
+      .filter((value): value is OnboardingSystem => Boolean(value)),
+    []
+  );
+  const useAllEnabledSystems =
+    source.useAllEnabledSystems === true ||
+    normalizeWhitespace(source.useAllEnabledSystems).toLowerCase() === "true";
+  const profileUpdates: Partial<OnboardingCandidateProfile> = {
+    fullName: normalizeWhitespace(profileRecord.fullName),
+    personalEmail: normalizeEmail(profileRecord.personalEmail),
+    workEmail: normalizeEmail(profileRecord.workEmail),
+    role: normalizeWhitespace(profileRecord.role),
+    startDate: normalizeDate(profileRecord.startDate),
+    managerEmail: normalizeEmail(profileRecord.managerEmail),
+    location: normalizeWhitespace(profileRecord.location),
+  };
+  if (!profileUpdates.fullName) delete profileUpdates.fullName;
+  if (!profileUpdates.personalEmail) delete profileUpdates.personalEmail;
+  if (!profileUpdates.workEmail) delete profileUpdates.workEmail;
+  if (!profileUpdates.role) delete profileUpdates.role;
+  if (!profileUpdates.startDate) delete profileUpdates.startDate;
+  if (!profileUpdates.managerEmail) delete profileUpdates.managerEmail;
+  if (!profileUpdates.location) delete profileUpdates.location;
+
+  return {
+    profileUpdates,
+    requestedSystems: requestedSystems.filter((system) =>
+      params.enabledSystems.includes(system)
+    ),
+    useAllEnabledSystems,
+  };
+}
+
+async function inferProbabilisticInterpretation(params: {
+  message: string;
+  state: OnboardingState;
+  enabledSystems: OnboardingSystem[];
+}): Promise<ProbabilisticOnboardingInterpretation> {
+  const message = normalizeWhitespace(params.message);
+  if (!message) {
+    return { profileUpdates: {}, requestedSystems: [], useAllEnabledSystems: false };
+  }
+  try {
+    const prompt = [
+      "You extract onboarding updates from a user message.",
+      "Interpret short replies using the previous assistant question context.",
+      "Return strict JSON only:",
+      '{',
+      '  "profileUpdates": {',
+      '    "fullName": "string",',
+      '    "personalEmail": "string",',
+      '    "workEmail": "string",',
+      '    "role": "string",',
+      '    "startDate": "YYYY-MM-DD",',
+      '    "managerEmail": "string",',
+      '    "location": "string"',
+      "  },",
+      '  "requestedSystems": ["google_workspace|asana|deel"],',
+      '  "useAllEnabledSystems": false',
+      "}",
+      "",
+      "Rules:",
+      "1) Do not invent details not present in the message or immediate context.",
+      "2) If message means all systems in context, set useAllEnabledSystems=true.",
+      "3) requestedSystems should only include systems explicitly requested or clearly implied.",
+      "",
+      `Enabled systems: ${params.enabledSystems.join(", ") || "(none)"}`,
+      "Current state:",
+      JSON.stringify(
+        {
+          profile: params.state.profile,
+          requestedSystems: params.state.requestedSystems,
+          lastQuestion: params.state.lastQuestion,
+        },
+        null,
+        2
+      ),
+      "",
+      `User message: ${message}`,
+    ].join("\n");
+
+    const modelPromise = generateText({
+      model: onboardingGateway.languageModel(ONBOARDING_INTERPRETER_MODEL),
+      temperature: 0,
+      maxOutputTokens: 350,
+      prompt,
+    });
+    const timeoutMs =
+      Number.isFinite(ONBOARDING_INTERPRETER_TIMEOUT_MS) &&
+      ONBOARDING_INTERPRETER_TIMEOUT_MS >= 500
+        ? ONBOARDING_INTERPRETER_TIMEOUT_MS
+        : 1800;
+    const timeoutPromise = new Promise<null>((resolve) => {
+      setTimeout(() => resolve(null), timeoutMs);
+    });
+    const result = await Promise.race([modelPromise, timeoutPromise]);
+    if (!result || typeof result !== "object" || !("text" in result)) {
+      return { profileUpdates: {}, requestedSystems: [], useAllEnabledSystems: false };
+    }
+    const jsonText = extractJsonObject(String(result.text || ""));
+    if (!jsonText) {
+      return { profileUpdates: {}, requestedSystems: [], useAllEnabledSystems: false };
+    }
+    const parsed = JSON.parse(jsonText);
+    return sanitizeProbabilisticInterpretation({
+      raw: parsed,
+      enabledSystems: params.enabledSystems,
+    });
+  } catch {
+    return { profileUpdates: {}, requestedSystems: [], useAllEnabledSystems: false };
+  }
 }
 
 function profileUpdatesFromMessage(message: string): Partial<OnboardingCandidateProfile> {
@@ -345,6 +520,8 @@ function parseCommand(message: string): {
 function helpText(): string {
   return [
     "Onboarding agent can draft and execute onboarding actions with approvals.",
+    "Shared characteristics:",
+    buildSharedAgentHelpCharacteristicsBlock(),
     "Provide candidate details and requested systems (Google Workspace, Asana, Deel).",
     "Commands:",
     "- /status",
@@ -501,9 +678,45 @@ export async function runOnboardingAgent(
     } else if (command.kind === "status") {
       // no state change
     } else {
-      const updates = profileUpdatesFromMessage(message);
+      const ambiguousInterpretation = await inferAmbiguousReplyContext({
+        message,
+        lastQuestion: state.lastQuestion,
+        choicesHint: enabledSystems.join(", "),
+        modeHint: "onboarding",
+      });
+      const interpretedMessage = ambiguousInterpretation.contextApplied
+        ? ambiguousInterpretation.interpretedMessage
+        : message;
+      const probabilisticInterpretation = await inferProbabilisticInterpretation({
+        message: interpretedMessage,
+        state,
+        enabledSystems,
+      });
+      const updates = {
+        ...probabilisticInterpretation.profileUpdates,
+        ...profileUpdatesFromMessage(interpretedMessage),
+        ...profileUpdatesFromMessage(message),
+      };
       state.profile = mergeProfile(state.profile, updates);
-      const inferredSystems = inferRequestedSystems(message, enabledSystems);
+      let inferredSystems = sanitizeSystems(
+        [
+          ...inferRequestedSystems(message, enabledSystems),
+          ...inferRequestedSystems(interpretedMessage, enabledSystems),
+        ],
+        []
+      );
+      if (
+        ambiguousInterpretation.useAllFromLastQuestion ||
+        probabilisticInterpretation.useAllEnabledSystems
+      ) {
+        inferredSystems = [...enabledSystems];
+      }
+      if (probabilisticInterpretation.requestedSystems.length) {
+        inferredSystems = sanitizeSystems(
+          [...inferredSystems, ...probabilisticInterpretation.requestedSystems],
+          inferredSystems
+        );
+      }
       if (inferredSystems.length) {
         state.requestedSystems = sanitizeSystems(
           [...state.requestedSystems, ...inferredSystems],
