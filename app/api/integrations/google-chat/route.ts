@@ -496,6 +496,18 @@ function looksLikeEmailAddress(value: string): boolean {
   return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(normalizeWhitespace(value));
 }
 
+function parseEmailList(value: unknown): string[] {
+  const raw = String(value ?? "");
+  if (!raw.trim()) return [];
+  const dedupe = new Set<string>();
+  for (const row of raw.split(/[,\n;]+/)) {
+    const email = normalizeEmail(row);
+    if (!looksLikeEmailAddress(email)) continue;
+    dedupe.add(email);
+  }
+  return Array.from(dedupe);
+}
+
 async function findOrCreateMyDriveFolder(params: {
   token: string;
   folderName: string;
@@ -613,9 +625,13 @@ async function createGoogleDocForPitch(params: {
   const impersonationSubject = normalizeEmail(
     process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT || ""
   );
+  const createInMyDrive = envFlagEnabled(process.env.GOOGLE_CHAT_DOCS_CREATE_IN_MYDRIVE, true);
   const shouldPreferImpersonatedMyDrive =
-    Boolean(impersonationSubject) &&
-    envFlagEnabled(process.env.GOOGLE_CHAT_DOCS_CREATE_IN_MYDRIVE, true);
+    createInMyDrive && Boolean(impersonationSubject);
+  const allowSharedDriveFallback = envFlagEnabled(
+    process.env.GOOGLE_CHAT_DOCS_ALLOW_SHARED_DRIVE_FALLBACK,
+    false
+  );
   const impersonationCredentials = impersonationSubject
     ? getGoogleDocsImpersonationCredentials()
     : null;
@@ -635,13 +651,21 @@ async function createGoogleDocForPitch(params: {
   const impersonatedFolderName = normalizeWhitespace(
     process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_NAME || "Eevee Pitch Docs"
   );
-  const impersonatedFolderShareEmail = normalizeEmail(
-    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_SHARE_EMAIL || "sean@elephant.xyz"
+  const impersonatedFolderShareEmails = parseEmailList(
+    process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_SHARE_EMAILS ||
+      process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_FOLDER_SHARE_EMAIL ||
+      "sean@elephant.xyz"
   );
   let documentId = "";
   let documentUrl = "";
   let activeToken = "";
   let folderWarning = "";
+  if (createInMyDrive && !impersonationSubject && !allowSharedDriveFallback) {
+    return {
+      error:
+        "Folder-based pitch doc mode is enabled, but GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT is missing. Set it to the owner account (for example eevee@elephant.xyz).",
+    };
+  }
   try {
     const attemptCreateWithToken = async (params: {
       token: string;
@@ -730,17 +754,22 @@ async function createGoogleDocForPitch(params: {
           folderName: impersonatedFolderName,
         }));
       if (impersonatedParentFolderId) {
-        if (looksLikeEmailAddress(impersonatedFolderShareEmail)) {
+        const failedShares: string[] = [];
+        for (const folderShareEmail of impersonatedFolderShareEmails) {
           const shared = await ensureDriveFolderSharedWithEmail({
             token: impersonatedToken,
             folderId: impersonatedParentFolderId,
-            email: impersonatedFolderShareEmail,
+            email: folderShareEmail,
             role: "writer",
           });
           if (!shared) {
-            folderWarning =
-              "Created/used the Eevee pitch folder, but couldn't automatically share that folder with the configured collaborator.";
+            failedShares.push(folderShareEmail);
           }
+        }
+        if (failedShares.length) {
+          folderWarning =
+            "Created/used the Eevee pitch folder, but couldn't automatically share that folder with: " +
+            failedShares.join(", ");
         }
         createResult = await attemptCreateWithToken({
           token: impersonatedToken,
@@ -752,7 +781,7 @@ async function createGoogleDocForPitch(params: {
       }
     }
 
-    if ((!createResult || !createResult.ok) && fallbackToken) {
+    if ((!createResult || !createResult.ok) && allowSharedDriveFallback && fallbackToken) {
       createResult = await attemptCreateWithToken({
         token: fallbackToken,
         parentFolderId: docsParentFolderId || undefined,
@@ -773,9 +802,14 @@ async function createGoogleDocForPitch(params: {
           };
         }
         return {
-          error: docsParentFolderId
-            ? "I couldn't create a Google Doc in the configured shared folder. Please confirm the service account has writer access to that folder."
-            : "I couldn't create a Google Doc because this service account has no personal Drive quota. Set GOOGLE_CHAT_PITCH_DOCS_PARENT_FOLDER_ID to a shared Drive folder ID and grant this service account writer access.",
+          error:
+            "I couldn't create a Google Doc in the impersonated user's folder. Verify delegated auth and Drive/Docs scopes for GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT.",
+        };
+      }
+      if (!allowSharedDriveFallback && createInMyDrive) {
+        return {
+          error:
+            "I couldn't create a Google Doc in the configured Eevee pitch folder. Shared-drive fallback is disabled; fix impersonated Drive folder access and try again.",
         };
       }
       return {
