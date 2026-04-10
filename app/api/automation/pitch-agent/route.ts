@@ -182,7 +182,7 @@ function summarizeEnvironment() {
       "In Google Chat rooms, the bot responds when the Chat app is directly mentioned.",
       "In 1:1 DM with the bot, messages are handled without mention.",
       "Natural language intent routing is enabled (commands are optional).",
-      "Slash commands like `/help`, `/feedback`, `/finalize`, and `/reset` are still supported.",
+      "Slash commands like `/help`, `/capability`, `/pitch`, `/feedback`, `/finalize`, and `/reset` are supported.",
       "Greetings/chit-chat do not automatically start a pitch session.",
       "Text file attachments can be used as brain dumps when app credentials allow media download.",
       "Replies are posted back into the same thread when a thread context is provided by Chat.",

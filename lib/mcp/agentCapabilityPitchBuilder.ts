@@ -153,6 +153,102 @@ const coreCapabilityRequiredKeys: string[] = [
   "businessValue",
 ];
 
+const weakCapabilityPlaceholders = new Set([
+  "tbd",
+  "todo",
+  "n/a",
+  "na",
+  "none",
+  "unknown",
+  "not sure",
+  "unsure",
+  "later",
+  "same",
+  "same as above",
+  "placeholder",
+]);
+
+const capabilityFieldAliasEntries: Array<[CapabilityFieldKey, string[]]> = [
+  [
+    "capabilityName",
+    [
+      "capability",
+      "capability name",
+      "capability title",
+      "name",
+      "title",
+    ],
+  ],
+  ["problem", ["problem", "pain", "pain point", "user problem", "customer problem"]],
+  [
+    "trigger",
+    [
+      "trigger",
+      "when",
+      "start condition",
+      "event",
+      "workflow trigger",
+      "condition",
+    ],
+  ],
+  [
+    "inputs",
+    [
+      "input",
+      "inputs",
+      "required inputs",
+      "workflow inputs",
+      "data inputs",
+    ],
+  ],
+  [
+    "reasoning",
+    [
+      "reasoning",
+      "logic",
+      "decision logic",
+      "analysis",
+      "workflow reasoning",
+    ],
+  ],
+  ["action", ["action", "actions", "workflow actions", "execution"]],
+  ["output", ["output", "outputs", "workflow outputs", "result", "deliverable"]],
+  [
+    "humanReview",
+    [
+      "human review",
+      "human oversight",
+      "oversight",
+      "approval",
+      "human approval",
+      "review",
+      "review step",
+    ],
+  ],
+  [
+    "businessValue",
+    [
+      "business value",
+      "value",
+      "business impact",
+      "impact",
+      "roi",
+      "commercial value",
+    ],
+  ],
+];
+
+const capabilityAliasMap = (() => {
+  const map = new Map<string, CapabilityFieldKey>();
+  for (const [key, aliases] of capabilityFieldAliasEntries) {
+    map.set(key.toLowerCase(), key);
+    for (const alias of aliases) {
+      map.set(alias.toLowerCase(), key);
+    }
+  }
+  return map;
+})();
+
 function normalizeText(value: unknown): string {
   return String(value || "")
     .replace(/\r/g, "")
@@ -203,6 +299,185 @@ function normalizeDynamicFieldKey(value: unknown): string {
     .slice(0, 64);
   if (!key) return "";
   return /^[a-zA-Z_]/.test(key) ? key : `f_${key}`.slice(0, 64);
+}
+
+function normalizeAliasKey(value: unknown): string {
+  return normalizeText(value)
+    .toLowerCase()
+    .replace(/[_-]+/g, " ")
+    .replace(/[^a-z0-9 ]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeCapabilityFieldKey(value: unknown, allowedKeys: Set<string>): string {
+  const alias = normalizeAliasKey(value);
+  const mapped = alias ? capabilityAliasMap.get(alias) : undefined;
+  if (mapped) return mapped;
+  const normalized = normalizeDynamicFieldKey(value);
+  if (!normalized) return "";
+  if (allowedKeys.size > 0 && !allowedKeys.has(normalized)) return "";
+  return normalized;
+}
+
+function pickCapabilityRecord(value: unknown): Record<string, unknown> | null {
+  const record = asRecord(value);
+  if (!record) return null;
+  const nested =
+    asRecord(record.capabilityDraft) ||
+    asRecord(record.capabilityDraftUpdates) ||
+    asRecord(record.capabilityDefinition) ||
+    asRecord(record.capabilityCard) ||
+    asRecord(record.capability) ||
+    asRecord(record.card);
+  return nested || record;
+}
+
+function extractCapabilityUpdatesFromJsonText(
+  rawText: string,
+  allowedKeys: Set<string>
+): CapabilityDraft {
+  const text = String(rawText || "").trim();
+  if (!text) return {};
+
+  const candidates: string[] = [];
+  if (text.startsWith("{") && text.endsWith("}")) candidates.push(text);
+  const extracted = extractJsonObject(text);
+  if (extracted) candidates.push(extracted);
+  for (const match of text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)) {
+    const candidate = String(match[1] || "").trim();
+    if (candidate) candidates.push(candidate);
+    if (candidates.length >= 6) break;
+  }
+
+  let best: CapabilityDraft = {};
+  for (const candidate of candidates) {
+    try {
+      const parsed = JSON.parse(candidate);
+      const source = pickCapabilityRecord(parsed);
+      if (!source) continue;
+      const updates: CapabilityDraft = {};
+      for (const [rawKey, rawValue] of Object.entries(source)) {
+        const key = normalizeCapabilityFieldKey(rawKey, allowedKeys);
+        if (!key) continue;
+        const value = normalizeText(rawValue).slice(0, 2400);
+        if (!value) continue;
+        updates[key] = value;
+      }
+      if (Object.keys(updates).length > Object.keys(best).length) {
+        best = updates;
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return best;
+}
+
+function extractCapabilityUpdatesFromStructuredText(
+  rawText: string,
+  allowedKeys: Set<string>
+): CapabilityDraft {
+  const text = String(rawText || "").replace(/\r/g, "");
+  if (!text.trim()) return {};
+
+  const updates: CapabilityDraft = {};
+  const lines = text.split("\n");
+  let activeKey = "";
+  let buffer: string[] = [];
+
+  const commit = () => {
+    if (!activeKey) return;
+    const value = normalizeText(buffer.join(" ")).slice(0, 2400);
+    if (value) updates[activeKey] = value;
+    activeKey = "";
+    buffer = [];
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+
+    const headingMatch = trimmed.match(/^#{1,6}\s+(.+?)\s*$/);
+    if (headingMatch) {
+      const nextKey = normalizeCapabilityFieldKey(headingMatch[1], allowedKeys);
+      if (nextKey) {
+        commit();
+        activeKey = nextKey;
+        continue;
+      }
+    }
+
+    const fieldMatch = trimmed.match(
+      /^(?:[-*]\s*)?([a-zA-Z][a-zA-Z0-9 _()/-]{1,80})\s*[:\-]\s*([\s\S]*)$/
+    );
+    if (fieldMatch) {
+      const nextKey = normalizeCapabilityFieldKey(fieldMatch[1], allowedKeys);
+      if (nextKey) {
+        commit();
+        activeKey = nextKey;
+        const initial = normalizeText(fieldMatch[2].replace(/^[-*]\s*/, ""));
+        if (initial) buffer.push(initial);
+        continue;
+      }
+    }
+
+    if (activeKey) {
+      buffer.push(trimmed.replace(/^[-*]\s*/, ""));
+    }
+  }
+
+  commit();
+  return updates;
+}
+
+function extractCapabilityDraftFromText(rawText: string, allowedKeys: Set<string>): CapabilityDraft {
+  const fromJson = extractCapabilityUpdatesFromJsonText(rawText, allowedKeys);
+  const fromStructuredText = extractCapabilityUpdatesFromStructuredText(rawText, allowedKeys);
+  return { ...fromStructuredText, ...fromJson };
+}
+
+function looksLikeCapabilityDefinition(rawText: string): boolean {
+  const text = String(rawText || "");
+  if (!normalizeText(text)) return false;
+  if (/\bcapability\s+(definition|card)\b/i.test(text)) return true;
+  if (
+    /\b(problem|trigger|inputs?|reasoning|action|output|human review|business value)\b\s*[:\-]/i.test(
+      text
+    )
+  ) {
+    const matches = text.match(
+      /\b(problem|trigger|inputs?|reasoning|action|output|human review|business value)\b\s*[:\-]/gi
+    );
+    if ((matches?.length || 0) >= 3) return true;
+  }
+  return false;
+}
+
+function isWeakCapabilityValue(fieldKey: string, value: string): boolean {
+  const normalized = normalizeText(value).toLowerCase();
+  if (!normalized) return true;
+  if (weakCapabilityPlaceholders.has(normalized)) return true;
+  if (/^(yes|no|maybe|tbd|n\/a|na|none|unknown)$/i.test(normalized)) return true;
+  if (normalized.length < 8) return true;
+  const wordCount = normalized.split(/\s+/).filter(Boolean).length;
+  if (fieldKey !== "capabilityName" && wordCount < 3) return true;
+  return false;
+}
+
+function getWeakCapabilityFields(
+  draft: CapabilityDraft,
+  policy: PitchFieldPolicy
+): string[] {
+  const required = getRequiredFieldsForMode(policy, "capability_card");
+  return required
+    .map((field) => field.key)
+    .filter((key) => {
+      const value = normalizeText(draft[key]);
+      if (!value) return false;
+      return isWeakCapabilityValue(key, value);
+    });
 }
 
 function coerceReviewerSource(value: unknown): PitchPromptPolicyReviewer["source"] {
@@ -430,8 +705,11 @@ function computeReadiness(state: PitchBuilderState, policy: PitchFieldPolicy): n
     const required = getRequiredFieldsForMode(policy, "capability_card");
     if (!required.length) return 100;
     const missing = getMissingCapabilityFields(state.capabilityDraft, policy);
+    const weak = getWeakCapabilityFields(state.capabilityDraft, policy);
     const completed = required.length - missing.length;
-    return Math.max(0, Math.min(100, Math.round((completed / required.length) * 100)));
+    const baseScore = Math.round((completed / required.length) * 100);
+    const weakPenalty = Math.round((weak.length / required.length) * 30);
+    return Math.max(0, Math.min(100, baseScore - weakPenalty));
   }
   const required = getRequiredFieldsForMode(policy, "pitch_builder");
   if (!required.length) return 100;
@@ -630,11 +908,17 @@ function toSingleQuestion(value: string, fallback: string): string {
 }
 
 function wantsCapabilityMode(message: string): boolean {
-  return /\b(let'?s|lets|switch|go)\s+(to\s+)?(define\s+)?capabilit(y|ies)\b/i.test(message);
+  return (
+    /\b(let'?s|lets|switch|go)\s+(to\s+)?(define\s+)?capabilit(y|ies)\b/i.test(message) ||
+    /\bcapability\s+(definition|card)\s+mode\b/i.test(message)
+  );
 }
 
 function wantsPitchMode(message: string): boolean {
-  return /\b(back|return|switch|go)\s+(to\s+)?pitch\b/i.test(message);
+  return (
+    /\b(back|return|switch|go)\s+(to\s+)?pitch\b/i.test(message) ||
+    /\bpitch\s+mode\b/i.test(message)
+  );
 }
 
 function wantsRecommendationAssistance(message: string): boolean {
@@ -683,6 +967,15 @@ function buildFallbackQuestion(
     mode === "capability_card"
       ? getMissingCapabilityFields(state.capabilityDraft, fieldPolicy)
       : getMissingPitchFields(state.fields, fieldPolicy);
+  if (mode === "capability_card") {
+    const weakKeys = getWeakCapabilityFields(state.capabilityDraft, fieldPolicy);
+    if (weakKeys.length > 0) {
+      const weakField = activeFields.find((field) => field.key === weakKeys[0]);
+      if (weakField) {
+        return `Can you make "${weakField.label}" more specific with concrete details instead of a placeholder?`;
+      }
+    }
+  }
   const nextField = activeFields.find((field) => field.key === missingKeys[0])
     || activeFields.find((field) => field.required)
     || activeFields[0];
@@ -696,7 +989,7 @@ function buildSummaryBack(
     const name = normalizeText(state.capabilityDraft.capabilityName) || "This capability";
     const problem = normalizeText(state.capabilityDraft.problem);
     if (problem) return `${name} is currently framed around solving: ${problem}`;
-    return `${name} is in capability definition mode.`;
+    return `${name} is in capability definition mode (separate from pitch drafting, but connected to the final pitch).`;
   }
 
   const user = normalizeText(state.fields.primaryUserOrBuyer);
@@ -840,6 +1133,7 @@ function buildPrompt(params: {
     "8) Unless action is 'finalize', always return one nextQuestion.",
     "9) If the user asks for a recommendation, provide 2-3 concrete options with brief tradeoffs in summaryBack, then ask one decisive follow-up question. Do not restart the discovery flow.",
     "10) Avoid repetitive gatekeeping. Once enough signal exists for a phase, move forward to the next phase.",
+    "11) Capability definition is separate from pitch drafting: use capabilityDraftUpdates for capability-card content, and fieldUpdates for main pitch content.",
     "",
     "Living prompt policy directives (learned from prior reviewer feedback):",
     policyBlock,
@@ -936,6 +1230,8 @@ function completeCapabilityCardIfReady(
   if (state.mode !== "capability_card") return false;
   const missing = getMissingCapabilityFields(state.capabilityDraft, fieldPolicy);
   if (missing.length > 0) return false;
+  const weak = getWeakCapabilityFields(state.capabilityDraft, fieldPolicy);
+  if (weak.length > 0) return false;
 
   const extraFields: Record<string, string> = {};
   for (const [key, value] of Object.entries(state.capabilityDraft)) {
@@ -1071,14 +1367,6 @@ export async function runAgentCapabilityPitchBuilder(
     ? (requestedMode as PitchBuilderMode)
     : undefined;
   if (explicitMode) workingState.mode = explicitMode;
-  if (requestedMode === "auto" && wantsCapabilityMode(userText)) {
-    workingState.mode = "capability_card";
-  }
-  if (wantsCapabilityMode(userText)) {
-    workingState.mode = "capability_card";
-  } else if (wantsPitchMode(userText)) {
-    workingState.mode = "pitch_builder";
-  }
 
   if (!userText && normalizedAction === "start" && workingState.conversation.length === 0) {
     throw new Error(
@@ -1106,6 +1394,36 @@ export async function runAgentCapabilityPitchBuilder(
     policy: fieldPolicy,
     persisted: fieldPolicyPersisted,
   } = await loadPitchFieldPolicy(nowIso);
+
+  const allowedPitchKeys = new Set(
+    getActivePitchFieldDefinitions(fieldPolicy, "pitch_builder").map((field) => field.key)
+  );
+  const allowedCapabilityKeys = new Set(
+    getActivePitchFieldDefinitions(fieldPolicy, "capability_card").map((field) => field.key)
+  );
+  const heuristicCapabilityUpdates = extractCapabilityDraftFromText(
+    userText,
+    allowedCapabilityKeys
+  );
+  if (Object.keys(heuristicCapabilityUpdates).length > 0) {
+    mergeCapabilityFields(workingState, heuristicCapabilityUpdates);
+  }
+
+  const capabilitySignalStrong =
+    Object.keys(heuristicCapabilityUpdates).length >= 3 || looksLikeCapabilityDefinition(userText);
+  if (!explicitMode) {
+    if (wantsPitchMode(userText)) {
+      workingState.mode = "pitch_builder";
+    } else if (wantsCapabilityMode(userText)) {
+      workingState.mode = "capability_card";
+    } else if (
+      normalizedAction !== "finalize" &&
+      capabilitySignalStrong &&
+      !wantsPitchMode(userText)
+    ) {
+      workingState.mode = "capability_card";
+    }
+  }
   workingState.phase = inferPitchPhase(workingState.fields, fieldPolicy);
 
   const requestedModelId = normalizeText(input.modelId).slice(0, 120);
@@ -1133,8 +1451,8 @@ export async function runAgentCapabilityPitchBuilder(
     });
     modelPayload = parseModelPayload({
       raw: result.text,
-      allowedPitchKeys: new Set(),
-      allowedCapabilityKeys: new Set(),
+      allowedPitchKeys,
+      allowedCapabilityKeys,
     });
   } catch {
     modelPayload = null;
@@ -1144,6 +1462,7 @@ export async function runAgentCapabilityPitchBuilder(
     workingState.mode = modelPayload.mode;
   }
   mergePitchFields(workingState, modelPayload?.fieldUpdates || {});
+  mergeCapabilityFields(workingState, heuristicCapabilityUpdates);
   mergeCapabilityFields(workingState, modelPayload?.capabilityDraftUpdates || {});
 
   if (modelPayload?.identifiedAgents?.length) {

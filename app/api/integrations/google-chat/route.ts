@@ -794,6 +794,7 @@ async function clearSession(sessionKey: string): Promise<void> {
 type ChatCommand =
   | { kind: "help" }
   | { kind: "reset" }
+  | { kind: "switchMode"; mode: "pitch_builder" | "capability_card" }
   | { kind: "feedback"; feedback: string }
   | { kind: "finalize"; feedback: string }
   | { kind: "brainDump"; text: string }
@@ -807,6 +808,14 @@ function parseSlashCommand(input: string): ChatCommand {
   if (/^\/help\b/i.test(text)) return { kind: "help" };
 
   if (/^\/reset\b/i.test(text)) return { kind: "reset" };
+
+  if (/^\/capability(?:[_ -]?definition|[_ -]?card)?\b/i.test(text)) {
+    return { kind: "switchMode", mode: "capability_card" };
+  }
+
+  if (/^\/pitch\b/i.test(text)) {
+    return { kind: "switchMode", mode: "pitch_builder" };
+  }
 
   const feedbackMatch = text.match(/^\/feedback\s+([\s\S]+)$/i);
   if (feedbackMatch) {
@@ -989,10 +998,18 @@ function buildHelpText(): string {
     "🧭 Natural language works (commands are optional):",
     "- Send plain text to continue the guided pitch conversation.",
     "- Attach a brain-dump file (.txt, .md, .docx, .json, .csv, .log, .yaml, .xml).",
+    "- Capability definitions can be sent in chat or attachments using fields like Problem, Trigger, Inputs, Reasoning, Action, Output, Human Review, Business Value.",
     "- Say things like 'finalize this now' or 'apply this feedback: ...'.",
+    "- Say 'switch to capability definition mode' (or 'back to pitch mode') to move between workflows.",
     "- Say 'reset and start over' to clear this thread's pitch session.",
     "",
+    "🧩 Capability Definition (separate, but related):",
+    "- Capability-definition mode captures structured capability cards.",
+    "- Captured capability cards are reused in the final pitch under Core Capabilities.",
+    "",
     "⌨️ Slash commands (optional shortcuts):",
+    "- `/capability` to switch to capability-definition mode.",
+    "- `/pitch` to switch back to pitch-building mode.",
     "- `/feedback <changes>` to apply reviewer feedback and return an updated pitch.",
     "- `/finalize` to generate the full 3-pager from current state.",
     "- `/finalize <feedback>` to include reviewer feedback while finalizing.",
@@ -1008,6 +1025,10 @@ function buildChatResponseText(params: {
   lines.push(`🧭 Mode: ${result.mode} | Phase: ${result.phase} | Readiness: ${result.readinessScore}%`);
   lines.push("");
   lines.push(`📝 Summary: ${result.summaryBack}`);
+  if (result.mode === "capability_card") {
+    lines.push("");
+    lines.push("🧩 Capability cards are tracked separately and flow into the final pitch.");
+  }
 
   if (result.pressureTest) {
     lines.push("");
@@ -1044,6 +1065,30 @@ function buildChatResponseText(params: {
   }
 
   return truncateText(lines.join("\n"), 12000);
+}
+
+function formatCapabilityDefinitionContent(
+  card: Awaited<ReturnType<typeof runAgentCapabilityPitchBuilder>>["capabilityCards"][number]
+): string {
+  const lines = [
+    `Capability Name: ${normalizeWhitespace(card.name) || "Untitled capability"}`,
+    `Problem: ${normalizeWhitespace(card.problem) || "N/A"}`,
+    `Trigger: ${normalizeWhitespace(card.trigger) || "N/A"}`,
+    `Inputs: ${normalizeWhitespace(card.inputs) || "N/A"}`,
+    `Reasoning: ${normalizeWhitespace(card.reasoning) || "N/A"}`,
+    `Action: ${normalizeWhitespace(card.action) || "N/A"}`,
+    `Output: ${normalizeWhitespace(card.output) || "N/A"}`,
+    `Human Review: ${normalizeWhitespace(card.humanReview) || "N/A"}`,
+    `Business Value: ${normalizeWhitespace(card.businessValue) || "N/A"}`,
+  ];
+  const extra = card.extraFields || {};
+  for (const [key, value] of Object.entries(extra)) {
+    const normalizedKey = normalizeWhitespace(key);
+    const normalizedValue = normalizeWhitespace(value);
+    if (!normalizedKey || !normalizedValue) continue;
+    lines.push(`${normalizedKey}: ${normalizedValue}`);
+  }
+  return lines.join("\n");
 }
 
 function selectSenderEmail(payload: GoogleChatEvent): string {
@@ -1164,6 +1209,7 @@ function isSummoned(params: {
   commandKind:
     | "help"
     | "reset"
+    | "switchMode"
     | "feedback"
     | "finalize"
     | "brainDump"
@@ -1174,7 +1220,7 @@ function isSummoned(params: {
 
   if (isDirectMessageSpace(payload)) return true;
   if (isWorkspaceAddon && eventType === "MESSAGE" && !payload.space) return true;
-  if (commandKind === "help" || commandKind === "reset") return true;
+  if (commandKind === "help" || commandKind === "reset" || commandKind === "switchMode") return true;
   if (eventType === "APP_COMMAND" || eventType === "CARD_CLICKED") return true;
   const annotations = Array.isArray(payload.message?.annotations)
     ? payload.message?.annotations || []
@@ -1358,9 +1404,23 @@ export async function POST(req: Request): Promise<Response> {
     state: existingSession?.state || undefined,
     modelId: runtimeModelId || undefined,
   };
-  let brainDumpIngestionPromise: Promise<IngestBrainDumpResult> | null = null;
+  let pitchBrainDumpIngestionPromise: Promise<IngestBrainDumpResult> | null = null;
+  let capabilityDefinitionIngestionPromise: Promise<IngestBrainDumpResult> | null = null;
 
-  if (command.kind === "feedback") {
+  if (command.kind === "switchMode") {
+    const hasState = Boolean(existingSession?.state);
+    callInput.mode = command.mode;
+    callInput.action = hasState ? "continue" : "start";
+    const switchPrompt =
+      command.mode === "capability_card"
+        ? "Switch to capability definition mode and ask me the next capability question."
+        : "Switch to pitch-building mode and ask me the next pitch question.";
+    if (hasState) {
+      callInput.userResponse = switchPrompt;
+    } else {
+      callInput.brainDump = switchPrompt;
+    }
+  } else if (command.kind === "feedback") {
     callInput.action = "finalize";
     callInput.reviewerFeedback = mergeMessageAndAttachmentText(
       command.feedback,
@@ -1397,7 +1457,7 @@ export async function POST(req: Request): Promise<Response> {
     } else {
       callInput.brainDump = mergedUserInput;
       if (CHAT_BRAIN_DUMP_RAG_ENABLED) {
-        brainDumpIngestionPromise = ingestBrainDumpIntoRag({
+        pitchBrainDumpIngestionPromise = ingestBrainDumpIntoRag({
           content: mergedUserInput,
           brainDumpType: "pitch",
           title: "Pitch Brain Dump",
@@ -1438,6 +1498,28 @@ export async function POST(req: Request): Promise<Response> {
     }
 
     const result = timed.value;
+    if (CHAT_BRAIN_DUMP_RAG_ENABLED && result.capabilityCardCompleted && result.capabilityCards.length) {
+      const latestCard = result.capabilityCards[result.capabilityCards.length - 1];
+      const titleBase = normalizeWhitespace(latestCard?.name) || "Untitled capability";
+      capabilityDefinitionIngestionPromise = ingestBrainDumpIntoRag({
+        content: formatCapabilityDefinitionContent(latestCard),
+        brainDumpType: "capability_definition",
+        title: `Capability Definition: ${titleBase}`,
+        submitter: {
+          id: senderIdentity.id || undefined,
+          email: senderIdentity.email || undefined,
+          displayName: senderIdentity.displayName || undefined,
+          source: senderIdentity.source || undefined,
+        },
+        sourceChannel: "google_chat",
+        sourceSpaceName: chatApiSpaceName || spaceName,
+        sourceThreadName: effectiveReplyThreadName || sessionThreadName,
+        sourceMessageName: normalizeWhitespace(payload.message?.name) || undefined,
+        sourceSessionKey: sessionKey,
+        usedAttachments: attachmentExtraction.usedAttachments,
+        submittedAt: new Date().toISOString(),
+      });
+    }
 
     const nowIso = new Date().toISOString();
     const nextSession: GoogleChatPitchSession = {
@@ -1464,7 +1546,12 @@ export async function POST(req: Request): Promise<Response> {
       : attachmentExtraction.usedAttachments.length
         ? `\n\nUsed attachment(s): ${attachmentExtraction.usedAttachments.join(", ")}`
         : "";
-    const ragIngestionWarning = await resolveBrainDumpIngestionWarning(brainDumpIngestionPromise);
+    const ragIngestionWarning = [
+      await resolveBrainDumpIngestionWarning(pitchBrainDumpIngestionPromise),
+      await resolveBrainDumpIngestionWarning(capabilityDefinitionIngestionPromise),
+    ]
+      .filter(Boolean)
+      .join("");
     return await respondWithFinalText(`${text}${attachmentNote}${ragIngestionWarning}`);
   } catch (error) {
     return await respondWithFinalText(
