@@ -465,7 +465,7 @@ async function createGoogleDocForPitch(params: {
   title: string;
   markdown: string;
   shareWithEmail?: string;
-}): Promise<{ url: string; warning?: string } | null> {
+}): Promise<{ url: string; warning?: string } | { error: string } | null> {
   const token = await getGoogleAccessToken([
     "https://www.googleapis.com/auth/documents",
     "https://www.googleapis.com/auth/drive",
@@ -473,22 +473,59 @@ async function createGoogleDocForPitch(params: {
   if (!token) return null;
 
   const title = truncateText(normalizeWhitespace(params.title) || "Eevee Agent Pitch", 180);
+  const docsParentFolderId = normalizeWhitespace(
+    process.env.GOOGLE_CHAT_PITCH_DOCS_PARENT_FOLDER_ID || ""
+  );
   let documentId = "";
+  let documentUrl = "";
   try {
-    const createResponse = await fetch("https://docs.googleapis.com/v1/documents", {
+    const requestBody: Record<string, unknown> = {
+      name: title,
+      mimeType: "application/vnd.google-apps.document",
+    };
+    if (docsParentFolderId) {
+      requestBody.parents = [docsParentFolderId];
+    }
+    const createResponse = await fetch(
+      "https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id,webViewLink",
+      {
       method: "POST",
       headers: {
         authorization: `Bearer ${token}`,
         "content-type": "application/json",
       },
-      body: JSON.stringify({ title }),
+      body: JSON.stringify(requestBody),
       cache: "no-store",
-    });
-    if (!createResponse.ok) return null;
+      }
+    );
+    if (!createResponse.ok) {
+      const errorPayload = (await createResponse.json().catch(() => ({}))) as {
+        error?: {
+          message?: unknown;
+          errors?: Array<{ reason?: unknown }>;
+        };
+      };
+      const reason = normalizeWhitespace(errorPayload.error?.errors?.[0]?.reason).toLowerCase();
+      if (reason === "storagequotaexceeded") {
+        return {
+          error: docsParentFolderId
+            ? "I couldn't create a Google Doc in the configured shared folder. Please confirm the service account has writer access to that folder."
+            : "I couldn't create a Google Doc because this service account has no personal Drive quota. Set GOOGLE_CHAT_PITCH_DOCS_PARENT_FOLDER_ID to a shared Drive folder ID and grant this service account writer access.",
+        };
+      }
+      const message = normalizeWhitespace(errorPayload.error?.message);
+      return {
+        error: message
+          ? `I couldn't create a Google Doc automatically (${message}).`
+          : "I couldn't create a Google Doc automatically with current Google credentials/scopes.",
+      };
+    }
     const createPayload = (await createResponse.json().catch(() => ({}))) as {
-      documentId?: unknown;
+      id?: unknown;
+      webViewLink?: unknown;
     };
-    documentId = normalizeWhitespace(createPayload.documentId);
+    documentId = normalizeWhitespace(createPayload.id);
+    documentUrl = normalizeWhitespace(createPayload.webViewLink);
     if (!documentId) return null;
   } catch {
     return null;
@@ -561,7 +598,7 @@ async function createGoogleDocForPitch(params: {
   }
 
   return {
-    url: `https://docs.google.com/document/d/${documentId}/edit`,
+    url: documentUrl || `https://docs.google.com/document/d/${documentId}/edit`,
     warning: warning || undefined,
   };
 }
@@ -1635,11 +1672,13 @@ export async function POST(req: Request): Promise<Response> {
         markdown: result.finalPitch.threePagerMarkdown,
         shareWithEmail: senderEmail || undefined,
       });
-      if (doc) {
+      if (doc && "url" in doc) {
         pitchDocNote = `\n\nGoogle Doc: ${doc.url}`;
         if (doc.warning) {
           pitchDocNote += `\nDoc note: ${doc.warning}`;
         }
+      } else if (doc && "error" in doc) {
+        pitchDocNote = `\n\nGoogle Doc note: ${doc.error}`;
       } else {
         pitchDocNote =
           "\n\nGoogle Doc note: I couldn't create a Google Doc automatically with current Google credentials/scopes.";
