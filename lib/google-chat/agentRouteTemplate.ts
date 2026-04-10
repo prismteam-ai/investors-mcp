@@ -28,6 +28,7 @@ export async function resolveSharedAgentIntent(params: {
     hasAttachmentText?: boolean;
     lastQuestion?: string;
     hasPendingPitchContext?: boolean;
+    hasReviewedComments?: boolean;
   };
   choicesHint?: string;
   intentGuidance?: string[];

@@ -88,9 +88,30 @@ type PitchReviewerIdentity = {
   source?: "google_chat";
 };
 
+type ReviewedDocComment = {
+  commentId: string;
+  author: string;
+  quoted: string;
+  focus: string;
+};
+
 type GoogleChatEvent = {
   type?: string;
   token?: string;
+  action?: {
+    actionMethodName?: string;
+    parameters?: Array<{
+      key?: string;
+      value?: string;
+    }>;
+  };
+  common?: {
+    invokedFunction?: string;
+  };
+  commonEventObject?: {
+    invokedFunction?: string;
+    parameters?: Record<string, unknown>;
+  };
   user?: GoogleChatUser;
   message?: {
     name?: string;
@@ -176,6 +197,11 @@ type GoogleChatPitchSession = {
   pendingPitchRequestedAt?: string;
   pendingDocReviewChoices?: RecentPitchDoc[];
   pendingDocReviewAskedAt?: string;
+  lastReviewedDocUrl?: string;
+  lastReviewedDocId?: string;
+  lastReviewedDocTitle?: string;
+  lastReviewedCommentThreads?: ReviewedDocComment[];
+  lastReviewedAt?: string;
 };
 
 type GoogleServiceAccountCredentials = {
@@ -1214,6 +1240,60 @@ function inferEventType(payload: GoogleChatEvent): string {
   return "";
 }
 
+function extractCardClickCommand(payload: GoogleChatEvent): ChatCommand | null {
+  const actionMethodName =
+    normalizeWhitespace(payload.action?.actionMethodName) ||
+    normalizeWhitespace(payload.common?.invokedFunction) ||
+    normalizeWhitespace(payload.commonEventObject?.invokedFunction);
+  const normalizedMethod = actionMethodName.toLowerCase();
+  if (!normalizedMethod) return null;
+
+  const actionParams: Record<string, string> = {};
+  const parameters = Array.isArray(payload.action?.parameters) ? payload.action?.parameters || [] : [];
+  for (const param of parameters) {
+    const key = normalizeWhitespace(param?.key).toLowerCase();
+    const value = normalizeWhitespace(param?.value);
+    if (!key || !value) continue;
+    actionParams[key] = value;
+  }
+  const commonParameters = payload.commonEventObject?.parameters;
+  if (commonParameters && typeof commonParameters === "object" && !Array.isArray(commonParameters)) {
+    for (const [keyRaw, valueRaw] of Object.entries(commonParameters)) {
+      const key = normalizeWhitespace(keyRaw).toLowerCase();
+      const value = normalizeWhitespace(valueRaw);
+      if (!key || !value) continue;
+      if (!actionParams[key]) actionParams[key] = value;
+    }
+  }
+
+  if (normalizedMethod === "approve_doc_comments" || normalizedMethod === "approve_doc_comment") {
+    const approveText =
+      normalizeWhitespace(actionParams.approve) ||
+      normalizeWhitespace(actionParams.selection) ||
+      normalizeWhitespace(actionParams.comment) ||
+      "all";
+    const url =
+      normalizeWhitespace(actionParams.doc_url) ||
+      normalizeWhitespace(actionParams.docurl) ||
+      normalizeWhitespace(actionParams.url);
+    return {
+      kind: "approveDocComments",
+      text: approveText,
+      url,
+    };
+  }
+
+  if (normalizedMethod === "review_doc_comments") {
+    const url =
+      normalizeWhitespace(actionParams.doc_url) ||
+      normalizeWhitespace(actionParams.docurl) ||
+      normalizeWhitespace(actionParams.url);
+    return { kind: "reviewDoc", url };
+  }
+
+  return null;
+}
+
 function parseGoogleChatRequest(raw: unknown): {
   payload: GoogleChatEvent;
   isWorkspaceAddon: boolean;
@@ -1234,10 +1314,14 @@ function googleChatTextResponse(
   options?: {
     replyThreadName?: string;
     workspaceAddon?: boolean;
+    cardsV2?: unknown[];
   }
 ): Response {
   if (options?.workspaceAddon) {
     const message: Record<string, unknown> = { text };
+    if (Array.isArray(options.cardsV2) && options.cardsV2.length) {
+      message.cardsV2 = options.cardsV2;
+    }
     if (options.replyThreadName) {
       message.thread = { name: options.replyThreadName };
     }
@@ -1252,6 +1336,7 @@ function googleChatTextResponse(
     });
   }
   const body: Record<string, unknown> = { text };
+  if (Array.isArray(options?.cardsV2) && options.cardsV2.length) body.cardsV2 = options.cardsV2;
   if (options?.replyThreadName) body.thread = { name: options.replyThreadName };
   return responseJson(200, body);
 }
@@ -1350,6 +1435,13 @@ async function loadSession(sessionKey: string): Promise<GoogleChatPitchSession |
       ? (source.pendingDocReviewChoices as RecentPitchDoc[])
       : [],
     pendingDocReviewAskedAt: normalizeWhitespace(source.pendingDocReviewAskedAt),
+    lastReviewedDocUrl: normalizeWhitespace(source.lastReviewedDocUrl),
+    lastReviewedDocId: normalizeWhitespace(source.lastReviewedDocId),
+    lastReviewedDocTitle: normalizeWhitespace(source.lastReviewedDocTitle),
+    lastReviewedCommentThreads: Array.isArray(source.lastReviewedCommentThreads)
+      ? (source.lastReviewedCommentThreads as ReviewedDocComment[])
+      : [],
+    lastReviewedAt: normalizeWhitespace(source.lastReviewedAt),
   };
 }
 
@@ -1380,6 +1472,11 @@ async function clearSession(sessionKey: string): Promise<void> {
     pendingPitchRequestedAt: "",
     pendingDocReviewChoices: [],
     pendingDocReviewAskedAt: "",
+    lastReviewedDocUrl: "",
+    lastReviewedDocId: "",
+    lastReviewedDocTitle: "",
+    lastReviewedCommentThreads: [],
+    lastReviewedAt: "",
     cleared: true,
   } as unknown as JsonObject);
 }
@@ -1389,6 +1486,7 @@ type ChatCommand =
   | { kind: "reset" }
   | { kind: "startPitch"; text: string }
   | { kind: "reviewDoc"; url: string }
+  | { kind: "approveDocComments"; text: string; url: string }
   | { kind: "switchMode"; mode: "pitch_builder" | "capability_card" }
   | { kind: "feedback"; feedback: string }
   | { kind: "finalize"; feedback: string }
@@ -1406,6 +1504,23 @@ function extractGoogleDocId(value: string): string {
   const text = normalizeWhitespace(value);
   const match = text.match(/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]+)/i);
   return normalizeWhitespace(match?.[1]);
+}
+
+function shouldApproveDocumentComments(value: string, hasReviewedComments = false): boolean {
+  const normalized = normalizeWhitespace(value).toLowerCase();
+  if (!normalized) return false;
+  const hasApprovalSignal =
+    /\b(approve|approved|approving|apply|applied|accept|accepted|resolve|resolved|mark (?:them )?done)\b/i.test(
+      normalized
+    );
+  if (!hasApprovalSignal) return false;
+  const hasCommentScope =
+    /\b(comment|comments|thread|threads|suggestion|suggestions|feedback|recommended changes?)\b/i.test(
+      normalized
+    );
+  if (hasCommentScope) return true;
+  if (/\b(all|everything|every one|#?\d+)\b/i.test(normalized) && hasReviewedComments) return true;
+  return false;
 }
 
 function shouldReviewDocumentComments(value: string): boolean {
@@ -1564,6 +1679,18 @@ function parseSlashCommand(input: string): ChatCommand {
     return { kind: "reviewDoc", url: explicitUrl || "" };
   }
 
+  const approveMatch = text.match(
+    /^\/approve(?:[_ -]?(?:comment|comments?|document[_ -]?comments?))?(?:\s+([\s\S]+))?$/i
+  );
+  if (approveMatch) {
+    const raw = normalizeWhitespace(approveMatch[1] || "");
+    return {
+      kind: "approveDocComments",
+      text: raw,
+      url: extractGoogleDocUrl(raw),
+    };
+  }
+
   if (/^\/capability(?:[_ -]?definition|[_ -]?card)?\b/i.test(text)) {
     return { kind: "switchMode", mode: "capability_card" };
   }
@@ -1588,6 +1715,10 @@ function parseSlashCommand(input: string): ChatCommand {
 function parseNaturalLanguageCommand(input: string): ChatCommand | null {
   const text = normalizeWhitespace(input);
   if (!text) return null;
+
+  if (shouldApproveDocumentComments(text, false)) {
+    return { kind: "approveDocComments", text, url: extractGoogleDocUrl(text) };
+  }
 
   if (shouldReviewDocumentComments(text)) {
     return { kind: "reviewDoc", url: extractGoogleDocUrl(text) };
@@ -1643,6 +1774,7 @@ function fallbackIntentHeuristic(params: {
   hasState: boolean;
   hasAttachmentText: boolean;
   hasPendingPitchContext: boolean;
+  hasReviewedComments: boolean;
 }): ChatCommand {
   const text = normalizeWhitespace(params.text);
   const normalized = text.toLowerCase();
@@ -1659,6 +1791,10 @@ function fallbackIntentHeuristic(params: {
       .test(normalized)
   ) {
     return { kind: "reset" };
+  }
+
+  if (shouldApproveDocumentComments(text, params.hasReviewedComments)) {
+    return { kind: "approveDocComments", text, url: extractGoogleDocUrl(text) };
   }
 
   if (
@@ -1710,6 +1846,7 @@ async function resolveCommandIntent(params: {
   lastQuestion: string;
   hasAttachmentText: boolean;
   hasPendingPitchContext: boolean;
+  hasReviewedComments: boolean;
 }): Promise<ChatCommand> {
   const slash = parseSlashCommand(params.text);
   const normalized = normalizeWhitespace(params.text);
@@ -1722,6 +1859,10 @@ async function resolveCommandIntent(params: {
     return slash;
   }
   if (normalized.startsWith("/")) return slash;
+
+  if (shouldApproveDocumentComments(normalized, params.hasReviewedComments)) {
+    return { kind: "approveDocComments", text: normalized, url: extractGoogleDocUrl(normalized) };
+  }
 
   if (shouldReviewDocumentComments(normalized)) {
     return { kind: "reviewDoc", url: extractGoogleDocUrl(normalized) };
@@ -1748,6 +1889,7 @@ async function resolveCommandIntent(params: {
       "reset",
       "start_pitch",
       "review_doc",
+      "approve_doc_comments",
       "feedback",
       "finalize",
       "brain_dump",
@@ -1761,11 +1903,13 @@ async function resolveCommandIntent(params: {
       lastQuestion: params.lastQuestion,
       hasAttachmentText: params.hasAttachmentText,
       hasPendingPitchContext: params.hasPendingPitchContext,
+      hasReviewedComments: params.hasReviewedComments,
     },
     intentGuidance: [
       "Choose brain_dump when this starts/substantively defines an idea to build.",
       "Choose feedback when user asks for edits or revisions to an existing pitch.",
       "Choose review_doc when user asks to review or summarize Google Doc document comments/comment threads (not revision history).",
+      "Choose approve_doc_comments when user asks to approve/apply one or all reviewed document comments.",
       "Choose start_pitch when user explicitly asks to start/begin creating a pitch.",
       "When a pending pitch context already exists, choose start_pitch if the user says go ahead/proceed/start now.",
       "Choose finalize when user asks for full 3-pager generation/completion.",
@@ -1788,6 +1932,8 @@ async function resolveCommandIntent(params: {
           ? { kind: "reset" }
           : intent === "start_pitch"
             ? { kind: "startPitch", text: intentText }
+          : intent === "approve_doc_comments"
+            ? { kind: "approveDocComments", text: intentText, url: extractGoogleDocUrl(intentText) }
         : intent === "feedback"
           ? { kind: "feedback", feedback: intentText }
           : intent === "review_doc"
@@ -1819,6 +1965,7 @@ async function resolveCommandIntent(params: {
     hasState: params.hasState,
     hasAttachmentText: params.hasAttachmentText,
     hasPendingPitchContext: params.hasPendingPitchContext,
+    hasReviewedComments: params.hasReviewedComments,
   });
 }
 
@@ -1834,6 +1981,7 @@ function buildHelpText(): string {
     "- Apply feedback and revisions, then regenerate the pitch.",
     "- Create a Google Doc for the finalized pitch and share the link in chat.",
     "- Review Google Doc document comments/comment threads (not revision history) and summarize them back in chat.",
+    "- Apply approved document comments back into the doc (approve one-by-one or all), then resolve those comment threads.",
     "",
     "🧭 Natural language works (commands are optional):",
     buildSharedAgentHelpCharacteristicsBlock(),
@@ -1842,6 +1990,7 @@ function buildHelpText(): string {
     "- Attach a brain-dump file (.txt, .md, .docx, .json, .csv, .log, .yaml, .xml).",
     "- Say things like 'finalize this now' or 'apply this feedback: ...'.",
     "- Paste a Google Doc link and ask me to review document comments or comment threads.",
+    "- After review, say things like 'approve comment 2' or 'approve all comments'.",
     "- Document review means comment threads only (not revision history).",
     "- Say 'reset and start over' to clear this thread's pitch session.",
     "",
@@ -1850,6 +1999,7 @@ function buildHelpText(): string {
     "- `/finalize` to generate the full 3-pager from current state.",
     "- `/finalize <feedback>` to include reviewer feedback while finalizing.",
     "- `/review-doc <google-doc-url>` (or `/review-comments <google-doc-url>`) to summarize document comments.",
+    "- `/approve-comments <all|number>` to approve and apply reviewed comments (example: `/approve-comments 2`).",
     "- `/reset` to clear this thread's pitch session.",
   ].join("\n");
 }
@@ -1864,6 +2014,7 @@ type DriveCommentReply = {
 };
 
 type DriveCommentThread = {
+  id?: unknown;
   content?: unknown;
   resolved?: unknown;
   author?: {
@@ -1878,12 +2029,22 @@ type DriveCommentThread = {
 
 async function summarizeRecommendedChangesForDoc(params: {
   url: string;
-}): Promise<{ text: string }> {
+}): Promise<{
+  text: string;
+  docId: string;
+  docUrl: string;
+  docName: string;
+  comments: ReviewedDocComment[];
+}> {
   const docId = extractGoogleDocId(params.url);
   if (!docId) {
     return {
       text:
         "Please share a valid Google Doc link so I can review document comments (format: https://docs.google.com/document/d/<DOC_ID>/...).",
+      docId: "",
+      docUrl: "",
+      docName: "",
+      comments: [],
     };
   }
 
@@ -1893,6 +2054,10 @@ async function summarizeRecommendedChangesForDoc(params: {
     return {
       text:
         "I couldn't review document comments because docs impersonation is not configured. Set GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT and GOOGLE_CHAT_DOCS_IMPERSONATION_SERVICE_ACCOUNT_JSON.",
+      docId,
+      docUrl: `https://docs.google.com/document/d/${docId}/edit`,
+      docName: "Google Doc",
+      comments: [],
     };
   }
 
@@ -1906,6 +2071,10 @@ async function summarizeRecommendedChangesForDoc(params: {
   if (!token) {
     return {
       text: "I couldn't acquire a Google access token to review document comments.",
+      docId,
+      docUrl: `https://docs.google.com/document/d/${docId}/edit`,
+      docName: "Google Doc",
+      comments: [],
     };
   }
 
@@ -1925,11 +2094,15 @@ async function summarizeRecommendedChangesForDoc(params: {
     const reason = normalizeWhitespace(fileMetaPayload.error?.message) || `HTTP ${fileMetaResponse.status}`;
     return {
       text: `I couldn't open that Google Doc for document-comment review (${reason}).`,
+      docId,
+      docUrl: `https://docs.google.com/document/d/${docId}/edit`,
+      docName: "Google Doc",
+      comments: [],
     };
   }
 
   const commentsResponse = await fetch(
-    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docId)}/comments?includeDeleted=false&pageSize=100&fields=comments(content,resolved,author(displayName),createdTime,quotedFileContent(value),replies(content,action,author(displayName),createdTime))`,
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docId)}/comments?includeDeleted=false&pageSize=100&fields=comments(id,content,resolved,author(displayName),createdTime,quotedFileContent(value),replies(content,action,author(displayName),createdTime))`,
     {
       headers: { authorization: `Bearer ${token}` },
       cache: "no-store",
@@ -1943,6 +2116,10 @@ async function summarizeRecommendedChangesForDoc(params: {
     const reason = normalizeWhitespace(commentsPayload.error?.message) || `HTTP ${commentsResponse.status}`;
     return {
       text: `I couldn't read comment threads for that doc (${reason}).`,
+      docId,
+      docUrl: `https://docs.google.com/document/d/${docId}/edit`,
+      docName: normalizeWhitespace(fileMetaPayload.name) || "Google Doc",
+      comments: [],
     };
   }
 
@@ -1951,6 +2128,7 @@ async function summarizeRecommendedChangesForDoc(params: {
   const threadsToSummarize = unresolved.length ? unresolved : comments;
   const normalizedThreads = threadsToSummarize
     .map((thread) => {
+      const commentId = normalizeWhitespace(thread.id);
       const author = normalizeWhitespace(thread.author?.displayName) || "Unknown reviewer";
       const quoted = normalizeWhitespace(thread.quotedFileContent?.value);
       const topComment = normalizeWhitespace(thread.content);
@@ -1961,14 +2139,15 @@ async function summarizeRecommendedChangesForDoc(params: {
         : [];
       const latestReply = textualReplies.length ? textualReplies[textualReplies.length - 1] : "";
       const focus = latestReply || topComment;
-      if (!focus && !quoted) return null;
+      if (!commentId || (!focus && !quoted)) return null;
       return {
+        commentId,
         author,
         quoted,
         focus,
       };
     })
-    .filter((row): row is { author: string; quoted: string; focus: string } => Boolean(row))
+    .filter((row): row is ReviewedDocComment => Boolean(row))
     .slice(0, 8);
 
   const docName = normalizeWhitespace(fileMetaPayload.name) || "Google Doc";
@@ -1977,11 +2156,19 @@ async function summarizeRecommendedChangesForDoc(params: {
   if (!comments.length) {
     return {
       text: `I reviewed document comments in "${docName}". I don't see comment threads yet, so there are no document comments to summarize.\n\nDoc: ${docUrl}`,
+      docId,
+      docUrl,
+      docName,
+      comments: [],
     };
   }
   if (!normalizedThreads.length) {
     return {
       text: `I reviewed document comments in "${docName}". There are comment threads, but none contained readable text to summarize.\n\nDoc: ${docUrl}`,
+      docId,
+      docUrl,
+      docName,
+      comments: [],
     };
   }
 
@@ -1995,7 +2182,291 @@ async function summarizeRecommendedChangesForDoc(params: {
     : `I reviewed document comments in "${docName}" and summarized ${comments.length} comment thread(s).`;
 
   return {
-    text: truncateText(`${header}\n\n${summaryLines.join("\n")}\n\nDoc: ${docUrl}`, 12000),
+    text: truncateText(
+      `${header}\n\n${summaryLines.join("\n")}\n\nReply with "approve all comments" or "approve comment 2" to apply approvals.\n\nDoc: ${docUrl}`,
+      12000
+    ),
+    docId,
+    docUrl,
+    docName,
+    comments: normalizedThreads,
+  };
+}
+
+type ApproveCommentSelection =
+  | { mode: "all" }
+  | { mode: "indexes"; indexes: number[] };
+
+function parseApproveCommentSelection(value: string): ApproveCommentSelection | null {
+  const normalized = normalizeWhitespace(value).toLowerCase();
+  if (!normalized) return null;
+  if (/\b(all|everything|every(?:thing| one)?|all of them)\b/i.test(normalized)) {
+    return { mode: "all" };
+  }
+  const indexes = new Set<number>();
+  const regex = /(?:#|comment\s+|item\s+|thread\s+)?(\d{1,2})/gi;
+  let match: RegExpExecArray | null = regex.exec(normalized);
+  while (match) {
+    const oneBased = Number.parseInt(match[1], 10);
+    if (Number.isFinite(oneBased) && oneBased >= 1) {
+      indexes.add(oneBased - 1);
+    }
+    match = regex.exec(normalized);
+  }
+  if (indexes.size) {
+    return { mode: "indexes", indexes: Array.from(indexes).sort((a, b) => a - b) };
+  }
+  return null;
+}
+
+function buildReviewApprovalCards(summary: {
+  docUrl: string;
+  docName: string;
+  comments: ReviewedDocComment[];
+}): unknown[] {
+  if (!summary.comments.length || !summary.docUrl) return [];
+  const topComments = summary.comments.slice(0, 5);
+  const buttons: Array<Record<string, unknown>> = topComments.map((comment, index) => ({
+    text: `Approve #${index + 1}`,
+    onClick: {
+      action: {
+        actionMethodName: "approve_doc_comments",
+        parameters: [
+          { key: "approve", value: String(index + 1) },
+          { key: "doc_url", value: summary.docUrl },
+        ],
+      },
+    },
+  }));
+  buttons.push({
+    text: "Approve All",
+    onClick: {
+      action: {
+        actionMethodName: "approve_doc_comments",
+        parameters: [
+          { key: "approve", value: "all" },
+          { key: "doc_url", value: summary.docUrl },
+        ],
+      },
+    },
+  });
+  return [
+    {
+      cardId: "review_doc_comments",
+      card: {
+        header: {
+          title: `Review: ${truncateText(summary.docName || "Google Doc", 80)}`,
+          subtitle: "Approve one comment at a time or all comments",
+        },
+        sections: [
+          {
+            widgets: [
+              {
+                textParagraph: {
+                  text: "Use these buttons or reply in chat (for example: \"approve comment 2\" or \"approve all comments\").",
+                },
+              },
+              {
+                buttonList: {
+                  buttons,
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ];
+}
+
+function inferReplacementFromComment(comment: ReviewedDocComment): { oldText: string; newText: string } | null {
+  const focus = normalizeWhitespace(comment.focus);
+  const quoted = normalizeWhitespace(comment.quoted);
+  if (!focus) return null;
+  const replaceMatch = focus.match(/replace\s+["“]?(.+?)["”]?\s+with\s+["“]?(.+?)["”]?$/i);
+  if (replaceMatch) {
+    const oldText = normalizeWhitespace(replaceMatch[1]);
+    const newText = normalizeWhitespace(replaceMatch[2]);
+    if (oldText && newText && oldText !== newText) return { oldText, newText };
+  }
+  const changeToMatch = focus.match(/change\s+["“]?(.+?)["”]?\s+to\s+["“]?(.+?)["”]?$/i);
+  if (changeToMatch) {
+    const oldText = normalizeWhitespace(changeToMatch[1]);
+    const newText = normalizeWhitespace(changeToMatch[2]);
+    if (oldText && newText && oldText !== newText) return { oldText, newText };
+  }
+  const insteadOfMatch = focus.match(/use\s+["“]?(.+?)["”]?\s+instead of\s+["“]?(.+?)["”]?$/i);
+  if (insteadOfMatch) {
+    const newText = normalizeWhitespace(insteadOfMatch[1]);
+    const oldText = normalizeWhitespace(insteadOfMatch[2]);
+    if (oldText && newText && oldText !== newText) return { oldText, newText };
+  }
+  if (quoted && focus && quoted !== focus && focus.length <= 200) {
+    return { oldText: quoted, newText: focus };
+  }
+  return null;
+}
+
+async function applyApprovedCommentsToDoc(params: {
+  docUrl: string;
+  selectionText: string;
+  availableComments: ReviewedDocComment[];
+}): Promise<{ text: string; resolvedIds: string[] }> {
+  const docId = extractGoogleDocId(params.docUrl);
+  if (!docId) {
+    return {
+      text: "I couldn't determine which Google Doc to update. Share the doc link and try again.",
+      resolvedIds: [],
+    };
+  }
+  if (!params.availableComments.length) {
+    return {
+      text:
+        "I don't have reviewed comment threads in context yet. Ask me to review document comments first, then approve one or all.",
+      resolvedIds: [],
+    };
+  }
+
+  const selection = parseApproveCommentSelection(params.selectionText);
+  if (!selection) {
+    return {
+      text:
+        "Tell me which comment(s) to approve, for example: \"approve comment 2\" or \"approve all comments\".",
+      resolvedIds: [],
+    };
+  }
+
+  const chosen =
+    selection.mode === "all"
+      ? params.availableComments
+      : selection.indexes
+          .map((index) => params.availableComments[index])
+          .filter((row): row is ReviewedDocComment => Boolean(row));
+  if (!chosen.length) {
+    return {
+      text:
+        "I couldn't match that to reviewed comments. Try \"approve all comments\" or a valid number from the latest review.",
+      resolvedIds: [],
+    };
+  }
+
+  const impersonationSubject = normalizeEmail(process.env.GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT || "");
+  const impersonationCredentials = getGoogleDocsImpersonationCredentials();
+  if (!impersonationSubject || !impersonationCredentials) {
+    return {
+      text:
+        "I couldn't approve comments because docs impersonation is not configured. Set GOOGLE_CHAT_DOCS_IMPERSONATION_SUBJECT and GOOGLE_CHAT_DOCS_IMPERSONATION_SERVICE_ACCOUNT_JSON.",
+      resolvedIds: [],
+    };
+  }
+  const token = await getGoogleAccessToken(
+    ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/documents"],
+    {
+      credentials: impersonationCredentials,
+      subject: impersonationSubject,
+    }
+  );
+  if (!token) {
+    return {
+      text: "I couldn't acquire a Google access token to approve document comments.",
+      resolvedIds: [],
+    };
+  }
+
+  const outcomes: string[] = [];
+  const resolvedIds: string[] = [];
+  for (let index = 0; index < chosen.length; index += 1) {
+    const comment = chosen[index];
+    const replacement = inferReplacementFromComment(comment);
+    let applied = false;
+    if (replacement) {
+      try {
+        const updateResponse = await fetch(
+          `https://docs.googleapis.com/v1/documents/${encodeURIComponent(docId)}:batchUpdate`,
+          {
+            method: "POST",
+            headers: {
+              authorization: `Bearer ${token}`,
+              "content-type": "application/json",
+            },
+            body: JSON.stringify({
+              requests: [
+                {
+                  replaceAllText: {
+                    containsText: {
+                      text: replacement.oldText,
+                      matchCase: false,
+                    },
+                    replaceText: replacement.newText,
+                  },
+                },
+              ],
+            }),
+            cache: "no-store",
+          }
+        );
+        applied = updateResponse.ok;
+      } catch {
+        applied = false;
+      }
+    }
+
+    let resolved = false;
+    try {
+      await fetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docId)}/comments/${encodeURIComponent(comment.commentId)}/replies?fields=id`,
+        {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${token}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            content: applied
+              ? "Approved via Eevee in Google Chat. Applied a best-effort doc text update."
+              : "Approved via Eevee in Google Chat.",
+          }),
+          cache: "no-store",
+        }
+      );
+    } catch {
+      // ignore reply errors; we still attempt to resolve
+    }
+    try {
+      const resolveResponse = await fetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(docId)}/comments/${encodeURIComponent(comment.commentId)}?fields=id,resolved`,
+        {
+          method: "PATCH",
+          headers: {
+            authorization: `Bearer ${token}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ resolved: true }),
+          cache: "no-store",
+        }
+      );
+      resolved = resolveResponse.ok;
+    } catch {
+      resolved = false;
+    }
+    if (resolved) resolvedIds.push(comment.commentId);
+
+    const label = `#${index + 1} (${comment.author})`;
+    if (applied && resolved) {
+      outcomes.push(`${label}: applied and resolved.`);
+    } else if (resolved) {
+      outcomes.push(`${label}: approved and resolved (no direct text edit inferred).`);
+    } else {
+      outcomes.push(`${label}: couldn't resolve automatically.`);
+    }
+  }
+
+  return {
+    text:
+      `Processed ${chosen.length} approval request(s) for document comments.\n\n` +
+      outcomes.map((line, i) => `${i + 1}. ${line}`).join("\n") +
+      `\n\nDoc: https://docs.google.com/document/d/${docId}/edit`,
+    resolvedIds,
   };
 }
 
@@ -2267,6 +2738,7 @@ function isSummoned(params: {
     | "reset"
     | "startPitch"
     | "reviewDoc"
+    | "approveDocComments"
     | "switchMode"
     | "feedback"
     | "finalize"
@@ -2281,6 +2753,7 @@ function isSummoned(params: {
   if (commandKind === "help" || commandKind === "reset" || commandKind === "switchMode") return true;
   if (commandKind === "startPitch") return true;
   if (commandKind === "reviewDoc") return true;
+  if (commandKind === "approveDocComments") return true;
   if (eventType === "APP_COMMAND" || eventType === "CARD_CLICKED") return true;
   const annotations = Array.isArray(payload.message?.annotations)
     ? payload.message?.annotations || []
@@ -2346,13 +2819,15 @@ export async function POST(req: Request): Promise<Response> {
     normalizeWhitespace(payload.message?.argumentText) ||
     normalizeWhitespace(payload.message?.text);
   const messageText = stripGoogleChatMentions(rawMessage);
+  const cardClickCommand = extractCardClickCommand(payload);
   const initialCommand = parseSlashCommand(messageText);
   const initialNaturalLanguageCommand =
     initialCommand.kind === "message" ? parseNaturalLanguageCommand(messageText) : null;
-  const effectiveInitialCommand =
-    initialNaturalLanguageCommand?.kind === "reviewDoc"
+  const effectiveInitialCommand: ChatCommand =
+    cardClickCommand ||
+    (initialNaturalLanguageCommand && initialNaturalLanguageCommand.kind !== "message"
       ? initialNaturalLanguageCommand
-      : initialCommand;
+      : initialCommand);
   if (
     !isSummoned({
       payload,
@@ -2377,26 +2852,31 @@ export async function POST(req: Request): Promise<Response> {
     void getGoogleChatAppAccessToken();
   }
 
-  const respondWithFinalText = async (text: string): Promise<Response> => {
+  const respondWithFinal = async (text: string, cardsV2?: unknown[]): Promise<Response> => {
     const finalText = truncateText(text, 12000);
     return googleChatTextResponse(finalText, {
       replyThreadName: effectiveReplyThreadName,
       workspaceAddon: isWorkspaceAddon,
+      cardsV2,
     });
   };
+  const respondWithFinalText = async (text: string): Promise<Response> => respondWithFinal(text);
 
   const attachmentExtraction = await extractAttachmentText(payload);
   const existingSession = (await loadSession(sessionKey)) || null;
   effectiveReplyThreadName =
     replyThreadName || normalizeThreadResourceName(existingSession?.threadName) || undefined;
-  let command = await resolveCommandIntent({
-    text: messageText,
-    hasState: Boolean(existingSession?.state),
-    hasLastQuestion: Boolean(existingSession?.lastQuestion),
-    lastQuestion: existingSession?.lastQuestion || "",
-    hasAttachmentText: Boolean(attachmentExtraction.text),
-    hasPendingPitchContext: Boolean(normalizeWhitespace(existingSession?.pendingPitchBrainDump)),
-  });
+  let command =
+    cardClickCommand ||
+    (await resolveCommandIntent({
+      text: messageText,
+      hasState: Boolean(existingSession?.state),
+      hasLastQuestion: Boolean(existingSession?.lastQuestion),
+      lastQuestion: existingSession?.lastQuestion || "",
+      hasAttachmentText: Boolean(attachmentExtraction.text),
+      hasPendingPitchContext: Boolean(normalizeWhitespace(existingSession?.pendingPitchBrainDump)),
+      hasReviewedComments: Boolean(existingSession?.lastReviewedCommentThreads?.length),
+    }));
 
   if (
     existingSession?.pendingDocReviewChoices?.length &&
@@ -2468,35 +2948,112 @@ export async function POST(req: Request): Promise<Response> {
     const summary = await summarizeRecommendedChangesForDoc({
       url: reviewUrl,
     });
-    if (existingSession?.pendingDocReviewChoices?.length) {
-      const nowIso = new Date().toISOString();
-      const nextSession: GoogleChatPitchSession = {
-        version: 1,
-        sessionKey,
-        updatedAt: nowIso,
-        createdAt: existingSession?.createdAt || nowIso,
-        spaceName,
-        threadName: effectiveReplyThreadName || sessionThreadName,
-        lastActorEmail: senderEmail,
-        turnCount: (existingSession?.turnCount || 0) + 1,
-        state: existingSession?.state || null,
-        lastQuestion: existingSession?.lastQuestion || "",
-        lastSummary: existingSession?.lastSummary || "",
-        lastPromptPolicyRevision: existingSession?.lastPromptPolicyRevision || 0,
-        lastGeneratedDocUrl: normalizeWhitespace(existingSession?.lastGeneratedDocUrl),
-        lastGeneratedDocId: normalizeWhitespace(existingSession?.lastGeneratedDocId),
-        lastGeneratedDocTitle: normalizeWhitespace(existingSession?.lastGeneratedDocTitle),
-        pendingPitchBrainDump: normalizeWhitespace(existingSession?.pendingPitchBrainDump),
-        pendingPitchRequestedAt: normalizeWhitespace(existingSession?.pendingPitchRequestedAt),
-        pendingDocReviewChoices: [],
-        pendingDocReviewAskedAt: "",
-      };
-      await saveSession(nextSession);
-    }
+    const nowIso = new Date().toISOString();
+    const nextSession: GoogleChatPitchSession = {
+      version: 1,
+      sessionKey,
+      updatedAt: nowIso,
+      createdAt: existingSession?.createdAt || nowIso,
+      spaceName,
+      threadName: effectiveReplyThreadName || sessionThreadName,
+      lastActorEmail: senderEmail,
+      turnCount: (existingSession?.turnCount || 0) + 1,
+      state: existingSession?.state || null,
+      lastQuestion: existingSession?.lastQuestion || "",
+      lastSummary: existingSession?.lastSummary || "",
+      lastPromptPolicyRevision: existingSession?.lastPromptPolicyRevision || 0,
+      lastGeneratedDocUrl: normalizeWhitespace(existingSession?.lastGeneratedDocUrl),
+      lastGeneratedDocId: normalizeWhitespace(existingSession?.lastGeneratedDocId),
+      lastGeneratedDocTitle: normalizeWhitespace(existingSession?.lastGeneratedDocTitle),
+      pendingPitchBrainDump: normalizeWhitespace(existingSession?.pendingPitchBrainDump),
+      pendingPitchRequestedAt: normalizeWhitespace(existingSession?.pendingPitchRequestedAt),
+      pendingDocReviewChoices: [],
+      pendingDocReviewAskedAt: "",
+      lastReviewedDocUrl: summary.docUrl,
+      lastReviewedDocId: summary.docId,
+      lastReviewedDocTitle: summary.docName,
+      lastReviewedCommentThreads: summary.comments,
+      lastReviewedAt: nowIso,
+    };
+    await saveSession(nextSession);
     const preface = usedActiveThreadDoc
       ? "No document link was provided, so I reviewed comments in the latest doc created in this active thread.\n\n"
       : "";
-    return await respondWithFinalText(`${preface}${summary.text}`);
+    return await respondWithFinal(
+      `${preface}${summary.text}`,
+      buildReviewApprovalCards({
+        docUrl: summary.docUrl,
+        docName: summary.docName,
+        comments: summary.comments,
+      })
+    );
+  }
+
+  if (command.kind === "approveDocComments") {
+    const explicitDocUrl = normalizeWhitespace(command.url) || extractGoogleDocUrl(messageText);
+    const fallbackReviewedDocUrl = normalizeWhitespace(existingSession?.lastReviewedDocUrl);
+    const reviewUrl = explicitDocUrl || fallbackReviewedDocUrl;
+    if (!reviewUrl) {
+      return await respondWithFinalText(
+        "I need a reviewed document context first. Ask me to review document comments, then approve one or all comments."
+      );
+    }
+
+    let availableComments = Array.isArray(existingSession?.lastReviewedCommentThreads)
+      ? existingSession?.lastReviewedCommentThreads || []
+      : [];
+    let reviewedDocTitle = normalizeWhitespace(existingSession?.lastReviewedDocTitle);
+    if (extractGoogleDocId(reviewUrl) !== normalizeWhitespace(existingSession?.lastReviewedDocId)) {
+      const refreshed = await summarizeRecommendedChangesForDoc({ url: reviewUrl });
+      availableComments = refreshed.comments;
+      reviewedDocTitle = refreshed.docName;
+    }
+
+    const approvalText = normalizeWhitespace(command.text) || "all";
+    const approvalResult = await applyApprovedCommentsToDoc({
+      docUrl: reviewUrl,
+      selectionText: approvalText,
+      availableComments,
+    });
+    const remainingComments = availableComments.filter(
+      (row) => !approvalResult.resolvedIds.includes(row.commentId)
+    );
+    const nowIso = new Date().toISOString();
+    const nextSession: GoogleChatPitchSession = {
+      version: 1,
+      sessionKey,
+      updatedAt: nowIso,
+      createdAt: existingSession?.createdAt || nowIso,
+      spaceName,
+      threadName: effectiveReplyThreadName || sessionThreadName,
+      lastActorEmail: senderEmail,
+      turnCount: (existingSession?.turnCount || 0) + 1,
+      state: existingSession?.state || null,
+      lastQuestion: existingSession?.lastQuestion || "",
+      lastSummary: existingSession?.lastSummary || "",
+      lastPromptPolicyRevision: existingSession?.lastPromptPolicyRevision || 0,
+      lastGeneratedDocUrl: normalizeWhitespace(existingSession?.lastGeneratedDocUrl),
+      lastGeneratedDocId: normalizeWhitespace(existingSession?.lastGeneratedDocId),
+      lastGeneratedDocTitle: normalizeWhitespace(existingSession?.lastGeneratedDocTitle),
+      pendingPitchBrainDump: normalizeWhitespace(existingSession?.pendingPitchBrainDump),
+      pendingPitchRequestedAt: normalizeWhitespace(existingSession?.pendingPitchRequestedAt),
+      pendingDocReviewChoices: [],
+      pendingDocReviewAskedAt: "",
+      lastReviewedDocUrl: reviewUrl,
+      lastReviewedDocId: extractGoogleDocId(reviewUrl),
+      lastReviewedDocTitle: reviewedDocTitle,
+      lastReviewedCommentThreads: remainingComments,
+      lastReviewedAt: nowIso,
+    };
+    await saveSession(nextSession);
+    return await respondWithFinal(
+      approvalResult.text,
+      buildReviewApprovalCards({
+        docUrl: reviewUrl,
+        docName: reviewedDocTitle || "Google Doc",
+        comments: remainingComments,
+      })
+    );
   }
 
   if (existingSession?.pendingDocReviewChoices?.length && command.kind === "message") {
