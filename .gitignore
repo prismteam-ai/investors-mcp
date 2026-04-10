@@ -44,6 +44,7 @@ scripts/test-bulk-upload.mjs
 .env*.local
 service-account.json
 terraform-deployer.json
+onboarding-workspace-sa.json
 
 # terraform local artifacts
 **/.terraform/

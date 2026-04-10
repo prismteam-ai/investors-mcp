@@ -284,6 +284,11 @@ export async function GET(req: Request): Promise<Response> {
         ],
         perAgent: [
           {
+            title: "Create a dedicated GCP project via IaC",
+            details:
+              "Run infra/terraform/agent-project-bootstrap to create a new project for each additional agent (Pitch, Onboarding, Recruiting, etc.) before provisioning that agent's resources.",
+          },
+          {
             title: "Provision agent-specific resources via Terraform",
             details:
               "For each new agent (Pitch, Onboarding, Recruiting, etc.), provision its dedicated service account and runtime configuration. You can store runtime values in environment variables now and move to Secret Manager later.",

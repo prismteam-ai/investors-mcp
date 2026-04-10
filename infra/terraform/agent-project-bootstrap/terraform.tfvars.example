@@ -1,0 +1,19 @@
+# Required
+project_id   = "eevee-onboarding-chat"
+project_name = "Eevee Onboarding Chat"
+
+# Parent: provide exactly one
+org_id = "534531233340"
+# folder_id = "123456789012"
+
+# Keep false when no billing account is configured yet
+link_billing_account = false
+# billing_account_id = "000000-000000-000000"
+
+# Optional API overrides
+# enable_apis = [
+#   "admin.googleapis.com",
+#   "chat.googleapis.com",
+#   "iam.googleapis.com",
+#   "serviceusage.googleapis.com"
+# ]
