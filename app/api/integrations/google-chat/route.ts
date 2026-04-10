@@ -100,6 +100,7 @@ type GoogleChatEvent = {
   token?: string;
   action?: {
     actionMethodName?: string;
+    function?: string;
     parameters?: Array<{
       key?: string;
       value?: string;
@@ -1243,6 +1244,7 @@ function inferEventType(payload: GoogleChatEvent): string {
 function extractCardClickCommand(payload: GoogleChatEvent): ChatCommand | null {
   const actionMethodName =
     normalizeWhitespace(payload.action?.actionMethodName) ||
+    normalizeWhitespace(payload.action?.function) ||
     normalizeWhitespace(payload.common?.invokedFunction) ||
     normalizeWhitespace(payload.commonEventObject?.invokedFunction);
   const normalizedMethod = actionMethodName.toLowerCase();
@@ -2230,7 +2232,7 @@ function buildReviewApprovalCards(summary: {
     text: `Approve #${index + 1}`,
     onClick: {
       action: {
-        actionMethodName: "approve_doc_comments",
+        function: "approve_doc_comments",
         parameters: [
           { key: "approve", value: String(index + 1) },
           { key: "doc_url", value: summary.docUrl },
@@ -2242,7 +2244,7 @@ function buildReviewApprovalCards(summary: {
     text: "Approve All",
     onClick: {
       action: {
-        actionMethodName: "approve_doc_comments",
+        function: "approve_doc_comments",
         parameters: [
           { key: "approve", value: "all" },
           { key: "doc_url", value: summary.docUrl },
