@@ -708,11 +708,13 @@ function simulateProvisioning(params: {
   };
 }
 
-function parseCommand(message: string): {
+type OnboardingCommand = {
   kind: "help" | "reset" | "status" | "approve" | "reject" | "message";
   target?: string;
   reason?: string;
-} {
+};
+
+function parseCommand(message: string): OnboardingCommand {
   const text = normalizeWhitespace(message);
   if (!text) return { kind: "message" };
   if (/^\/help\b/i.test(text)) return { kind: "help" };
@@ -731,6 +733,60 @@ function parseCommand(message: string): {
   return { kind: "message" };
 }
 
+function inferNaturalApprovalCommand(params: {
+  message: string;
+  state: OnboardingState;
+}): OnboardingCommand | null {
+  const text = normalizeWhitespace(params.message);
+  if (!text) return null;
+
+  const pending = params.state.actions.filter((row) => row.status === "pending_approval");
+  if (!pending.length) return null;
+
+  const normalized = text.toLowerCase();
+  if (
+    /\b(reject|decline|deny|cancel|pause|hold off|wait)\b/.test(normalized) ||
+    /\b(don't|do not|not)\s+approve\b/.test(normalized)
+  ) {
+    return null;
+  }
+
+  for (const action of pending) {
+    if (normalized.includes(action.id.toLowerCase())) {
+      return { kind: "approve", target: action.id.toLowerCase() };
+    }
+  }
+
+  const systemMentions: Record<OnboardingSystem, RegExp> = {
+    google_workspace: /\b(google workspace|workspace|gmail|google account)\b/,
+    asana: /\basana\b/,
+    deel: /\bdeel\b/,
+  };
+  const mentionedTargets = pending.filter((row) => systemMentions[row.system].test(normalized));
+  const explicitAll = /\b(all|everything|all of them|all pending)\b/.test(normalized);
+  const strongApprovalSignal =
+    /\b(approve|approved|approval|go ahead|proceed|execute|run it|run them|ship it|lgtm)\b/.test(
+      normalized
+    ) || explicitAll;
+  const contextualYesSignal =
+    /\b(yes|yep|sure|ok|okay|sounds good|works for me|do it)\b/.test(normalized) &&
+    /\bapprove pending actions\b/i.test(params.state.lastQuestion);
+
+  if (!strongApprovalSignal && !contextualYesSignal) {
+    return null;
+  }
+  if (explicitAll) {
+    return { kind: "approve", target: "all" };
+  }
+  if (mentionedTargets.length === 1) {
+    return { kind: "approve", target: mentionedTargets[0].id.toLowerCase() };
+  }
+  if (pending.length === 1) {
+    return { kind: "approve", target: pending[0].id.toLowerCase() };
+  }
+  return { kind: "approve", target: "all" };
+}
+
 function helpText(): string {
   return [
     "Onboarding agent can draft and execute onboarding actions with approvals.",
@@ -743,6 +799,7 @@ function helpText(): string {
     "- /approve <action-id|all>",
     "- /reject <action-id|all> [reason]",
     "- /reset",
+    "You can also approve with natural language (for example: 'approve all' or 'go ahead').",
   ].join("\n");
 }
 
@@ -762,7 +819,7 @@ function nextQuestion(state: OnboardingState): string {
   const pending = state.actions.filter((row) => row.status === "pending_approval");
   if (pending.length) {
     const ids = pending.map((row) => row.id).join(", ");
-    return `Approve pending actions with /approve <id> or /approve all. Pending IDs: ${ids}`;
+    return `Approve pending actions with /approve <id>, /approve all, or natural language like "approve all". Pending IDs: ${ids}`;
   }
   const missing = listMissingRequiredFields({
     state: state.profile,
@@ -870,7 +927,11 @@ export async function runOnboardingAgent(
   state.dryRunOnly = dryRunOnly;
 
   const message = normalizeWhitespace(input.message);
-  const command = parseCommand(message);
+  const parsedCommand = parseCommand(message);
+  const command =
+    parsedCommand.kind === "message"
+      ? inferNaturalApprovalCommand({ message, state }) || parsedCommand
+      : parsedCommand;
 
   if (command.kind === "reset") {
     state = emptyState(dryRunOnly, nowIso);
