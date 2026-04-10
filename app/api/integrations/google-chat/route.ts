@@ -1012,6 +1012,51 @@ function parseSlashCommand(input: string): ChatCommand {
   return { kind: "message", text };
 }
 
+function parseNaturalLanguageCommand(input: string): ChatCommand | null {
+  const text = normalizeWhitespace(input);
+  if (!text) return null;
+
+  if (/^(help|commands?|what can you do|how do i use(?: this| you)?|usage)$/i.test(text)) {
+    return { kind: "help" };
+  }
+
+  if (
+    /^(reset|start over|clear (this )?(session|thread)|new session|wipe (the )?state|forget (this|it))$/i.test(
+      text
+    ) ||
+    /^(please\s+)?(can|could|would)\s+you\s+(reset|start over|clear (this )?(session|thread)|new session|wipe (the )?state|forget (this|it))[?.!]*$/i.test(
+      text
+    ) ||
+    /^(please\s+)?i( would|'d)?\s+like\s+to\s+(reset|start over|clear (this )?(session|thread)|new session|wipe (the )?state|forget (this|it))[?.!]*$/i.test(
+      text
+    )
+  ) {
+    return { kind: "reset" };
+  }
+
+  if (/^(switch to )?\/?capability(?:[_ -]?definition|[_ -]?card)?( mode)?$/i.test(text)) {
+    return { kind: "switchMode", mode: "capability_card" };
+  }
+
+  if (/^(switch to |back to )?\/?pitch( builder)?( mode)?$/i.test(text)) {
+    return { kind: "switchMode", mode: "pitch_builder" };
+  }
+
+  const feedbackMatch = text.match(/^feedback(?:\s*:\s*|\s+)([\s\S]+)$/i);
+  if (feedbackMatch) {
+    return { kind: "feedback", feedback: normalizeWhitespace(feedbackMatch[1]) };
+  }
+
+  const finalizeMatch = text.match(
+    /^(finalize|finalise|generate (the )?(full )?(pitch|3[- ]?pager|three[- ]?pager)|produce (the )?(full )?(pitch|3[- ]?pager|three[- ]?pager)|create (the )?(full )?(pitch|3[- ]?pager|three[- ]?pager))(?:\s*:\s*|\s+([\s\S]+))?$/i
+  );
+  if (finalizeMatch) {
+    return { kind: "finalize", feedback: normalizeWhitespace(finalizeMatch[13] || "") };
+  }
+
+  return null;
+}
+
 function fallbackIntentHeuristic(params: {
   text: string;
   hasState: boolean;
@@ -1080,6 +1125,9 @@ async function resolveCommandIntent(params: {
     return slash;
   }
   if (normalized.startsWith("/")) return slash;
+
+  const naturalLanguageCommand = parseNaturalLanguageCommand(normalized);
+  if (naturalLanguageCommand) return naturalLanguageCommand;
 
   const inferred = await resolveSharedAgentIntent({
     agentName: "Pitch Agent",
@@ -1496,7 +1544,7 @@ export async function POST(req: Request): Promise<Response> {
   if (command.kind === "reset") {
     await clearSession(sessionKey);
     return await respondWithFinalText(
-      "Session reset for this thread.\nSend a new brain dump to start again."
+      "Session reset for this thread.\nI will not start a new pitch until you are ready.\nWhen you want to begin, send a brain dump."
     );
   }
 
