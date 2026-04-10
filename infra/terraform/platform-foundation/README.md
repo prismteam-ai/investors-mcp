@@ -18,6 +18,8 @@ Resources provisioned:
 5. `terraform plan`
 6. `terraform apply`
 
+Set `manage_deployer_project_role_bindings = true` only when you run Terraform with Owner/Project IAM Admin credentials. Keep it `false` for deployer-only runs after bootstrap.
+
 ## Recommended role model
 
 Use this deployer SA for Terraform applies. Do not use runtime service accounts (for example, file attachment readers or chat bot runtimes) as deploy identities.

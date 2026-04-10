@@ -40,6 +40,12 @@ variable "terraform_deployer_project_roles" {
   ]
 }
 
+variable "manage_deployer_project_role_bindings" {
+  description = "Whether Terraform should create/manage project IAM bindings for terraform_deployer_project_roles. Requires project IAM policy permissions (Owner/Project IAM Admin)."
+  type        = bool
+  default     = false
+}
+
 variable "create_terraform_deployer_key" {
   description = "Whether to create a static JSON key for the Terraform deployer. Keep false unless your CI cannot use workload identity."
   type        = bool

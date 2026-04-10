@@ -8,5 +8,9 @@ terraform_deployer_project_roles = [
   "roles/iam.serviceAccountAdmin"
 ]
 
+# Set true only when running with Owner/Project IAM Admin credentials.
+# Leave false for deployer-only reconciles after bootstrap.
+manage_deployer_project_role_bindings = false
+
 # Keep false unless your CI/CD cannot use workload identity.
 create_terraform_deployer_key = false

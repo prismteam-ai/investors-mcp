@@ -15,7 +15,11 @@ resource "google_service_account" "terraform_deployer" {
 }
 
 resource "google_project_iam_member" "terraform_deployer_roles" {
-  for_each = toset(var.terraform_deployer_project_roles)
+  for_each = (
+    var.manage_deployer_project_role_bindings
+    ? toset(var.terraform_deployer_project_roles)
+    : toset([])
+  )
 
   project = var.project_id
   role    = each.value
