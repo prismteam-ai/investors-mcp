@@ -2,6 +2,7 @@ import { generateText } from "ai";
 import { createPreferredGateway } from "@/lib/ai/gateway";
 import { inferAmbiguousReplyContext } from "@/lib/google-chat/ambiguity";
 import { buildSharedAgentHelpCharacteristicsBlock } from "@/lib/google-chat/smalltalk";
+import { buildRequiredDataQuestion } from "@/lib/google-chat/requiredData";
 
 export type OnboardingSystem = "google_workspace" | "asana" | "deel";
 
@@ -205,6 +206,7 @@ function inferRequestedSystems(
   }
   if (
     systems.size === 0 &&
+    /\b(all|all systems?|everything|all of them)\b/.test(normalized) &&
     /\bonboard\b|\bonboarding\b|\bnew hire\b|\bhire\b|\bemployee setup\b/.test(normalized)
   ) {
     for (const system of defaultSystems) {
@@ -578,10 +580,14 @@ function nextQuestion(state: OnboardingState): string {
   }
   const missing = missingProfileFields(state.profile);
   if (missing.length) {
-    return `Missing required details: ${missing.join(", ")}.`;
+    return buildRequiredDataQuestion({
+      missingFields: missing,
+      subjectLabel: "candidate",
+      onboardingIntro: "Great, I can help with onboarding.",
+    });
   }
   if (!state.requestedSystems.length) {
-    return "Which systems should be onboarded? (google workspace, asana, deel)";
+    return "Which systems should I onboard them into? (google workspace, asana, deel, or all)";
   }
   return "Add updates or run /status.";
 }
@@ -735,13 +741,6 @@ export async function runOnboardingAgent(
       if (
         ambiguousInterpretation.useAllFromLastQuestion ||
         probabilisticInterpretation.useAllEnabledSystems
-      ) {
-        inferredSystems = [...enabledSystems];
-      }
-      if (
-        probabilisticInterpretation.startOnboarding &&
-        state.requestedSystems.length === 0 &&
-        inferredSystems.length === 0
       ) {
         inferredSystems = [...enabledSystems];
       }

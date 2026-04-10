@@ -289,6 +289,11 @@ export async function GET(req: Request): Promise<Response> {
               "For every new chat agent route, resolve user intent with lib/google-chat/agentRouteTemplate.ts (resolveSharedAgentIntent) so free-form prompts are interpreted probabilistically and consistently across agents.",
           },
           {
+            title: "Implement required-data question loop",
+            details:
+              "Define each agent's required fields and ask targeted follow-up questions for missing fields on every turn. Reuse lib/google-chat/requiredData.ts for consistent conversational prompts.",
+          },
+          {
             title: "Create a dedicated GCP project via IaC",
             details:
               "Run infra/terraform/agent-project-bootstrap to create a new project for each additional agent (Pitch, Onboarding, Recruiting, etc.) before provisioning that agent's resources. Set project_admin_members so human operators can immediately access the new project in Cloud Console.",

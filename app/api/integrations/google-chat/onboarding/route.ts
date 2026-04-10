@@ -313,13 +313,26 @@ function buildChatResponseText(params: {
   summary: string;
   nextQuestion: string;
   dryRunOnly: boolean;
+  state: OnboardingState;
   actions: OnboardingState["actions"];
 }): string {
   const emoji = CHAT_RESPONSE_EMOJIS;
-  const { summary, nextQuestion, actions, dryRunOnly } = params;
+  const { summary, nextQuestion, actions, dryRunOnly, state } = params;
   const lines: string[] = [];
   lines.push(`${emoji.mode} Mode: ${dryRunOnly ? "dry-run" : "live"}`);
-  lines.push(`${emoji.summary} Summary: ${summary}`);
+  const hasCapturedProfileData = Boolean(
+    state.profile.fullName ||
+      state.profile.personalEmail ||
+      state.profile.workEmail ||
+      state.profile.role ||
+      state.profile.startDate ||
+      state.profile.managerEmail ||
+      state.profile.location
+  );
+  const hasOperationalState = actions.length > 0 || state.requestedSystems.length > 0;
+  if (hasCapturedProfileData || hasOperationalState) {
+    lines.push(`${emoji.summary} Summary: ${summary}`);
+  }
   const pending = actions.filter((row) => row.status === "pending_approval");
   const completed = actions.filter((row) => row.status === "completed").slice(-3);
   if (pending.length) {
@@ -337,7 +350,7 @@ function buildChatResponseText(params: {
     }
   }
   lines.push("");
-  lines.push(`${emoji.next} Next: ${nextQuestion}`);
+  lines.push(`${emoji.next} ${nextQuestion}`);
   return lines.join("\n");
 }
 
@@ -528,6 +541,7 @@ export async function POST(req: Request): Promise<Response> {
     summary: result.summary,
     nextQuestion: result.nextQuestion,
     dryRunOnly: result.state.dryRunOnly,
+    state: result.state,
     actions: result.state.actions,
   });
 

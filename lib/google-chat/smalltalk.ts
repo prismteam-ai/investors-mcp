@@ -6,6 +6,7 @@ export type AgentSmallTalkParams = {
 
 export const SHARED_AGENT_CHARACTERISTICS = [
   "Natural language works for normal conversation.",
+  "If required details are missing, I ask targeted follow-up questions.",
   "You can always use /help for guidance and /reset to start over.",
 ];
 
