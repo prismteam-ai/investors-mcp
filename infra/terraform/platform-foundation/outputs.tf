@@ -18,3 +18,8 @@ output "terraform_deployer_service_account_key_private_key" {
   value       = var.create_terraform_deployer_key ? google_service_account_key.terraform_deployer[0].private_key : null
   sensitive   = true
 }
+
+output "runtime_project_iam_bindings" {
+  description = "Runtime IAM bindings requested by runtime_project_iam_bindings."
+  value       = var.runtime_project_iam_bindings
+}

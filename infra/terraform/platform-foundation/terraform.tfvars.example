@@ -12,5 +12,12 @@ terraform_deployer_project_roles = [
 # Leave false for deployer-only reconciles after bootstrap.
 manage_deployer_project_role_bindings = false
 
+# Optional runtime IAM bindings (member => roles). Useful for bot/runtime service accounts.
+# runtime_project_iam_bindings = {
+#   "serviceAccount:google-chat-media-reader@my-gcp-project.iam.gserviceaccount.com" = [
+#     "roles/serviceusage.serviceUsageConsumer"
+#   ]
+# }
+
 # Keep false unless your CI/CD cannot use workload identity.
 create_terraform_deployer_key = false

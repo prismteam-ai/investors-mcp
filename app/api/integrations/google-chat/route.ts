@@ -176,13 +176,14 @@ type GoogleServiceAccountCredentials = {
   privateKey: string;
 };
 
-let googleChatAccessTokenCache:
-  | {
-      token: string;
-      expiresAtMs: number;
-    }
-  | null = null;
-let googleChatAccessTokenInFlight: Promise<string | null> | null = null;
+const googleAccessTokenCache = new Map<
+  string,
+  {
+    token: string;
+    expiresAtMs: number;
+  }
+>();
+const googleAccessTokenInFlight = new Map<string, Promise<string | null>>();
 
 function normalizeWhitespace(value: unknown): string {
   return String(value ?? "")
@@ -191,8 +192,24 @@ function normalizeWhitespace(value: unknown): string {
     .trim();
 }
 
+function stripWrappingQuotes(value: string): string {
+  const trimmed = String(value || "").trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 function normalizeEmail(value: unknown): string {
-  return normalizeWhitespace(value).toLowerCase();
+  return stripWrappingQuotes(String(value ?? ""))
+    .replace(/\\[rn]/gi, " ")
+    .replace(/\r/g, " ")
+    .replace(/\n/g, " ")
+    .replace(/\s+/g, "")
+    .toLowerCase();
 }
 
 function stripGoogleChatMentions(text: string): string {
@@ -235,24 +252,30 @@ function toBase64Url(value: string): string {
 }
 
 function normalizePrivateKey(value: string): string {
-  return value.replace(/\\n/g, "\n").trim();
+  return stripWrappingQuotes(value).replace(/\\n/g, "\n").trim();
 }
 
 function getGoogleServiceAccountCredentials(): GoogleServiceAccountCredentials | null {
   const jsonRaw = String(process.env.GOOGLE_CHAT_SERVICE_ACCOUNT_JSON || "").trim();
   if (jsonRaw) {
-    try {
-      const parsed = JSON.parse(jsonRaw) as {
-        client_email?: unknown;
-        private_key?: unknown;
-      };
-      const clientEmail = normalizeEmail(parsed.client_email);
-      const privateKey = normalizePrivateKey(String(parsed.private_key || ""));
-      if (clientEmail && privateKey) {
-        return { clientEmail, privateKey };
+    const parseCandidates = Array.from(
+      new Set([jsonRaw, stripWrappingQuotes(jsonRaw)])
+    ).filter(Boolean);
+    for (const candidate of parseCandidates) {
+      try {
+        const parsedRaw = JSON.parse(candidate) as unknown;
+        const parsed =
+          typeof parsedRaw === "string"
+            ? (JSON.parse(parsedRaw) as { client_email?: unknown; private_key?: unknown })
+            : (parsedRaw as { client_email?: unknown; private_key?: unknown });
+        const clientEmail = normalizeEmail(parsed.client_email);
+        const privateKey = normalizePrivateKey(String(parsed.private_key || ""));
+        if (clientEmail && privateKey) {
+          return { clientEmail, privateKey };
+        }
+      } catch {
+        // try next parse candidate
       }
-    } catch {
-      // fall back to split env vars
     }
   }
 
@@ -272,16 +295,28 @@ function getGoogleServiceAccountCredentials(): GoogleServiceAccountCredentials |
   return { clientEmail, privateKey };
 }
 
-async function getGoogleChatAppAccessToken(): Promise<string | null> {
-  if (googleChatAccessTokenCache && googleChatAccessTokenCache.expiresAtMs > Date.now() + 30_000) {
-    return googleChatAccessTokenCache.token;
+async function getGoogleAccessToken(scopes: string[]): Promise<string | null> {
+  const normalizedScopes = Array.from(
+    new Set(
+      scopes
+        .map((scope) => normalizeWhitespace(scope))
+        .filter(Boolean)
+    )
+  ).sort();
+  if (!normalizedScopes.length) return null;
+  const scopeKey = normalizedScopes.join(" ");
+
+  const cached = googleAccessTokenCache.get(scopeKey);
+  if (cached && cached.expiresAtMs > Date.now() + 30_000) {
+    return cached.token;
   }
 
-  if (googleChatAccessTokenInFlight) {
-    return googleChatAccessTokenInFlight;
+  const inFlight = googleAccessTokenInFlight.get(scopeKey);
+  if (inFlight) {
+    return inFlight;
   }
 
-  googleChatAccessTokenInFlight = (async () => {
+  const nextInFlight = (async () => {
   const credentials = getGoogleServiceAccountCredentials();
   if (!credentials) return null;
 
@@ -291,7 +326,7 @@ async function getGoogleChatAppAccessToken(): Promise<string | null> {
   const claimSet = toBase64Url(
     JSON.stringify({
       iss: credentials.clientEmail,
-      scope: "https://www.googleapis.com/auth/chat.bot",
+      scope: scopeKey,
       aud: "https://oauth2.googleapis.com/token",
       iat: issuedAt,
       exp,
@@ -326,18 +361,23 @@ async function getGoogleChatAppAccessToken(): Promise<string | null> {
   const token = normalizeWhitespace(payload.access_token);
   if (!token) return null;
   const expiresInSec = Number.parseInt(String(payload.expires_in || "3600"), 10);
-  googleChatAccessTokenCache = {
+  googleAccessTokenCache.set(scopeKey, {
     token,
     expiresAtMs: Date.now() + (Number.isFinite(expiresInSec) ? Math.max(300, expiresInSec) : 3600) * 1000,
-  };
+  });
   return token;
   })();
 
+  googleAccessTokenInFlight.set(scopeKey, nextInFlight);
   try {
-    return await googleChatAccessTokenInFlight;
+    return await nextInFlight;
   } finally {
-    googleChatAccessTokenInFlight = null;
+    googleAccessTokenInFlight.delete(scopeKey);
   }
+}
+
+async function getGoogleChatAppAccessToken(): Promise<string | null> {
+  return getGoogleAccessToken(["https://www.googleapis.com/auth/chat.bot"]);
 }
 
 function normalizeSpaceResourceName(value: unknown): string {
@@ -415,6 +455,115 @@ async function updateGoogleChatApiMessageText(params: {
   } catch {
     return false;
   }
+}
+
+function looksLikeEmailAddress(value: string): boolean {
+  return /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(normalizeWhitespace(value));
+}
+
+async function createGoogleDocForPitch(params: {
+  title: string;
+  markdown: string;
+  shareWithEmail?: string;
+}): Promise<{ url: string; warning?: string } | null> {
+  const token = await getGoogleAccessToken([
+    "https://www.googleapis.com/auth/documents",
+    "https://www.googleapis.com/auth/drive",
+  ]);
+  if (!token) return null;
+
+  const title = truncateText(normalizeWhitespace(params.title) || "Eevee Agent Pitch", 180);
+  let documentId = "";
+  try {
+    const createResponse = await fetch("https://docs.googleapis.com/v1/documents", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ title }),
+      cache: "no-store",
+    });
+    if (!createResponse.ok) return null;
+    const createPayload = (await createResponse.json().catch(() => ({}))) as {
+      documentId?: unknown;
+    };
+    documentId = normalizeWhitespace(createPayload.documentId);
+    if (!documentId) return null;
+  } catch {
+    return null;
+  }
+
+  let warning = "";
+  const markdown = String(params.markdown || "").replace(/\r/g, "").trim();
+  const cappedMarkdown =
+    markdown.length > 90_000
+      ? `${markdown.slice(0, 90_000)}\n\n[Truncated for document size limits]`
+      : markdown;
+  if (cappedMarkdown) {
+    try {
+      const updateResponse = await fetch(
+        `https://docs.googleapis.com/v1/documents/${encodeURIComponent(documentId)}:batchUpdate`,
+        {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${token}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            requests: [
+              {
+                insertText: {
+                  location: { index: 1 },
+                  text: cappedMarkdown,
+                },
+              },
+            ],
+          }),
+          cache: "no-store",
+        }
+      );
+      if (!updateResponse.ok) {
+        warning = "Created a Google Doc, but could not insert the generated pitch content.";
+      }
+    } catch {
+      warning = "Created a Google Doc, but could not insert the generated pitch content.";
+    }
+  }
+
+  const emailToShare = normalizeEmail(params.shareWithEmail || "");
+  if (emailToShare && looksLikeEmailAddress(emailToShare)) {
+    try {
+      const permissionResponse = await fetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(documentId)}/permissions?sendNotificationEmail=false`,
+        {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${token}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            type: "user",
+            role: "writer",
+            emailAddress: emailToShare,
+          }),
+          cache: "no-store",
+        }
+      );
+      if (!permissionResponse.ok && !warning) {
+        warning = "Created the Google Doc, but could not automatically share it with you.";
+      }
+    } catch {
+      if (!warning) {
+        warning = "Created the Google Doc, but could not automatically share it with you.";
+      }
+    }
+  }
+
+  return {
+    url: `https://docs.google.com/document/d/${documentId}/edit`,
+    warning: warning || undefined,
+  };
 }
 
 function listMessageAttachments(payload: GoogleChatEvent): GoogleChatAttachment[] {
@@ -1475,6 +1624,28 @@ export async function POST(req: Request): Promise<Response> {
     };
     await saveSession(nextSession);
 
+    let pitchDocNote = "";
+    if (result.finalPitch) {
+      const agentNameSection = result.finalPitch.sections.find((section) =>
+        /agent name/i.test(normalizeWhitespace(section.title))
+      );
+      const agentName = normalizeWhitespace(agentNameSection?.content) || "Agent Pitch";
+      const doc = await createGoogleDocForPitch({
+        title: `${agentName} - Eevee Pitch - ${nowIso.slice(0, 10)}`,
+        markdown: result.finalPitch.threePagerMarkdown,
+        shareWithEmail: senderEmail || undefined,
+      });
+      if (doc) {
+        pitchDocNote = `\n\nGoogle Doc: ${doc.url}`;
+        if (doc.warning) {
+          pitchDocNote += `\nDoc note: ${doc.warning}`;
+        }
+      } else {
+        pitchDocNote =
+          "\n\nGoogle Doc note: I couldn't create a Google Doc automatically with current Google credentials/scopes.";
+      }
+    }
+
     const text = buildChatResponseText({
       result,
     });
@@ -1489,7 +1660,7 @@ export async function POST(req: Request): Promise<Response> {
     ]
       .filter(Boolean)
       .join("");
-    return await respondWithFinalText(`${text}${attachmentNote}${ragIngestionWarning}`);
+    return await respondWithFinalText(`${text}${pitchDocNote}${attachmentNote}${ragIngestionWarning}`);
   } catch (error) {
     return await respondWithFinalText(
       `Pitch builder failed: ${error instanceof Error ? error.message : String(error)}`

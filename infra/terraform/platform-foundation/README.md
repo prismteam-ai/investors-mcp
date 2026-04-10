@@ -35,6 +35,25 @@ Default deployer roles in this package:
 
 If additional resources are managed later (for example Secret Manager), add only the minimum required role(s).
 
+## Manage runtime IAM via Terraform
+
+You can manage runtime principal roles declaratively with `runtime_project_iam_bindings`.
+
+Example:
+
+```hcl
+runtime_project_iam_bindings = {
+  "serviceAccount:google-chat-media-reader@my-gcp-project.iam.gserviceaccount.com" = [
+    "roles/serviceusage.serviceUsageConsumer"
+  ]
+}
+```
+
+For Eevee pitch Google Docs creation, ensure:
+
+- the project has `docs.googleapis.com` and `drive.googleapis.com` enabled (managed through your module's `enable_apis`)
+- the runtime service account has permission to call enabled services (for example `roles/serviceusage.serviceUsageConsumer`)
+
 ## Rotate away from temporary elevated runtime SA access
 
 If you temporarily granted elevated roles to a runtime SA to unblock bootstrap, remove those bindings after deployer cutover.

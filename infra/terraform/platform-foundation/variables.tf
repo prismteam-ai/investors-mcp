@@ -51,3 +51,9 @@ variable "create_terraform_deployer_key" {
   type        = bool
   default     = false
 }
+
+variable "runtime_project_iam_bindings" {
+  description = "Additional project-level IAM bindings for runtime principals. Map key is IAM member (for example serviceAccount:bot@project.iam.gserviceaccount.com), value is list of roles."
+  type        = map(list(string))
+  default     = {}
+}

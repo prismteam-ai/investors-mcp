@@ -1,3 +1,20 @@
+locals {
+  runtime_project_iam_pairs = flatten([
+    for member, roles in var.runtime_project_iam_bindings : [
+      for role in roles : {
+        member = trimspace(member)
+        role   = trimspace(role)
+      }
+      if trimspace(member) != "" && trimspace(role) != ""
+    ]
+  ])
+
+  runtime_project_iam_pairs_by_key = {
+    for pair in local.runtime_project_iam_pairs :
+    "${pair.member}|${pair.role}" => pair
+  }
+}
+
 resource "google_project_service" "required" {
   for_each = toset(var.enable_apis)
 
@@ -31,4 +48,12 @@ resource "google_service_account_key" "terraform_deployer" {
 
   service_account_id = google_service_account.terraform_deployer.name
   public_key_type    = "TYPE_X509_PEM_FILE"
+}
+
+resource "google_project_iam_member" "runtime_roles" {
+  for_each = local.runtime_project_iam_pairs_by_key
+
+  project = var.project_id
+  role    = each.value.role
+  member  = each.value.member
 }
