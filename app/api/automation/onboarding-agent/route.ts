@@ -162,7 +162,7 @@ function summarizeEnvironment(runtimeSettings: OnboardingRuntimeSettings) {
   }
   if (!onboardingChatServiceAccount.configured) {
     warnings.push(
-      "ONBOARDING_GOOGLE_CHAT_SERVICE_ACCOUNT_* is not configured. Keep this app isolated from Pitch by using onboarding-specific credentials."
+      "ONBOARDING_GOOGLE_CHAT_SERVICE_ACCOUNT_* is not configured. Use onboarding-specific credentials for this app."
     );
   }
   if (!onboardingChatAppName) {
@@ -296,12 +296,12 @@ export async function GET(req: Request): Promise<Response> {
           {
             title: "Create a dedicated GCP project via IaC",
             details:
-              "Run infra/terraform/agent-project-bootstrap to create a new project for each additional agent (Pitch, Onboarding, Recruiting, etc.) before provisioning that agent's resources. Set project_admin_members so human operators can immediately access the new project in Cloud Console.",
+              "Run infra/terraform/agent-project-bootstrap to create a new project for each additional agent (Onboarding, Recruiting, Support, etc.) before provisioning that agent's resources. Set project_admin_members so human operators can immediately access the new project in Cloud Console.",
           },
           {
             title: "Provision agent-specific resources via Terraform",
             details:
-              "For each new agent (Pitch, Onboarding, Recruiting, etc.), provision its dedicated service account and runtime configuration. You can store runtime values in environment variables now and move to Secret Manager later.",
+              "For each new agent (Onboarding, Recruiting, Support, etc.), provision its dedicated service account and runtime configuration. You can store runtime values in environment variables now and move to Secret Manager later.",
           },
           {
             title: "Create a dedicated Google Chat app identity",

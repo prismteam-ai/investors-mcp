@@ -45,7 +45,6 @@ export async function inferAgentIntent(params: {
     hasLastQuestion?: boolean;
     hasAttachmentText?: boolean;
     lastQuestion?: string;
-    hasPendingPitchContext?: boolean;
     hasReviewedComments?: boolean;
   };
   intentGuidance?: string[];
@@ -80,7 +79,6 @@ export async function inferAgentIntent(params: {
     `hasState: ${context.hasState ? "yes" : "no"}`,
     `hasLastQuestion: ${context.hasLastQuestion ? "yes" : "no"}`,
     `hasAttachmentText: ${context.hasAttachmentText ? "yes" : "no"}`,
-    `hasPendingPitchContext: ${context.hasPendingPitchContext ? "yes" : "no"}`,
     `hasReviewedComments: ${context.hasReviewedComments ? "yes" : "no"}`,
     `lastQuestion: ${normalizeWhitespace(context.lastQuestion) || "(none)"}`,
     ...(guidance.length ? ["Intent guidance:", ...guidance] : []),

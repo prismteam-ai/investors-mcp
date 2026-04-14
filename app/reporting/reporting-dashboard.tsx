@@ -170,116 +170,6 @@ type ManagedWatchAuthor = {
   createdAt: string;
 };
 
-type PitchPromptPolicyRevision = {
-  revision: number;
-  createdAt: string;
-  reviewer: {
-    id: string;
-    email: string;
-    displayName: string;
-    source: "google_chat" | "mcp" | "api" | "unknown";
-  } | null;
-  summary: string;
-  feedbackExcerpt: string;
-  addedDirectives: string[];
-  removedDirectives: string[];
-  addedCount: number;
-  removedCount: number;
-};
-
-type PitchAgentDashboardData = {
-  requirements: {
-    endpointPath: string;
-    environment: string;
-    agentCoreReady: boolean;
-    blockingIssues: string[];
-    warnings: string[];
-    webhookTokenConfigured: boolean;
-    webhookTokenRequiredInProduction: boolean;
-    webhookRequirementSatisfied: boolean;
-    aiGatewayAuthConfigured: boolean;
-    aiGatewayAuthMode: "oidc" | "api_key" | "none";
-    aiGatewayApiKeyConfigured: boolean;
-    aiGatewayOidcConfigured: boolean;
-    postgresConfigured: boolean;
-    sessionPersistenceEnabled: boolean;
-    promptPolicyPersistenceEnabled: boolean;
-    fieldPolicyPersistenceEnabled: boolean;
-    googleChatServiceAccountConfigured: boolean;
-    googleChatServiceAccountMode: "json" | "split" | "none";
-    attachmentBrainDumpEnabled: boolean;
-    docxAttachmentEnabled: boolean;
-    thinkingIndicatorEnabled: boolean;
-    driveFileAttachmentReadEnabled: boolean;
-    brainDumpRagIngestEnabled: boolean;
-    brainDumpRagIngestConfigured: boolean;
-    blobWriteConfigured: boolean;
-    upstashVectorConfigured: boolean;
-    upstashVectorUrlConfigured: boolean;
-    upstashVectorTokenConfigured: boolean;
-    supportedAttachmentFormats: string[];
-    currentRuntimeModelId: string;
-    runtimeModelPersisted: boolean;
-    runtimeModelOptions: string[];
-    summonRules: string[];
-  };
-  runtimeModel?: {
-    modelId: string;
-    persisted: boolean;
-    settingsPath: string;
-    options: string[];
-  };
-  promptPolicy: {
-    currentRevision: number;
-    updatedAt: string;
-    activeDirectives: string[];
-    activeDirectiveCount: number;
-    persisted: boolean;
-    revisions: PitchPromptPolicyRevision[];
-  };
-  fieldPolicy?: {
-    currentRevision: number;
-    updatedAt: string;
-    activePitchFieldCount: number;
-    activeCapabilityFieldCount: number;
-    persisted: boolean;
-    revisions: Array<{
-      revision: number;
-      createdAt: string;
-      reviewer: {
-        id: string;
-        email: string;
-        displayName: string;
-        source: "google_chat" | "mcp" | "api" | "unknown";
-      } | null;
-      summary: string;
-      feedbackExcerpt: string;
-      addedFieldKeys: string[];
-      updatedFieldKeys: string[];
-      removedFieldKeys: string[];
-      addedCount: number;
-      updatedCount: number;
-      removedCount: number;
-    }>;
-  };
-  fallbackQuestions: {
-    pitchBuilder: Array<{
-      field: string;
-      label?: string;
-      question: string;
-      required?: boolean;
-      phase?: string;
-    }>;
-    capabilityCard: Array<{
-      field: string;
-      label?: string;
-      question: string;
-      required?: boolean;
-      phase?: string;
-    }>;
-  };
-};
-
 type OnboardingAgentDashboardData = {
   runtimeSettings?: {
     version: number;
@@ -374,7 +264,7 @@ type PollingSortKey =
   | "asana"
   | "mode"
   | "status";
-type ReportTab = "authors" | "soofiResponses" | "pollingRuns" | "pitchAgent" | "onboardingAgent";
+type ReportTab = "authors" | "soofiResponses" | "pollingRuns" | "onboardingAgent";
 
 const COMPANY_X_HANDLES: Record<string, string> = {
   a16z: "a16z",
@@ -546,7 +436,6 @@ function formatSkipReason(value?: string): string {
 function tabToPath(tab: ReportTab): string {
   if (tab === "soofiResponses") return "/replies";
   if (tab === "pollingRuns") return "/polling";
-  if (tab === "pitchAgent") return "/pitch";
   if (tab === "onboardingAgent") return "/onboarding";
   return "/authors";
 }
@@ -667,17 +556,6 @@ function formatSimilarityScore(score?: number): string {
   return (score as number).toFixed(2);
 }
 
-function formatRuntimeModelOptionLabel(modelId: string): string {
-  const trimmed = modelId.trim();
-  if (!trimmed) return modelId;
-  const slashIndex = trimmed.indexOf("/");
-  if (slashIndex < 0) return trimmed;
-  const provider = trimmed.slice(0, slashIndex).toUpperCase();
-  const model = trimmed.slice(slashIndex + 1);
-  if (!provider || !model) return trimmed;
-  return `${model} (${provider})`;
-}
-
 export function ReportingDashboard({
   report,
   repliesReport,
@@ -689,7 +567,7 @@ export function ReportingDashboard({
   repliesReport?: AuthorRepliesReport;
   monitorRunsReport?: MonitorRunsReport;
   initialManagedWatchAuthors?: ManagedWatchAuthor[];
-  initialTab?: "authors" | "replies" | "polling" | "pitch" | "onboarding";
+  initialTab?: "authors" | "replies" | "polling" | "onboarding";
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -751,12 +629,6 @@ export function ReportingDashboard({
   const [pendingTab, setPendingTab] = useState<ReportTab | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [localTimeZoneLabel, setLocalTimeZoneLabel] = useState("Local");
-  const [pitchAgentData, setPitchAgentData] = useState<PitchAgentDashboardData | null>(null);
-  const [pitchAgentLoading, setPitchAgentLoading] = useState(false);
-  const [pitchAgentError, setPitchAgentError] = useState("");
-  const [pitchAgentStatus, setPitchAgentStatus] = useState("");
-  const [pitchAgentModelInput, setPitchAgentModelInput] = useState("openai/gpt-5.4-mini");
-  const [pitchAgentModelSaving, setPitchAgentModelSaving] = useState(false);
   const [onboardingAgentData, setOnboardingAgentData] = useState<OnboardingAgentDashboardData | null>(null);
   const [onboardingAgentLoading, setOnboardingAgentLoading] = useState(false);
   const [onboardingAgentError, setOnboardingAgentError] = useState("");
@@ -1059,49 +931,6 @@ export function ReportingDashboard({
     }
   }, []);
 
-  const loadPitchAgentData = useCallback(async () => {
-    setPitchAgentLoading(true);
-    setPitchAgentError("");
-    setPitchAgentStatus("");
-    try {
-      const response = await fetch("/api/automation/pitch-agent", {
-        method: "GET",
-        cache: "no-store",
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const message =
-          typeof payload?.message === "string"
-            ? payload.message
-            : `Failed to load pitch-agent data (HTTP ${response.status})`;
-        throw new Error(message);
-      }
-
-      const data = payload as PitchAgentDashboardData & {
-        ok?: boolean;
-      };
-      if (!data?.promptPolicy || !data?.requirements) {
-        throw new Error("Pitch-agent payload was incomplete.");
-      }
-
-      setPitchAgentData(data);
-      setPitchAgentModelInput(
-        data.requirements.currentRuntimeModelId ||
-          data.runtimeModel?.modelId ||
-          "openai/gpt-5.4-mini"
-      );
-      setPitchAgentStatus(
-        `Loaded pitch-agent settings at ${formatDateTime(
-          data.promptPolicy.updatedAt || new Date().toISOString()
-        )}.`
-      );
-    } catch (error) {
-      setPitchAgentError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setPitchAgentLoading(false);
-    }
-  }, []);
-
   const loadOnboardingAgentData = useCallback(async () => {
     setOnboardingAgentLoading(true);
     setOnboardingAgentError("");
@@ -1154,67 +983,6 @@ export function ReportingDashboard({
       setOnboardingAgentLoading(false);
     }
   }, []);
-
-  const savePitchAgentRuntimeModel = useCallback(
-    async (resetToDefault = false) => {
-      const modelId = pitchAgentModelInput.trim();
-      if (!resetToDefault && !modelId) {
-        setPitchAgentError("Select a runtime model before saving.");
-        setPitchAgentStatus("");
-        return;
-      }
-
-      setPitchAgentModelSaving(true);
-      setPitchAgentError("");
-      setPitchAgentStatus("");
-      try {
-        const response = await fetch("/api/automation/pitch-agent", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-          },
-          body: JSON.stringify({
-            modelId,
-            resetToDefault,
-          }),
-        });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) {
-          const message =
-            typeof payload?.message === "string"
-              ? payload.message
-              : `Failed to save runtime model (HTTP ${response.status})`;
-          throw new Error(message);
-        }
-
-        const runtimeModel = (payload as { runtimeModel?: { modelId?: string } }).runtimeModel;
-        if (runtimeModel?.modelId) {
-          setPitchAgentModelInput(runtimeModel.modelId);
-        }
-        await loadPitchAgentData();
-        setPitchAgentStatus(
-          `Saved runtime model at ${formatDateTime(new Date().toISOString())}.`
-        );
-      } catch (error) {
-        setPitchAgentError(error instanceof Error ? error.message : String(error));
-      } finally {
-        setPitchAgentModelSaving(false);
-      }
-    },
-    [loadPitchAgentData, pitchAgentModelInput]
-  );
-
-  const pitchAgentModelOptions = useMemo(() => {
-    const sourceOptions =
-      pitchAgentData?.requirements?.runtimeModelOptions?.length
-        ? pitchAgentData.requirements.runtimeModelOptions
-        : DRAFT_MODEL_OPTIONS;
-    const deduped = Array.from(new Set(sourceOptions.map((row) => row.trim()).filter(Boolean)));
-    const trimmed = pitchAgentModelInput.trim();
-    if (!trimmed) return deduped;
-    if (deduped.includes(trimmed)) return deduped;
-    return [trimmed, ...deduped];
-  }, [pitchAgentData?.requirements?.runtimeModelOptions, pitchAgentModelInput]);
 
   const saveOnboardingRuntimeSettings = useCallback(async () => {
     setOnboardingRuntimeSaving(true);
@@ -1736,7 +1504,6 @@ export function ReportingDashboard({
   const fallbackTab = useMemo<ReportTab>(() => {
     if (initialTab === "replies") return "soofiResponses";
     if (initialTab === "polling") return "pollingRuns";
-    if (initialTab === "pitch") return "pitchAgent";
     if (initialTab === "onboarding") return "onboardingAgent";
     return "authors";
   }, [initialTab]);
@@ -1826,13 +1593,6 @@ export function ReportingDashboard({
     watchlistLoaded,
     loadManagedWatchlist,
   ]);
-
-  useEffect(() => {
-    if (activeTab !== "pitchAgent") return;
-    if (pitchAgentLoading) return;
-    if (pitchAgentData) return;
-    void loadPitchAgentData();
-  }, [activeTab, loadPitchAgentData, pitchAgentData, pitchAgentLoading]);
 
   useEffect(() => {
     if (activeTab !== "onboardingAgent") return;
@@ -2278,33 +2038,6 @@ export function ReportingDashboard({
       ];
     }
 
-    if (activeTab === "pitchAgent") {
-      const requirements = pitchAgentData?.requirements;
-      const sessionPersistenceMetricValue = requirements
-        ? requirements.postgresConfigured
-          ? "Enabled"
-          : "Disabled"
-        : "Loading...";
-      return [
-        {
-          label: "Runtime Model",
-          value: requirements?.currentRuntimeModelId || "Loading...",
-        },
-        {
-          label: "Session Persistence",
-          value: sessionPersistenceMetricValue,
-        },
-        {
-          label: "Prompt Policy Revision",
-          value: pitchAgentData?.promptPolicy?.currentRevision ?? 0,
-        },
-        {
-          label: "Field Policy Revision",
-          value: pitchAgentData?.fieldPolicy?.currentRevision ?? 0,
-        },
-      ];
-    }
-
     if (activeTab === "onboardingAgent") {
       const requirements = onboardingAgentData?.requirements;
       const adaptersEnabled = requirements
@@ -2354,9 +2087,6 @@ export function ReportingDashboard({
     pollingTotals.netNewPosts,
     pollingTotals.runs,
     pollingTotals.runsWithErrors,
-    pitchAgentData?.requirements,
-    pitchAgentData?.promptPolicy?.currentRevision,
-    pitchAgentData?.fieldPolicy?.currentRevision,
     repliesReport,
     visibleTotals.authors,
     visibleTotals.uniqueSources,
@@ -2367,8 +2097,6 @@ export function ReportingDashboard({
       ? "Search run logs"
       : activeTab === "onboardingAgent"
         ? "Search onboarding requirements/commands"
-      : activeTab === "pitchAgent"
-        ? "Search policy revisions/directives/fields"
       : activeTab === "soofiResponses"
         ? "Search handles/authors"
         : "Search author/company";
@@ -2378,107 +2106,9 @@ export function ReportingDashboard({
       ? "e.g. 2026-03-07, dry-run, db://monitor_runs"
       : activeTab === "onboardingAgent"
         ? "e.g. dry-run, webhook, /approve, deel"
-      : activeTab === "pitchAgent"
-        ? "e.g. revision 4, sean.hogan, ROI language, pricingDrivers"
       : activeTab === "soofiResponses"
         ? "e.g. vitalikbuterin, Chris Dixon"
         : "e.g. Chris Dixon, @vitalikbuterin, a16z";
-
-  const filteredFieldPolicyRevisions = useMemo(() => {
-    const rows = pitchAgentData?.fieldPolicy?.revisions || [];
-    const filteredRows = !normalizedQuery
-      ? rows
-      : rows.filter((row) => {
-      const haystack = [
-        `revision ${row.revision}`,
-        row.createdAt,
-        row.reviewer?.id || "",
-        row.reviewer?.email || "",
-        row.reviewer?.displayName || "",
-        row.reviewer?.source || "",
-        row.summary,
-        row.feedbackExcerpt,
-        ...(row.addedFieldKeys || []),
-        ...(row.updatedFieldKeys || []),
-        ...(row.removedFieldKeys || []),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(normalizedQuery);
-    });
-    return [...filteredRows].sort((left, right) => right.revision - left.revision);
-  }, [normalizedQuery, pitchAgentData?.fieldPolicy?.revisions]);
-
-  const filteredPromptPolicyRevisions = useMemo(() => {
-    const rows = pitchAgentData?.promptPolicy?.revisions || [];
-    const filteredRows = !normalizedQuery
-      ? rows
-      : rows.filter((row) => {
-      const haystack = [
-        `revision ${row.revision}`,
-        row.createdAt,
-        row.reviewer?.id || "",
-        row.reviewer?.email || "",
-        row.reviewer?.displayName || "",
-        row.reviewer?.source || "",
-        row.summary,
-        row.feedbackExcerpt,
-        ...(row.addedDirectives || []),
-        ...(row.removedDirectives || []),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(normalizedQuery);
-    });
-    return [...filteredRows].sort((left, right) => right.revision - left.revision);
-  }, [normalizedQuery, pitchAgentData?.promptPolicy?.revisions]);
-
-  const promptPolicyRevisionChartRows = useMemo(() => {
-    const rows = pitchAgentData?.promptPolicy?.revisions || [];
-    return [...rows]
-      .sort((left, right) => right.revision - left.revision)
-      .slice(0, 12);
-  }, [pitchAgentData?.promptPolicy?.revisions]);
-
-  const promptPolicyRevisionChartMax = useMemo(() => {
-    return promptPolicyRevisionChartRows.reduce((max, row) => {
-      const changes = (row.addedCount || 0) + (row.removedCount || 0);
-      return Math.max(max, changes);
-    }, 0);
-  }, [promptPolicyRevisionChartRows]);
-
-  const fieldPolicyRevisionChartRows = useMemo(() => {
-    const rows = pitchAgentData?.fieldPolicy?.revisions || [];
-    return [...rows]
-      .sort((left, right) => right.revision - left.revision)
-      .slice(0, 12);
-  }, [pitchAgentData?.fieldPolicy?.revisions]);
-
-  const fieldPolicyRevisionChartMax = useMemo(() => {
-    return fieldPolicyRevisionChartRows.reduce((max, row) => {
-      const changes = (row.addedCount || 0) + (row.updatedCount || 0) + (row.removedCount || 0);
-      return Math.max(max, changes);
-    }, 0);
-  }, [fieldPolicyRevisionChartRows]);
-
-  const pitchAgentRequirements = pitchAgentData?.requirements;
-  const pitchAgentEndpointPath =
-    pitchAgentRequirements?.endpointPath || "/api/integrations/google-chat";
-  const pitchAgentEnvironment = pitchAgentRequirements?.environment || "loading...";
-  const pitchAgentSummonRules = pitchAgentRequirements?.summonRules || [];
-  const aiGatewayAuthModeText = pitchAgentRequirements
-    ? pitchAgentRequirements.aiGatewayAuthMode
-    : "loading...";
-  const serviceAccountModeText = pitchAgentRequirements
-    ? pitchAgentRequirements.googleChatServiceAccountMode
-    : "loading...";
-  const blockingIssueCount = pitchAgentRequirements?.blockingIssues?.length || 0;
-  const readinessWarnings = pitchAgentRequirements?.warnings || [];
-  const readinessBlockingIssues = pitchAgentRequirements?.blockingIssues || [];
-  const supportedAttachmentFormatsText = pitchAgentRequirements
-    ? pitchAgentRequirements.supportedAttachmentFormats.join(", ")
-    : "loading...";
-  const showPitchAgentSkeleton = pitchAgentLoading && !pitchAgentData;
   const onboardingAgentRequirements = onboardingAgentData?.requirements;
   const onboardingAgentEndpointPath =
     onboardingAgentRequirements?.endpointPath || "/api/integrations/google-chat/onboarding";
@@ -2794,27 +2424,6 @@ export function ReportingDashboard({
             </Link>
           ) : null}
           <Link
-            href={tabToPath("pitchAgent")}
-            className={`${styles.tabButton} ${
-              visibleActiveTab === "pitchAgent" ? styles.tabButtonActive : ""
-            }`}
-            onClick={(event) => {
-              if (
-                event.defaultPrevented ||
-                event.button !== 0 ||
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey
-              ) {
-                return;
-              }
-              setPendingTab("pitchAgent");
-            }}
-          >
-            Pitch Agent
-          </Link>
-          <Link
             href={tabToPath("onboardingAgent")}
             className={`${styles.tabButton} ${
               visibleActiveTab === "onboardingAgent" ? styles.tabButtonActive : ""
@@ -3096,591 +2705,17 @@ export function ReportingDashboard({
         </section>
       ) : null}
 
-      {activeTab === "pitchAgent" ? (
-        showPitchAgentSkeleton ? (
-          <section className={styles.pitchAgentSection}>
-            <div className={styles.pitchAgentGrid}>
-              <article className={styles.pitchAgentCard}>
-                <div className={styles.pitchAgentCardHeader}>
-                  <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
-                  <span className={`${styles.skeletonButton} ${styles.skeletonPulse}`} />
-                </div>
-                <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
-                <div className={styles.runtimeModelControl}>
-                  <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
-                  <span className={`${styles.skeletonField} ${styles.skeletonPulse}`} />
-                  <div className={styles.settingsActions}>
-                    <span className={`${styles.skeletonButton} ${styles.skeletonPulse}`} />
-                    <span className={`${styles.skeletonButton} ${styles.skeletonPulse}`} />
-                  </div>
-                </div>
-                <ul className={styles.pitchAgentRequirementList}>
-                  {Array.from({ length: 10 }).map((_, index) => (
-                    <li key={`pitch-agent-requirement-skeleton-${index}`}>
-                      <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
-                      <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            </div>
-            <article className={styles.pitchAgentCard}>
-              <div className={styles.pitchAgentCardHeader}>
-                <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
-                <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
-              </div>
-              <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
-              <div className={`${styles.pitchPolicyChart} ${styles.skeletonPulse}`}>
-                <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
-                <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
-                <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
-              </div>
-              <div className={styles.pitchPolicyTableWrap}>
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <div key={`pitch-policy-skeleton-row-${index}`} className={styles.skeletonRow}>
-                    <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
-                  </div>
-                ))}
-              </div>
-            </article>
-            <article className={styles.pitchAgentCard}>
-              <div className={styles.pitchAgentCardHeader}>
-                <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
-                <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
-              </div>
-              <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
-              <div className={`${styles.pitchPolicyChart} ${styles.skeletonPulse}`}>
-                <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
-                <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
-                <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
-              </div>
-              <div className={styles.pitchPolicyTableWrap}>
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <div key={`field-policy-skeleton-row-${index}`} className={styles.skeletonRow}>
-                    <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
-                  </div>
-                ))}
-              </div>
-            </article>
-          </section>
-        ) : (
-        <section className={styles.pitchAgentSection}>
-          <div className={styles.pitchAgentGrid}>
-            <article className={styles.pitchAgentCard}>
-              <div className={styles.pitchAgentCardHeader}>
-                <h3>Configuration Requirements</h3>
-                <button
-                  type="button"
-                  className={styles.settingsToggleButton}
-                  onClick={() => void loadPitchAgentData()}
-                  disabled={pitchAgentLoading}
-                >
-                  {pitchAgentLoading ? "Loading..." : "Reload"}
-                </button>
-              </div>
-              {pitchAgentError ? <p className={styles.settingsError}>{pitchAgentError}</p> : null}
-              {pitchAgentStatus ? <p className={styles.settingsStatus}>{pitchAgentStatus}</p> : null}
-              <p className={styles.settingsHint}>
-                Environment: <strong>{pitchAgentEnvironment}</strong> | Core readiness:{" "}
-                {renderBooleanRequirementStatus(pitchAgentRequirements?.agentCoreReady)} | Blocking issues:{" "}
-                <strong>{blockingIssueCount}</strong>
-              </p>
-              <div className={styles.runtimeModelControl}>
-                <div className={styles.runtimeModelHeader}>
-                  <label htmlFor="pitch-runtime-model">Runtime Model</label>
-                  <span className={styles.runtimeModelMeta}>
-                    Current: {pitchAgentRequirements?.currentRuntimeModelId || "loading..."}
-                  </span>
-                </div>
-                <select
-                  id="pitch-runtime-model"
-                  className={styles.runtimeModelSelect}
-                  value={pitchAgentModelInput}
-                  onChange={(event) => setPitchAgentModelInput(event.target.value)}
-                  disabled={pitchAgentLoading || pitchAgentModelSaving}
-                >
-                  {pitchAgentModelOptions.map((modelId) => (
-                    <option key={`pitch-runtime-model-${modelId}`} value={modelId}>
-                      {formatRuntimeModelOptionLabel(modelId)}
-                    </option>
-                  ))}
-                </select>
-                <p className={styles.runtimeModelHint}>
-                  Saves an override for new pitch-agent runs across threads.
-                </p>
-              </div>
-              <div className={styles.settingsActions}>
-                <button
-                  type="button"
-                  className={styles.settingsToggleButton}
-                  onClick={() => void savePitchAgentRuntimeModel(false)}
-                  disabled={pitchAgentLoading || pitchAgentModelSaving || !pitchAgentModelInput.trim()}
-                >
-                  {pitchAgentModelSaving ? "Saving..." : "Save Runtime Model"}
-                </button>
-                <button
-                  type="button"
-                  className={styles.settingsToggleButton}
-                  onClick={() => void savePitchAgentRuntimeModel(true)}
-                  disabled={pitchAgentLoading || pitchAgentModelSaving}
-                >
-                  Reset To Default
-                </button>
-              </div>
-              <ul className={styles.pitchAgentRequirementList}>
-                <li>
-                  <span>Endpoint</span>
-                  <code>{pitchAgentEndpointPath}</code>
-                </li>
-                <li>
-                  <span>Runtime Model (Current)</span>
-                  <code>{pitchAgentRequirements?.currentRuntimeModelId || "loading..."}</code>
-                </li>
-                <li>
-                  <span>Runtime Model Persisted</span>
-                  {renderBooleanRequirementStatus(pitchAgentRequirements?.runtimeModelPersisted)}
-                </li>
-                <li>
-                  <span>AI Gateway Auth Configured</span>
-                  {renderBooleanRequirementStatus(pitchAgentRequirements?.aiGatewayAuthConfigured)}
-                </li>
-                <li>
-                  <span>AI Gateway Auth Mode</span>
-                  <strong>{aiGatewayAuthModeText}</strong>
-                </li>
-                <li>
-                  <span>Webhook Token Configured</span>
-                  {renderBooleanRequirementStatus(pitchAgentRequirements?.webhookTokenConfigured)}
-                </li>
-                <li>
-                  <span>Webhook Token Required in Production</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.webhookTokenRequiredInProduction
-                  )}
-                </li>
-                <li>
-                  <span>Webhook Requirement Satisfied</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.webhookRequirementSatisfied
-                  )}
-                </li>
-                <li>
-                  <span>Postgres Configured</span>
-                  {renderBooleanRequirementStatus(pitchAgentRequirements?.postgresConfigured)}
-                </li>
-                <li>
-                  <span>Prompt Policy Persistence Enabled</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.promptPolicyPersistenceEnabled
-                  )}
-                </li>
-                <li>
-                  <span>Field Policy Persistence Enabled</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.fieldPolicyPersistenceEnabled
-                  )}
-                </li>
-                <li>
-                  <span>Google Chat Service Account Configured</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.googleChatServiceAccountConfigured
-                  )}
-                </li>
-                <li>
-                  <span>Service Account Source</span>
-                  <strong>{serviceAccountModeText}</strong>
-                </li>
-                <li>
-                  <span>Attachment Brain Dumps Enabled</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.attachmentBrainDumpEnabled
-                  )}
-                </li>
-                <li>
-                  <span>DOCX Brain Dumps Enabled</span>
-                  {renderBooleanRequirementStatus(pitchAgentRequirements?.docxAttachmentEnabled)}
-                </li>
-                <li>
-                  <span>Thinking Indicator Enabled</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.thinkingIndicatorEnabled
-                  )}
-                </li>
-                <li>
-                  <span>Drive File Attachment Reads Enabled</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.driveFileAttachmentReadEnabled
-                  )}
-                </li>
-                <li>
-                  <span>Brain Dump RAG Ingest Enabled</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.brainDumpRagIngestEnabled
-                  )}
-                </li>
-                <li>
-                  <span>Brain Dump RAG Ingest Configured</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.brainDumpRagIngestConfigured
-                  )}
-                </li>
-                <li>
-                  <span>Blob Write Token Configured</span>
-                  {renderBooleanRequirementStatus(pitchAgentRequirements?.blobWriteConfigured)}
-                </li>
-                <li>
-                  <span>Upstash Vector Configured</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.upstashVectorConfigured
-                  )}
-                </li>
-                <li>
-                  <span>Upstash Vector URL Configured</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.upstashVectorUrlConfigured
-                  )}
-                </li>
-                <li>
-                  <span>Upstash Vector Token Configured</span>
-                  {renderBooleanRequirementStatus(
-                    pitchAgentRequirements?.upstashVectorTokenConfigured
-                  )}
-                </li>
-                <li>
-                  <span>Supported Attachment Formats</span>
-                  <code>{supportedAttachmentFormatsText}</code>
-                </li>
-              </ul>
-              {readinessBlockingIssues.length ? (
-                <>
-                  <h4 className={styles.subsectionTitle}>Blocking Issues</h4>
-                  <ul className={styles.pitchAgentDirectiveList}>
-                    {readinessBlockingIssues.map((row, index) => (
-                      <li key={`pitch-agent-blocker-${index}`}>{row}</li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
-              {readinessWarnings.length ? (
-                <>
-                  <h4 className={styles.subsectionTitle}>Warnings</h4>
-                  <ul className={styles.pitchAgentDirectiveList}>
-                    {readinessWarnings.map((row, index) => (
-                      <li key={`pitch-agent-warning-${index}`}>{row}</li>
-                    ))}
-                  </ul>
-                </>
-              ) : null}
-              <h4 className={styles.subsectionTitle}>Summon Rules</h4>
-              <ul className={styles.pitchAgentDirectiveList}>
-                {pitchAgentSummonRules.map((rule, index) => (
-                  <li key={`summon-rule-${index}`}>{rule}</li>
-                ))}
-              </ul>
-            </article>
-          </div>
-
-          <article className={styles.pitchAgentCard}>
-            <div className={styles.pitchAgentCardHeader}>
-              <h3>Active Directives</h3>
-              <p className={styles.settingsHint}>
-                Current revision: <strong>{pitchAgentData?.promptPolicy?.currentRevision ?? 0}</strong>
-              </p>
-            </div>
-            <p className={styles.settingsHint}>
-              Active directives: <strong>{pitchAgentData?.promptPolicy?.activeDirectiveCount ?? 0}</strong>
-            </p>
-            <div className={styles.pitchPolicyChart}>
-              <div className={styles.pitchPolicyChartHeader}>
-                <h4>Change Volume (Latest 12 Revisions)</h4>
-                <div className={styles.pitchPolicyLegend} aria-hidden="true">
-                  <span className={styles.pitchPolicyLegendItem}>
-                    <span
-                      className={`${styles.pitchPolicyLegendSwatch} ${styles.pitchPolicyLegendAdded}`}
-                    />
-                    Added
-                  </span>
-                  <span className={styles.pitchPolicyLegendItem}>
-                    <span
-                      className={`${styles.pitchPolicyLegendSwatch} ${styles.pitchPolicyLegendRemoved}`}
-                    />
-                    Removed
-                  </span>
-                </div>
-              </div>
-              {promptPolicyRevisionChartRows.length ? (
-                <div className={styles.pitchPolicyChartRows}>
-                  {promptPolicyRevisionChartRows.map((row) => {
-                    const addedWidth = promptPolicyRevisionChartMax
-                      ? Math.max((row.addedCount / promptPolicyRevisionChartMax) * 100, row.addedCount ? 4 : 2)
-                      : 2;
-                    const removedWidth = promptPolicyRevisionChartMax
-                      ? Math.max(
-                          (row.removedCount / promptPolicyRevisionChartMax) * 100,
-                          row.removedCount ? 4 : 2
-                        )
-                      : 2;
-                    const addedStyle: CSSProperties = { width: `${addedWidth}%` };
-                    const removedStyle: CSSProperties = { width: `${removedWidth}%` };
-                    return (
-                      <div key={`prompt-policy-chart-${row.revision}`} className={styles.pitchPolicyChartRow}>
-                        <span className={styles.pitchPolicyChartLabel}>r{row.revision}</span>
-                        <div className={styles.pitchPolicyChartBars}>
-                          <span
-                            className={styles.pitchPolicyChartBarAdded}
-                            style={addedStyle}
-                            title={`Revision ${row.revision}: added ${row.addedCount}`}
-                          />
-                          <span
-                            className={styles.pitchPolicyChartBarRemoved}
-                            style={removedStyle}
-                            title={`Revision ${row.revision}: removed ${row.removedCount}`}
-                          />
-                        </div>
-                        <span className={styles.pitchPolicyChartCounts}>
-                          +{row.addedCount} / -{row.removedCount}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className={styles.settingsHint}>No prompt policy revisions captured yet.</p>
-              )}
-            </div>
-            <div className={styles.pitchPolicyTableWrap}>
-              <table className={styles.pitchPolicyTable}>
-                <thead>
-                  <tr>
-                    <th>Revision</th>
-                    <th>Created At ({hydrated ? localTimeZoneLabel : "Local"})</th>
-                    <th>Reviewer</th>
-                    <th>Summary</th>
-                    <th>Feedback Excerpt</th>
-                    <th>Directive Delta</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredPromptPolicyRevisions.map((row) => (
-                    <tr key={`prompt-policy-revision-${row.revision}`}>
-                      <td className={styles.mono}>r{row.revision}</td>
-                      <td className={styles.mono}>
-                        {formatDateTimeToSecond(row.createdAt, { local: hydrated })}
-                      </td>
-                      <td>
-                        {row.reviewer
-                          ? row.reviewer.displayName
-                            || row.reviewer.email
-                            || row.reviewer.id
-                          : "-"}
-                      </td>
-                      <td>{row.summary || "-"}</td>
-                      <td>{row.feedbackExcerpt || "-"}</td>
-                      <td>
-                        <div className={styles.pitchPolicyDeltaCell}>
-                          <span>
-                            +{" "}
-                            {row.addedDirectives.length
-                              ? row.addedDirectives.join("; ")
-                              : "none"}
-                          </span>
-                          <span>
-                            -{" "}
-                            {row.removedDirectives.length
-                              ? row.removedDirectives.join("; ")
-                              : "none"}
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {!filteredPromptPolicyRevisions.length ? (
-              <p className={styles.pollingEmpty}>
-                No prompt policy revisions matched the current filter.
-              </p>
-            ) : null}
-            <h4 className={styles.subsectionTitle}>Directive List</h4>
-            <ul className={styles.pitchAgentDirectiveList}>
-              {(pitchAgentData?.promptPolicy?.activeDirectives || []).map((directive, index) => (
-                <li key={`active-directive-${index}`}>{directive}</li>
-              ))}
-            </ul>
-          </article>
-
-          <article className={styles.pitchAgentCard}>
-            <div className={styles.pitchAgentCardHeader}>
-              <h3>Field Policy</h3>
-              <p className={styles.settingsHint}>
-                Current revision: <strong>{pitchAgentData?.fieldPolicy?.currentRevision ?? 0}</strong>
-              </p>
-            </div>
-            <p className={styles.settingsHint}>
-              Active pitch fields: <strong>{pitchAgentData?.fieldPolicy?.activePitchFieldCount ?? 0}</strong>{" "}
-              | Active capability fields: <strong>{pitchAgentData?.fieldPolicy?.activeCapabilityFieldCount ?? 0}</strong>
-            </p>
-            <div className={styles.pitchPolicyChart}>
-              <div className={styles.pitchPolicyChartHeader}>
-                <h4>Change Volume (Latest 12 Revisions)</h4>
-                <div className={styles.pitchPolicyLegend} aria-hidden="true">
-                  <span className={styles.pitchPolicyLegendItem}>
-                    <span
-                      className={`${styles.pitchPolicyLegendSwatch} ${styles.pitchPolicyLegendAdded}`}
-                    />
-                    Added/Updated
-                  </span>
-                  <span className={styles.pitchPolicyLegendItem}>
-                    <span
-                      className={`${styles.pitchPolicyLegendSwatch} ${styles.pitchPolicyLegendRemoved}`}
-                    />
-                    Removed
-                  </span>
-                </div>
-              </div>
-              {fieldPolicyRevisionChartRows.length ? (
-                <div className={styles.pitchPolicyChartRows}>
-                  {fieldPolicyRevisionChartRows.map((row) => {
-                    const addOrUpdateCount = (row.addedCount || 0) + (row.updatedCount || 0);
-                    const addOrUpdateWidth = fieldPolicyRevisionChartMax
-                      ? Math.max((addOrUpdateCount / fieldPolicyRevisionChartMax) * 100, addOrUpdateCount ? 4 : 2)
-                      : 2;
-                    const removedWidth = fieldPolicyRevisionChartMax
-                      ? Math.max((row.removedCount / fieldPolicyRevisionChartMax) * 100, row.removedCount ? 4 : 2)
-                      : 2;
-                    const addOrUpdateStyle: CSSProperties = { width: `${addOrUpdateWidth}%` };
-                    const removedStyle: CSSProperties = { width: `${removedWidth}%` };
-                    return (
-                      <div key={`field-policy-chart-${row.revision}`} className={styles.pitchPolicyChartRow}>
-                        <span className={styles.pitchPolicyChartLabel}>r{row.revision}</span>
-                        <div className={styles.pitchPolicyChartBars}>
-                          <span
-                            className={styles.pitchPolicyChartBarAdded}
-                            style={addOrUpdateStyle}
-                            title={`Revision ${row.revision}: added ${row.addedCount}, updated ${row.updatedCount}`}
-                          />
-                          <span
-                            className={styles.pitchPolicyChartBarRemoved}
-                            style={removedStyle}
-                            title={`Revision ${row.revision}: removed ${row.removedCount}`}
-                          />
-                        </div>
-                        <span className={styles.pitchPolicyChartCounts}>
-                          +{row.addedCount}/{row.updatedCount} / -{row.removedCount}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className={styles.settingsHint}>No field policy revisions captured yet.</p>
-              )}
-            </div>
-            <div className={styles.pitchPolicyTableWrap}>
-              <table className={styles.pitchPolicyTable}>
-                <thead>
-                  <tr>
-                    <th>Revision</th>
-                    <th>Created At ({hydrated ? localTimeZoneLabel : "Local"})</th>
-                    <th>Reviewer</th>
-                    <th>Summary</th>
-                    <th>Feedback Excerpt</th>
-                    <th>Field Delta</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredFieldPolicyRevisions.map((row) => (
-                    <tr key={`field-policy-revision-${row.revision}`}>
-                      <td className={styles.mono}>r{row.revision}</td>
-                      <td className={styles.mono}>
-                        {formatDateTimeToSecond(row.createdAt, { local: hydrated })}
-                      </td>
-                      <td>
-                        {row.reviewer
-                          ? row.reviewer.displayName
-                            || row.reviewer.email
-                            || row.reviewer.id
-                          : "-"}
-                      </td>
-                      <td>{row.summary || "-"}</td>
-                      <td>{row.feedbackExcerpt || "-"}</td>
-                      <td>
-                        <div className={styles.pitchPolicyDeltaCell}>
-                          <span>
-                            +{" "}
-                            {row.addedFieldKeys.length
-                              ? row.addedFieldKeys.join("; ")
-                              : "none"}
-                          </span>
-                          <span>
-                            ~{" "}
-                            {row.updatedFieldKeys.length
-                              ? row.updatedFieldKeys.join("; ")
-                              : "none"}
-                          </span>
-                          <span>
-                            -{" "}
-                            {row.removedFieldKeys.length
-                              ? row.removedFieldKeys.join("; ")
-                              : "none"}
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {!filteredFieldPolicyRevisions.length ? (
-              <p className={styles.pollingEmpty}>
-                No field policy revisions matched the current filter.
-              </p>
-            ) : null}
-            <h4 className={styles.subsectionTitle}>Fallback Questions (Deterministic)</h4>
-            <p className={styles.settingsHint}>
-              Used when model output omits a usable next question.
-            </p>
-            <h4 className={styles.subsectionTitle}>Pitch Builder Fields</h4>
-            <ul className={styles.pitchAgentDirectiveList}>
-              {(pitchAgentData?.fallbackQuestions?.pitchBuilder || []).map((row, index) => (
-                <li key={`fallback-pitch-${row.field}-${index}`}>
-                  <span className={styles.mono}>{row.field}</span>
-                  {row.required ? " (required)" : " (optional)"}
-                  {row.phase ? ` [${row.phase}]` : ""}
-                  {": "}
-                  {row.question}
-                </li>
-              ))}
-            </ul>
-            <h4 className={styles.subsectionTitle}>Capability Card Fields</h4>
-            <ul className={styles.pitchAgentDirectiveList}>
-              {(pitchAgentData?.fallbackQuestions?.capabilityCard || []).map((row, index) => (
-                <li key={`fallback-capability-${row.field}-${index}`}>
-                  <span className={styles.mono}>{row.field}</span>
-                  {row.required ? " (required)" : " (optional)"}
-                  {row.phase ? ` [${row.phase}]` : ""}
-                  {": "}
-                  {row.question}
-                </li>
-              ))}
-            </ul>
-          </article>
-        </section>
-        )
-      ) : null}
-
       {activeTab === "onboardingAgent" ? (
         showOnboardingAgentSkeleton ? (
-          <section className={styles.pitchAgentSection}>
-            <div className={styles.pitchAgentGrid}>
-              <article className={styles.pitchAgentCard}>
-                <div className={styles.pitchAgentCardHeader}>
+          <section className={styles.agentSection}>
+            <div className={styles.agentGrid}>
+              <article className={styles.agentCard}>
+                <div className={styles.agentCardHeader}>
                   <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
                   <span className={`${styles.skeletonButton} ${styles.skeletonPulse}`} />
                 </div>
                 <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
-                <ul className={styles.pitchAgentRequirementList}>
+                <ul className={styles.agentRequirementList}>
                   {Array.from({ length: 10 }).map((_, index) => (
                     <li key={`onboarding-agent-requirement-skeleton-${index}`}>
                       <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
@@ -3689,12 +2724,12 @@ export function ReportingDashboard({
                   ))}
                 </ul>
               </article>
-              <article className={styles.pitchAgentCard}>
-                <div className={styles.pitchAgentCardHeader}>
+              <article className={styles.agentCard}>
+                <div className={styles.agentCardHeader}>
                   <span className={`${styles.skeletonCell} ${styles.skeletonCellMd} ${styles.skeletonPulse}`} />
                 </div>
                 <span className={`${styles.skeletonCell} ${styles.skeletonCellSm} ${styles.skeletonPulse}`} />
-                <ul className={styles.pitchAgentDirectiveList}>
+                <ul className={styles.agentDirectiveList}>
                   {Array.from({ length: 8 }).map((_, index) => (
                     <li key={`onboarding-agent-command-skeleton-${index}`}>
                       <span className={`${styles.skeletonCell} ${styles.skeletonCellLg} ${styles.skeletonPulse}`} />
@@ -3705,10 +2740,10 @@ export function ReportingDashboard({
             </div>
           </section>
         ) : (
-          <section className={styles.pitchAgentSection}>
-            <div className={styles.pitchAgentGrid}>
-              <article className={styles.pitchAgentCard}>
-                <div className={styles.pitchAgentCardHeader}>
+          <section className={styles.agentSection}>
+            <div className={styles.agentGrid}>
+              <article className={styles.agentCard}>
+                <div className={styles.agentCardHeader}>
                   <h3>Configuration Requirements</h3>
                   <button
                     type="button"
@@ -3815,7 +2850,7 @@ export function ReportingDashboard({
                     Reset Draft
                   </button>
                 </div>
-                <ul className={styles.pitchAgentRequirementList}>
+                <ul className={styles.agentRequirementList}>
                   {filteredOnboardingRequirementRows.map((row, index) => (
                     <li key={`onboarding-requirement-${row.label}-${index}`}>
                       <span>{row.label}</span>
@@ -3837,7 +2872,7 @@ export function ReportingDashboard({
                 {filteredOnboardingBlockingIssues.length ? (
                   <>
                     <h4 className={styles.subsectionTitle}>Blocking Issues</h4>
-                    <ul className={styles.pitchAgentDirectiveList}>
+                    <ul className={styles.agentDirectiveList}>
                       {filteredOnboardingBlockingIssues.map((row, index) => (
                         <li key={`onboarding-agent-blocker-${index}`}>{row}</li>
                       ))}
@@ -3847,7 +2882,7 @@ export function ReportingDashboard({
                 {filteredOnboardingWarnings.length ? (
                   <>
                     <h4 className={styles.subsectionTitle}>Warnings</h4>
-                    <ul className={styles.pitchAgentDirectiveList}>
+                    <ul className={styles.agentDirectiveList}>
                       {filteredOnboardingWarnings.map((row, index) => (
                         <li key={`onboarding-agent-warning-${index}`}>{row}</li>
                       ))}
@@ -3855,12 +2890,12 @@ export function ReportingDashboard({
                   </>
                 ) : null}
               </article>
-              <article className={styles.pitchAgentCard}>
-                <div className={styles.pitchAgentCardHeader}>
+              <article className={styles.agentCard}>
+                <div className={styles.agentCardHeader}>
                   <h3>Operations</h3>
                 </div>
                 <h4 className={styles.subsectionTitle}>Supported Commands</h4>
-                <ul className={styles.pitchAgentDirectiveList}>
+                <ul className={styles.agentDirectiveList}>
                   {filteredOnboardingCommands.map((row, index) => (
                     <li key={`onboarding-command-${index}`}>
                       <code>{row}</code>
@@ -3871,7 +2906,7 @@ export function ReportingDashboard({
                   <p className={styles.pollingEmpty}>No commands matched the current filter.</p>
                 ) : null}
                 <h4 className={styles.subsectionTitle}>Supported Systems</h4>
-                <ul className={styles.pitchAgentDirectiveList}>
+                <ul className={styles.agentDirectiveList}>
                   {filteredOnboardingSystems.map((row, index) => (
                     <li key={`onboarding-system-${index}`}>
                       <span className={styles.mono}>{row}</span>
@@ -3882,7 +2917,7 @@ export function ReportingDashboard({
                   <p className={styles.pollingEmpty}>No systems matched the current filter.</p>
                 ) : null}
                 <h4 className={styles.subsectionTitle}>Notes</h4>
-                <ul className={styles.pitchAgentDirectiveList}>
+                <ul className={styles.agentDirectiveList}>
                   {filteredOnboardingNotes.map((row, index) => (
                     <li key={`onboarding-note-${index}`}>{row}</li>
                   ))}
@@ -3895,7 +2930,7 @@ export function ReportingDashboard({
                   Steps are split between one-time platform setup and per-agent setup.
                 </p>
                 <h4 className={styles.subsectionTitle}>One-Time Platform Setup</h4>
-                <ul className={styles.pitchAgentDirectiveList}>
+                <ul className={styles.agentDirectiveList}>
                   {filteredOnboardingOneTimeSetupSteps.map((step, index) => (
                     <li key={`onboarding-onetime-step-${index}`}>
                       <strong>{step.title}</strong>: {step.details}{" "}
@@ -3912,7 +2947,7 @@ export function ReportingDashboard({
                 <h4 className={styles.subsectionTitle}>
                   Per-Agent Setup (Repeat For Each New Chat Agent)
                 </h4>
-                <ul className={styles.pitchAgentDirectiveList}>
+                <ul className={styles.agentDirectiveList}>
                   {filteredOnboardingPerAgentSetupSteps.map((step, index) => (
                     <li key={`onboarding-peragent-step-${index}`}>
                       <strong>{step.title}</strong>: {step.details}{" "}

@@ -307,19 +307,19 @@
   margin: 0 0 1rem;
 }
 
-.pitchAgentSection {
+.agentSection {
   display: grid;
   gap: 0.8rem;
   margin: 0 0 1rem;
 }
 
-.pitchAgentGrid {
+.agentGrid {
   display: grid;
   gap: 0.8rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.pitchAgentCard {
+.agentCard {
   margin: 0;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -330,7 +330,7 @@
   gap: 0.55rem;
 }
 
-.pitchAgentCard h3 {
+.agentCard h3 {
   margin: 0;
   font-size: 0.86rem;
   letter-spacing: 0.04em;
@@ -338,7 +338,7 @@
   color: var(--ink);
 }
 
-.pitchAgentCard h4 {
+.agentCard h4 {
   margin: 0;
   font-size: 0.76rem;
   letter-spacing: 0.05em;
@@ -346,7 +346,7 @@
   color: var(--ink-muted);
 }
 
-.pitchAgentCardHeader {
+.agentCardHeader {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -354,20 +354,20 @@
   flex-wrap: wrap;
 }
 
-.pitchAgentConfigGrid {
+.agentConfigGrid {
   display: grid;
   gap: 0.55rem;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 
-.pitchAgentConfigGrid label {
+.agentConfigGrid label {
   display: grid;
   gap: 0.3rem;
   font-size: 0.78rem;
   color: var(--ink-muted);
 }
 
-.pitchAgentConfigGrid input {
+.agentConfigGrid input {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 0.56rem 0.68rem;
@@ -376,7 +376,7 @@
   color: var(--ink);
 }
 
-.pitchAgentConfigMeta {
+.agentConfigMeta {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 0.6rem 0.68rem;
@@ -385,7 +385,7 @@
   gap: 0.28rem;
 }
 
-.pitchAgentConfigMeta p {
+.agentConfigMeta p {
   margin: 0;
   font-size: 0.76rem;
   color: var(--ink-muted);
@@ -435,7 +435,43 @@
   color: var(--ink-muted);
 }
 
-.pitchAgentRequirementList {
+.directiveEditor {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.62rem 0.68rem;
+  background: var(--panel-subtle);
+  display: grid;
+  gap: 0.5rem;
+}
+
+.directiveEditorLabel {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.directiveEditorTextarea,
+.directiveEditorInput {
+  border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+  border-radius: 12px;
+  padding: 0.58rem 0.72rem;
+  font: inherit;
+  font-size: 0.83rem;
+  background: linear-gradient(
+    180deg,
+    var(--panel) 0%,
+    color-mix(in oklab, var(--panel-subtle) 90%, #fff) 100%
+  );
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, #fff 32%, transparent);
+}
+
+.directiveEditorTextarea {
+  min-height: 9.2rem;
+  resize: vertical;
+  line-height: 1.38;
+}
+
+.agentRequirementList {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -443,7 +479,7 @@
   gap: 0.45rem;
 }
 
-.pitchAgentRequirementList li {
+.agentRequirementList li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.6rem;
@@ -455,7 +491,7 @@
   font-size: 0.78rem;
 }
 
-.pitchAgentRequirementList code {
+.agentRequirementList code {
   font-size: 0.74rem;
   color: var(--ink);
 }
@@ -492,19 +528,19 @@
   background: color-mix(in oklab, var(--panel-subtle) 84%, transparent);
 }
 
-.pitchAgentDirectiveList {
+.agentDirectiveList {
   margin: 0;
   padding-left: 1rem;
   display: grid;
   gap: 0.28rem;
 }
 
-.pitchAgentDirectiveList li {
+.agentDirectiveList li {
   font-size: 0.79rem;
   color: var(--ink-muted);
 }
 
-.pitchPolicyChart {
+.policyChart {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--panel);
@@ -513,7 +549,7 @@
   gap: 0.48rem;
 }
 
-.pitchPolicyChartHeader {
+.policyChartHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -521,17 +557,17 @@
   flex-wrap: wrap;
 }
 
-.pitchPolicyChartHeader h4 {
+.policyChartHeader h4 {
   margin: 0;
 }
 
-.pitchPolicyLegend {
+.policyLegend {
   display: inline-flex;
   align-items: center;
   gap: 0.62rem;
 }
 
-.pitchPolicyLegendItem {
+.policyLegendItem {
   display: inline-flex;
   align-items: center;
   gap: 0.28rem;
@@ -539,54 +575,54 @@
   color: var(--ink-muted);
 }
 
-.pitchPolicyLegendSwatch {
+.policyLegendSwatch {
   width: 0.56rem;
   height: 0.56rem;
   border-radius: 999px;
   border: 1px solid color-mix(in oklab, var(--line) 68%, transparent);
 }
 
-.pitchPolicyLegendAdded {
+.policyLegendAdded {
   background: color-mix(in oklab, var(--link) 70%, #ffffff 30%);
 }
 
-.pitchPolicyLegendRemoved {
+.policyLegendRemoved {
   background: color-mix(in oklab, #cf5b5b 72%, #ffffff 28%);
 }
 
-.pitchPolicyChartRows {
+.policyChartRows {
   display: grid;
   gap: 0.36rem;
 }
 
-.pitchPolicyChartRow {
+.policyChartRow {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.55rem;
   align-items: center;
 }
 
-.pitchPolicyChartLabel {
+.policyChartLabel {
   min-width: 2.4rem;
   font-size: 0.74rem;
   color: var(--ink-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
-.pitchPolicyChartBars {
+.policyChartBars {
   display: grid;
   gap: 0.16rem;
 }
 
-.pitchPolicyChartBarAdded,
-.pitchPolicyChartBarRemoved {
+.policyChartBarAdded,
+.policyChartBarRemoved {
   display: block;
   height: 0.34rem;
   border-radius: 999px;
   min-width: 2px;
 }
 
-.pitchPolicyChartBarAdded {
+.policyChartBarAdded {
   background: linear-gradient(
     90deg,
     color-mix(in oklab, var(--link) 78%, #ffffff 22%) 0%,
@@ -594,7 +630,7 @@
   );
 }
 
-.pitchPolicyChartBarRemoved {
+.policyChartBarRemoved {
   background: linear-gradient(
     90deg,
     color-mix(in oklab, #cf5b5b 76%, #ffffff 24%) 0%,
@@ -602,27 +638,27 @@
   );
 }
 
-.pitchPolicyChartCounts {
+.policyChartCounts {
   font-size: 0.74rem;
   color: var(--ink-muted);
   white-space: nowrap;
 }
 
-.pitchPolicyTableWrap {
+.policyTableWrap {
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow-x: auto;
   background: var(--panel);
 }
 
-.pitchPolicyTable {
+.policyTable {
   width: 100%;
   border-collapse: collapse;
   min-width: 980px;
 }
 
-.pitchPolicyTable th,
-.pitchPolicyTable td {
+.policyTable th,
+.policyTable td {
   border-bottom: 1px solid var(--surface-border-soft);
   padding: 0.6rem 0.72rem;
   text-align: left;
@@ -630,7 +666,7 @@
   font-size: 0.82rem;
 }
 
-.pitchPolicyTable th {
+.policyTable th {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -641,7 +677,7 @@
   text-transform: uppercase;
 }
 
-.pitchPolicyDeltaCell {
+.policyDeltaCell {
   display: grid;
   gap: 0.28rem;
 }
@@ -1462,7 +1498,7 @@
   .table tr:hover td,
   .replyTable tr:hover td,
   .pollingTable tr:hover td,
-  .pitchPolicyTable tr:hover td {
+  .policyTable tr:hover td {
     background: color-mix(in oklab, var(--surface-row) 74%, transparent);
   }
 
@@ -1473,7 +1509,7 @@
   .table td:hover,
   .replyTable td:hover,
   .pollingTable td:hover,
-  .pitchPolicyTable td:hover {
+  .policyTable td:hover {
     background: color-mix(in oklab, var(--line) 42%, var(--surface-row));
   }
 
@@ -1608,8 +1644,8 @@
     grid-template-columns: 1fr;
   }
 
-  .pitchAgentGrid,
-  .pitchAgentConfigGrid {
+  .agentGrid,
+  .agentConfigGrid {
     grid-template-columns: 1fr;
   }
 

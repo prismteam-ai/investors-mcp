@@ -8,7 +8,5 @@ export const CHAT_RESPONSE_EMOJIS = {
   promptPolicy: "🛠️",
   fieldPolicy: "🗂️",
   note: "📌",
-  updatedPitch: "📄",
   capability: "🧩",
 } as const;
-
