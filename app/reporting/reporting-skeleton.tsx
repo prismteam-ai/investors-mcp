@@ -4,7 +4,6 @@ import styles from "./reporting-dashboard.module.css";
 function searchLabel(tab: ReportRouteTab): string {
   if (tab === "replies") return "Search handles/authors";
   if (tab === "polling") return "Search run logs";
-  if (tab === "onboarding") return "Search onboarding requirements";
   return "Search author/company";
 }
 
@@ -21,9 +20,6 @@ function metricLabels(tab: ReportRouteTab): string[] {
       "Net New Posts",
       "Asana Tasks Created",
     ];
-  }
-  if (tab === "onboarding") {
-    return ["Core Readiness", "Dry Run Mode", "Adapter Coverage", "RAG Ingest"];
   }
   return ["Authors", "Unique Sources"];
 }
@@ -55,9 +51,6 @@ function tableHeaders(tab: ReportRouteTab): string[] {
       "Mode",
       "Status",
     ];
-  }
-  if (tab === "onboarding") {
-    return ["Requirement", "Status"];
   }
   return [
     "Author",
@@ -122,13 +115,6 @@ export function ReportingDashboardSkeleton({ initialTab }: { initialTab: ReportR
             }`}
           >
             Polling Runs
-          </span>
-          <span
-            className={`${styles.tabButton} ${
-              initialTab === "onboarding" ? styles.tabButtonActive : ""
-            }`}
-          >
-            Onboarding Agent
           </span>
         </div>
         <label>

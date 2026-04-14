@@ -7,7 +7,6 @@ All Google Chat agents should use the shared route template to interpret free-fo
 - `lib/google-chat/agentRouteTemplate.ts`
 - `lib/google-chat/intent.ts`
 - `lib/google-chat/ambiguity.ts`
-- `lib/google-chat/requiredData.ts`
 
 ## How to apply in a new agent route
 
@@ -43,4 +42,4 @@ const resolved = await resolveSharedAgentIntent({
 });
 ```
 
-This pattern is now used by both Pitch and Onboarding agents.
+This pattern is used by chat agents in this repository.

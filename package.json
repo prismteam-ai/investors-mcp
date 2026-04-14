@@ -14,9 +14,9 @@
     "report:x-monitor-runs": "node scripts/report-x-monitor-runs.mjs",
     "migrate:monitor-admin-db": "tsx scripts/migrate-monitor-admin-to-postgres.ts",
     "cleanup:removed-pitch-agent-state": "tsx scripts/cleanup-removed-pitch-agent-state.ts",
+    "cleanup:removed-deprecated-agent-state": "tsx scripts/cleanup-removed-deprecated-agent-state.ts",
     "sync:soofi-replies-db": "tsx scripts/sync-soofi-replies-to-postgres.ts",
-    "backfill:watched-authors-db": "tsx scripts/backfill-watched-authors-to-postgres.ts",
-    "vercel:sync-onboarding-env": "node scripts/vercel/sync-onboarding-env.mjs"
+    "backfill:watched-authors-db": "tsx scripts/backfill-watched-authors-to-postgres.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^3.0.0",

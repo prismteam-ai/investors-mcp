@@ -48,8 +48,8 @@ function parseArgs(argv) {
       [
         "Usage:",
         "  node scripts/gcp/revoke-project-iam-roles.mjs \\",
-        "    --project eevee-492802 \\",
-        '    --member "serviceAccount:google-chat-media-reader@eevee-492802.iam.gserviceaccount.com"',
+        "    --project my-gcp-project \\",
+        '    --member "serviceAccount:runtime-sa@my-gcp-project.iam.gserviceaccount.com"',
         "Optional:",
         '  --roles "roles/serviceusage.serviceUsageAdmin,roles/iam.serviceAccountAdmin"',
         "  --key-file /abs/path/service-account.json",
