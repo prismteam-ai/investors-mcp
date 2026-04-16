@@ -130,6 +130,42 @@ function inferStructuredSegmentFromBlobPath(pathname: string, prefix: string): s
   return "";
 }
 
+function normalizeReplyContentType(value: unknown): "post" | "article" {
+  const normalized = normalizeSpace(value).toLowerCase();
+  return normalized === "article" ? "article" : "post";
+}
+
+function inferReplyContentTypeFromRecord(
+  record: Record<string, unknown>,
+  pathname: string,
+  prefix: string
+): "post" | "article" {
+  const explicitContentType = normalizeSpace(record.contentType).toLowerCase();
+  if (explicitContentType === "post" || explicitContentType === "article") {
+    return explicitContentType;
+  }
+
+  const explicitSegmentType = normalizeSpace(record.segmentType || record.kind).toLowerCase();
+  if (explicitSegmentType === "article_full" || explicitSegmentType === "article_paragraph") {
+    return "article";
+  }
+  if (explicitSegmentType === "post_full") {
+    return "post";
+  }
+
+  const inferredSegmentType = inferStructuredSegmentFromBlobPath(pathname, prefix);
+  if (inferredSegmentType === "article_full" || inferredSegmentType === "article_paragraph") {
+    return "article";
+  }
+  if (inferredSegmentType === "post_full") {
+    return "post";
+  }
+
+  const sourceUri = normalizeSpace(record.sourceUri).toLowerCase();
+  if (sourceUri.includes("/i/article/")) return "article";
+  return "post";
+}
+
 function looksLikeXStatusUrl(sourceUri: unknown, expectedHandle?: string): boolean {
   const normalizedSourceUri = normalizeSpace(sourceUri);
   if (!normalizedSourceUri) return false;
@@ -460,6 +496,8 @@ async function loadSoofiRepliesReportFromBlobs(
       handle: string;
       knownAuthor: string;
       replyRecords: number;
+      articleReplyRecords: number;
+      postReplyRecords: number;
       firstTs: number | null;
       lastTs: number | null;
       firstReplyDate: string;
@@ -473,14 +511,22 @@ async function loadSoofiRepliesReportFromBlobs(
       date: string;
       posts: number;
       replies: number;
+      articlePosts: number;
+      postPosts: number;
+      articleReplies: number;
+      postReplies: number;
     }
   >();
 
   let scannedRecords = 0;
   let replyRecords = 0;
+  let articleRecords = 0;
+  let postRecords = 0;
+  let articleReplyRecords = 0;
+  let postReplyRecords = 0;
   let fetchErrors = 0;
-  const activityEvents: Array<{ activityAt: string; isReply: boolean }> = [];
-  const replyActivityEvents: Array<{ handle: string; activityAt: string }> = [];
+  const activityEvents: Array<{ activityAt: string; isReply: boolean; contentType: "post" | "article" }> = [];
+  const replyActivityEvents: Array<{ handle: string; activityAt: string; contentType: "post" | "article" }> = [];
 
   for (const [index, item] of fetched.entries()) {
     if (!item.ok) {
@@ -502,6 +548,16 @@ async function loadSoofiRepliesReportFromBlobs(
     }
 
     scannedRecords += 1;
+    const contentType = inferReplyContentTypeFromRecord(
+      record as Record<string, unknown>,
+      blobPathname,
+      SOOFI_PREFIX
+    );
+    if (contentType === "article") {
+      articleRecords += 1;
+    } else {
+      postRecords += 1;
+    }
     const replyClassification = classifySoofiReplyRecord(
       record as {
         content?: string;
@@ -520,6 +576,7 @@ async function loadSoofiRepliesReportFromBlobs(
       activityEvents.push({
         activityAt: parsedDate.iso,
         isReply: replyClassification.isReplyToOther,
+        contentType,
       });
     }
 
@@ -528,19 +585,40 @@ async function loadSoofiRepliesReportFromBlobs(
         date: activityDate,
         posts: 0,
         replies: 0,
+        articlePosts: 0,
+        postPosts: 0,
+        articleReplies: 0,
+        postReplies: 0,
       });
     }
 
     if (!replyClassification.isReplyToOther) {
       if (activityDate) {
-        dailyActivity.get(activityDate)!.posts += 1;
+        const row = dailyActivity.get(activityDate)!;
+        row.posts += 1;
+        if (contentType === "article") {
+          row.articlePosts += 1;
+        } else {
+          row.postPosts += 1;
+        }
       }
       continue;
     }
 
     replyRecords += 1;
+    if (contentType === "article") {
+      articleReplyRecords += 1;
+    } else {
+      postReplyRecords += 1;
+    }
     if (activityDate) {
-      dailyActivity.get(activityDate)!.replies += 1;
+      const row = dailyActivity.get(activityDate)!;
+      row.replies += 1;
+      if (contentType === "article") {
+        row.articleReplies += 1;
+      } else {
+        row.postReplies += 1;
+      }
     }
 
     for (const handle of replyClassification.targetHandles) {
@@ -551,6 +629,8 @@ async function loadSoofiRepliesReportFromBlobs(
           handle,
           knownAuthor: handleToAuthor.get(handle) || "",
           replyRecords: 0,
+          articleReplyRecords: 0,
+          postReplyRecords: 0,
           firstTs: null,
           lastTs: null,
           firstReplyDate: "",
@@ -561,6 +641,11 @@ async function loadSoofiRepliesReportFromBlobs(
 
       const entry = targets.get(handle)!;
       entry.replyRecords += 1;
+      if (contentType === "article") {
+        entry.articleReplyRecords += 1;
+      } else {
+        entry.postReplyRecords += 1;
+      }
 
       if (parsedDate) {
         if (entry.firstTs === null || parsedDate.ts < entry.firstTs) {
@@ -574,6 +659,7 @@ async function loadSoofiRepliesReportFromBlobs(
         replyActivityEvents.push({
           handle,
           activityAt: parsedDate.iso,
+          contentType,
         });
       }
 
@@ -599,6 +685,10 @@ async function loadSoofiRepliesReportFromBlobs(
     totals: {
       scannedRecords,
       replyRecords,
+      articleRecords,
+      postRecords,
+      articleReplyRecords,
+      postReplyRecords,
       uniqueReplyTargets: replies.length,
       fetchErrors,
     },
@@ -965,6 +1055,10 @@ function emptyRepliesReport(): AuthorRepliesReport {
     totals: {
       scannedRecords: 0,
       replyRecords: 0,
+      articleRecords: 0,
+      postRecords: 0,
+      articleReplyRecords: 0,
+      postReplyRecords: 0,
       uniqueReplyTargets: 0,
       fetchErrors: 0,
     },
@@ -985,55 +1079,106 @@ function normalizeRepliesReport(rawReport: unknown): AuthorRepliesReport {
 
   const isLegacyRepliesReport = report.totals?.replyStyleRecords !== undefined;
 
-  return {
-    generatedAt: normalizeSpace(report.generatedAt) || new Date().toISOString(),
-    author: normalizeSpace(report.author) || SOOFI_AUTHOR,
-    prefix: normalizeSpace(report.prefix) || SOOFI_PREFIX,
-    totals: {
-      scannedRecords: toNumber(report.totals?.scannedRecords),
-      replyRecords: toNumber(report.totals?.replyRecords ?? report.totals?.replyStyleRecords),
-      uniqueReplyTargets: toNumber(report.totals?.uniqueReplyTargets),
-      fetchErrors: toNumber(report.totals?.fetchErrors),
-    },
-    dailyActivity: Array.isArray(report.dailyActivity)
-      ? report.dailyActivity.map((row) => {
-          const rawPosts = toNumber((row as { posts?: unknown }).posts);
-          const rawReplies = toNumber((row as { replies?: unknown }).replies);
-          return {
-            date: normalizeSpace((row as { date?: unknown }).date),
-            posts: isLegacyRepliesReport ? Math.max(0, rawPosts - rawReplies) : rawPosts,
-            replies: rawReplies,
-          };
-        })
-      : [],
-    activityEvents: Array.isArray((report as { activityEvents?: unknown[] }).activityEvents)
-      ? ((report as { activityEvents: unknown[] }).activityEvents || [])
-          .map((row) => ({
-            activityAt: normalizeSpace((row as { activityAt?: unknown }).activityAt),
-            isReply: Boolean((row as { isReply?: unknown }).isReply),
-          }))
-          .filter((row) => Boolean(row.activityAt))
-      : [],
-    replyActivityEvents: Array.isArray((report as { replyActivityEvents?: unknown[] }).replyActivityEvents)
-      ? ((report as { replyActivityEvents: unknown[] }).replyActivityEvents || [])
-          .map((row) => ({
-            handle: normalizeSpace((row as { handle?: unknown }).handle).toLowerCase(),
-            activityAt: normalizeSpace((row as { activityAt?: unknown }).activityAt),
-          }))
-          .filter((row) => Boolean(row.handle) && Boolean(row.activityAt))
-      : [],
-    replies: Array.isArray(report.replies)
-      ? report.replies.map((row) => ({
+  const dailyActivity = Array.isArray(report.dailyActivity)
+    ? report.dailyActivity.map((row) => {
+        const rawPosts = toNumber((row as { posts?: unknown }).posts);
+        const rawReplies = toNumber((row as { replies?: unknown }).replies);
+        const articlePosts = toNumber((row as { articlePosts?: unknown }).articlePosts);
+        const postPosts = toNumber((row as { postPosts?: unknown }).postPosts);
+        const articleReplies = toNumber((row as { articleReplies?: unknown }).articleReplies);
+        const postReplies = toNumber((row as { postReplies?: unknown }).postReplies);
+        const normalizedPosts = isLegacyRepliesReport ? Math.max(0, rawPosts - rawReplies) : rawPosts;
+        return {
+          date: normalizeSpace((row as { date?: unknown }).date),
+          posts: normalizedPosts,
+          replies: rawReplies,
+          articlePosts,
+          postPosts: postPosts > 0 || articlePosts > 0 ? postPosts : normalizedPosts,
+          articleReplies,
+          postReplies: postReplies > 0 || articleReplies > 0 ? postReplies : rawReplies,
+        };
+      })
+    : [];
+
+  const activityEvents = Array.isArray((report as { activityEvents?: unknown[] }).activityEvents)
+    ? ((report as { activityEvents: unknown[] }).activityEvents || [])
+        .map((row) => ({
+          activityAt: normalizeSpace((row as { activityAt?: unknown }).activityAt),
+          isReply: Boolean((row as { isReply?: unknown }).isReply),
+          contentType: normalizeReplyContentType((row as { contentType?: unknown }).contentType),
+        }))
+        .filter((row) => Boolean(row.activityAt))
+    : [];
+
+  const replyActivityEvents = Array.isArray((report as { replyActivityEvents?: unknown[] }).replyActivityEvents)
+    ? ((report as { replyActivityEvents: unknown[] }).replyActivityEvents || [])
+        .map((row) => ({
+          handle: normalizeSpace((row as { handle?: unknown }).handle).toLowerCase(),
+          activityAt: normalizeSpace((row as { activityAt?: unknown }).activityAt),
+          contentType: normalizeReplyContentType((row as { contentType?: unknown }).contentType),
+        }))
+        .filter((row) => Boolean(row.handle) && Boolean(row.activityAt))
+    : [];
+
+  const replies = Array.isArray(report.replies)
+    ? report.replies.map((row) => {
+        const totalReplies = toNumber((row as { replyRecords?: unknown }).replyRecords);
+        const explicitArticleReplies = toNumber((row as { articleReplyRecords?: unknown }).articleReplyRecords);
+        const explicitPostReplies = toNumber((row as { postReplyRecords?: unknown }).postReplyRecords);
+        const postReplyRecords =
+          explicitPostReplies > 0 || explicitArticleReplies > 0
+            ? explicitPostReplies
+            : Math.max(0, totalReplies - explicitArticleReplies);
+        return {
           handle: normalizeSpace((row as { handle?: unknown }).handle).toLowerCase(),
           knownAuthor: normalizeSpace((row as { knownAuthor?: unknown }).knownAuthor),
-          replyRecords: toNumber((row as { replyRecords?: unknown }).replyRecords),
+          replyRecords: totalReplies,
+          articleReplyRecords: explicitArticleReplies,
+          postReplyRecords,
           firstReplyDate: normalizeSpace((row as { firstReplyDate?: unknown }).firstReplyDate),
           lastReplyDate: normalizeSpace((row as { lastReplyDate?: unknown }).lastReplyDate),
           sourceExamples: Array.isArray((row as { sourceExamples?: unknown[] }).sourceExamples)
             ? (row as { sourceExamples: unknown[] }).sourceExamples.map((value) => normalizeSpace(value)).filter(Boolean)
             : [],
-        }))
-      : [],
+        };
+      })
+    : [];
+
+  const scannedRecordsRaw = toNumber(report.totals?.scannedRecords);
+  const replyRecordsRaw = toNumber(report.totals?.replyRecords ?? report.totals?.replyStyleRecords);
+  const articleRecordsRaw = toNumber(report.totals?.articleRecords);
+  const postRecordsRaw = toNumber(report.totals?.postRecords);
+  const articleReplyRecordsRaw = toNumber(report.totals?.articleReplyRecords);
+  const postReplyRecordsRaw = toNumber(report.totals?.postReplyRecords);
+
+  const scannedRecordsFallback = dailyActivity.reduce((sum, row) => sum + row.posts + row.replies, 0);
+  const replyRecordsFallback = dailyActivity.reduce((sum, row) => sum + row.replies, 0);
+  const articleRecordsFallback = dailyActivity.reduce(
+    (sum, row) => sum + row.articlePosts + row.articleReplies,
+    0
+  );
+  const postRecordsFallback = dailyActivity.reduce((sum, row) => sum + row.postPosts + row.postReplies, 0);
+  const articleReplyRecordsFallback = dailyActivity.reduce((sum, row) => sum + row.articleReplies, 0);
+  const postReplyRecordsFallback = dailyActivity.reduce((sum, row) => sum + row.postReplies, 0);
+
+  return {
+    generatedAt: normalizeSpace(report.generatedAt) || new Date().toISOString(),
+    author: normalizeSpace(report.author) || SOOFI_AUTHOR,
+    prefix: normalizeSpace(report.prefix) || SOOFI_PREFIX,
+    totals: {
+      scannedRecords: scannedRecordsRaw || scannedRecordsFallback,
+      replyRecords: replyRecordsRaw || replyRecordsFallback,
+      articleRecords: articleRecordsRaw || articleRecordsFallback,
+      postRecords: postRecordsRaw || postRecordsFallback,
+      articleReplyRecords: articleReplyRecordsRaw || articleReplyRecordsFallback,
+      postReplyRecords: postReplyRecordsRaw || postReplyRecordsFallback,
+      uniqueReplyTargets: toNumber(report.totals?.uniqueReplyTargets) || replies.length,
+      fetchErrors: toNumber(report.totals?.fetchErrors),
+    },
+    dailyActivity,
+    activityEvents,
+    replyActivityEvents,
+    replies,
   };
 }
 

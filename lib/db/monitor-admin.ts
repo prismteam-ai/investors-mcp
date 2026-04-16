@@ -85,22 +85,30 @@ export type AuthorRepliesDailyActivityRecord = {
   date: string;
   posts: number;
   replies: number;
+  articlePosts: number;
+  postPosts: number;
+  articleReplies: number;
+  postReplies: number;
 };
 
 export type AuthorRepliesActivityEventRecord = {
   activityAt: string;
   isReply: boolean;
+  contentType: "post" | "article";
 };
 
 export type AuthorRepliesByHandleEventRecord = {
   handle: string;
   activityAt: string;
+  contentType: "post" | "article";
 };
 
 export type AuthorReplyTargetRecord = {
   handle: string;
   knownAuthor: string;
   replyRecords: number;
+  articleReplyRecords: number;
+  postReplyRecords: number;
   firstReplyDate: string;
   lastReplyDate: string;
   sourceExamples: string[];
@@ -113,6 +121,10 @@ export type AuthorRepliesReportRecord = {
   totals: {
     scannedRecords: number;
     replyRecords: number;
+    articleRecords: number;
+    postRecords: number;
+    articleReplyRecords: number;
+    postReplyRecords: number;
     uniqueReplyTargets: number;
     fetchErrors: number;
   };
@@ -1203,39 +1215,76 @@ export async function loadAuthorRepliesReportFromDb(params: {
   const authorNormalized = normalizeAuthorKey(params.authorNormalized);
   if (!authorNormalized) return null;
 
+  const resolvedContentTypeSql = `
+    case
+      when lower(coalesce(metadata->>'contentType', '')) in ('post', 'article')
+        then lower(coalesce(metadata->>'contentType', ''))
+      when lower(coalesce(metadata->>'segmentType', '')) in ('article_full', 'article_paragraph')
+        then 'article'
+      when lower(coalesce(metadata->>'segmentType', '')) = 'post_full'
+        then 'post'
+      when source_uri ~* '/i/article/'
+        then 'article'
+      else 'post'
+    end
+  `;
+
   const totalsRows = await sql<
     Array<{
       author: string | null;
       scannedRecords: number;
       replyRecords: number;
+      articleRecords: number;
+      postRecords: number;
+      articleReplyRecords: number;
+      postReplyRecords: number;
       uniqueReplyTargets: number;
     }>
   >`
-    with reply_targets as (
-      select distinct target.handle
+    with classified as (
+      select
+        *,
+        ${sql.unsafe(resolvedContentTypeSql)} as "contentType"
       from tracked_x_posts
-      cross join lateral unnest(reply_target_handles) as target(handle)
       where author_normalized = ${authorNormalized}
+    ),
+    reply_targets as (
+      select distinct target.handle
+      from classified
+      cross join lateral unnest(reply_target_handles) as target(handle)
     )
     select
       max(author) as "author",
       count(*)::int as "scannedRecords",
       count(*) filter (where is_reply_to_other)::int as "replyRecords",
+      count(*) filter (where "contentType" = 'article')::int as "articleRecords",
+      count(*) filter (where "contentType" = 'post')::int as "postRecords",
+      count(*) filter (where is_reply_to_other and "contentType" = 'article')::int as "articleReplyRecords",
+      count(*) filter (where is_reply_to_other and "contentType" = 'post')::int as "postReplyRecords",
       coalesce((select count(*)::int from reply_targets), 0)::int as "uniqueReplyTargets"
-    from tracked_x_posts
-    where author_normalized = ${authorNormalized}
+    from classified
   `;
 
   const totalsRow = totalsRows[0];
   if (!totalsRow || totalsRow.scannedRecords === 0) return null;
 
   const dailyActivity = await sql<AuthorRepliesDailyActivityRecord[]>`
+    with classified as (
+      select
+        *,
+        ${sql.unsafe(resolvedContentTypeSql)} as "contentType"
+      from tracked_x_posts
+      where author_normalized = ${authorNormalized}
+    )
     select
       coalesce(content_created_at::date, post_date, created_at::date)::text as "date",
       count(*) filter (where not is_reply_to_other)::int as "posts",
-      count(*) filter (where is_reply_to_other)::int as "replies"
-    from tracked_x_posts
-    where author_normalized = ${authorNormalized}
+      count(*) filter (where is_reply_to_other)::int as "replies",
+      count(*) filter (where not is_reply_to_other and "contentType" = 'article')::int as "articlePosts",
+      count(*) filter (where not is_reply_to_other and "contentType" = 'post')::int as "postPosts",
+      count(*) filter (where is_reply_to_other and "contentType" = 'article')::int as "articleReplies",
+      count(*) filter (where is_reply_to_other and "contentType" = 'post')::int as "postReplies"
+    from classified
     group by 1
     order by 1 desc
   `;
@@ -1244,41 +1293,65 @@ export async function loadAuthorRepliesReportFromDb(params: {
     Array<{
       handle: string;
       replyRecords: number;
+      articleReplyRecords: number;
+      postReplyRecords: number;
       firstReplyDate: string;
       lastReplyDate: string;
       sourceExamples: string[] | null;
     }>
   >`
+    with classified as (
+      select
+        *,
+        ${sql.unsafe(resolvedContentTypeSql)} as "contentType"
+      from tracked_x_posts
+      where author_normalized = ${authorNormalized}
+    )
     select
       target.handle as "handle",
       count(*)::int as "replyRecords",
+      count(*) filter (where "contentType" = 'article')::int as "articleReplyRecords",
+      count(*) filter (where "contentType" = 'post')::int as "postReplyRecords",
       min(coalesce(content_created_at::date, post_date, created_at::date))::text as "firstReplyDate",
       max(coalesce(content_created_at::date, post_date, created_at::date))::text as "lastReplyDate",
       array_remove(array_agg(distinct source_uri), null) as "sourceExamples"
-    from tracked_x_posts
+    from classified
     cross join lateral unnest(reply_target_handles) as target(handle)
-    where author_normalized = ${authorNormalized}
-      and is_reply_to_other = true
+    where is_reply_to_other = true
     group by target.handle
     order by count(*) desc, target.handle asc
   `;
 
   const activityEvents = await sql<AuthorRepliesActivityEventRecord[]>`
+    with classified as (
+      select
+        *,
+        ${sql.unsafe(resolvedContentTypeSql)} as "contentType"
+      from tracked_x_posts
+      where author_normalized = ${authorNormalized}
+    )
     select
       coalesce(content_created_at, (post_date::timestamp at time zone 'UTC'), created_at)::text as "activityAt",
-      is_reply_to_other as "isReply"
-    from tracked_x_posts
-    where author_normalized = ${authorNormalized}
+      is_reply_to_other as "isReply",
+      "contentType"
+    from classified
   `;
 
   const replyActivityEvents = await sql<AuthorRepliesByHandleEventRecord[]>`
+    with classified as (
+      select
+        *,
+        ${sql.unsafe(resolvedContentTypeSql)} as "contentType"
+      from tracked_x_posts
+      where author_normalized = ${authorNormalized}
+    )
     select
       target.handle as "handle",
-      coalesce(content_created_at, (post_date::timestamp at time zone 'UTC'), created_at)::text as "activityAt"
-    from tracked_x_posts
+      coalesce(content_created_at, (post_date::timestamp at time zone 'UTC'), created_at)::text as "activityAt",
+      "contentType"
+    from classified
     cross join lateral unnest(reply_target_handles) as target(handle)
-    where author_normalized = ${authorNormalized}
-      and is_reply_to_other = true
+    where is_reply_to_other = true
   `;
 
   return {
@@ -1288,6 +1361,10 @@ export async function loadAuthorRepliesReportFromDb(params: {
     totals: {
       scannedRecords: Number(totalsRow.scannedRecords) || 0,
       replyRecords: Number(totalsRow.replyRecords) || 0,
+      articleRecords: Number(totalsRow.articleRecords) || 0,
+      postRecords: Number(totalsRow.postRecords) || 0,
+      articleReplyRecords: Number(totalsRow.articleReplyRecords) || 0,
+      postReplyRecords: Number(totalsRow.postReplyRecords) || 0,
       uniqueReplyTargets: Number(totalsRow.uniqueReplyTargets) || 0,
       fetchErrors: 0,
     },
@@ -1295,23 +1372,39 @@ export async function loadAuthorRepliesReportFromDb(params: {
       date: normalizeWhitespace(row.date),
       posts: Number(row.posts) || 0,
       replies: Number(row.replies) || 0,
+      articlePosts: Number(row.articlePosts) || 0,
+      postPosts: Number(row.postPosts) || 0,
+      articleReplies: Number(row.articleReplies) || 0,
+      postReplies: Number(row.postReplies) || 0,
     })),
     activityEvents: activityEvents
-      .map((row) => ({
-        activityAt: normalizeIsoDateTime(row.activityAt),
-        isReply: Boolean(row.isReply),
-      }))
+      .map((row) => {
+        const contentType: "post" | "article" =
+          normalizeWhitespace(row.contentType).toLowerCase() === "article" ? "article" : "post";
+        return {
+          activityAt: normalizeIsoDateTime(row.activityAt),
+          isReply: Boolean(row.isReply),
+          contentType,
+        };
+      })
       .filter((row) => Boolean(row.activityAt)),
     replyActivityEvents: replyActivityEvents
-      .map((row) => ({
-        handle: normalizeHandle(row.handle),
-        activityAt: normalizeIsoDateTime(row.activityAt),
-      }))
+      .map((row) => {
+        const contentType: "post" | "article" =
+          normalizeWhitespace(row.contentType).toLowerCase() === "article" ? "article" : "post";
+        return {
+          handle: normalizeHandle(row.handle),
+          activityAt: normalizeIsoDateTime(row.activityAt),
+          contentType,
+        };
+      })
       .filter((row) => Boolean(row.handle) && Boolean(row.activityAt)),
     replies: replies.map((row) => ({
       handle: normalizeHandle(row.handle),
       knownAuthor: "",
       replyRecords: Number(row.replyRecords) || 0,
+      articleReplyRecords: Number(row.articleReplyRecords) || 0,
+      postReplyRecords: Number(row.postReplyRecords) || 0,
       firstReplyDate: normalizeWhitespace(row.firstReplyDate),
       lastReplyDate: normalizeWhitespace(row.lastReplyDate),
       sourceExamples: Array.isArray(row.sourceExamples)

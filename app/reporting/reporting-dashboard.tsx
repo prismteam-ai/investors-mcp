@@ -2,7 +2,7 @@
 
 import { type CSSProperties, Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import styles from "./reporting-dashboard.module.css";
 
 type AuthorReport = {
@@ -38,6 +38,8 @@ type ReplyTarget = {
   handle: string;
   knownAuthor: string;
   replyRecords: number;
+  articleReplyRecords: number;
+  postReplyRecords: number;
   firstReplyDate: string;
   lastReplyDate: string;
   sourceExamples: string[];
@@ -47,6 +49,10 @@ type DailyReplyActivity = {
   date: string;
   posts: number;
   replies: number;
+  articlePosts: number;
+  postPosts: number;
+  articleReplies: number;
+  postReplies: number;
 };
 
 type DailyReplyActivityChartPoint = DailyReplyActivity & {
@@ -57,11 +63,13 @@ type DailyReplyActivityChartPoint = DailyReplyActivity & {
 type ReplyActivityEvent = {
   activityAt: string;
   isReply: boolean;
+  contentType: "post" | "article";
 };
 
 type ReplyActivityByHandleEvent = {
   handle: string;
   activityAt: string;
+  contentType: "post" | "article";
 };
 
 type AuthorRepliesReport = {
@@ -71,6 +79,10 @@ type AuthorRepliesReport = {
   totals: {
     scannedRecords: number;
     replyRecords: number;
+    articleRecords: number;
+    postRecords: number;
+    articleReplyRecords: number;
+    postReplyRecords: number;
     uniqueReplyTargets: number;
     fetchErrors: number;
   };
@@ -178,6 +190,7 @@ type SortKey =
   | "similarityToSoofi"
   | "dateRange";
 type ReplySortKey = "target" | "replyRecords" | "dateRange" | "replyLinks";
+type ReplyContentTypeFilter = "all" | "article" | "post";
 type PollingSortKey =
   | "startedAt"
   | "duration"
@@ -365,6 +378,24 @@ function tabToPath(tab: ReportTab): string {
   return "/authors";
 }
 
+function tabToPathWithReplyType(
+  tab: ReportTab,
+  options?: { replyType?: ReplyContentTypeFilter }
+): string {
+  if (tab !== "soofiResponses") return tabToPath(tab);
+  if (options?.replyType === "article" || options?.replyType === "post") {
+    return `/replies?replyType=${options.replyType}`;
+  }
+  return "/replies";
+}
+
+function parseReplyContentTypeFilter(value: string | null | undefined): ReplyContentTypeFilter {
+  const normalized = String(value || "").trim().toLowerCase();
+  if (normalized === "article") return "article";
+  if (normalized === "post") return "post";
+  return "all";
+}
+
 function pollingRunKey(run: MonitorRun, index: number): string {
   return run.runId || run.runKey || run.startedAt || String(index);
 }
@@ -496,6 +527,7 @@ export function ReportingDashboard({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("dateRange");
   const [descending, setDescending] = useState(true);
@@ -504,6 +536,7 @@ export function ReportingDashboard({
   const [pollingSortKey, setPollingSortKey] = useState<PollingSortKey>("startedAt");
   const [pollingSortDescending, setPollingSortDescending] = useState(true);
   const [selectedReplyDate, setSelectedReplyDate] = useState("");
+  const [replyContentTypeFilter, setReplyContentTypeFilter] = useState<ReplyContentTypeFilter>("all");
   const [showAllPollingRuns, setShowAllPollingRuns] = useState(false);
   const [showAutomationSettings, setShowAutomationSettings] = useState(false);
   const [showAddAuthorSettings, setShowAddAuthorSettings] = useState(false);
@@ -555,10 +588,21 @@ export function ReportingDashboard({
   const [hydrated, setHydrated] = useState(false);
   const [localTimeZoneLabel, setLocalTimeZoneLabel] = useState("Local");
 
+  const replyContentTypeFromUrl = useMemo(
+    () => parseReplyContentTypeFilter(searchParams.get("replyType")),
+    [searchParams]
+  );
+
   useEffect(() => {
     setHydrated(true);
     setLocalTimeZoneLabel(getLocalTimeZoneLabel());
   }, []);
+
+  useEffect(() => {
+    setReplyContentTypeFilter((previous) =>
+      previous === replyContentTypeFromUrl ? previous : replyContentTypeFromUrl
+    );
+  }, [replyContentTypeFromUrl]);
 
   const normalizeDraftPromptInputs = useCallback((value?: string[]) => {
     const rows = Array.isArray(value) ? value : [];
@@ -1443,6 +1487,17 @@ export function ReportingDashboard({
     return replySortDescending ? "↓" : "↑";
   }
 
+  const handleReplyContentTypeFilterChange = useCallback(
+    (nextFilter: ReplyContentTypeFilter) => {
+      setReplyContentTypeFilter(nextFilter);
+      if (activeTab !== "soofiResponses") return;
+      const normalizedNext = parseReplyContentTypeFilter(nextFilter);
+      if (normalizedNext === replyContentTypeFromUrl) return;
+      router.replace(tabToPathWithReplyType("soofiResponses", { replyType: normalizedNext }));
+    },
+    [activeTab, replyContentTypeFromUrl, router]
+  );
+
   function handlePollingSort(nextKey: PollingSortKey) {
     if (pollingSortKey === nextKey) {
       setPollingSortDescending((previous) => !previous);
@@ -1512,37 +1567,90 @@ export function ReportingDashboard({
 
   const replyRows = useMemo(() => {
     if (!repliesReport?.replies?.length) return [];
-    const localReplyDateRangeByHandle = new Map<string, { first: string; last: string }>();
+    const overallReplyStatsByHandle = new Map<
+      string,
+      { replyRecords: number; articleReplyRecords: number; postReplyRecords: number; first: string; last: string }
+    >();
+    const filteredReplyStatsByHandle = new Map<string, { replyRecords: number; first: string; last: string }>();
     if (Array.isArray(repliesReport.replyActivityEvents)) {
       for (const event of repliesReport.replyActivityEvents) {
         const handle = String(event.handle || "").trim().toLowerCase();
         if (!handle) continue;
         const date = formatLocalIsoDate(event.activityAt);
         if (!date) continue;
-        const existing = localReplyDateRangeByHandle.get(handle);
-        if (!existing) {
-          localReplyDateRangeByHandle.set(handle, { first: date, last: date });
+        const contentType = event.contentType === "article" ? "article" : "post";
+
+        const overall = overallReplyStatsByHandle.get(handle) || {
+          replyRecords: 0,
+          articleReplyRecords: 0,
+          postReplyRecords: 0,
+          first: date,
+          last: date,
+        };
+        overall.replyRecords += 1;
+        if (contentType === "article") {
+          overall.articleReplyRecords += 1;
+        } else {
+          overall.postReplyRecords += 1;
+        }
+        if (date < overall.first) overall.first = date;
+        if (date > overall.last) overall.last = date;
+        overallReplyStatsByHandle.set(handle, overall);
+
+        if (replyContentTypeFilter !== "all" && contentType !== replyContentTypeFilter) {
           continue;
         }
-        if (date < existing.first) existing.first = date;
-        if (date > existing.last) existing.last = date;
+
+        const filtered = filteredReplyStatsByHandle.get(handle) || {
+          replyRecords: 0,
+          first: date,
+          last: date,
+        };
+        filtered.replyRecords += 1;
+        if (date < filtered.first) filtered.first = date;
+        if (date > filtered.last) filtered.last = date;
+        filteredReplyStatsByHandle.set(handle, filtered);
       }
     }
 
     const rows = repliesReport.replies
       .map((row) => {
+        const normalizedHandle = row.handle.toLowerCase();
         const resolvedKnownAuthor =
           row.knownAuthor ||
-          knownAuthorByHandle[row.handle.toLowerCase()] ||
+          knownAuthorByHandle[normalizedHandle] ||
           `@${row.handle}`;
-        const localDateRange = localReplyDateRangeByHandle.get(row.handle.toLowerCase());
+        const overallStats = overallReplyStatsByHandle.get(normalizedHandle);
+        const filteredStats = filteredReplyStatsByHandle.get(normalizedHandle);
+        const articleReplyRecords = overallStats?.articleReplyRecords ?? row.articleReplyRecords ?? 0;
+        const postReplyRecords = overallStats?.postReplyRecords ?? row.postReplyRecords ?? 0;
+        const totalReplyRecords = overallStats?.replyRecords ?? row.replyRecords;
+        const displayReplyRecords =
+          replyContentTypeFilter === "all"
+            ? totalReplyRecords
+            : replyContentTypeFilter === "article"
+              ? articleReplyRecords
+              : postReplyRecords;
+        const displayFirstReplyDate =
+          replyContentTypeFilter === "all"
+            ? overallStats?.first || row.firstReplyDate
+            : filteredStats?.first || (displayReplyRecords > 0 ? row.firstReplyDate : "");
+        const displayLastReplyDate =
+          replyContentTypeFilter === "all"
+            ? overallStats?.last || row.lastReplyDate
+            : filteredStats?.last || (displayReplyRecords > 0 ? row.lastReplyDate : "");
         return {
           ...row,
+          articleReplyRecords,
+          postReplyRecords,
+          totalReplyRecords,
+          displayReplyRecords,
           resolvedKnownAuthor,
-          displayFirstReplyDate: localDateRange?.first || row.firstReplyDate,
-          displayLastReplyDate: localDateRange?.last || row.lastReplyDate,
+          displayFirstReplyDate,
+          displayLastReplyDate,
         };
       })
+      .filter((row) => row.displayReplyRecords > 0)
       .filter((row) => {
         if (!normalizedQuery) return true;
         return (
@@ -1558,7 +1666,7 @@ export function ReportingDashboard({
         return targetA.localeCompare(targetB) * direction;
       }
       if (replySortKey === "replyRecords") {
-        return (a.replyRecords - b.replyRecords) * direction;
+        return (a.displayReplyRecords - b.displayReplyRecords) * direction;
       }
       if (replySortKey === "replyLinks") {
         const linksA = Array.isArray(a.sourceExamples) ? a.sourceExamples.length : 0;
@@ -1571,15 +1679,28 @@ export function ReportingDashboard({
       const startDateCompare =
         (a.displayFirstReplyDate || "").localeCompare(b.displayFirstReplyDate || "") * direction;
       if (startDateCompare !== 0) return startDateCompare;
-      if (a.replyRecords !== b.replyRecords) return (a.replyRecords - b.replyRecords) * direction;
+      if (a.displayReplyRecords !== b.displayReplyRecords) {
+        return (a.displayReplyRecords - b.displayReplyRecords) * direction;
+      }
       return a.handle.localeCompare(b.handle) * direction;
     });
-  }, [knownAuthorByHandle, normalizedQuery, repliesReport, replySortDescending, replySortKey]);
+  }, [
+    knownAuthorByHandle,
+    normalizedQuery,
+    repliesReport,
+    replyContentTypeFilter,
+    replySortDescending,
+    replySortKey,
+  ]);
 
   const dailyReplyActivityRows = useMemo(() => {
     if (Array.isArray(repliesReport?.activityEvents) && repliesReport.activityEvents.length) {
       const grouped = new Map<string, DailyReplyActivity>();
       for (const event of repliesReport.activityEvents) {
+        const contentType = event.contentType === "article" ? "article" : "post";
+        if (replyContentTypeFilter !== "all" && contentType !== replyContentTypeFilter) {
+          continue;
+        }
         const date = formatLocalIsoDate(event.activityAt);
         if (!date) continue;
         if (!grouped.has(date)) {
@@ -1587,21 +1708,52 @@ export function ReportingDashboard({
             date,
             posts: 0,
             replies: 0,
+            articlePosts: 0,
+            postPosts: 0,
+            articleReplies: 0,
+            postReplies: 0,
           });
         }
         const row = grouped.get(date)!;
         if (event.isReply) {
           row.replies += 1;
+          if (contentType === "article") {
+            row.articleReplies += 1;
+          } else {
+            row.postReplies += 1;
+          }
         } else {
           row.posts += 1;
+          if (contentType === "article") {
+            row.articlePosts += 1;
+          } else {
+            row.postPosts += 1;
+          }
         }
       }
       return Array.from(grouped.values()).sort((a, b) => b.date.localeCompare(a.date));
     }
 
     if (!repliesReport?.dailyActivity?.length) return [];
-    return [...repliesReport.dailyActivity].sort((a, b) => b.date.localeCompare(a.date));
-  }, [repliesReport]);
+    const filteredRows = repliesReport.dailyActivity.map((row) => {
+      if (replyContentTypeFilter === "article") {
+        return {
+          ...row,
+          posts: row.articlePosts,
+          replies: row.articleReplies,
+        };
+      }
+      if (replyContentTypeFilter === "post") {
+        return {
+          ...row,
+          posts: row.postPosts,
+          replies: row.postReplies,
+        };
+      }
+      return { ...row };
+    });
+    return filteredRows.sort((a, b) => b.date.localeCompare(a.date));
+  }, [repliesReport, replyContentTypeFilter]);
 
   const dailyReplyActivityByDate = useMemo(() => {
     return new Map(dailyReplyActivityRows.map((row) => [row.date, row]));
@@ -1617,7 +1769,8 @@ export function ReportingDashboard({
       }
       return;
     }
-    if (!selectedReplyDate) {
+    const hasSelectedDate = dailyReplyActivityRows.some((row) => row.date === selectedReplyDate);
+    if (!selectedReplyDate || !hasSelectedDate) {
       setSelectedReplyDate(latestReplyActivityDate);
     }
   }, [dailyReplyActivityRows, latestReplyActivityDate, selectedReplyDate]);
@@ -1630,6 +1783,10 @@ export function ReportingDashboard({
         date: effectiveDate,
         posts: 0,
         replies: 0,
+        articlePosts: 0,
+        postPosts: 0,
+        articleReplies: 0,
+        postReplies: 0,
       }
     );
   }, [dailyReplyActivityByDate, latestReplyActivityDate, selectedReplyDate]);
@@ -1646,6 +1803,10 @@ export function ReportingDashboard({
         date,
         posts: matched?.posts ?? 0,
         replies: matched?.replies ?? 0,
+        articlePosts: matched?.articlePosts ?? 0,
+        postPosts: matched?.postPosts ?? 0,
+        articleReplies: matched?.articleReplies ?? 0,
+        postReplies: matched?.postReplies ?? 0,
         dayLabel: formatIsoWeekdayLabel(date),
         shortDateLabel: formatIsoMonthDayLabel(date),
       });
@@ -1790,6 +1951,45 @@ export function ReportingDashboard({
     };
   }, [monitorRunRows]);
 
+  const replyFilterLabel =
+    replyContentTypeFilter === "article"
+      ? "Articles"
+      : replyContentTypeFilter === "post"
+        ? "Posts"
+        : "All";
+
+  const replyDashboardTotals = useMemo(() => {
+    if (!repliesReport) {
+      return {
+        scannedRecords: 0,
+        replyRecords: 0,
+        uniqueReplyTargets: 0,
+      };
+    }
+
+    if (replyContentTypeFilter === "article") {
+      return {
+        scannedRecords: repliesReport.totals.articleRecords,
+        replyRecords: repliesReport.totals.articleReplyRecords,
+        uniqueReplyTargets: replyRows.length,
+      };
+    }
+
+    if (replyContentTypeFilter === "post") {
+      return {
+        scannedRecords: repliesReport.totals.postRecords,
+        replyRecords: repliesReport.totals.postReplyRecords,
+        uniqueReplyTargets: replyRows.length,
+      };
+    }
+
+    return {
+      scannedRecords: repliesReport.totals.scannedRecords,
+      replyRecords: repliesReport.totals.replyRecords,
+      uniqueReplyTargets: replyRows.length,
+    };
+  }, [replyContentTypeFilter, replyRows.length, repliesReport]);
+
   useEffect(() => {
     if (activeTab !== "pollingRuns") return;
     if (showAllPollingRuns) return;
@@ -1830,9 +2030,11 @@ export function ReportingDashboard({
   const metrics = useMemo(() => {
     if (activeTab === "soofiResponses" && repliesReport) {
       return [
-        { label: `${repliesReport.author} Reply Targets`, value: repliesReport.totals.uniqueReplyTargets },
-        { label: "Confirmed Replies", value: repliesReport.totals.replyRecords },
-        { label: "Scanned Records", value: repliesReport.totals.scannedRecords },
+        { label: `${repliesReport.author} Reply Targets (${replyFilterLabel})`, value: replyDashboardTotals.uniqueReplyTargets },
+        { label: `${replyFilterLabel} Confirmed Replies`, value: replyDashboardTotals.replyRecords },
+        { label: `${replyFilterLabel} Scanned Records`, value: replyDashboardTotals.scannedRecords },
+        { label: "Article Replies (All)", value: repliesReport.totals.articleReplyRecords },
+        { label: "Post Replies (All)", value: repliesReport.totals.postReplyRecords },
       ];
     }
 
@@ -1860,6 +2062,10 @@ export function ReportingDashboard({
     pollingTotals.netNewPosts,
     pollingTotals.runs,
     pollingTotals.runsWithErrors,
+    replyDashboardTotals.replyRecords,
+    replyDashboardTotals.scannedRecords,
+    replyDashboardTotals.uniqueReplyTargets,
+    replyFilterLabel,
     repliesReport,
     visibleTotals.authors,
     visibleTotals.uniqueSources,
@@ -1926,7 +2132,9 @@ export function ReportingDashboard({
           </Link>
           {repliesReport ? (
             <Link
-              href={tabToPath("soofiResponses")}
+              href={tabToPathWithReplyType("soofiResponses", {
+                replyType: replyContentTypeFilter,
+              })}
               className={`${styles.tabButton} ${
                 visibleActiveTab === "soofiResponses" ? styles.tabButtonActive : ""
               }`}
@@ -1993,6 +2201,21 @@ export function ReportingDashboard({
             ) : null}
           </div>
         </label>
+        {activeTab === "soofiResponses" ? (
+          <label>
+            Content Type
+            <select
+              value={replyContentTypeFilter}
+              onChange={(event) =>
+                handleReplyContentTypeFilterChange(event.target.value as ReplyContentTypeFilter)
+              }
+            >
+              <option value="all">All</option>
+              <option value="article">Articles</option>
+              <option value="post">Posts</option>
+            </select>
+          </label>
+        ) : null}
       </section>
 
       <section
@@ -2045,7 +2268,7 @@ export function ReportingDashboard({
                   <div className={styles.replyActivityGraph}>
                     <div className={styles.replyActivityGraphHeader}>
                       <h4 className={styles.replyActivityGraphTitle}>
-                        Posts and Replies by Day (Last 7 Days)
+                        {`${replyFilterLabel} Posts and Replies by Day (Last 7 Days)`}
                       </h4>
                       <div className={styles.replyActivityGraphLegend} aria-hidden="true">
                         <span className={styles.replyActivityGraphLegendItem}>
@@ -2066,7 +2289,7 @@ export function ReportingDashboard({
                       <div
                         className={styles.replyActivityGraphGrid}
                         role="img"
-                        aria-label="Posts and replies by day for the last seven days"
+                        aria-label={`${replyFilterLabel} posts and replies by day for the last seven days`}
                       >
                         {lastSevenReplyActivity.map((row) => {
                           const postsBarHeight = lastSevenReplyActivityMax
@@ -2125,6 +2348,14 @@ export function ReportingDashboard({
                     <h4>Replies</h4>
                     <p>{selectedReplyActivity.replies}</p>
                   </article>
+                  <article className={styles.replyActivityCard}>
+                    <h4>Article Replies</h4>
+                    <p>{selectedReplyActivity.articleReplies}</p>
+                  </article>
+                  <article className={styles.replyActivityCard}>
+                    <h4>Post Replies</h4>
+                    <p>{selectedReplyActivity.postReplies}</p>
+                  </article>
                 </div>
               </div>
             </div>
@@ -2155,6 +2386,8 @@ export function ReportingDashboard({
                         <span className={styles.sortIcon}>{replySortIcon("replyRecords")}</span>
                       </button>
                     </th>
+                    <th>Article Replies</th>
+                    <th>Post Replies</th>
                     <th className={styles.sortableHeader}>
                       <button
                         className={styles.sortButton}
@@ -2194,7 +2427,9 @@ export function ReportingDashboard({
                             {targetLabel}
                           </a>
                         </td>
-                        <td>{row.replyRecords}</td>
+                        <td>{row.displayReplyRecords}</td>
+                        <td>{row.articleReplyRecords}</td>
+                        <td>{row.postReplyRecords}</td>
                         <td>
                           {formatDate(row.displayFirstReplyDate)} to{" "}
                           {formatDate(row.displayLastReplyDate)}
