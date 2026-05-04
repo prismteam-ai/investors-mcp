@@ -53,6 +53,7 @@ A Next.js-based MCP (Model Context Protocol) server that provides semantic searc
 | `ASANA_ACCESS_TOKEN` | Asana | Required to create tasks from monitored posts |
 | `ASANA_PROJECT_GID` | Asana | Project where monitored-post tasks are created |
 | `ASANA_ASSIGNEE_GID` | Asana | Optional default assignee for created tasks |
+| `ASANA_ARTICLE_THRESHOLD_ASSIGNEE_GID` | Asana | Optional assignee when a post meets the article recommendation threshold |
 | `ASANA_SECTION_GID` | Asana | Optional section to place newly created tasks into |
 | `ASANA_WORKSPACE_GID` | Asana | Optional workspace override for task creation |
 | `ASANA_SIMILARITY_SCORE_CUSTOM_FIELD_GID` | Asana | Optional shared number custom field GID for both parent tasks and recommendation subtasks |

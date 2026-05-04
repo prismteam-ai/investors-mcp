@@ -4117,6 +4117,7 @@ async function createAsanaTask(params: {
     params.settings.articleSimilarityThreshold
   );
   let topArticleRecommendations: SoofiArticleRecommendation[] = [];
+  let articlesMetThreshold = false;
   let bestCandidateRawScore: number | null = null;
   let taskNotes = buildAsanaSimilarityTaskNotes({
     post: params.post,
@@ -4170,6 +4171,7 @@ async function createAsanaTask(params: {
       const thresholdQualifiedArticles = topSimilarArticles.filter(
         (row) => row.rawScore >= articleSimilarityThreshold
       );
+      articlesMetThreshold = thresholdQualifiedArticles.length > 0;
       const recommendedArticles = await withTimeout(
         buildSoofiArticleRecommendationsForAsana({
           post: params.post,
@@ -4215,7 +4217,9 @@ async function createAsanaTask(params: {
     payload.custom_fields = parentSimilarityCustomFields;
   }
 
-  if (process.env.ASANA_ASSIGNEE_GID) {
+  if (articlesMetThreshold && process.env.ASANA_ARTICLE_THRESHOLD_ASSIGNEE_GID) {
+    payload.assignee = process.env.ASANA_ARTICLE_THRESHOLD_ASSIGNEE_GID;
+  } else if (process.env.ASANA_ASSIGNEE_GID) {
     payload.assignee = process.env.ASANA_ASSIGNEE_GID;
   }
   if (process.env.ASANA_WORKSPACE_GID) {
