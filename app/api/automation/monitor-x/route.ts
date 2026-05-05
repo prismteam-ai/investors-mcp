@@ -4219,6 +4219,7 @@ async function createAsanaTask(params: {
 
   if (articlesMetThreshold && process.env.ASANA_ARTICLE_THRESHOLD_ASSIGNEE_GID) {
     payload.assignee = process.env.ASANA_ARTICLE_THRESHOLD_ASSIGNEE_GID;
+    payload.due_on = new Date().toISOString().slice(0, 10);
   } else if (process.env.ASANA_ASSIGNEE_GID) {
     payload.assignee = process.env.ASANA_ASSIGNEE_GID;
   }
