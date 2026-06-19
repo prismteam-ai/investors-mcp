@@ -37,6 +37,15 @@ export const authorProfiles: Record<string, string> = {};
 EOF
 git add lib/investors/authorProfiles.ts
 
+cat > README.public-fork.md << 'EOF'
+> **Public reference fork** — sanitized copy of Elephant's internal investors-mcp for [X Engagement Reply Agent](https://github.com/prismteam-ai/x-engagement-reply-agent) candidates. Operational watchlists, scraped data, and internal profiles are excluded. See [docs/public-reference.md](docs/public-reference.md).
+
+EOF
+cat README.public-fork.md README.md > README.combined.md
+mv README.combined.md README.md
+rm README.public-fork.md
+git add README.md
+
 git add docs/reference-architecture.md docs/public-reference.md examples/public-reference/
 
 git commit -m "$(cat <<'EOF'
