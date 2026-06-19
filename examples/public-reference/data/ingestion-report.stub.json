@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "prefix": "investors/",
+  "totals": {
+    "authors": 1,
+    "records": 0,
+    "uniqueSources": 0,
+    "fetchErrors": 0
+  },
+  "authors": [
+    {
+      "author": "Example Author",
+      "records": 0,
+      "uniqueSources": 0,
+      "companies": ["example-co"]
+    }
+  ]
+}
